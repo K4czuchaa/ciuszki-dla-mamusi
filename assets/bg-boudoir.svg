@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a1832"/>
+      <stop offset="48%" stop-color="#693052"/>
+      <stop offset="100%" stop-color="#2c1125"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#fff4d6" stop-opacity="0.62"/>
+      <stop offset="45%" stop-color="#ffb8d4" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#2a1122" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fae9e4"/>
+      <stop offset="35%" stop-color="#dec0c9"/>
+      <stop offset="100%" stop-color="#7c5267"/>
+    </linearGradient>
+    <linearGradient id="curtainL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#541432"/>
+      <stop offset="45%" stop-color="#a63c6c"/>
+      <stop offset="78%" stop-color="#752148"/>
+      <stop offset="100%" stop-color="#450e28"/>
+    </linearGradient>
+    <linearGradient id="goldFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff5c4"/>
+      <stop offset="48%" stop-color="#e0a94c"/>
+      <stop offset="100%" stop-color="#875417"/>
+    </linearGradient>
+    <linearGradient id="windowSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2b8d6"/>
+      <stop offset="48%" stop-color="#ffe1bf"/>
+      <stop offset="100%" stop-color="#fff8e8"/>
+    </linearGradient>
+    <pattern id="damask" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M30,6 Q42,18 30,30 Q18,18 30,6 Z M30,30 Q42,42 30,54 Q18,42 30,30 Z" fill="#ffd9e8" opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="720" fill="url(#wall)"/>
+  <rect width="1200" height="720" fill="url(#damask)"/>
+  <!-- Ornate baroque wainscot molding -->
+  <rect x="0" y="455" width="1200" height="100" fill="#471d3a" opacity="0.6"/>
+  <line x1="0" y1="455" x2="1200" y2="455" stroke="url(#goldFrame)" stroke-width="4" opacity="0.7"/>
+
+  <!-- Grand palace arched mirror / French window -->
+  <path d="M395,555 L395,212 A205,205 0 0 1 805,212 L805,555 Z" fill="url(#windowSky)" stroke="url(#goldFrame)" stroke-width="16"/>
+  <path d="M418,555 L418,220 A182,182 0 0 1 782,220 L782,555 Z" fill="none" stroke="#fff7d6" stroke-width="3" opacity="0.8"/>
+  <!-- Window filigree muntins -->
+  <line x1="600" y1="38" x2="600" y2="555" stroke="url(#goldFrame)" stroke-width="3" opacity="0.45"/>
+  <line x1="418" y1="260" x2="782" y2="260" stroke="url(#goldFrame)" stroke-width="3" opacity="0.45"/>
+  <!-- Golden crown crest at arch apex -->
+  <path d="M564,34 L578,12 L600,26 L622,12 L636,34 Q600,46 564,34 Z" fill="url(#goldFrame)"/>
+  <!-- Soft sunbeams -->
+  <polygon points="440,120 760,120 920,720 280,720" fill="url(#sunGlow)"/>
+
+  <!-- Decorative gilded wall frames + sconces -->
+  <rect x="200" y="130" width="150" height="295" rx="18" fill="none" stroke="url(#goldFrame)" stroke-width="3.5" opacity="0.55"/>
+  <rect x="212" y="142" width="126" height="271" rx="12" fill="none" stroke="#fff0c2" stroke-width="1.2" opacity="0.35"/>
+  <rect x="850" y="130" width="150" height="295" rx="18" fill="none" stroke="url(#goldFrame)" stroke-width="3.5" opacity="0.55"/>
+  <rect x="862" y="142" width="126" height="271" rx="12" fill="none" stroke="#fff0c2" stroke-width="1.2" opacity="0.35"/>
+
+  <!-- Marble floor with diagonal palace tile veins -->
+  <polygon points="0,555 1200,555 1200,720 0,720" fill="url(#floor)"/>
+  <g stroke="#b891a2" stroke-width="1.4" opacity="0.35">
+    <line x1="200" y1="555" x2="60" y2="720"/><line x1="400" y1="555" x2="310" y2="720"/>
+    <line x1="600" y1="555" x2="600" y2="720"/><line x1="800" y1="555" x2="890" y2="720"/>
+    <line x1="1000" y1="555" x2="1140" y2="720"/>
+  </g>
+  <line x1="0" y1="555" x2="1200" y2="555" stroke="url(#goldFrame)" stroke-width="7"/>
+  <!-- Royal vanity carpet spotlight -->
+  <ellipse cx="600" cy="620" rx="255" ry="42" fill="#fff7ef" opacity="0.52"/>
+  <ellipse cx="600" cy="620" rx="210" ry="30" fill="none" stroke="url(#goldFrame)" stroke-width="2.5" opacity="0.7"/>
+
+  <!-- Lush Draped Velvet Curtains -->
+  <path d="M0,0 L245,0 C200,195 160,340 218,565 L0,565 Z" fill="url(#curtainL)"/>
+  <path d="M0,0 L155,0 C130,210 100,380 128,565 L0,565 Z" fill="#7d254e" opacity="0.52"/>
+  <path d="M1200,0 L955,0 C1000,195 1040,340 982,565 L1200,565 Z" fill="url(#curtainL)"/>
+  <path d="M1200,0 L1045,0 C1070,210 1100,380 1072,565 L1200,565 Z" fill="#7d254e" opacity="0.52"/>
+  <path d="M148,358 Q188,378 218,352" stroke="url(#goldFrame)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M1052,358 Q1012,378 982,352" stroke="url(#goldFrame)" stroke-width="9" fill="none" stroke-linecap="round"/>
+
+  <!-- Sparkling Multi-Tier Crystal Chandelier -->
+  <g transform="translate(600,0)">
+    <line x1="0" y1="0" x2="0" y2="62" stroke="url(#goldFrame)" stroke-width="5"/>
+    <path d="M-112,86 Q0,130 112,86" stroke="url(#goldFrame)" stroke-width="4.5" fill="none"/>
+    <path d="M-68,62 Q0,92 68,62" stroke="url(#goldFrame)" stroke-width="3.5" fill="none"/>
+    <circle cx="-106" cy="76" r="12" fill="#fff7d6" opacity="0.9"/>
+    <circle cx="-54" cy="92" r="12" fill="#fff7d6" opacity="0.9"/>
+    <circle cx="0" cy="102" r="14" fill="#ffffff" opacity="0.95"/>
+    <circle cx="54" cy="92" r="12" fill="#fff7d6" opacity="0.9"/>
+    <circle cx="106" cy="76" r="12" fill="#fff7d6" opacity="0.9"/>
+  </g>
+  <!-- Rose bouquet & perfume silhouette accents on left/right -->
+  <g fill="#fff6d6" opacity="0.82">
+    <path d="M310,200 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 Z"/>
+    <path d="M890,185 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 Z"/>
+    <circle cx="470" cy="150" r="3"/><circle cx="735" cy="165" r="3"/>
+    <circle cx="355" cy="430" r="2.5"/><circle cx="845" cy="410" r="3"/>
+  </g>
+</svg>

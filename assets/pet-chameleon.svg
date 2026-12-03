@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="pcBody" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#9eff9c"/>
+      <stop offset="55%" stop-color="#43c463"/>
+      <stop offset="100%" stop-color="#1b7d42"/>
+    </radialGradient>
+    <linearGradient id="pcBelly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3ffbe"/>
+      <stop offset="100%" stop-color="#98e070"/>
+    </linearGradient>
+  </defs>
+  <!-- Curled spiral tail -->
+  <path d="M74,148 C34,158 24,122 46,112 C62,106 68,124 54,132 C46,136 42,126 48,122" fill="none" stroke="#2da653" stroke-width="15" stroke-linecap="round"/>
+  <path d="M74,148 C34,158 24,122 46,112 C62,106 68,124 54,132" fill="none" stroke="#7bf088" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+  <!-- Legs -->
+  <path d="M90,152 L84,182 M76,182 L94,182" stroke="#28944a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M138,150 L144,182 M136,182 L154,182" stroke="#28944a" stroke-width="9" stroke-linecap="round"/>
+  <!-- Chameleon body -->
+  <path d="M68,136 C68,98 106,86 144,98 C164,104 166,144 146,156 C118,172 68,164 68,136 Z" fill="url(#pcBody)"/>
+  <!-- Belly -->
+  <path d="M84,142 C104,158 134,156 148,144 C138,162 98,164 84,142 Z" fill="url(#pcBelly)"/>
+  <!-- Cute stripes & ridge -->
+  <path d="M86,108 Q96,120 90,134 M108,100 Q118,116 112,134 M128,102 Q136,116 132,130" stroke="#1f8545" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.5"/>
+  <!-- Cute head & casque crest -->
+  <path d="M126,98 C126,64 148,48 164,58 C184,70 194,96 184,116 C174,134 132,130 126,98 Z" fill="url(#pcBody)"/>
+  <!-- Tiny playful crown crest -->
+  <path d="M134,74 Q146,44 160,64" fill="#6ae87d" stroke="#1d7d40" stroke-width="2"/>
+  <!-- Big charming chameleon eye -->
+  <circle cx="162" cy="88" r="16" fill="#7ff28b" stroke="#248f48" stroke-width="2.5"/>
+  <circle cx="164" cy="88" r="11" fill="#fff7c2"/>
+  <circle cx="166" cy="88" r="6.5" fill="#1c2918"/>
+  <circle cx="162" cy="84" r="3" fill="#fff"/>
+  <!-- Cheerful smile -->
+  <path d="M158,114 Q174,118 184,108" stroke="#165e2e" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="152" cy="108" rx="7" ry="4" fill="#ff9eb5" opacity="0.55"/>
+</svg>

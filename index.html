@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciuszki dla mamusi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="ambient-sparkles" class="ambient-sparkles" aria-hidden="true"></div>
+
+  <div id="app">
+    <!-- TOP HUD HEADER -->
+    <header class="top-hud">
+      <div class="brand-area">
+        <div class="brand-crest">👑</div>
+        <div>
+          <h1 class="brand-title">Ciuszki dla mamusi</h1>
+          <span class="brand-sub">Królewska Garderoba &amp; Kasyno</span>
+        </div>
+      </div>
+
+      <!-- LEVEL & EXP BAR -->
+      <div class="hud-level" id="hud-level">
+        <div class="lvl-badge">Poz. <strong id="hud-lvl-num">1</strong></div>
+        <div class="exp-wrap">
+          <div class="exp-text"><span id="hud-exp-text">0 / 100 EXP</span></div>
+          <div class="exp-bar"><div class="exp-fill" id="hud-exp-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- CURRENCIES & BOOSTS -->
+      <div class="hud-currencies">
+        <div class="curr-pill gold" title="Złote monety">
+          <span class="ico-slot" id="hud-coin-ico"></span><strong id="hud-coins">0</strong>
+        </div>
+        <div class="curr-pill diamond" title="Diamenty">
+          <span>💎</span><strong id="hud-diamonds">0</strong>
+        </div>
+        <div class="curr-pill token" title="Bilety kasyna">
+          <span class="ico-slot" id="hud-ticket-ico"></span><strong id="hud-tokens">0</strong>
+        </div>
+        <div class="curr-pill boost" id="hud-boost-pill" title="Łączny bonus do zarabianych monet">
+          <span>✨</span><strong id="hud-boost">+0%</strong>
+        </div>
+      </div>
+
+      <!-- UTILITY BUTTONS -->
+      <div class="hud-actions">
+        <button class="icon-btn music-btn" id="btn-music" title="Oprawa dźwiękowa — kliknij, aby wyciszyć lub włączyć">🎵 <span id="hud-music-label">Spokojna</span></button>
+        <button class="icon-btn" id="btn-changelog" title="Dziennik zmian">📜 <span id="hud-version">v1.5.0</span></button>
+        <button class="icon-btn" id="btn-settings" title="Ustawienia">⚙️ Ustawienia</button>
+        <button class="icon-btn" id="btn-notif-drawer" title="Powiadomienia">🔔 <span class="notif-count" id="notif-count">0</span></button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS (z osobną zakładką Lookbook i Instagram!) -->
+    <nav class="main-nav" id="main-nav">
+      <button class="nav-tab active" data-tab="wardrobe">👗 Garderoba</button>
+      <button class="nav-tab" data-tab="lookbook">📸 Lookbook</button>
+      <button class="nav-tab" data-tab="instagram">📱 Instagram</button>
+      <button class="nav-tab" data-tab="mommy">💋 Mamusia <span class="tab-dot" id="dot-mommy"></span></button>
+      <button class="nav-tab" data-tab="caitlyn" id="nav-caitlyn">🔒 Caitlyn <span class="tab-dot" id="dot-caitlyn"></span></button>
+      <button class="nav-tab" data-tab="gertruda">⚔️ Gertruda <span class="tab-dot" id="dot-gertruda"></span></button>
+      <button class="nav-tab" data-tab="casino">🎰 Kasyno</button>
+      <button class="nav-tab" data-tab="pets">🐾 Zwierzaki &amp; Weterynarz</button>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: PERSISTENT DOLL STAGE + BACKDROP PICKER + BOTTOM PET -->
+      <section class="doll-stage-col">
+        <div class="stage-card">
+          <div class="stage-backdrop" id="stage-backdrop">
+            <div id="stage-burst" class="stage-burst"></div>
+            <div id="doll-mount" class="doll-mount"></div>
+            <div id="stage-pet-mount" class="stage-pet-mount"></div>
+          </div>
+
+          <div class="backdrop-bar" id="backdrop-bar"></div>
+
+          <div class="stage-controls">
+            <div class="outfit-cost-row">
+              <div>
+                <div class="cost-label">Koszt stroju <span id="outfit-paid-badge" class="paid-pill hidden">✓ Opłacony</span></div>
+                <div class="cost-value"><span class="ico-slot" id="cost-coin-ico"></span> <strong id="outfit-cost">0</strong> monet</div>
+              </div>
+              <div class="stage-btns">
+                <button class="btn btn-gold" id="btn-buy-outfit" title="Zapłać za aktualnie założony strój">🛍️ Kup strój</button>
+                <button class="btn btn-rose btn-sm" id="btn-save-outfit" title="Zapisz stylizację w Lookbooku">💾 Zapisz strój</button>
+                <button class="btn btn-ghost btn-sm" id="btn-clear-outfit" title="Zdejmij ubrania">🗑️</button>
+              </div>
+            </div>
+            <div id="stage-task-bar" class="stage-task-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: DYNAMIC TAB PANEL -->
+      <section class="content-col" id="content-panel"></section>
+    </main>
+  </div>
+
+  <!-- RIGHT-CORNER TOAST NOTIFICATIONS (z akceptacją zaproszeń!) -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- NOTIFICATION HISTORY DRAWER -->
+  <aside id="notif-drawer" class="notif-drawer hidden">
+    <div class="drawer-header">
+      <h3>🔔 Powiadomienia</h3>
+      <button class="close-btn" id="close-notif-drawer">✕</button>
+    </div>
+    <div id="notif-drawer-list" class="drawer-list"></div>
+  </aside>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <script src="js/data-wardrobe.js"></script>
+  <script src="js/data-world.js"></script>
+  <script src="js/doll-renderer.js"></script>
+  <script src="js/sound-engine.js"></script>
+  <script src="js/game-engine.js"></script>
+  <script src="js/ui-app.js"></script>
+</body>
+</html>

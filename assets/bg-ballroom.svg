@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#101a3b"/>
+      <stop offset="52%" stop-color="#283d7d"/>
+      <stop offset="100%" stop-color="#131e45"/>
+    </linearGradient>
+    <linearGradient id="bGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6c4"/><stop offset="48%" stop-color="#e3b34b"/><stop offset="100%" stop-color="#875814"/>
+    </linearGradient>
+    <radialGradient id="bLight" cx="50%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#fffbe0" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#9ad8ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#101a3b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3efff"/><stop offset="45%" stop-color="#92b0e0"/><stop offset="100%" stop-color="#374b7d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bWall)"/>
+  <rect width="1200" height="720" fill="url(#bLight)"/>
+  <!-- Starry sky behind tall palace ballroom windows -->
+  <path d="M110,555 L110,230 A145,145 0 0 1 400,230 L400,555" fill="#182a5e" stroke="url(#bGold)" stroke-width="10"/>
+  <path d="M435,555 L435,195 A165,165 0 0 1 765,195 L765,555" fill="#203878" stroke="url(#bGold)" stroke-width="12"/>
+  <path d="M800,555 L800,230 A145,145 0 0 1 1090,230 L1090,555" fill="#182a5e" stroke="url(#bGold)" stroke-width="10"/>
+  <!-- Window mullions & twinkling stars -->
+  <g stroke="url(#bGold)" stroke-width="2.5" opacity="0.55">
+    <line x1="255" y1="90" x2="255" y2="555"/><line x1="600" y1="35" x2="600" y2="555"/><line x1="945" y1="90" x2="945" y2="555"/>
+    <line x1="435" y1="310" x2="765" y2="310"/>
+  </g>
+  <!-- Fluted golden-cap marble columns -->
+  <rect x="404" y="130" width="28" height="425" fill="#2c417d" stroke="url(#bGold)" stroke-width="3"/>
+  <rect x="768" y="130" width="28" height="425" fill="#2c417d" stroke="url(#bGold)" stroke-width="3"/>
+  <!-- Polished crystal ballroom floor with perspective tiles -->
+  <rect x="0" y="555" width="1200" height="165" fill="url(#bFloor)"/>
+  <g stroke="#ffffff" stroke-width="1.5" opacity="0.35">
+    <line x1="200" y1="555" x2="40" y2="720"/><line x1="400" y1="555" x2="300" y2="720"/>
+    <line x1="600" y1="555" x2="600" y2="720"/><line x1="800" y1="555" x2="900" y2="720"/><line x1="1000" y1="555" x2="1160" y2="720"/>
+  </g>
+  <line x1="0" y1="555" x2="1200" y2="555" stroke="url(#bGold)" stroke-width="7"/>
+  <ellipse cx="600" cy="620" rx="235" ry="36" fill="#ffffff" opacity="0.5"/>
+  <!-- Imperial Multi-Tier Crystal Chandelier -->
+  <g transform="translate(600,0)">
+    <line x1="0" y1="0" x2="0" y2="74" stroke="url(#bGold)" stroke-width="6"/>
+    <ellipse cx="0" cy="86" rx="158" ry="28" fill="none" stroke="url(#bGold)" stroke-width="5"/>
+    <ellipse cx="0" cy="116" rx="104" ry="20" fill="none" stroke="#fff8de" stroke-width="3.5"/>
+    <circle cx="-146" cy="80" r="13" fill="#fff9de"/><circle cx="-78" cy="98" r="13" fill="#fff9de"/>
+    <circle cx="0" cy="112" r="16" fill="#ffffff"/><circle cx="78" cy="98" r="13" fill="#fff9de"/><circle cx="146" cy="80" r="13" fill="#fff9de"/>
+  </g>
+</svg>

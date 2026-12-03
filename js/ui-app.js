@@ -1,0 +1,1931 @@
+// ============================================================================
+// CIUSZKI DLA MAMUSI — INTERACTIVE UI CONTROLLER (v1.2)
+// - Auto-rolling Date Invitations with Accept button in on-screen notification!
+// - Green-highlight requirements (no squares) for Mamusia regular, story & Caitlyn!
+// - Caitlyn mirrors Mamusia mechanics (rose 5m cd, +5 tickets, auto date invite)
+// - Instagram tab with posts, likes, comments & reputation replies!
+// - Pet Food Shop + Pet Inventory + Vet snacks/medicine!
+// - Animated Wheel of Fortune (rim lights, ticking pointer, confetti burst!)
+// - 5-Horse Race with +30 coins win!
+// ============================================================================
+
+(function () {
+  const E = window.GameEngine;
+  const W = window.GameWardrobe;
+  const World = window.GameWorld;
+  const Doll = window.DollRenderer;
+  const Sfx = window.SoundEngine;
+
+  const COIN_ICO = `<svg class="coin-svg" viewBox="0 0 24 24" aria-hidden="true">
+    <defs><radialGradient id="gc" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#f2b830"/><stop offset="100%" stop-color="#a8680a"/></radialGradient></defs>
+    <circle cx="12" cy="12" r="10.5" fill="url(#gc)" stroke="#ffe894" stroke-width="1.3"/>
+    <circle cx="12" cy="12" r="7.5" fill="none" stroke="#b57410" stroke-width="1"/>
+    <path d="M12,7 L13.4,10.2 L16.8,10.6 L14.2,12.8 L15,16.2 L12,14.4 L9,16.2 L9.8,12.8 L7.2,10.6 L10.6,10.2 Z" fill="#fff4bd"/>
+  </svg>`;
+
+  const TICKET_ICO = `<svg class="ticket-svg" viewBox="0 0 28 20" aria-hidden="true">
+    <defs><linearGradient id="tk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd97d"/><stop offset="50%" stop-color="#d65cb8"/><stop offset="100%" stop-color="#7c35c9"/></linearGradient></defs>
+    <path d="M2,3 L26,3 L26,7.5 A2.5,2.5 0 0 0 26,12.5 L26,17 L2,17 L2,12.5 A2.5,2.5 0 0 0 2,7.5 Z" fill="url(#tk)" stroke="#fff0b8" stroke-width="1.3"/>
+    <line x1="9" y1="4" x2="9" y2="16" stroke="#fff3c4" stroke-width="1.1" stroke-dasharray="2 2"/>
+    <path d="M17.5,6.5 L18.5,9 L21,9.3 L19,11 L19.6,13.5 L17.5,12.2 L15.4,13.5 L16,11 L14,9.3 L16.5,9 Z" fill="#fff7d4"/>
+  </svg>`;
+
+  let activeTab = 'wardrobe';
+  let activeCategory = 'koszulki';
+  let activeCasinoTab = 'blackjack';
+  let currentMommyDialogueIdx = 0;
+  let mommyReplyFeedback = null;
+  let currentCaitlynFlirtIdx = 0;
+  let caitlynReplyFeedback = null;
+
+  let bj = { active: false, dealing: false, holeRevealed: false, deck: [], player: [], dealer: [], msg: 'Kliknij „Rozdaj karty”, aby zagrać! Zwykła wygrana +30, Black Jack +50, przegrana -30.' };
+  let bjCardSeq = 0;
+  let wheelAngle = 0;
+  let wheelSpinning = false;
+  let wheelMsg = 'Koszt obrotu to 1 bilet kasyna. Zakręć i wygraj nagrody!';
+  let horse = { selected: 'h1', racing: false, rafId: null, positions: { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0 }, msg: 'Wybierz jednego z 5 koni i obstaw! Wygrana +30 monet, przegrana -30 monet.' };
+
+  let tttBoard = Array(9).fill('');
+  let duelMsg = '';
+  let lastDuelOutcome = null;
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // -------------------- AMBIENT SPARKLES & BURSTS --------------------
+  function initAmbientSparkles() {
+    const host = document.getElementById('ambient-sparkles');
+    if (!host) return;
+    let html = '';
+    for (let i = 0; i < 22; i++) {
+      const left = (Math.random() * 100).toFixed(1);
+      const top = (15 + Math.random() * 82).toFixed(1);
+      const size = (4 + Math.random() * 7).toFixed(1);
+      const dur = (7 + Math.random() * 8).toFixed(1);
+      const delay = (Math.random() * 8).toFixed(1);
+      html += `<span class="sparkle-dot" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;--dur:${dur}s;--delay:${delay}s;"></span>`;
+    }
+    host.innerHTML = html;
+  }
+
+  function triggerStageSparkleBurst() {
+    if (!E.getState().animationsEnabled) return;
+    const host = document.getElementById('stage-burst');
+    if (!host) return;
+    for (let i = 0; i < 8; i++) {
+      const star = document.createElement('span');
+      star.className = 'burst-star';
+      star.textContent = i % 2 === 0 ? '✦' : '✧';
+      star.style.left = (38 + Math.random() * 24) + '%';
+      star.style.top = (25 + Math.random() * 45) + '%';
+      star.style.setProperty('--bx', ((Math.random() - 0.5) * 140).toFixed(0) + 'px');
+      star.style.setProperty('--by', ((Math.random() - 0.5) * 120 - 30).toFixed(0) + 'px');
+      host.appendChild(star);
+      setTimeout(() => star.remove(), 780);
+    }
+  }
+
+  function triggerWheelConfetti() {
+    const host = document.getElementById('wheel-confetti');
+    if (!host) return;
+    const colors = ['#ffe484', '#ff78b8', '#6ee0ff', '#5ce09e', '#c68cff', '#ffffff'];
+    for (let i = 0; i < 34; i++) {
+      const c = document.createElement('span');
+      c.className = 'confetti-piece';
+      c.style.left = '50%';
+      c.style.top = '48%';
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty('--cx', ((Math.random() - 0.5) * 320).toFixed(0) + 'px');
+      c.style.setProperty('--cy', ((Math.random() - 0.5) * 290 - 40).toFixed(0) + 'px');
+      host.appendChild(c);
+      setTimeout(() => c.remove(), 1350);
+    }
+  }
+
+  // -------------------- INTERACTIVE RIGHT-CORNER TOASTS --------------------
+  function showToast(entry) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    if (Sfx && (entry.type === 'gertruda' || entry.action)) Sfx.playAlert();
+    const el = document.createElement('div');
+    el.className = `toast ${entry.type || 'info'}`;
+    let actionHtml = '';
+    if (entry.action && entry.action.type === 'accept_date') {
+      const btnCls = entry.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose';
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn ${btnCls} btn-sm toast-accept-btn">${escapeHtml(entry.action.label)}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
+    } else if (entry.action && entry.action.type === 'goto_tab') {
+      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'));
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn ${btnCls} btn-sm toast-goto-btn">${escapeHtml(entry.action.label || 'Otwórz')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Zamknij</button>
+        </div>`;
+    }
+    el.innerHTML = `<div class="toast-title">${escapeHtml(entry.title)}</div><div class="toast-body">${escapeHtml(entry.body)}</div>${actionHtml}`;
+    container.prepend(el);
+
+    if (entry.action && entry.action.type === 'accept_date') {
+      const acc = el.querySelector('.toast-accept-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (acc) acc.onclick = () => {
+        el.remove();
+        openDateModal(entry.action.who, entry.action.locationId);
+      };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'goto_tab') {
+      const go = el.querySelector('.toast-goto-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (go) go.onclick = () => {
+        el.remove();
+        switchTab(entry.action.tab);
+      };
+      if (dis) dis.onclick = () => el.remove();
+    }
+
+    const ttl = entry.action ? 15000 : 5500;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      el.style.transition = 'opacity 0.35s, transform 0.35s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(30px)';
+      setTimeout(() => el.remove(), 380);
+    }, ttl);
+  }
+
+  // -------------------- MODALS --------------------
+  function openModal(html) {
+    const ov = document.getElementById('modal-overlay');
+    const box = document.getElementById('modal-box');
+    box.innerHTML = html;
+    box.scrollTop = 0;
+    ov.classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+  function openChangelogModal() {
+    const entries = World.CHANGELOG.map(c => `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="color:var(--gold-light);font-size:1.05rem;">Wersja ${c.version} — ${escapeHtml(c.title)}</strong>
+          <span class="small-note">${c.date}</span>
+        </div>
+        <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.86rem;color:var(--text-muted);line-height:1.45;">
+          ${c.changes.map(ch => `<li>${escapeHtml(ch)}</li>`).join('')}
+        </ul>
+      </div>`).join('');
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="color:var(--gold-light);">📜 Dziennik Zmian</h2>
+        <button class="close-btn" id="modal-close-x">✕</button>
+      </div>
+      ${entries}
+      <div style="text-align:right;margin-top:16px;">
+        <button class="btn btn-gold" id="modal-close-ok">Zaczynajmy! ✨</button>
+      </div>
+    `);
+    document.getElementById('modal-close-x').onclick = () => { E.markChangelogSeen(); closeModal(); };
+    document.getElementById('modal-close-ok').onclick = () => { E.markChangelogSeen(); closeModal(); };
+  }
+
+  function openSettingsModal() {
+    const s = E.getState();
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="color:var(--gold-light);">⚙️ Ustawienia Gry</h2>
+        <button class="close-btn" id="set-close">✕</button>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <strong>⚡ Tryb God Mode</strong>
+          <div class="small-note">Umożliwia dodawanie poziomów, reputacji, monet i diamentów.</div>
+        </div>
+        <button class="btn btn-sm ${s.godMode ? 'btn-gold' : 'btn-ghost'}" id="btn-toggle-god">
+          ${s.godMode ? '✅ Włączony' : 'Wyłączony'}
+        </button>
+      </div>
+
+      ${s.godMode ? `
+        <div class="god-panel">
+          <strong style="color:var(--gold-light);">⚡ Panel God Mode</strong>
+          <div class="god-grid">
+            <button class="btn btn-gold btn-sm god-act" data-kind="pack">⚡ Pakiet All-in-One</button>
+            <button class="btn btn-rose btn-sm god-act" data-kind="lvl1">⬆️ +1 Poziom</button>
+            <button class="btn btn-rose btn-sm god-act" data-kind="lvl5">⬆️ +5 Poziomów</button>
+            <button class="btn btn-sapphire btn-sm god-act" data-kind="rep">💖 +50 Reputacji</button>
+            <button class="btn btn-gold btn-sm god-act" data-kind="coins">${COIN_ICO} +500 Monet</button>
+            <button class="btn btn-emerald btn-sm god-act" data-kind="diamonds">💎 +100 Diamentów</button>
+            <button class="btn btn-ghost btn-sm god-act" data-kind="tickets">${TICKET_ICO} +10 Biletów</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="settings-row">
+        <div>
+          <strong>🎵 Oprawa dźwiękowa &amp; Muzyka</strong>
+          <div class="small-note">Dynamiczna muzyka dopasowana do zakładki (Mamusia, Caitlyn, Gertruda, Garderoba).</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+            <span class="small-note">Głośność:</span>
+            <input id="set-audio-vol" type="range" min="0" max="100" value="${Sfx ? Math.round(Sfx.getInfo().volume * 100) : 42}" class="volume-slider" />
+            <span class="small-note" id="set-audio-vol-val">${Sfx ? Math.round(Sfx.getInfo().volume * 100) : 42}%</span>
+          </div>
+        </div>
+        <button class="btn btn-sm ${Sfx && !Sfx.getInfo().muted ? 'btn-emerald' : 'btn-ghost'}" id="btn-toggle-audio">
+          ${Sfx && !Sfx.getInfo().muted ? '🔊 Włączona' : '🔇 Wyciszona'}
+        </button>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <strong>✨ Animacje strony</strong>
+          <div class="small-note">Płynne przejścia, iskierki w tle i animacje koła.</div>
+        </div>
+        <button class="btn btn-sm ${s.animationsEnabled ? 'btn-emerald' : 'btn-ghost'}" id="btn-toggle-anim">
+          ${s.animationsEnabled ? '✅ Włączone' : 'Wyłączone'}
+        </button>
+      </div>
+
+      <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div>
+          <strong>💾 Eksport / Import zapisu gry</strong>
+          <div class="small-note">Przenieś swój postęp między lokalną wersją a hostingiem lub zrób kopię zapasową.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-gold btn-sm" id="btn-export-file">⬇️ Pobierz plik (.json)</button>
+          <button class="btn btn-sapphire btn-sm" id="btn-import-file">⬆️ Wczytaj z pliku</button>
+          <button class="btn btn-ghost btn-sm" id="btn-export-copy">📋 Kopiuj kod zapisu</button>
+          <input type="file" id="import-save-file-input" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div style="display:flex;gap:6px;align-items:stretch;">
+          <textarea id="import-save-textarea" rows="2" placeholder="...lub wklej tutaj skopiowany kod zapisu i kliknij Wczytaj" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.06);color:#fff;font-size:0.78rem;font-family:monospace;resize:vertical;"></textarea>
+          <button class="btn btn-emerald btn-sm" id="btn-import-paste">📥 Wczytaj</button>
+        </div>
+        <div id="save-transfer-status" class="small-note" style="color:var(--gold-light);min-height:1.1em;"></div>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <strong>↺ Reset zapisu gry</strong>
+          <div class="small-note">Przywraca cały postęp do stanu początkowego.</div>
+        </div>
+        <button class="btn btn-danger btn-sm" id="btn-settings-reset">Resetuj grę</button>
+      </div>
+    `);
+
+    document.getElementById('set-close').onclick = closeModal;
+    const togAudio = document.getElementById('btn-toggle-audio');
+    if (togAudio && Sfx) togAudio.onclick = () => { Sfx.toggleMute(); updateMusicHud(); openSettingsModal(); };
+    const volSlider = document.getElementById('set-audio-vol');
+    if (volSlider && Sfx) volSlider.oninput = () => {
+      const pct = Number(volSlider.value);
+      const lbl = document.getElementById('set-audio-vol-val');
+      if (lbl) lbl.textContent = pct + '%';
+      Sfx.setVolume(pct / 100);
+      updateMusicHud();
+    };
+    document.getElementById('btn-toggle-god').onclick = () => { E.setGodMode(!E.getState().godMode); openSettingsModal(); renderAll(); };
+    document.getElementById('btn-toggle-anim').onclick = () => { E.setAnimationsEnabled(!E.getState().animationsEnabled); applyAnimationsFlag(); openSettingsModal(); };
+
+    // Export / Import save handlers
+    const statusEl = document.getElementById('save-transfer-status');
+    const setStatus = (msg, isErr = false) => {
+      if (!statusEl) return;
+      statusEl.style.color = isErr ? '#ff8fa3' : '#9effcc';
+      statusEl.textContent = msg;
+    };
+    const btnExpFile = document.getElementById('btn-export-file');
+    if (btnExpFile) btnExpFile.onclick = () => {
+      const json = E.exportSaveJson();
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ciuszki-dla-mamusi-zapis-poz${E.getState().level}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus('✅ Pobrano plik zapisu (.json)!');
+    };
+    const btnExpCopy = document.getElementById('btn-export-copy');
+    if (btnExpCopy) btnExpCopy.onclick = () => {
+      const json = E.exportSaveJson();
+      const ta = document.getElementById('import-save-textarea');
+      if (ta) ta.value = json;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json)
+          .then(() => setStatus('✅ Skopiowano kod zapisu do schowka!'))
+          .catch(() => setStatus('ℹ️ Kod pojawił się w polu poniżej — skopiuj go ręcznie (⌘C / Ctrl+C).'));
+      } else {
+        setStatus('ℹ️ Kod pojawił się w polu poniżej — skopiuj go ręcznie (⌘C / Ctrl+C).');
+      }
+    };
+    const fileInput = document.getElementById('import-save-file-input');
+    const btnImpFile = document.getElementById('btn-import-file');
+    if (btnImpFile && fileInput) {
+      btnImpFile.onclick = () => fileInput.click();
+      fileInput.onchange = () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const r = E.importSaveJson(String(reader.result || ''));
+          if (r.ok) {
+            setStatus('✅ Zapis wczytany z pliku!');
+            applyAnimationsFlag();
+            renderAll();
+            setTimeout(() => closeModal(), 650);
+          } else {
+            setStatus('❌ ' + r.msg, true);
+          }
+        };
+        reader.readAsText(file);
+      };
+    }
+    const btnImpPaste = document.getElementById('btn-import-paste');
+    if (btnImpPaste) btnImpPaste.onclick = () => {
+      const ta = document.getElementById('import-save-textarea');
+      const r = E.importSaveJson(ta ? ta.value : '');
+      if (r.ok) {
+        setStatus('✅ Zapis wczytany pomyślnie!');
+        applyAnimationsFlag();
+        renderAll();
+        setTimeout(() => closeModal(), 650);
+      } else {
+        setStatus('❌ ' + r.msg, true);
+      }
+    };
+
+    document.getElementById('btn-settings-reset').onclick = () => { E.resetGame(); closeModal(); renderAll(); };
+    document.querySelectorAll('.god-act').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.kind;
+        if (k === 'pack') E.godAddResources({ levels: 2, rep: 75, coins: 1000, diamonds: 150, tickets: 10 });
+        else if (k === 'lvl1') E.godAddResources({ levels: 1 });
+        else if (k === 'lvl5') E.godAddResources({ levels: 5 });
+        else if (k === 'rep') E.godAddResources({ rep: 50 });
+        else if (k === 'coins') E.godAddResources({ coins: 500 });
+        else if (k === 'diamonds') E.godAddResources({ diamonds: 100 });
+        else if (k === 'tickets') E.godAddResources({ tickets: 10 });
+        renderAll();
+      };
+    });
+  }
+
+  function openDateModal(who, locId) {
+    const loc = World.DATE_LOCATIONS.find(l => l.id === locId);
+    if (!loc) return;
+    const isMommy = who === 'mommy';
+    const portrait = isMommy ? 'assets/char-mommy.jpg' : 'assets/char-caitlyn.jpg';
+    const name = isMommy ? 'Mamusia' : 'Caitlyn';
+    const sceneText = isMommy ? loc.sceneMommy : loc.sceneCaitlyn;
+
+    openModal(`
+      <div style="background:linear-gradient(rgba(20,10,30,0.45),rgba(20,10,30,0.92)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid var(--border-gold);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          <img src="${portrait}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
+          <div>
+            <div class="small-note">Zaproszenie na randkę — Wyłącznie Reputacja</div>
+            <h2 style="color:var(--gold-light);">${loc.icon} ${escapeHtml(loc.name)} z ${name}</h2>
+          </div>
+        </div>
+        <p class="dialogue-quote">„${escapeHtml(sceneText)}”</p>
+        <div class="small-note" style="color:#ffd98a;">Podczas randki nie zdobywasz monet ani biletów — rośnie wyłącznie reputacja!</div>
+      </div>
+      <div class="dialogue-options">
+        ${loc.choices.map((ch, idx) => `<button class="dialogue-opt date-choice-btn" data-idx="${idx}">${escapeHtml(ch.text)}</button>`).join('')}
+      </div>
+    `);
+
+    document.querySelectorAll('.date-choice-btn').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.completeDateEvent(who, locId, Number(btn.dataset.idx));
+        closeModal();
+        if (res) renderAll();
+      };
+    });
+  }
+
+  function openStoryEpilogueModal(ep) {
+    openModal(`
+      <div style="background:linear-gradient(rgba(20,10,30,0.4),rgba(20,10,30,0.92)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+        <div class="small-note" style="color:var(--gold-light);">✨ ZADANIE FABULARNE UKOŃCZONE</div>
+        <h2 style="color:#fff;margin:4px 0 6px;">${escapeHtml(ep.title)}</h2>
+        <div class="small-note" style="margin-bottom:12px;">📍 ${escapeHtml(ep.location)}</div>
+        <p class="dialogue-quote">${escapeHtml(ep.text)}</p>
+      </div>
+      <div class="rep-box">
+        <div class="stat-chip">Koszt stroju: <strong>-${ep.cost}</strong> ${COIN_ICO}</div>
+        <div class="stat-chip">Nagroda: <strong>+${ep.reward}</strong> ${COIN_ICO}</div>
+        ${ep.tokensWon ? `<div class="stat-chip">Bonus: <strong>+${ep.tokensWon}</strong> ${TICKET_ICO}</div>` : ''}
+        <div class="stat-chip">Doświadczenie: <strong>+20 EXP</strong></div>
+      </div>
+      <div style="text-align:right;margin-top:14px;">
+        <button class="btn btn-gold" id="ep-ok">Wspaniale! 💖</button>
+      </div>
+    `);
+    document.getElementById('ep-ok').onclick = closeModal;
+  }
+
+  function applyAnimationsFlag() { document.body.classList.toggle('no-anim', !E.getState().animationsEnabled); }
+
+  // -------------------- HUD & STAGE --------------------
+  function renderHudAndStage() {
+    const s = E.getState();
+    const reqExp = E.expRequiredForLevel(s.level);
+    document.getElementById('hud-lvl-num').textContent = s.level;
+    document.getElementById('hud-exp-text').textContent = `${s.exp} / ${reqExp} EXP`;
+    document.getElementById('hud-exp-fill').style.width = `${Math.min(100, (s.exp / reqExp) * 100)}%`;
+
+    document.getElementById('hud-coins').textContent = s.coins;
+    document.getElementById('hud-diamonds').textContent = s.diamonds;
+    document.getElementById('hud-tokens').textContent = s.tokens;
+    document.getElementById('hud-version').textContent = 'v' + World.GAME_VERSION;
+    document.getElementById('notif-count').textContent = s.notifications.length;
+
+    const totalBoost = E.getMommyCoinBoostPercent() + E.getActivePetModifierPercent();
+    const boostEl = document.getElementById('hud-boost');
+    const boostPill = document.getElementById('hud-boost-pill');
+    boostEl.textContent = (totalBoost >= 0 ? '+' : '') + totalBoost + '%';
+    boostPill.classList.toggle('neg', totalBoost < 0);
+
+    const caitTab = document.getElementById('nav-caitlyn');
+    caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate) ? 'show' : ''}" id="dot-caitlyn"></span>`;
+    document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate));
+    document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
+
+    const bgObj = World.BACKDROPS.find(b => b.id === s.backdropId) || World.BACKDROPS[0];
+    document.getElementById('stage-backdrop').style.backgroundImage = `url('${bgObj.img}')`;
+
+    const bgBar = document.getElementById('backdrop-bar');
+    bgBar.innerHTML = World.BACKDROPS.map(b => `
+      <button class="bg-chip ${s.backdropId === b.id ? 'active' : ''}" data-bg="${b.id}">${b.icon} ${escapeHtml(b.name)}</button>`).join('');
+    bgBar.querySelectorAll('.bg-chip').forEach(btn => {
+      btn.onclick = () => { E.setBackdrop(btn.dataset.bg); renderHudAndStage(); };
+    });
+
+    document.getElementById('doll-mount').innerHTML = Doll.renderFullDollSvg(s.equipped);
+
+    const petMount = document.getElementById('stage-pet-mount');
+    if (s.activePetId && s.ownedPets[s.activePetId]) {
+      const pDef = World.PETS.find(p => p.id === s.activePetId);
+      const pState = s.ownedPets[s.activePetId];
+      const mod = E.getActivePetModifierPercent();
+      const badgeText = pState.isSick ? '🤒 Chory' : `${mod >= 0 ? '+' : ''}${mod}%`;
+      petMount.innerHTML = `
+        <div class="stage-pet-figure ${pDef.stagePos.anim}" id="stage-pet-click"
+             style="right:${pDef.stagePos.right};bottom:${pDef.stagePos.bottom};width:${pDef.stagePos.size};"
+             title="${escapeHtml(pDef.name)}">
+          <div class="stage-pet-badge ${pState.isSick ? 'sick' : ''}">${badgeText}</div>
+          <img src="${pDef.img}" alt="${escapeHtml(pDef.name)}" />
+        </div>`;
+      const spc = document.getElementById('stage-pet-click');
+      if (spc) spc.onclick = () => switchTab('pets');
+    } else {
+      petMount.innerHTML = '';
+    }
+
+    document.getElementById('outfit-cost').textContent = E.getOutfitCost();
+    const isPaid = E.isCurrentOutfitPaid();
+    const paidBadge = document.getElementById('outfit-paid-badge');
+    if (paidBadge) paidBadge.classList.toggle('hidden', !isPaid);
+    const buyBtn = document.getElementById('btn-buy-outfit');
+    if (buyBtn) {
+      const hasItems = Object.keys(s.equipped).length > 0;
+      buyBtn.disabled = !hasItems || isPaid;
+      buyBtn.innerHTML = isPaid ? '✅ Strój kupiony' : `🛍️ Kup strój`;
+    }
+
+    const bar = document.getElementById('stage-task-bar');
+    const tasksSummary = [];
+    if (s.activeMommyTask) {
+      const ev = E.evaluateTask(s.activeMommyTask);
+      const left = Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - Date.now()) / 1000));
+      tasksSummary.push(`
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <span>💋 <strong>${escapeHtml(ev.def.title)}</strong> — ${ev.checks.filter(c=>c.met).length}/${ev.checks.length}</span>
+          <span class="deadline-pill">⏱ ${E.formatTime(left)}</span>
+        </div>
+        ${ev.ready ? `<button class="btn btn-rose btn-sm" style="width:100%;margin-bottom:6px;" id="quick-submit-mommy">✅ Zapisz strój i oddaj zadanie Mamusi</button>` : ''}
+      `);
+    }
+    if (s.activeMommyStory) {
+      const ev = E.evaluateTask(s.activeMommyStory);
+      tasksSummary.push(`
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <span>✨ <strong>${escapeHtml(ev.def.title)}</strong> — ${ev.checks.filter(c=>c.met).length}/${ev.checks.length}</span>
+        </div>
+        ${ev.ready ? `<button class="btn btn-gold btn-sm" style="width:100%;margin-bottom:6px;" id="quick-submit-story">✨ Zapisz strój i ruszaj na zadanie fabularne</button>` : ''}
+      `);
+    }
+    if (s.level >= 3 && s.activeCaitlynTask) {
+      const ev = E.evaluateTask(s.activeCaitlynTask);
+      const left = s.activeCaitlynTask.expiresAt ? Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - Date.now()) / 1000)) : 0;
+      tasksSummary.push(`
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <span>💙 <strong>${escapeHtml(ev.def.title)}</strong> — ${ev.checks.filter(c=>c.met).length}/${ev.checks.length}</span>
+          ${left ? `<span class="deadline-pill">⏱ ${E.formatTime(left)}</span>` : ''}
+        </div>
+        ${ev.ready ? `<button class="btn btn-sapphire btn-sm" style="width:100%;" id="quick-submit-caitlyn">💙 Zapisz strój i oddaj zadanie Caitlyn</button>` : ''}
+      `);
+    }
+
+    bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Przymierzaj stylizacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
+    const qm = document.getElementById('quick-submit-mommy');
+    if (qm) qm.onclick = () => handleCompleteTask('mommy_regular');
+    const qs = document.getElementById('quick-submit-story');
+    if (qs) qs.onclick = () => handleCompleteTask('mommy_story');
+    const qc = document.getElementById('quick-submit-caitlyn');
+    if (qc) qc.onclick = () => handleCompleteTask('caitlyn');
+
+    // Notification Drawer (including clickable date invites & "Otwórz" / "Zobacz" tab jumps!)
+    const dList = document.getElementById('notif-drawer-list');
+    if (dList) {
+      dList.innerHTML = s.notifications.length === 0
+        ? '<p class="muted">Brak powiadomień.</p>'
+        : s.notifications.map((n) => {
+          let btnHtml = '';
+          if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate))) {
+            btnHtml = `<button class="btn ${n.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose'} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
+          } else if (n.action && n.action.type === 'goto_tab') {
+            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'));
+            btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
+          }
+          return `
+            <div class="toast ${n.type}" style="animation:none;width:100%;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <div class="toast-title">${escapeHtml(n.title)}</div>
+                <span class="small-note">${n.time}</span>
+              </div>
+              <div class="toast-body">${escapeHtml(n.body)}</div>
+              ${btnHtml}
+            </div>`;
+        }).join('');
+      dList.querySelectorAll('.drawer-accept-date').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          openDateModal(b.dataset.who, b.dataset.loc);
+        };
+      });
+      dList.querySelectorAll('.drawer-goto-tab').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          switchTab(b.dataset.tab);
+        };
+      });
+    }
+  }
+
+  function handleCompleteTask(kind) {
+    const res = E.completeTask(kind);
+    if (!res.ok) E.pushNotification('Nie można oddać zadania', res.msg, 'danger');
+    else {
+      if (Sfx) Sfx.playWin();
+      if (res.epilogue) openStoryEpilogueModal(res.epilogue);
+    }
+    renderAll();
+  }
+
+  // -------------------- TAB 1: WARDROBE --------------------
+  function renderWardrobeTab(animate = false) {
+    const s = E.getState();
+    const regularCats = W.CATEGORIES.filter(c => c.id !== 'krolewska' && c.id !== 'premium');
+    const royalCat = W.CATEGORIES.find(c => c.id === 'krolewska');
+    const premiumCat = W.CATEGORIES.find(c => c.id === 'premium');
+    const items = W.ITEMS.filter(i => i.category === activeCategory);
+    const showPremiumLock = activeCategory === 'premium' && !s.premiumUnlocked;
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="panel-header">
+          <h2>👗 Garderoba Królewska</h2>
+          <span class="small-note">Przymierzaj dowolnie — opłać strój przyciskiem „Kup strój”</span>
+        </div>
+
+        <div class="cat-grid">
+          ${regularCats.map(c => `
+            <button class="cat-pill ${activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+              <span>${c.icon}</span> ${escapeHtml(c.name)}
+            </button>`).join('')}
+
+          <div class="cat-special-stack">
+            <button class="cat-pill royal-pill ${activeCategory === 'krolewska' ? 'active' : ''}" data-cat="krolewska">
+              <span>🏰 <strong>${escapeHtml(royalCat.name)}</strong> — stroje księżniczek</span>
+              <span>✨ Królewska</span>
+            </button>
+            <button class="cat-pill premium-pill ${activeCategory === 'premium' ? 'active' : ''}" data-cat="premium">
+              <span>💠 <strong>${escapeHtml(premiumCat.name)}</strong> — kolekcja Haute Couture</span>
+              <span>${s.premiumUnlocked ? '🔓 Odblokowana' : '🔒 100 💎'}</span>
+            </button>
+          </div>
+        </div>
+
+        ${showPremiumLock ? `
+          <div class="premium-lock-banner">
+            <h3 style="color:#c2f0ff;margin-bottom:6px;">💠 Garderoba Premium jest zablokowana</h3>
+            <p class="muted" style="margin-bottom:12px;">Odblokuj dostęp do najbardziej luksusowych sukni, diamentowej biżuterii i imperialnych skrzydeł za 100 diamentów!</p>
+            <button class="btn btn-gold" id="btn-unlock-premium" ${s.diamonds < 100 ? 'disabled' : ''}>💎 Odblokuj za 100 diamentów</button>
+          </div>
+        ` : ''}
+
+        <div class="items-grid">
+          ${items.map(item => {
+            const isEq = s.equipped[item.slot] === item.id;
+            const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
+            return `
+              <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
+                ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
+                <div class="item-thumb-box">${Doll.renderThumbnail(item)}</div>
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-price">
+                  ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}`}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    panel.querySelectorAll('.cat-pill').forEach(btn => { btn.onclick = () => { activeCategory = btn.dataset.cat; renderWardrobeTab(false); }; });
+    const unl = document.getElementById('btn-unlock-premium');
+    if (unl) unl.onclick = () => { const r = E.unlockPremiumWardrobe(); if (!r.ok) E.pushNotification('Garderoba Premium', r.msg, 'danger'); renderAll(); };
+    panel.querySelectorAll('.item-card').forEach(card => {
+      card.onclick = () => {
+        const res = E.equipItem(card.dataset.item);
+        if (!res.ok) E.pushNotification('Garderoba', res.msg, 'info');
+        else if (res.equipped) {
+          triggerStageSparkleBurst();
+          if (Sfx) Sfx.playEquip();
+        }
+        renderAll();
+      };
+    });
+  }
+
+  // -------------------- TAB 2: LOOKBOOK --------------------
+  function renderLookbookTab(animate = false) {
+    const s = E.getState();
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="panel-header">
+          <h2>📸 Twój Lookbook</h2>
+          <span class="small-note">Twoja kolekcja zapisanych stylizacji</span>
+        </div>
+
+        ${s.savedOutfits.length === 0 ? `
+          <div class="task-card" style="text-align:center;padding:34px 16px;">
+            <div style="font-size:2.4rem;margin-bottom:8px;">👗✨</div>
+            <h3 style="color:var(--gold-light);margin-bottom:6px;">Lookbook jest jeszcze pusty</h3>
+            <p class="muted">Stwórz wymarzoną stylizację w Garderobie i kliknij „Zapisz strój”, aby uwiecznić ją w Lookbooku!</p>
+          </div>
+        ` : `
+          <div class="lookbook-cards">
+            ${s.savedOutfits.map(lk => {
+              const bg = World.BACKDROPS.find(b => b.id === lk.backdropId) || World.BACKDROPS[0];
+              return `
+                <div class="lookbook-card">
+                  <div class="lookbook-preview" style="background-image:url('${bg.img}');">
+                    ${Doll.renderFullDollSvg(lk.items)}
+                  </div>
+                  <div class="lookbook-info">
+                    <div>
+                      <strong style="color:var(--gold-light);display:block;">${escapeHtml(lk.name)}</strong>
+                      <div class="small-note" style="display:flex;align-items:center;gap:4px;margin-top:3px;">${COIN_ICO} ${lk.cost} monet • ${lk.date}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button class="btn btn-gold btn-sm load-look-btn" data-look="${lk.id}" style="flex:1;">👗 Przymierz</button>
+                      <button class="btn btn-ghost btn-sm del-look-btn" data-look="${lk.id}" title="Usuń">🗑️</button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+
+    panel.querySelectorAll('.load-look-btn').forEach(btn => {
+      btn.onclick = () => {
+        const lk = E.getState().savedOutfits.find(x => x.id === btn.dataset.look);
+        if (!lk) return;
+        E.clearOutfit();
+        Object.values(lk.items).forEach(id => E.equipItem(id));
+        if (lk.backdropId) E.setBackdrop(lk.backdropId);
+        triggerStageSparkleBurst();
+        renderAll();
+      };
+    });
+    panel.querySelectorAll('.del-look-btn').forEach(btn => {
+      btn.onclick = () => { E.deleteSavedOutfit(btn.dataset.look); renderLookbookTab(false); };
+    });
+  }
+
+  // -------------------- TAB 3: INSTAGRAM (POSTY, SERDUSZKA, KOMENTARZE POSTACI -> REPUTACJA!) --------------------
+  function renderInstagramTab(animate = false) {
+    const s = E.getState();
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="panel-header">
+          <h2>📱 Instagram</h2>
+          <span class="small-note">Wrzucaj stylizacje, zbieraj serduszka i zdobywaj reputację za interakcje z komentarzami!</span>
+        </div>
+
+        <!-- COMPOSER -->
+        <div class="ig-composer">
+          <input id="ig-caption-input" type="text" placeholder="Napisz opis do swojej aktualnej stylizacji..." style="flex:1;min-width:200px;padding:10px 13px;border-radius:11px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.07);color:#fff;font-size:0.88rem;font-family:inherit;" />
+          <button class="btn btn-rose" id="btn-ig-publish">📸 Opublikuj stylizację</button>
+        </div>
+
+        <!-- FEED -->
+        ${s.instagramPosts.length === 0 ? `
+          <div class="task-card" style="text-align:center;padding:34px 16px;">
+            <div style="font-size:2.4rem;margin-bottom:8px;">📱💖</div>
+            <h3 style="color:var(--gold-light);margin-bottom:6px;">Twój profil czeka na pierwsze zdjęcie!</h3>
+            <p class="muted">Ubierz lalkę, wybierz tło i opublikuj post — Mamusia, Caitlyn i Gertruda natychmiast zostawią serduszka i komentarze!</p>
+          </div>
+        ` : `
+          <div class="ig-feed">
+            ${s.instagramPosts.map(post => {
+              const bg = World.BACKDROPS.find(b => b.id === post.backdropId) || World.BACKDROPS[0];
+              const pet = post.petId ? World.PETS.find(p => p.id === post.petId) : null;
+              return `
+                <article class="ig-post">
+                  <div class="ig-post-header">
+                    <div style="display:flex;align-items:center;gap:9px;">
+                      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffe294,#d44d8a);display:grid;place-items:center;">👑</div>
+                      <div>
+                        <strong style="font-size:0.9rem;">@blond_ksiezniczka</strong>
+                        <div class="small-note">${escapeHtml(bg.name)} • ${post.time}</div>
+                      </div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm ig-del-post" data-post="${post.id}" title="Usuń post">🗑️</button>
+                  </div>
+
+                  <div class="ig-post-photo" style="background-image:url('${bg.img}');">
+                    ${Doll.renderFullDollSvg(post.items)}
+                    ${pet ? `<img src="${pet.img}" alt="${escapeHtml(pet.name)}" class="ig-post-pet" />` : ''}
+                  </div>
+
+                  <div class="ig-post-body">
+                    <div class="ig-likes-bar">
+                      <span>❤️ <strong>${post.likes}</strong> polubień</span>
+                      <span class="small-note">Lubią to: <strong>${escapeHtml(post.likedByChars.join(', '))}</strong> i fani</span>
+                    </div>
+                    <p style="font-size:0.88rem;line-height:1.4;"><strong>@blond_ksiezniczka</strong> ${escapeHtml(post.caption)}</p>
+
+                    <div class="ig-comments">
+                      ${post.comments.map(cm => `
+                        <div class="ig-comment">
+                          <div class="ig-comment-top">
+                            <img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" />
+                            <div style="flex:1;">
+                              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'gertruda' ? '#ff8fa3' : 'var(--rose)')};">${escapeHtml(cm.name)}</strong>
+                                <button class="btn btn-sm ${cm.likedByPlayer ? 'btn-rose' : 'btn-ghost'} ig-like-cm" data-post="${post.id}" data-cm="${cm.id}" ${cm.likedByPlayer ? 'disabled' : ''}>
+                                  ${cm.likedByPlayer ? '❤️ Polubiono' : '🤍 Polub'}
+                                </button>
+                              </div>
+                              <p style="font-size:0.83rem;color:var(--text-main);margin-top:3px;line-height:1.38;">${escapeHtml(cm.text)}</p>
+
+                              ${cm.repliedText ? `
+                                <div class="ig-player-reply"><strong>Twoja odpowiedź:</strong> ${escapeHtml(cm.repliedText)}</div>
+                              ` : `
+                                <div class="ig-reply-box">
+                                  <span class="small-note">Odpowiedz, aby zdobyć reputację:</span>
+                                  ${cm.replies.map((rp, rIdx) => `
+                                    <button class="dialogue-opt ig-reply-btn" data-post="${post.id}" data-cm="${cm.id}" data-ridx="${rIdx}" style="padding:7px 10px;font-size:0.8rem;">
+                                      💬 ${escapeHtml(rp.text)}
+                                    </button>`).join('')}
+                                </div>
+                              `}
+                            </div>
+                          </div>
+                        </div>`).join('')}
+                    </div>
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+
+    document.getElementById('btn-ig-publish').onclick = () => {
+      const inp = document.getElementById('ig-caption-input');
+      const r = E.publishInstagramPost(inp ? inp.value : '');
+      if (!r.ok) E.pushNotification('Instagram', r.msg, 'danger');
+      renderAll();
+    };
+    panel.querySelectorAll('.ig-del-post').forEach(b => {
+      b.onclick = () => { E.deleteInstagramPost(b.dataset.post); renderInstagramTab(false); };
+    });
+    panel.querySelectorAll('.ig-like-cm').forEach(b => {
+      b.onclick = () => { E.likeInstagramComment(b.dataset.post, b.dataset.cm); renderAll(); };
+    });
+    panel.querySelectorAll('.ig-reply-btn').forEach(b => {
+      b.onclick = () => { E.replyInstagramComment(b.dataset.post, b.dataset.cm, Number(b.dataset.ridx)); renderAll(); };
+    });
+  }
+
+  // -------------------- TAB 4: SUGAR MOMMY (AUTO DATE INVITE + GREEN HIGHLIGHT REQ BARS!) --------------------
+  function renderMommyTab(animate = false) {
+    const s = E.getState();
+    const now = Date.now();
+    const boost = E.getMommyCoinBoostPercent();
+    const roseLeft = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
+    const dlgLeft = Math.max(0, Math.ceil((s.timers.mommyDialogueCdUntil - now) / 1000));
+    const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextMommyTaskAt - now) / 1000));
+    const nextStoryLeft = Math.max(0, Math.ceil((s.timers.nextMommyStoryAt - now) / 1000));
+    const nextDateLeft = Math.max(0, Math.ceil((s.timers.nextMommyDateAt - now) / 1000));
+
+    const dlg = World.MOMMY_DIALOGUES[currentMommyDialogueIdx % World.MOMMY_DIALOGUES.length];
+    const cost = E.getOutfitCost();
+    const regRewardPreview = E.calculateTaskReward(cost, false);
+    const storyRewardPreview = E.calculateTaskReward(cost, true);
+    const pendingLoc = s.pendingMommyDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingMommyDate.locationId) : null;
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="char-hero">
+          <img src="assets/char-mommy.jpg" alt="Mamusia" class="char-portrait" />
+          <div>
+            <h2 style="color:var(--gold-light);">💋 Mamusia</h2>
+            <p class="muted">Twoja hojna, wymagająca i niezwykle namiętna opiekunka. Spełniaj jej modowe kaprysy na czas, odpowiadaj pikantnie i buduj reputację!</p>
+            <div class="rep-box">
+              <div class="stat-chip">💖 Reputacja: <strong>${s.mommyRep}</strong></div>
+              <div class="stat-chip">📈 Boost monet: <strong>+${boost}%</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-rose btn-sm" id="btn-give-rose" ${roseLeft > 0 ? 'disabled' : ''}>
+                🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUTO DATE INVITATION BANNER -->
+        ${pendingLoc ? `
+          <div class="invite-card">
+            <div>
+              <strong style="color:#fff;font-size:0.96rem;">${pendingLoc.icon} Zaproszenie od Mamusi: ${escapeHtml(pendingLoc.name)}!</strong>
+              <div class="small-note" style="color:#ffe2ee;">Mamusia zaprasza Cię na randkę — zdobędziesz wyłącznie reputację!</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-rose btn-sm" id="btn-accept-mommy-date">💕 Zaakceptuj</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-mommy-date">Odrzuć</button>
+            </div>
+          </div>
+        ` : `
+          <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong>${E.formatTime(nextDateLeft)}</strong></div>
+        `}
+
+        <!-- SPICY DIALOGUE -->
+        <div class="dialogue-box" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="color:var(--rose);">🔥 Pikantna rozmowa z Mamusią</strong>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +5 ${TICKET_ICO}</span>
+          </div>
+          ${mommyReplyFeedback ? `<div class="alert-inline">${escapeHtml(mommyReplyFeedback)}</div>` : ''}
+          ${dlgLeft > 0 ? `
+            <p class="muted">Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za <strong>${E.formatTime(dlgLeft)}</strong>.</p>
+          ` : `
+            <p class="dialogue-quote">„${escapeHtml(dlg.line)}”</p>
+            <div class="dialogue-options">
+              ${dlg.options.map((opt, idx) => `<button class="dialogue-opt mommy-dlg-opt" data-idx="${idx}">${escapeHtml(opt.text)}</button>`).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- REGULAR TASK — BEZ KWADRATÓW, ZIELONE PODŚWIETLENIE TAK JAK W FABULARNYM! -->
+        <h3 style="color:var(--gold-light);margin:14px 0 8px;">📋 Zadanie od Mamusi</h3>
+        ${s.activeMommyTask ? (() => {
+          const ev = E.evaluateTask(s.activeMommyTask);
+          const left = Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000));
+          return `
+            <div class="task-card">
+              <div class="task-top">
+                <div>
+                  <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                  <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                </div>
+                <span class="deadline-pill">⏱ ${E.formatTime(left)}</span>
+              </div>
+              <ul class="story-req-list">
+                ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+              </ul>
+              <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
+                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${regRewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
+              </div>
+              <button class="btn btn-rose" id="btn-submit-mommy-task" ${ev.ready ? '' : 'disabled'}>💋 Zapisz strój i oddaj zadanie</button>
+            </div>`;
+        })() : `
+          <div class="task-card"><p class="muted">Świetna robota! Kolejne zadanie od Mamusi pojawi się za <strong>${E.formatTime(nextTaskLeft)}</strong>.</p></div>
+        `}
+
+        <!-- STORY QUEST -->
+        <h3 style="color:var(--gold-light);margin:14px 0 8px;">✨ Zadanie Fabularne</h3>
+        ${s.activeMommyStory ? (() => {
+          const ev = E.evaluateTask(s.activeMommyStory);
+          return `
+            <div class="task-card story-card">
+              <div class="task-top">
+                <div>
+                  <strong style="font-size:1.05rem;color:var(--gold-light);">🌟 ${escapeHtml(ev.def.title)}</strong>
+                  <div class="small-note">📍 ${escapeHtml(ev.def.location)}</div>
+                </div>
+                <span class="stat-chip">+50% ${COIN_ICO} • 50% ${TICKET_ICO}</span>
+              </div>
+              <p class="dialogue-quote" style="font-size:0.92rem;margin:8px 0;">${escapeHtml(ev.def.intro)}</p>
+              <ul class="story-req-list">
+                ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+              </ul>
+              <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
+                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda fabularna: <strong>+${storyRewardPreview.total}</strong> ${COIN_ICO} • 50% szans na ${TICKET_ICO}
+              </div>
+              <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Zapisz strój i idź z Mamusią</button>
+            </div>`;
+        })() : `
+          <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong>${E.formatTime(nextStoryLeft)}</strong>.</p></div>
+        `}
+      </div>
+    `;
+
+    const roseBtn = document.getElementById('btn-give-rose');
+    if (roseBtn) roseBtn.onclick = () => { const r = E.giveRose('mommy'); if (!r.ok) E.pushNotification('Róża dla Mamusi', r.msg, 'info'); renderAll(); };
+    const accDate = document.getElementById('btn-accept-mommy-date');
+    if (accDate) accDate.onclick = () => openDateModal('mommy', s.pendingMommyDate.locationId);
+    const decDate = document.getElementById('btn-decline-mommy-date');
+    if (decDate) decDate.onclick = () => { E.declinePendingDate('mommy'); renderAll(); };
+
+    panel.querySelectorAll('.mommy-dlg-opt').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.answerMommyDialogue(dlg.id, Number(btn.dataset.idx));
+        if (res) {
+          mommyReplyFeedback = `Mamusia: „${res.reply}”`;
+          currentMommyDialogueIdx = (currentMommyDialogueIdx + 1) % World.MOMMY_DIALOGUES.length;
+        }
+        renderAll();
+      };
+    });
+    const smt = document.getElementById('btn-submit-mommy-task');
+    if (smt) smt.onclick = () => handleCompleteTask('mommy_regular');
+    const sms = document.getElementById('btn-submit-mommy-story');
+    if (sms) sms.onclick = () => handleCompleteTask('mommy_story');
+  }
+
+  // -------------------- TAB 5: CAITLYN (TAKIE SAME MECHANIKI JAK U MAMUSI!) --------------------
+  function renderCaitlynTab(animate = false) {
+    const s = E.getState();
+    const panel = document.getElementById('content-panel');
+
+    if (s.level < 3) {
+      panel.innerHTML = `
+        <div class="panel-card ${animate ? 'panel-enter' : ''}" style="text-align:center;padding:36px 20px;">
+          <img src="assets/char-caitlyn.jpg" alt="Tajemnicza postać" class="char-portrait caitlyn" style="filter:brightness(0.45) blur(1px);margin-bottom:14px;" />
+          <h2 style="color:var(--sapphire);margin-bottom:8px;">🔒 Ukryty Romans — Odblokowywany na 3. Poziomie</h2>
+          <p class="muted" style="max-width:460px;margin:0 auto;">Osiągnij <strong>Poziom 3</strong>, aby odblokować sekretny romans z <strong>Caitlyn</strong>!</p>
+        </div>`;
+      return;
+    }
+
+    const now = Date.now();
+    const roseLeft = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
+    const flirtLeft = Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000));
+    const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000));
+    const nextDateLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynDateAt - now) / 1000));
+    const fl = World.CAITLYN_FLIRTS[currentCaitlynFlirtIdx % World.CAITLYN_FLIRTS.length];
+    const cost = E.getOutfitCost();
+    const rewardPreview = E.calculateTaskReward(cost, false);
+    const pendingLoc = s.pendingCaitlynDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingCaitlynDate.locationId) : null;
+
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="alert-inline warn">
+          🤫 <strong>Ukryty Romans!</strong> Każde spotkanie z Caitlyn niesie <strong>10%–15% ryzyka</strong>, że Mamusia się o nim dowie.
+        </div>
+
+        <div class="char-hero">
+          <img src="assets/char-caitlyn.jpg" alt="Caitlyn" class="char-portrait caitlyn" />
+          <div>
+            <h2 style="color:#99ccff;">💙 Caitlyn</h2>
+            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Daje zadania modowe, uwielbia flirtować i zaprasza Cię na sekretne randki.</p>
+            <div class="rep-box">
+              <div class="stat-chip">💙 Reputacja z Caitlyn: <strong>${s.caitlynRep}</strong></div>
+              <div class="stat-chip">⚠️ Ryzyko wpadki: <strong>10%–15%</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-sapphire btn-sm" id="btn-give-cait-rose" ${roseLeft > 0 ? 'disabled' : ''}>
+                🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUTO DATE INVITATION BANNER (IDENTICAL MECHANIC TO MOMMY!) -->
+        ${pendingLoc ? `
+          <div class="invite-card caitlyn-inv">
+            <div>
+              <strong style="color:#fff;font-size:0.96rem;">${pendingLoc.icon} Tajne zaproszenie od Caitlyn: ${escapeHtml(pendingLoc.name)}!</strong>
+              <div class="small-note" style="color:#d1e8ff;">Caitlyn zaprasza Cię na randkę — zdobędziesz wyłącznie reputację!</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sapphire btn-sm" id="btn-accept-cait-date">💙 Zaakceptuj</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-cait-date">Odrzuć</button>
+            </div>
+          </div>
+        ` : `
+          <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong>${E.formatTime(nextDateLeft)}</strong></div>
+        `}
+
+        <!-- SPICY FLIRT (+5 BILETÓW ZA ŚWIETNĄ ODPOWIEDŹ!) -->
+        <div class="dialogue-box caitlyn-box" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="color:#99ccff;">💙 Sekretny Podryw z Caitlyn</strong>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +5 ${TICKET_ICO}</span>
+          </div>
+          ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
+          ${flirtLeft > 0 ? `
+            <p class="muted">Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za <strong>${E.formatTime(flirtLeft)}</strong>.</p>
+          ` : `
+            <p class="dialogue-quote">„${escapeHtml(fl.line)}”</p>
+            <div class="dialogue-options">
+              ${fl.options.map((opt, idx) => `<button class="dialogue-opt cait-opt" data-idx="${idx}">${escapeHtml(opt.text)}</button>`).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- CAITLYN TASK — BEZ KWADRATÓW, ZIELONE PODŚWIETLENIE TAK JAK U MAMUSI! -->
+        <h3 style="color:#99ccff;margin:14px 0 8px;">📋 Zadanie od Caitlyn</h3>
+        ${s.activeCaitlynTask ? (() => {
+          const ev = E.evaluateTask(s.activeCaitlynTask);
+          const left = s.activeCaitlynTask.expiresAt ? Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)) : 0;
+          return `
+            <div class="task-card caitlyn-task">
+              <div class="task-top">
+                <div>
+                  <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                  <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                </div>
+                ${left ? `<span class="deadline-pill">⏱ ${E.formatTime(left)}</span>` : ''}
+              </div>
+              <ul class="story-req-list">
+                ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+              </ul>
+              <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
+                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${rewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
+              </div>
+              <button class="btn btn-sapphire" id="btn-submit-cait-task" ${ev.ready ? '' : 'disabled'}>💙 Zapisz strój i spotkaj się z Caitlyn</button>
+            </div>`;
+        })() : `
+          <div class="task-card caitlyn-task"><p class="muted">Kolejne zadanie od Caitlyn pojawi się za <strong>${E.formatTime(nextTaskLeft)}</strong>.</p></div>
+        `}
+      </div>
+    `;
+
+    const cRose = document.getElementById('btn-give-cait-rose');
+    if (cRose) cRose.onclick = () => { const r = E.giveRose('caitlyn'); if (!r.ok) E.pushNotification('Róża dla Caitlyn', r.msg, 'info'); renderAll(); };
+    const accCait = document.getElementById('btn-accept-cait-date');
+    if (accCait) accCait.onclick = () => openDateModal('caitlyn', s.pendingCaitlynDate.locationId);
+    const decCait = document.getElementById('btn-decline-cait-date');
+    if (decCait) decCait.onclick = () => { E.declinePendingDate('caitlyn'); renderAll(); };
+
+    panel.querySelectorAll('.cait-opt').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.answerCaitlynFlirt(fl.id, Number(btn.dataset.idx));
+        if (res) {
+          caitlynReplyFeedback = res.reply;
+          currentCaitlynFlirtIdx = (currentCaitlynFlirtIdx + 1) % World.CAITLYN_FLIRTS.length;
+        }
+        renderAll();
+      };
+    });
+    const sct = document.getElementById('btn-submit-cait-task');
+    if (sct) sct.onclick = () => handleCompleteTask('caitlyn');
+  }
+
+  // -------------------- TAB 6: GERTRUDA --------------------
+  function checkTttWinner(b) {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (const [a, c, d] of lines) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    return b.every(Boolean) ? 'DRAW' : null;
+  }
+  function gertrudaAiMove(b) {
+    const empty = b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    for (const i of empty) { const copy = [...b]; copy[i] = 'O'; if (checkTttWinner(copy) === 'O') return i; }
+    if (Math.random() < 0.72) { for (const i of empty) { const copy = [...b]; copy[i] = 'X'; if (checkTttWinner(copy) === 'X') return i; } }
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
+  function renderGertrudaTab(animate = false) {
+    const s = E.getState();
+    const nextLeft = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - Date.now()) / 1000));
+    const playerCdLeft = E.getPlayerGertrudaCooldownLeft();
+    const ch = s.gertrudaChallenge;
+
+    let duelHtml = '';
+    if (!ch) {
+      duelHtml = `
+        <div class="task-card" style="text-align:center;">
+          ${lastDuelOutcome ? `<div class="alert-inline">${escapeHtml(lastDuelOutcome)}</div>` : ''}
+          <p class="muted" style="margin-bottom:8px;">Gertruda przygotowuje kolejne wyzwanie... Pojawi się za <strong id="gertruda-next-cd">${E.formatTime(nextLeft)}</strong>.</p>
+          <p class="small-note" style="margin-bottom:12px;">🎲 Szanse losowania gry są podzielone równo <strong>50/50</strong>: Kółko i Krzyżyk albo Kamień, Papier, Nożyce.</p>
+          <button class="btn btn-danger" id="btn-provoke-gertruda" ${playerCdLeft > 0 ? 'disabled' : ''}>
+            ${playerCdLeft > 0 ? `⏳ Możesz wyzwać Gertrudę za ${E.formatTime(playerCdLeft)}` : '⚔️ Wyzwij Gertrudę na pojedynek (raz na 30 min)'}
+          </button>
+        </div>`;
+    } else if (ch.mode === 'ttt') {
+      duelHtml = `
+        <div class="task-card" style="text-align:center;border-color:var(--crimson);">
+          <h3 style="color:#ff8fa3;">⚔️ Pojedynek 50/50: Kółko i Krzyżyk!</h3>
+          <p class="small-note">Ty grasz <strong>X</strong>, Gertruda gra <strong>O</strong>.</p>
+          ${duelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(duelMsg)}</div>` : ''}
+          <div class="ttt-board">
+            ${tttBoard.map((cell, i) => `<button class="ttt-cell ${cell === 'O' ? 'o-mark' : ''}" data-i="${i}" ${cell ? 'disabled' : ''}>${cell}</button>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      duelHtml = `
+        <div class="task-card" style="text-align:center;border-color:var(--crimson);">
+          <h3 style="color:#ff8fa3;">⚔️ Pojedynek 50/50: Kamień, Papier, Nożyce!</h3>
+          <p class="small-note">Wybierz swój ruch i pokonaj rywalkę.</p>
+          ${duelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(duelMsg)}</div>` : ''}
+          <div class="rps-choices">
+            <button class="rps-btn" data-move="kamien">🪨 Kamień</button>
+            <button class="rps-btn" data-move="papier">📄 Papier</button>
+            <button class="rps-btn" data-move="nozyce">✂️ Nożyce</button>
+          </div>
+        </div>`;
+    }
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="char-hero">
+          <img src="assets/char-gertruda.jpg" alt="Gertruda" class="char-portrait gertruda" />
+          <div>
+            <h2 style="color:#ff8fa3;">⚔️ Gertruda</h2>
+            <p class="muted">Twoja bezwzględna rywalka zazdrosna o Twoje złote włosy i pałacowy sukces! Wyzywa Cię na losowy pojedynek (50% Kółko i Krzyżyk / 50% Kamień, Papier, Nożyce) bez możliwości wyboru gry.</p>
+            <div class="rep-box">
+              <div class="stat-chip">🏆 Wygrana: <strong>+20</strong> ${COIN_ICO} lub <strong>+10 💎</strong> oraz <strong>+25 EXP</strong></div>
+              <div class="stat-chip">💀 Przegrana: <strong>-30</strong> ${COIN_ICO}</div>
+            </div>
+          </div>
+        </div>
+        ${duelHtml}
+      </div>
+    `;
+
+    const prov = document.getElementById('btn-provoke-gertruda');
+    if (prov) prov.onclick = () => {
+      const r = E.triggerGertrudaNow(true);
+      if (!r.ok) {
+        E.pushNotification('Pojedynek z Gertrudą', r.msg, 'info');
+      } else {
+        tttBoard = Array(9).fill('');
+        duelMsg = '';
+        lastDuelOutcome = null;
+      }
+      renderAll();
+    };
+    panel.querySelectorAll('.ttt-cell').forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.i);
+        if (tttBoard[i]) return;
+        tttBoard[i] = 'X';
+        let w = checkTttWinner(tttBoard);
+        if (!w) { const ai = gertrudaAiMove(tttBoard); if (ai !== undefined) tttBoard[ai] = 'O'; w = checkTttWinner(tttBoard); }
+        if (w === 'X') { const res = E.resolveGertrudaDuel(true); lastDuelOutcome = `Wygrałaś! ${res.rewardText}`; tttBoard = Array(9).fill(''); duelMsg = ''; if (Sfx) Sfx.playWin(); }
+        else if (w === 'O') { const res = E.resolveGertrudaDuel(false); lastDuelOutcome = `Gertruda wygrała! ${res.rewardText}`; tttBoard = Array(9).fill(''); duelMsg = ''; if (Sfx) Sfx.playLose(); }
+        else if (w === 'DRAW') { duelMsg = 'Remis! Plansza została zresetowana — graj jeszcze raz!'; tttBoard = Array(9).fill(''); }
+        renderAll();
+      };
+    });
+    panel.querySelectorAll('.rps-btn').forEach(btn => {
+      btn.onclick = () => {
+        const playerMove = btn.dataset.move;
+        const moves = ['kamien', 'papier', 'nozyce'];
+        const labels = { kamien: '🪨 Kamień', papier: '📄 Papier', nozyce: '✂️ Nożyce' };
+        const aiMove = moves[Math.floor(Math.random() * 3)];
+        if (playerMove === aiMove) duelMsg = `Obie wybrałyście ${labels[playerMove]}! Remis — spróbuj ponownie!`;
+        else {
+          const win = (playerMove === 'kamien' && aiMove === 'nozyce') || (playerMove === 'papier' && aiMove === 'kamien') || (playerMove === 'nozyce' && aiMove === 'papier');
+          const res = E.resolveGertrudaDuel(win);
+          if (Sfx) (win ? Sfx.playWin() : Sfx.playLose());
+          lastDuelOutcome = `Ty: ${labels[playerMove]} vs Gertruda: ${labels[aiMove]} → ${res.rewardText}`;
+          duelMsg = '';
+        }
+        renderAll();
+      };
+    });
+  }
+
+  // -------------------- TAB 7: CASINO (3D BLACKJACK ANIMATIONS + ANIMATED WHEEL + 60 FPS HORSE RACE!) --------------------
+  function makeDeck() {
+    const suits = ['♠', '♥', '♦', '♣'], ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'], deck = [];
+    for (const s of suits) for (const r of ranks) deck.push({ s, r, red: s === '♥' || s === '♦', cid: ++bjCardSeq, fresh: true });
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    return deck;
+  }
+  function handValue(hand) {
+    let val = 0, aces = 0;
+    for (const c of hand) { if (c.r === 'A') { val += 11; aces++; } else if (['K','Q','J'].includes(c.r)) val += 10; else val += Number(c.r); }
+    while (val > 21 && aces > 0) { val -= 10; aces--; }
+    return val;
+  }
+  function renderBjCardHtml(c, isHidden, justRevealed) {
+    const animCls = justRevealed ? 'card-flip-reveal' : (c.fresh ? 'card-fly-deal' : '');
+    if (isHidden) {
+      return `<div class="playing-card hidden-card ${animCls}"><span>👑</span></div>`;
+    }
+    return `<div class="playing-card ${c.red ? 'red' : ''} ${animCls}">
+      <span class="card-corner-tl">${c.r}${c.s}</span>
+      <span class="card-rank">${c.r}</span>
+      <span class="card-suit">${c.s}</span>
+    </div>`;
+  }
+
+  function buildWheelSvg() {
+    const slices = World.WHEEL_SLICES, n = slices.length, anglePer = 360 / n;
+    let paths = '';
+    for (let i = 0; i < n; i++) {
+      const startDeg = i * anglePer - 90, endDeg = (i + 1) * anglePer - 90;
+      const rad1 = startDeg * Math.PI / 180, rad2 = endDeg * Math.PI / 180;
+      const x1 = 160 + 156 * Math.cos(rad1), y1 = 160 + 156 * Math.sin(rad1);
+      const x2 = 160 + 156 * Math.cos(rad2), y2 = 160 + 156 * Math.sin(rad2);
+      const midDeg = startDeg + anglePer / 2, midRad = midDeg * Math.PI / 180;
+      const tx = 160 + 98 * Math.cos(midRad), ty = 160 + 98 * Math.sin(midRad);
+      paths += `
+        <path d="M160,160 L${x1.toFixed(1)},${y1.toFixed(1)} A156,156 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${slices[i].color}" stroke="#ffe699" stroke-width="2"/>
+        <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${slices[i].textColor}" font-size="11.5" font-weight="700" text-anchor="middle" dominant-baseline="middle"
+              transform="rotate(${(midDeg + 90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${escapeHtml(slices[i].short)}</text>`;
+    }
+    return `
+      <svg id="wheel-svg" class="wheel-svg" viewBox="0 0 320 320" style="transform:rotate(${wheelAngle}deg);">
+        ${paths}
+        <circle cx="160" cy="160" r="24" fill="#ffe694" stroke="#8f5c14" stroke-width="4"/>
+        <text x="160" y="164" text-anchor="middle" font-size="16">👑</text>
+      </svg>`;
+  }
+
+  function renderCasinoTab(animate = false) {
+    const s = E.getState();
+    let body = '';
+
+    if (activeCasinoTab === 'blackjack') {
+      const pVal = handValue(bj.player);
+      const dealerShown = (bj.active && !bj.holeRevealed && bj.dealer.length > 0) ? [bj.dealer[0]] : bj.dealer;
+      const dVal = handValue(dealerShown);
+      const dealerHtml = bj.dealer.map((c, idx) => renderBjCardHtml(c, bj.active && !bj.holeRevealed && idx === 1, c.justRevealed)).join('');
+      const playerHtml = bj.player.map(c => renderBjCardHtml(c, false, false)).join('');
+      // Clear fresh/justRevealed flags right after building HTML so existing cards never jump-reanimate on next hit!
+      bj.dealer.forEach(c => { c.fresh = false; c.justRevealed = false; });
+      bj.player.forEach(c => { c.fresh = false; });
+      body = `
+        <div class="bj-table">
+          <div class="small-note" style="color:#ffe8a3;">Krupier — punkty: <strong>${bj.dealer.length ? dVal : 0}</strong></div>
+          <div class="cards-row">${dealerHtml}</div>
+          <div class="alert-inline" style="background:rgba(0,0,0,0.35);">${escapeHtml(bj.msg)}</div>
+          <div class="small-note" style="color:#ffe8a3;">Twoja ręka — punkty: <strong>${bj.player.length ? pVal : 0}</strong></div>
+          <div class="cards-row">${playerHtml}</div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            ${!bj.active
+              ? `<button class="btn btn-gold" id="bj-deal" ${bj.dealing ? 'disabled' : ''}>🃏 Rozdaj karty</button>`
+              : `<button class="btn btn-emerald" id="bj-hit" ${bj.dealing ? 'disabled' : ''}>➕ Dobierz</button><button class="btn btn-rose" id="bj-stand" ${bj.dealing ? 'disabled' : ''}>✋ Pas</button>`}
+          </div>
+          <div class="small-note" style="margin-top:10px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;">
+            Wygrana <strong>+30</strong> ${COIN_ICO} • Black Jack <strong>+50</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO}
+          </div>
+        </div>`;
+    } else if (activeCasinoTab === 'wheel') {
+      body = `
+        <div class="wheel-wrap">
+          <div id="wheel-confetti" class="wheel-confetti"></div>
+          <div class="wheel-stage">
+            <div id="wheel-rim" class="wheel-rim-ring ${wheelSpinning ? 'spinning' : ''}"></div>
+            <div id="wheel-pointer" class="wheel-pointer ${wheelSpinning ? 'ticking' : ''}"></div>
+            ${buildWheelSvg()}
+          </div>
+          <div class="alert-inline" style="text-align:center;max-width:460px;">${escapeHtml(wheelMsg)}</div>
+          <button class="btn btn-gold" id="btn-spin-wheel" ${wheelSpinning || s.tokens < 1 ? 'disabled' : ''}>
+            ${TICKET_ICO} Zakręć Kołem Fortuny — 1 bilet
+          </button>
+          <div class="small-note" style="text-align:center;">Nagrody: 🏆 Grand Prize Suknia • 💎 15 Diamentów • 30 Monet • 60 Monet • 1 Bilet • 2 Puste pola</div>
+        </div>`;
+    } else {
+      body = `
+        <div>
+          <div class="alert-inline">${escapeHtml(horse.msg)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            ${World.HORSES.map(h => `
+              <button class="btn btn-sm ${horse.selected === h.id ? 'btn-gold' : 'btn-ghost'} pick-horse-btn" data-h="${h.id}" ${horse.racing ? 'disabled' : ''}>
+                ${h.silk} ${escapeHtml(h.name)}
+              </button>`).join('')}
+          </div>
+          <div class="race-track" id="race-track">
+            <div class="race-finish"></div>
+            ${World.HORSES.map(h => `
+              <div class="race-lane">
+                <div class="horse-runner ${horse.racing ? 'galloping' : ''}" id="runner-${h.id}" style="left:8px;transform:translate3d(${((horse.positions[h.id] || 0) * 4.4).toFixed(1)}px, 0, 0);background:${h.color};">
+                  <span class="horse-ico">🏇</span> ${h.silk} ${escapeHtml(h.name)}
+                </div>
+              </div>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:5px;">5 zawodników • Wygrana <strong>+30</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO}</span>
+            <button class="btn btn-gold" id="btn-start-race" ${horse.racing ? 'disabled' : ''}>🏁 Start wyścigu!</button>
+          </div>
+        </div>`;
+    }
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="casino-banner">
+          <h2 style="color:var(--gold-light);">🎰 Królewskie Kasyno</h2>
+          <p class="muted">Sprawdź swoje szczęście w Black Jacku, zakręć animowanym Kołem Fortuny lub obstaw Wyścigi Konne z 5 zawodnikami!</p>
+        </div>
+        <div class="sub-tabs">
+          <button class="sub-tab ${activeCasinoTab === 'blackjack' ? 'active' : ''}" data-ct="blackjack">🃏 Black Jack</button>
+          <button class="sub-tab ${activeCasinoTab === 'wheel' ? 'active' : ''}" data-ct="wheel">🎡 Koło Fortuny</button>
+          <button class="sub-tab ${activeCasinoTab === 'horses' ? 'active' : ''}" data-ct="horses">🏇 Wyścigi Konne</button>
+        </div>
+        ${body}
+      </div>
+    `;
+
+    panel.querySelectorAll('.sub-tab').forEach(b => { b.onclick = () => { activeCasinoTab = b.dataset.ct; renderCasinoTab(false); }; });
+
+    const dealBtn = document.getElementById('bj-deal');
+    if (dealBtn) dealBtn.onclick = () => {
+      if (bj.dealing) return;
+      bj.deck = makeDeck();
+      bj.player = [];
+      bj.dealer = [];
+      bj.active = true;
+      bj.dealing = true;
+      bj.holeRevealed = false;
+      bj.msg = 'Krupier rozdaje karty... 🃏';
+      renderCasinoTab(false);
+
+      const seq = [
+        () => { const c = bj.deck.pop(); c.fresh = true; bj.player.push(c); if (Sfx) Sfx.playCard(); renderCasinoTab(false); },
+        () => { const c = bj.deck.pop(); c.fresh = true; bj.dealer.push(c); if (Sfx) Sfx.playCard(); renderCasinoTab(false); },
+        () => { const c = bj.deck.pop(); c.fresh = true; bj.player.push(c); if (Sfx) Sfx.playCard(); renderCasinoTab(false); },
+        () => {
+          const c = bj.deck.pop(); c.fresh = true; bj.dealer.push(c);
+          if (Sfx) Sfx.playCard();
+          bj.dealing = false;
+          if (handValue(bj.player) === 21) {
+            bj.holeRevealed = true;
+            bj.dealer[1].justRevealed = true;
+            bj.active = false;
+            bj.msg = 'BLACK JACK! Naturalne 21! Wygrywasz +50 monet! ✨';
+            if (Sfx) Sfx.playWin();
+            E.casinoApplyBlackjackResult('blackjack');
+            renderAll();
+          } else {
+            bj.msg = 'Dobierz kartę lub spasuj!';
+            renderCasinoTab(false);
+          }
+        }
+      ];
+      seq.forEach((stepFn, i) => setTimeout(stepFn, 160 * (i + 1)));
+    };
+
+    const hitBtn = document.getElementById('bj-hit');
+    if (hitBtn) hitBtn.onclick = () => {
+      if (bj.dealing || !bj.active) return;
+      bj.dealing = true;
+      const c = bj.deck.pop();
+      c.fresh = true;
+      bj.player.push(c);
+      if (Sfx) Sfx.playCard();
+      const pv = handValue(bj.player);
+      renderCasinoTab(false);
+      setTimeout(() => {
+        bj.dealing = false;
+        if (pv > 21) {
+          bj.holeRevealed = true;
+          if (bj.dealer[1]) bj.dealer[1].justRevealed = true;
+          bj.active = false;
+          bj.msg = `Fura — ${pv} pkt! Przegrywasz -30 monet.`;
+          if (Sfx) Sfx.playLose();
+          E.casinoApplyBlackjackResult('loss');
+          renderAll();
+        } else if (pv === 21) {
+          finishBlackjackStand();
+        } else {
+          renderCasinoTab(false);
+        }
+      }, 320);
+    };
+
+    const standBtn = document.getElementById('bj-stand');
+    if (standBtn) standBtn.onclick = () => { if (!bj.dealing && bj.active) finishBlackjackStand(); };
+
+    const spinBtn = document.getElementById('btn-spin-wheel');
+    if (spinBtn) spinBtn.onclick = () => {
+      if (wheelSpinning) return;
+      if (E.getState().tokens < 1) {
+        wheelMsg = 'Potrzebujesz 1 biletu kasyna!';
+        renderCasinoTab(false);
+        return;
+      }
+      // Lock spinning BEFORE E.casinoSpinWheel() so subscribe() never recreates the SVG DOM!
+      wheelSpinning = true;
+      const res = E.casinoSpinWheel();
+      if (!res.ok) { wheelSpinning = false; wheelMsg = res.msg; renderCasinoTab(false); return; }
+
+      const n = World.WHEEL_SLICES.length;
+      const sliceDeg = 360 / n;
+      const sliceCenter = res.index * sliceDeg + sliceDeg / 2;
+      const startAngle = wheelAngle;
+      const currentMod = ((startAngle % 360) + 360) % 360;
+      const targetMod = (360 - sliceCenter + 360) % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+      // 7 full dramatic spins + exact target slice alignment
+      const totalRotation = 360 * 7 + delta;
+      const finalAngle = startAngle + totalRotation;
+
+      const svgEl = document.getElementById('wheel-svg');
+      const rimEl = document.getElementById('wheel-rim');
+      const ptrEl = document.getElementById('wheel-pointer');
+      const msgEl = panel.querySelector('.wheel-wrap .alert-inline');
+      if (msgEl) msgEl.textContent = 'Koło wiruje z pełną mocą... Trzymaj kciuki! ✨';
+      if (rimEl) rimEl.classList.add('spinning');
+      spinBtn.disabled = true;
+
+      const duration = 4600;
+      const t0 = performance.now();
+      let lastSliceTick = Math.floor(startAngle / sliceDeg);
+
+      function stepWheel(now) {
+        const elapsed = now - t0;
+        const p = Math.min(1, elapsed / duration);
+        // Smooth quintic ease-out physics deceleration
+        const eased = 1 - Math.pow(1 - p, 4.2);
+        const curAngle = startAngle + totalRotation * eased;
+        wheelAngle = curAngle;
+        if (svgEl) svgEl.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
+
+        // Mechanical pointer kick every time a slice border passes the top pin!
+        const curTick = Math.floor(curAngle / sliceDeg);
+        if (curTick !== lastSliceTick && ptrEl) {
+          lastSliceTick = curTick;
+          ptrEl.classList.add('kick');
+          setTimeout(() => ptrEl && ptrEl.classList.remove('kick'), 75);
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(stepWheel);
+        } else {
+          wheelAngle = finalAngle;
+          wheelSpinning = false;
+          if (rimEl) rimEl.classList.remove('spinning');
+          if (ptrEl) ptrEl.classList.remove('kick');
+          wheelMsg = `Wylosowano: ${res.slice.label}!`;
+          E.casinoApplyWheelPrize(res.slice);
+          renderAll();
+          if (res.slice.type !== 'empty') triggerWheelConfetti();
+        }
+      }
+      requestAnimationFrame(stepWheel);
+    };
+
+    panel.querySelectorAll('.pick-horse-btn').forEach(b => { b.onclick = () => { horse.selected = b.dataset.h; renderCasinoTab(false); }; });
+    const raceBtn = document.getElementById('btn-start-race');
+    if (raceBtn) raceBtn.onclick = () => {
+      if (horse.racing) return;
+      horse.racing = true;
+      horse.positions = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0 };
+      horse.msg = '5 koni ruszyło z bramki startowej! 🏇💨';
+      renderCasinoTab(false);
+
+      // Ultra-smooth 60 FPS requestAnimationFrame horse physics with momentum, sprint surges & galloping stride!
+      const runners = {};
+      World.HORSES.forEach((h, idx) => {
+        runners[h.id] = {
+          pos: 0,
+          speed: 14 + Math.random() * 5,
+          targetSpeed: 18 + Math.random() * 10,
+          surgeIn: 0.45 + Math.random() * 0.65,
+          phase: idx * 1.15
+        };
+      });
+
+      const trackEl = document.getElementById('race-track');
+      let lastTs = performance.now();
+
+      function stepRace(now) {
+        if (!horse.racing) return;
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        const trackW = trackEl ? trackEl.clientWidth : 640;
+        let winner = null;
+
+        for (const h of World.HORSES) {
+          const r = runners[h.id];
+          r.surgeIn -= dt;
+          if (r.surgeIn <= 0) {
+            r.targetSpeed = 13 + Math.random() * 19; // Dynamic sprint bursts & pacing shifts
+            r.surgeIn = 0.45 + Math.random() * 0.7;
+          }
+          // Smooth velocity interpolation (zero jitter!)
+          r.speed += (r.targetSpeed - r.speed) * Math.min(1, dt * 3.4);
+          r.pos = Math.min(100, r.pos + r.speed * dt);
+          r.phase += dt * (9.5 + r.speed * 0.25);
+          horse.positions[h.id] = r.pos;
+
+          const el = document.getElementById('runner-' + h.id);
+          if (el) {
+            const runnerW = el.offsetWidth || 135;
+            const maxX = Math.max(80, trackW - runnerW - 38);
+            const px = (r.pos / 100) * maxX;
+            const bobY = -Math.abs(Math.sin(r.phase)) * 4.5;
+            const tilt = Math.cos(r.phase) * 2.4;
+            el.style.transform = `translate3d(${px.toFixed(2)}px, ${bobY.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+          }
+          if (r.pos >= 100 && !winner) winner = h;
+        }
+
+        if (winner) {
+          horse.racing = false;
+          horse.rafId = null;
+          const won = winner.id === horse.selected;
+          horse.msg = won ? `🏆 Wygrał ${winner.name}! Twój typ był trafny: +30 monet!` : `Wygrał ${winner.name}. Niestety przegrałaś: -30 monet.`;
+          if (Sfx) (won ? Sfx.playWin() : Sfx.playLose());
+          E.casinoApplyHorseRace(won);
+          renderAll();
+        } else {
+          horse.rafId = requestAnimationFrame(stepRace);
+        }
+      }
+      horse.rafId = requestAnimationFrame(stepRace);
+    };
+  }
+
+  function finishBlackjackStand() {
+    bj.dealing = true;
+    bj.holeRevealed = true;
+    if (bj.dealer[1]) bj.dealer[1].justRevealed = true;
+    bj.msg = 'Krupier odkrywa zakrytą kartę... 🃏';
+    if (Sfx) Sfx.playCard();
+    renderCasinoTab(false);
+
+    function dealerStep() {
+      if (handValue(bj.dealer) < 17) {
+        const c = bj.deck.pop();
+        c.fresh = true;
+        bj.dealer.push(c);
+        if (Sfx) Sfx.playCard();
+        renderCasinoTab(false);
+        setTimeout(dealerStep, 430);
+      } else {
+        const pv = handValue(bj.player), dv = handValue(bj.dealer);
+        bj.active = false;
+        bj.dealing = false;
+        if (dv > 21 || pv > dv) {
+          bj.msg = `Wygrywasz ${pv} do ${dv}! +30 monet! ✨`;
+          if (Sfx) Sfx.playWin();
+          E.casinoApplyBlackjackResult('win');
+        } else if (pv < dv) {
+          bj.msg = `Krupier wygrywa ${dv} do ${pv}. -30 monet.`;
+          if (Sfx) Sfx.playLose();
+          E.casinoApplyBlackjackResult('loss');
+        } else {
+          bj.msg = `Remis ${pv} do ${dv}! Monety zostają przy Tobie.`;
+        }
+        renderAll();
+      }
+    }
+    setTimeout(dealerStep, 460);
+  }
+
+  // -------------------- TAB 8: PETS, INVENTORY, FOOD SHOP & VET --------------------
+  function renderPetsTab(animate = false) {
+    const s = E.getState();
+    const inv = s.petInventory;
+    const activeMod = E.getActivePetModifierPercent();
+    const ownedList = World.PETS.filter(p => Boolean(s.ownedPets[p.id]));
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="pets-layout ${animate ? 'panel-enter' : ''}">
+        <!-- LEFT COLUMN: PET INVENTORY + OWNED PETS CARE -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <!-- EKWIPUNEK PUPILA -->
+          <div class="panel-card">
+            <h3 style="color:var(--gold-light);margin-bottom:4px;">🎒 Ekwipunek Pupila</h3>
+            <div class="small-note">Twoje zapasy jedzenia, przekąsek i lekarstw.</div>
+            <div class="inv-grid">
+              <div class="inv-slot">🍓 Owoce<strong>${inv.berries || 0} szt.</strong></div>
+              <div class="inv-slot">🥩 Gourmet<strong>${inv.gourmet || 0} szt.</strong></div>
+              <div class="inv-slot">🧁 Przekąski<strong>${inv.snacks || 0} szt.</strong></div>
+              <div class="inv-slot">💊 Lekarstwa<strong>${inv.medicine || 0} szt.</strong></div>
+            </div>
+          </div>
+
+          <!-- TWOJE ZWIERZAKI -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>🐾 Twoje Zwierzaki</h2>
+              <span class="stat-chip">Efekt pupila: <strong style="color:${activeMod >= 0 ? 'var(--emerald)' : 'var(--crimson)'};">${activeMod >= 0 ? '+' : ''}${activeMod}%</strong></span>
+            </div>
+
+            ${ownedList.length === 0 ? `
+              <div class="task-card" style="text-align:center;padding:30px 14px;">
+                <div style="font-size:2.2rem;margin-bottom:8px;">🐦✨</div>
+                <h3 style="color:var(--gold-light);margin-bottom:6px;">Nie masz jeszcze żadnego pupila</h3>
+                <p class="muted">Kup swojego pierwszego zwierzaka w sklepie po prawej stronie!</p>
+              </div>
+            ` : `
+              <div class="owned-pets-grid">
+                ${ownedList.map(pet => {
+                  const owned = s.ownedPets[pet.id];
+                  const isActive = s.activePetId === pet.id;
+                  return `
+                    <div class="pet-card ${isActive ? 'active-pet' : ''} ${owned.isSick ? 'sick-pet' : ''}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong>${escapeHtml(pet.name)}</strong>
+                        <span class="small-note" style="color:${owned.isSick ? '#ff8fa3' : '#9effcc'};">${owned.isSick ? '🤒 Chory' : '✨ Zdrowy'}</span>
+                      </div>
+                      <div class="pet-portrait-frame" style="background:${pet.portraitBg};">
+                        <img src="${pet.img}" alt="${escapeHtml(pet.name)}" />
+                      </div>
+                      <div class="meter-row">
+                        Najedzenie: <strong>${owned.hunger}%</strong>
+                        <div class="meter-track"><div class="meter-fill hunger" style="width:${owned.hunger}%"></div></div>
+                      </div>
+                      <div class="meter-row">
+                        Zadowolenie: <strong>${owned.happiness}%</strong>
+                        <div class="meter-track"><div class="meter-fill happy" style="width:${owned.happiness}%"></div></div>
+                      </div>
+
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_berries" ${owned.hunger >= 100 || (inv.berries || 0) <= 0 ? 'disabled' : ''}>🍓 Owoce • ${inv.berries || 0}</button>
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_gourmet" ${owned.hunger >= 100 || (inv.gourmet || 0) <= 0 ? 'disabled' : ''}>🥩 Gourmet • ${inv.gourmet || 0}</button>
+                        <button class="btn btn-rose btn-sm pet-act" data-pet="${pet.id}" data-act="play">🎾 Zabawa</button>
+                        <button class="btn btn-ghost btn-sm pet-act" data-pet="${pet.id}" data-act="pet">💖 Pogłaszcz</button>
+                      </div>
+                      <button class="btn btn-ghost btn-sm pet-act" data-pet="${pet.id}" data-act="treat" ${(inv.snacks || 0) <= 0 ? 'disabled' : ''}>🧁 Daj przekąskę • ${inv.snacks || 0}</button>
+                      ${owned.isSick ? `<button class="btn btn-emerald btn-sm pet-act" data-pet="${pet.id}" data-act="heal">💊 Podaj lekarstwo • ${inv.medicine || 0}</button>` : ''}
+                      <button class="btn btn-sm ${isActive ? 'btn-gold' : 'btn-ghost'} set-active-pet" data-pet="${pet.id}" ${isActive ? 'disabled' : ''}>
+                        ${isActive ? '✨ Na portrecie' : '👑 Ustaw przy lalce'}
+                      </button>
+                    </div>`;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PET SHOP + FOOD SHOP + VET CABINET -->
+        <div class="pets-side-col">
+          <!-- SKLEP ZE ZWIERZAKAMI -->
+          <div class="panel-card">
+            <h3 style="color:var(--gold-light);margin-bottom:10px;">🛍️ Sklep ze Zwierzakami</h3>
+            ${World.PETS.map(pet => {
+              const owned = Boolean(s.ownedPets[pet.id]);
+              const locked = s.level < pet.unlockLevel;
+              return `
+                <div class="shop-pet-row">
+                  <div class="pet-portrait-frame sm" style="background:${pet.portraitBg};${locked ? 'filter:grayscale(0.9) opacity(0.5);' : ''}">
+                    <img src="${pet.img}" alt="${escapeHtml(pet.name)}" />
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <strong style="font-size:0.84rem;display:block;">${escapeHtml(pet.name)}</strong>
+                    <div class="small-note">Od poziomu ${pet.unlockLevel}</div>
+                    ${owned
+                      ? `<span class="small-note" style="color:var(--emerald);font-weight:700;">✓ W kolekcji</span>`
+                      : `<button class="btn btn-gold btn-sm buy-pet-btn" data-pet="${pet.id}" style="margin-top:5px;width:100%;" ${locked ? 'disabled' : ''}>
+                           ${locked ? `🔒 Poziom ${pet.unlockLevel}` : `${COIN_ICO} Kup — ${pet.price}`}
+                         </button>`}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <!-- SKLEP Z JEDZENIEM DLA PUPILA -->
+          <div class="panel-card" style="border-color:rgba(230,184,92,0.55);">
+            <h3 style="color:var(--gold-light);margin-bottom:4px;">🧺 Sklep z Jedzeniem</h3>
+            <p class="small-note">Kupuj karmę dla pupila — trafia prosto do Ekwipunku Pupila.</p>
+            ${World.PET_FOODS.map(f => `
+              <div class="vet-item-row" style="background:rgba(230,184,92,0.09);border-color:rgba(230,184,92,0.35);">
+                <div>
+                  <strong style="font-size:0.85rem;">${f.icon} ${escapeHtml(f.name)}</strong>
+                  <div class="small-note">${escapeHtml(f.desc)}</div>
+                </div>
+                <button class="btn btn-gold btn-sm buy-food-btn" data-food="${f.id}">${COIN_ICO} ${f.price}</button>
+              </div>`).join('')}
+          </div>
+
+          <!-- GABINET WETERYNARZA -->
+          <div class="panel-card" style="border-color:rgba(68,207,139,0.5);">
+            <h3 style="color:#9effcc;margin-bottom:4px;">🩺 Gabinet Weterynarza</h3>
+            <p class="small-note">Przekąski dla zadowolenia oraz lekarstwa w razie choroby pupila.</p>
+            <div class="vet-item-row">
+              <div><strong style="font-size:0.86rem;">🧁 Przekąski</strong><div class="small-note">W ekwipunku: <strong>${inv.snacks || 0} szt.</strong></div></div>
+              <button class="btn btn-gold btn-sm" id="btn-buy-snack">${COIN_ICO} 15</button>
+            </div>
+            <div class="vet-item-row">
+              <div><strong style="font-size:0.86rem;">💊 Lekarstwo</strong><div class="small-note">W ekwipunku: <strong>${inv.medicine || 0} szt.</strong></div></div>
+              <button class="btn btn-emerald btn-sm" id="btn-buy-med">${COIN_ICO} 35</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-buy-med').onclick = () => { const r = E.buyMedicine(); if (!r.ok) E.pushNotification('Weterynarz', r.msg, 'danger'); renderAll(); };
+    document.getElementById('btn-buy-snack').onclick = () => { const r = E.buySnack(); if (!r.ok) E.pushNotification('Weterynarz', r.msg, 'danger'); renderAll(); };
+    panel.querySelectorAll('.buy-food-btn').forEach(b => {
+      b.onclick = () => { const r = E.buyPetFood(b.dataset.food); if (!r.ok) E.pushNotification('Sklep z Jedzeniem', r.msg, 'danger'); renderAll(); };
+    });
+    panel.querySelectorAll('.buy-pet-btn').forEach(b => {
+      b.onclick = () => { const r = E.buyPet(b.dataset.pet); if (!r.ok) E.pushNotification('Sklep ze Zwierzakami', r.msg, 'danger'); renderAll(); };
+    });
+    panel.querySelectorAll('.set-active-pet').forEach(b => { b.onclick = () => { E.setActivePet(b.dataset.pet); renderAll(); }; });
+    panel.querySelectorAll('.pet-act').forEach(b => {
+      b.onclick = () => {
+        const r = E.careForPet(b.dataset.pet, b.dataset.act);
+        if (r && r.msg) E.pushNotification(r.ok ? 'Opieka nad pupilem 🐾' : 'Uwaga 🐾', r.msg, r.sick ? 'danger' : (r.ok ? 'info' : 'danger'));
+        renderAll();
+      };
+    });
+  }
+
+  // -------------------- ROUTING & DYNAMIC SOUNDTRACK --------------------
+  function updateMusicHud() {
+    const btn = document.getElementById('btn-music');
+    if (!btn || !Sfx) return;
+    const info = Sfx.getInfo();
+    btn.classList.toggle('muted', info.muted);
+    btn.innerHTML = info.muted
+      ? `🔇 <span id="hud-music-label">Wyciszona</span>`
+      : `${info.icon} <span id="hud-music-label">${escapeHtml(info.label)}</span>`;
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (Sfx) {
+      Sfx.setMoodForTab(tab);
+      updateMusicHud();
+    }
+    renderContentPanel(true);
+  }
+
+  function renderContentPanel(animate = false) {
+    if (activeTab === 'wardrobe') renderWardrobeTab(animate);
+    else if (activeTab === 'lookbook') renderLookbookTab(animate);
+    else if (activeTab === 'instagram') renderInstagramTab(animate);
+    else if (activeTab === 'mommy') renderMommyTab(animate);
+    else if (activeTab === 'caitlyn') renderCaitlynTab(animate);
+    else if (activeTab === 'gertruda') renderGertrudaTab(animate);
+    else if (activeTab === 'casino') renderCasinoTab(animate);
+    else if (activeTab === 'pets') renderPetsTab(animate);
+  }
+
+  function renderAll() {
+    renderHudAndStage();
+    renderContentPanel(false);
+  }
+
+  // -------------------- BOOTSTRAP --------------------
+  function init() {
+    document.getElementById('hud-coin-ico').innerHTML = COIN_ICO;
+    document.getElementById('cost-coin-ico').innerHTML = COIN_ICO;
+    document.getElementById('hud-ticket-ico').innerHTML = TICKET_ICO;
+
+    initAmbientSparkles();
+    applyAnimationsFlag();
+
+    E.setToastHandler(showToast);
+    E.subscribe(() => {
+      renderHudAndStage();
+      if (!(activeTab === 'casino' && (wheelSpinning || horse.racing || bj.dealing)) && document.activeElement.tagName !== 'INPUT') {
+        renderContentPanel(false);
+      }
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+    const musicBtn = document.getElementById('btn-music');
+    if (musicBtn && Sfx) {
+      Sfx.setListener(updateMusicHud);
+      updateMusicHud();
+      musicBtn.onclick = () => { Sfx.toggleMute(); updateMusicHud(); };
+    }
+    document.getElementById('btn-clear-outfit').onclick = () => { E.clearOutfit(); renderAll(); };
+    const buyOutfitBtn = document.getElementById('btn-buy-outfit');
+    if (buyOutfitBtn) {
+      buyOutfitBtn.onclick = () => {
+        const r = E.buyCurrentOutfit();
+        if (!r.ok) {
+          E.pushNotification('Zakup stroju', r.msg, 'danger');
+        } else {
+          triggerStageSparkleBurst();
+          if (Sfx) Sfx.playCoin();
+        }
+        renderAll();
+      };
+    }
+    document.getElementById('btn-save-outfit').onclick = () => {
+      if (Object.keys(E.getState().equipped).length === 0) {
+        E.pushNotification('Lookbook', 'Najpierw załóż choć jeden element stroju!', 'danger');
+        return;
+      }
+      openModal(`
+        <h2 style="color:var(--gold-light);margin-bottom:8px;">💾 Zapisz Strój w Lookbooku</h2>
+        <p class="muted" style="margin-bottom:12px;">Zapisanie stylizacji w Lookbooku jest całkowicie <strong style="color:var(--emerald);">bezpłatne</strong> (za ubrania płacisz osobnym przyciskiem „Kup strój”).</p>
+        <input id="save-look-name" type="text" placeholder="Nazwa stylizacji" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.08);color:#fff;margin-bottom:14px;font-size:0.9rem;" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-ghost" id="save-cancel">Anuluj</button>
+          <button class="btn btn-rose" id="save-confirm">📸 Zapisz w Lookbooku</button>
+        </div>
+      `);
+      document.getElementById('save-cancel').onclick = closeModal;
+      document.getElementById('save-confirm').onclick = () => {
+        const name = document.getElementById('save-look-name').value;
+        const r = E.saveOutfitOnly(name);
+        closeModal();
+        if (!r.ok) E.pushNotification('Nie można zapisać stroju', r.msg, 'danger');
+        else if (Sfx) Sfx.playEquip();
+        renderAll();
+      };
+    };
+
+    document.getElementById('btn-changelog').onclick = openChangelogModal;
+    document.getElementById('btn-settings').onclick = openSettingsModal;
+    document.getElementById('btn-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.toggle('hidden'); };
+    document.getElementById('close-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.add('hidden'); };
+    document.getElementById('modal-overlay').onclick = (e) => { if (e.target.id === 'modal-overlay') closeModal(); };
+
+    E.tick();
+    renderAll();
+
+    // Lightweight 1-second timer ticker — updates countdown pills in-place without rebuilding DOM or flickering cards/pets!
+    setInterval(() => {
+      const s = E.getState();
+      const now = Date.now();
+      // Update stage deadline pill smoothly if present
+      const stagePills = document.querySelectorAll('#stage-task-bar .deadline-pill');
+      if (stagePills.length > 0) {
+        let idx = 0;
+        if (s.activeMommyTask && stagePills[idx]) {
+          stagePills[idx].textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
+          idx++;
+        }
+        if (s.level >= 3 && s.activeCaitlynTask && s.activeCaitlynTask.expiresAt && stagePills[idx]) {
+          stagePills[idx].textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
+        }
+      }
+      // Update active panel deadline pill & rose button cooldowns smoothly without wiping invite cards!
+      const panelPill = document.querySelector('#content-panel .deadline-pill');
+      if (panelPill) {
+        if (activeTab === 'mommy' && s.activeMommyTask) {
+          panelPill.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
+        } else if (activeTab === 'caitlyn' && s.activeCaitlynTask && s.activeCaitlynTask.expiresAt) {
+          panelPill.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
+        }
+      }
+      const roseBtn = document.getElementById('btn-give-rose');
+      if (roseBtn) {
+        const left = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
+        roseBtn.disabled = left > 0;
+        roseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
+      }
+      const cRoseBtn = document.getElementById('btn-give-cait-rose');
+      if (cRoseBtn) {
+        const left = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
+        cRoseBtn.disabled = left > 0;
+        cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
+      }
+      const gNext = document.getElementById('gertruda-next-cd');
+      if (gNext) {
+        const left = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000));
+        gNext.textContent = E.formatTime(left);
+      }
+      const provBtn = document.getElementById('btn-provoke-gertruda');
+      if (provBtn) {
+        const pLeft = E.getPlayerGertrudaCooldownLeft();
+        provBtn.disabled = pLeft > 0;
+        provBtn.textContent = pLeft > 0 ? `⏳ Możesz wyzwać Gertrudę za ${E.formatTime(pLeft)}` : '⚔️ Wyzwij Gertrudę na pojedynek (raz na 30 min)';
+      }
+    }, 1000);
+
+    if (E.shouldShowChangelog()) openChangelogModal();
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+})();

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Matching Mommy's warm chandelier luxury lighting aesthetic, crimson-gold palette -->
+    <radialGradient id="gBg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#6e223d"/>
+      <stop offset="50%" stop-color="#330d20"/>
+      <stop offset="100%" stop-color="#12040b"/>
+    </radialGradient>
+    <radialGradient id="gBokeh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff2c2" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#ffae5c" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ff7a3b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gSkin" x1="0.25" y1="0" x2="0.75" y2="1">
+      <stop offset="0%" stop-color="#fff0e6"/>
+      <stop offset="45%" stop-color="#f5d1be"/>
+      <stop offset="85%" stop-color="#dca690"/>
+      <stop offset="100%" stop-color="#bf8470"/>
+    </linearGradient>
+    <linearGradient id="gVelvet" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#9e1435"/>
+      <stop offset="52%" stop-color="#5e091f"/>
+      <stop offset="100%" stop-color="#2b030d"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6c2"/>
+      <stop offset="50%" stop-color="#dea238"/>
+      <stop offset="100%" stop-color="#855210"/>
+    </linearGradient>
+    <filter id="gBlur"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="gSoft"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#gBg)"/>
+  <!-- Matching luxury chandelier bokeh glow -->
+  <g filter="url(#gBlur)">
+    <circle cx="86" cy="96" r="52" fill="url(#gBokeh)"/>
+    <circle cx="136" cy="144" r="30" fill="url(#gBokeh)"/>
+    <circle cx="426" cy="96" r="52" fill="url(#gBokeh)"/>
+    <circle cx="378" cy="146" r="30" fill="url(#gBokeh)"/>
+  </g>
+  <circle cx="96" cy="112" r="12" fill="#fff4cf" opacity="0.55"/>
+  <circle cx="416" cy="114" r="12" fill="#fff4cf" opacity="0.55"/>
+
+  <!-- Dramatic glossy voluminous raven curls -->
+  <g fill="#120a14">
+    <circle cx="140" cy="144" r="74"/><circle cx="372" cy="144" r="74"/>
+    <circle cx="114" cy="236" r="78"/><circle cx="398" cy="236" r="78"/>
+    <circle cx="128" cy="330" r="80"/><circle cx="384" cy="330" r="80"/>
+    <circle cx="162" cy="418" r="70"/><circle cx="350" cy="418" r="70"/>
+    <ellipse cx="256" cy="118" rx="116" ry="88"/>
+  </g>
+  <!-- Rich plum-rose curl highlights -->
+  <g stroke="#5e326e" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.65">
+    <path d="M104,198 Q84,238 116,272"/>
+    <path d="M408,198 Q428,238 396,272"/>
+    <path d="M122,298 Q98,338 134,370"/>
+    <path d="M390,298 Q414,338 378,370"/>
+    <path d="M158,76 Q204,50 256,64"/>
+    <path d="M354,76 Q308,50 256,64"/>
+  </g>
+
+  <!-- Neck & Collarbone -->
+  <path d="M226,308 L220,388 L292,388 L286,308 Z" fill="url(#gSkin)"/>
+  <path d="M226,320 Q256,348 286,320 L286,308 L226,308 Z" fill="#b57662" opacity="0.52"/>
+  <path d="M168,384 Q256,372 344,384 L334,512 L178,512 Z" fill="url(#gSkin)"/>
+
+  <!-- Gold choker & ruby drop matching Mommy's luxury jewelry styling -->
+  <path d="M214,366 Q256,396 298,366" stroke="url(#gGold)" stroke-width="3.2" fill="none"/>
+  <circle cx="256" cy="390" r="8" fill="#ba0e30" stroke="url(#gGold)" stroke-width="2.5"/>
+
+  <!-- Haute Crimson Velvet Evening Gown with Gold Embroidery -->
+  <path d="M64,512 C76,422 128,370 206,362 Q256,418 306,362 C384,370 436,422 448,512 Z" fill="url(#gVelvet)"/>
+  <path d="M202,364 Q256,430 310,364" stroke="url(#gGold)" stroke-width="9" fill="none"/>
+  <path d="M210,372 Q256,418 302,372" stroke="#fff4c4" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+  <path d="M192,438 Q256,472 320,438" stroke="url(#gGold)" stroke-width="3.5" fill="none" opacity="0.88"/>
+  <circle cx="256" cy="426" r="12" fill="#ba0e30" stroke="url(#gGold)" stroke-width="3.2"/>
+  <circle cx="253" cy="423" r="3" fill="#ffabb8"/>
+
+  <!-- Sculpted Face -->
+  <path d="M178,182 C178,254 202,316 256,328 C310,316 334,254 334,182 C334,120 304,88 256,88 C208,88 178,120 178,182 Z" fill="url(#gSkin)" stroke="#c28774" stroke-width="1.2"/>
+  <ellipse cx="208" cy="250" rx="22" ry="12" fill="#df7a8b" opacity="0.24" filter="url(#gSoft)"/>
+  <ellipse cx="304" cy="250" rx="22" ry="12" fill="#df7a8b" opacity="0.24" filter="url(#gSoft)"/>
+
+  <!-- Gold teardrop earrings -->
+  <ellipse cx="176" cy="250" rx="6" ry="11" fill="url(#gGold)"/>
+  <ellipse cx="336" cy="250" rx="6" ry="11" fill="url(#gGold)"/>
+
+  <!-- Dramatic arched eyebrows -->
+  <path d="M190,196 Q216,176 242,193" stroke="#160c18" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+  <path d="M322,186 Q294,166 270,190" stroke="#160c18" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+
+  <!-- Smoky Velvet Eyes -->
+  <g>
+    <ellipse cx="218" cy="214" rx="24" ry="13" fill="#631d3e" opacity="0.48" filter="url(#gSoft)"/>
+    <ellipse cx="294" cy="214" rx="24" ry="13" fill="#631d3e" opacity="0.48" filter="url(#gSoft)"/>
+    <!-- Left -->
+    <path d="M196,215 Q218,200 240,215 Q218,228 196,215 Z" fill="#ffffff"/>
+    <circle cx="219" cy="215" r="9.5" fill="#8c7556"/>
+    <circle cx="219" cy="215" r="5" fill="#170e12"/>
+    <circle cx="222" cy="211.5" r="2.8" fill="#ffffff"/>
+    <path d="M192,213 Q218,196 242,215" stroke="#12090f" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <!-- Right -->
+    <path d="M316,215 Q294,200 272,215 Q294,228 316,215 Z" fill="#ffffff"/>
+    <circle cx="293" cy="215" r="9.5" fill="#8c7556"/>
+    <circle cx="293" cy="215" r="5" fill="#170e12"/>
+    <circle cx="296" cy="211.5" r="2.8" fill="#ffffff"/>
+    <path d="M320,213 Q294,196 270,215" stroke="#12090f" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Nose & Glossy Crimson Smirk -->
+  <path d="M256,218 L253,254 Q257,260 263,254" stroke="#bd826e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M228,284 Q245,275 257,279 Q269,271 288,274 Q260,294 228,284 Z" fill="#b31032"/>
+  <path d="M234,286 Q258,302 282,280 Q258,289 234,286 Z" fill="#800b24"/>
+  <ellipse cx="258" cy="290" rx="9" ry="2.4" fill="#ffb8c6" opacity="0.5"/>
+
+  <!-- Widow's peak framing curls -->
+  <path d="M172,182 C172,110 210,78 256,96 C302,78 340,110 340,182 C332,134 300,108 256,115 C212,108 180,134 172,182 Z" fill="#120a14"/>
+</svg>

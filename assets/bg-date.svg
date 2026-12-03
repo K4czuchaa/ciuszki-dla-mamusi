@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141236"/>
+      <stop offset="50%" stop-color="#3c2159"/>
+      <stop offset="85%" stop-color="#9b446c"/>
+      <stop offset="100%" stop-color="#e59387"/>
+    </linearGradient>
+    <radialGradient id="dMoon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8dc"/>
+      <stop offset="60%" stop-color="#ffe2a6" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ffe2a6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#dSky)"/>
+  <circle cx="880" cy="170" r="120" fill="url(#dMoon)"/>
+  <circle cx="880" cy="170" r="46" fill="#fff9e3"/>
+  <!-- Stars -->
+  <g fill="#fff7d6" opacity="0.85">
+    <circle cx="140" cy="90" r="2.2"/><circle cx="280" cy="60" r="1.8"/><circle cx="410" cy="130" r="2.5"/>
+    <circle cx="560" cy="75" r="2"/><circle cx="710" cy="110" r="2.2"/><circle cx="1050" cy="85" r="2.5"/>
+    <circle cx="195" cy="185" r="1.8"/><circle cx="620" cy="190" r="2"/><circle cx="1110" cy="175" r="2"/>
+  </g>
+  <!-- Distant fairytale castle silhouette -->
+  <path d="M0,560 L0,470 L90,470 L110,390 L130,470 L200,470 L225,355 L250,470 L320,470 L345,420 L370,470 L500,485 L680,485 L750,430 L785,375 L820,430 L920,460 L1020,410 L1050,350 L1080,410 L1200,460 L1200,560 Z" fill="#1b1133" opacity="0.78"/>
+  <!-- Marble balcony balustrade -->
+  <rect x="0" y="545" width="1200" height="22" fill="#46284d"/>
+  <rect x="0" y="567" width="1200" height="153" fill="#2a1634"/>
+  <!-- Warm glowing rose-gold lanterns -->
+  <g>
+    <circle cx="160" cy="495" r="45" fill="url(#dMoon)" opacity="0.6"/>
+    <rect x="148" y="476" width="24" height="36" rx="8" fill="#ffe29a" stroke="#c88d3a" stroke-width="3"/>
+    <circle cx="1040" cy="495" r="45" fill="url(#dMoon)" opacity="0.6"/>
+    <rect x="1028" y="476" width="24" height="36" rx="8" fill="#ffe29a" stroke="#c88d3a" stroke-width="3"/>
+  </g>
+</svg>

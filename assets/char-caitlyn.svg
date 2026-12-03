@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Matching Mommy's warm bokeh luxury chandelier background lighting -->
+    <radialGradient id="cbG" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#3c4678"/>
+      <stop offset="48%" stop-color="#222346"/>
+      <stop offset="100%" stop-color="#0f0f24"/>
+    </radialGradient>
+    <radialGradient id="cBokehWarm" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4d1" stop-opacity="0.9"/>
+      <stop offset="40%" stop-color="#ffca7a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffaa5c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cBokehBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9ad8ff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#4078e0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cSkin" x1="0.25" y1="0" x2="0.75" y2="1">
+      <stop offset="0%" stop-color="#fff0e6"/>
+      <stop offset="42%" stop-color="#f7d5c2"/>
+      <stop offset="82%" stop-color="#e3b19c"/>
+      <stop offset="100%" stop-color="#c98e7b"/>
+    </linearGradient>
+    <linearGradient id="cSkinShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b87868" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#b87868" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cHairBase" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#2b458c"/>
+      <stop offset="35%" stop-color="#172452"/>
+      <stop offset="75%" stop-color="#0f1738"/>
+      <stop offset="100%" stop-color="#090d22"/>
+    </linearGradient>
+    <linearGradient id="cHairSheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5d8bf0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#8ab4ff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#5d8bf0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cBlazer" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#243a78"/>
+      <stop offset="45%" stop-color="#162654"/>
+      <stop offset="100%" stop-color="#0c1530"/>
+    </linearGradient>
+    <linearGradient id="cSilk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf5"/>
+      <stop offset="55%" stop-color="#e9e2eb"/>
+      <stop offset="100%" stop-color="#cbbdd4"/>
+    </linearGradient>
+    <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6c4"/>
+      <stop offset="45%" stop-color="#e3ad46"/>
+      <stop offset="100%" stop-color="#8f5b14"/>
+    </linearGradient>
+    <filter id="cBlur"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="cSoft"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+
+  <!-- Soft-focus luxury chandelier backdrop matching Mommy's portrait style -->
+  <rect width="512" height="512" fill="url(#cbG)"/>
+  <!-- Chandelier clusters left & right -->
+  <g filter="url(#cBlur)">
+    <circle cx="88" cy="92" r="46" fill="url(#cBokehWarm)"/>
+    <circle cx="132" cy="138" r="28" fill="url(#cBokehWarm)"/>
+    <circle cx="52" cy="154" r="34" fill="url(#cBokehWarm)"/>
+    <circle cx="424" cy="94" r="48" fill="url(#cBokehWarm)"/>
+    <circle cx="384" cy="142" r="30" fill="url(#cBokehWarm)"/>
+    <circle cx="464" cy="158" r="34" fill="url(#cBokehWarm)"/>
+    <circle cx="256" cy="240" r="165" fill="url(#cBokehBlue)" opacity="0.5"/>
+  </g>
+  <!-- Crisp foreground bokeh orbs -->
+  <circle cx="102" cy="112" r="12" fill="#fff6d4" opacity="0.55"/>
+  <circle cx="412" cy="108" r="14" fill="#fff6d4" opacity="0.5"/>
+  <circle cx="70" cy="212" r="9" fill="#ffd99c" opacity="0.4"/>
+  <circle cx="446" cy="224" r="10" fill="#ffd99c" opacity="0.4"/>
+
+  <!-- Back layered silky indigo hair -->
+  <path d="M126,162 C110,268 102,388 118,512 L394,512 C410,388 402,268 386,162 C372,62 322,26 256,26 C190,26 140,62 126,162 Z" fill="url(#cHairBase)"/>
+  <!-- Individual silky back-hair strands & rim light -->
+  <path d="M142,108 C126,216 122,340 134,474" stroke="#4d75d4" stroke-width="5" stroke-opacity="0.42" fill="none" stroke-linecap="round"/>
+  <path d="M370,108 C386,216 390,340 378,474" stroke="#4d75d4" stroke-width="5" stroke-opacity="0.42" fill="none" stroke-linecap="round"/>
+
+  <!-- Neck & sculpted clavicles -->
+  <path d="M226,304 L218,382 L294,382 L286,304 Z" fill="url(#cSkin)"/>
+  <path d="M226,304 Q256,338 286,304 L286,336 Q256,356 226,336 Z" fill="url(#cSkinShadow)"/>
+  <!-- Decolletage skin -->
+  <path d="M168,378 Q256,368 344,378 L330,512 L182,512 Z" fill="url(#cSkin)"/>
+  <!-- Subtle clavicle highlight & shadow -->
+  <path d="M196,408 Q228,416 248,408 M316,408 Q284,416 264,408" stroke="#c98e7b" stroke-width="2.4" fill="none" opacity="0.45"/>
+
+  <!-- Luxury Satin Camisole & Layered Gold Chain Necklace (matching Mommy's haute aesthetic) -->
+  <path d="M188,434 Q224,458 256,472 Q288,458 324,434 L344,512 L168,512 Z" fill="url(#cSilk)"/>
+  <path d="M192,438 Q224,462 256,475 Q288,462 320,438" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>
+  <!-- Gold layered chain & sapphire pendant -->
+  <path d="M214,366 Q256,404 298,366" stroke="url(#cGold)" stroke-width="3" fill="none"/>
+  <path d="M206,374 Q256,432 306,374" stroke="url(#cGold)" stroke-width="2.4" fill="none"/>
+  <polygon points="256,408 263,418 256,428 249,418" fill="#47b8ff" stroke="url(#cGold)" stroke-width="2.2"/>
+
+  <!-- Tailored Piltover Luxury Navy-and-Gold Blazer draped over shoulders -->
+  <path d="M58,512 C68,426 112,374 196,358 L216,438 L194,512 Z" fill="url(#cBlazer)" stroke="#090f24" stroke-width="1.5"/>
+  <path d="M454,512 C444,426 400,374 316,358 L296,438 L318,512 Z" fill="url(#cBlazer)" stroke="#090f24" stroke-width="1.5"/>
+  <!-- Sharp satin lapels with gold filigree piping -->
+  <path d="M196,358 L164,408 L206,466 L218,422 Z" fill="#1a2c61" stroke="url(#cGold)" stroke-width="3"/>
+  <path d="M316,358 L348,408 L306,466 L294,422 Z" fill="#1a2c61" stroke="url(#cGold)" stroke-width="3"/>
+  <!-- Gold shoulder epaulette trim -->
+  <path d="M104,394 Q148,368 188,362" stroke="url(#cGold)" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+  <path d="M408,394 Q364,368 324,362" stroke="url(#cGold)" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Sculpted Face with luminous painterly shading -->
+  <path d="M174,178 C174,252 198,314 256,326 C314,314 338,252 338,178 C338,116 306,84 256,84 C206,84 174,116 174,178 Z" fill="url(#cSkin)" stroke="#c78d7a" stroke-width="1.2"/>
+  <!-- Soft blush & luminous cheekbones -->
+  <ellipse cx="206" cy="248" rx="26" ry="14" fill="#eb8a94" opacity="0.24" filter="url(#cSoft)"/>
+  <ellipse cx="306" cy="248" rx="26" ry="14" fill="#eb8a94" opacity="0.24" filter="url(#cSoft)"/>
+  <ellipse cx="256" cy="182" rx="28" ry="13" fill="#fff7f0" opacity="0.32" filter="url(#cSoft)"/>
+  <!-- Ears & Gold Hoops -->
+  <ellipse cx="172" cy="222" rx="8" ry="16" fill="#ecc0ab" stroke="#c78d7a" stroke-width="1.2"/>
+  <ellipse cx="340" cy="222" rx="8" ry="16" fill="#ecc0ab" stroke="#c78d7a" stroke-width="1.2"/>
+  <circle cx="171" cy="244" r="10" fill="none" stroke="url(#cGold)" stroke-width="4.2"/>
+  <circle cx="341" cy="244" r="10" fill="none" stroke="url(#cGold)" stroke-width="4.2"/>
+
+  <!-- Refined Aristocratic Eyebrows -->
+  <path d="M190,192 Q214,178 240,188" stroke="#131c3d" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M322,192 Q298,178 272,188" stroke="#131c3d" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <!-- Detailed Sapphire Eyes with Winged Eyeliner & Multi-Catchlights -->
+  <g>
+    <!-- Soft eyelid crease -->
+    <path d="M194,204 Q218,192 240,204" stroke="#bd8170" stroke-width="1.8" fill="none" opacity="0.7"/>
+    <path d="M318,204 Q294,192 272,204" stroke="#bd8170" stroke-width="1.8" fill="none" opacity="0.7"/>
+    <!-- Left eye -->
+    <path d="M196,214 Q218,198 240,213 Q218,227 196,214 Z" fill="#ffffff"/>
+    <circle cx="218" cy="213" r="10.5" fill="#1e66d1"/>
+    <circle cx="218" cy="213" r="7" fill="#123e8a"/>
+    <circle cx="218" cy="213" r="4.5" fill="#06122b"/>
+    <circle cx="222" cy="209" r="3" fill="#ffffff"/>
+    <circle cx="214" cy="217" r="1.6" fill="#99dcff"/>
+    <path d="M191,211 Q218,194 242,213" stroke="#090e21" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <path d="M193,210 L185,204" stroke="#090e21" stroke-width="3" stroke-linecap="round"/>
+    <!-- Right eye -->
+    <path d="M316,214 Q294,198 272,213 Q294,227 316,214 Z" fill="#ffffff"/>
+    <circle cx="294" cy="213" r="10.5" fill="#1e66d1"/>
+    <circle cx="294" cy="213" r="7" fill="#123e8a"/>
+    <circle cx="294" cy="213" r="4.5" fill="#06122b"/>
+    <circle cx="298" cy="209" r="3" fill="#ffffff"/>
+    <circle cx="290" cy="217" r="1.6" fill="#99dcff"/>
+    <path d="M321,211 Q294,194 270,213" stroke="#090e21" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <path d="M319,210 L327,204" stroke="#090e21" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sculpted Nose & Glossy Romantic Lips -->
+  <path d="M256,216 L252,252 Q256,258 263,253" stroke="#c28572" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="256" cy="252" rx="4" ry="2.2" fill="#fff4eb" opacity="0.6"/>
+  <!-- Upper & Lower Glossy Lips -->
+  <path d="M230,282 Q244,273 256,278 Q268,273 284,279 Q258,294 230,282 Z" fill="#c95b70"/>
+  <path d="M234,284 Q257,302 280,281 Q257,290 234,284 Z" fill="#b3465c"/>
+  <path d="M231,282 Q256,292 283,279" stroke="#7d2538" stroke-width="1.6" fill="none"/>
+  <ellipse cx="257" cy="290" rx="10" ry="2.6" fill="#ffd9e2" opacity="0.52"/>
+
+  <!-- Front Face-Framing Layered Indigo Hair & Glossy Crown -->
+  <path d="M168,194 C166,112 206,62 262,58 C316,56 352,106 348,196 C340,142 316,110 284,100 C272,134 246,162 202,172 C184,176 174,184 168,194 Z" fill="url(#cHairBase)"/>
+  <path d="M250,58 C222,104 192,146 154,212 C148,144 176,68 250,58 Z" fill="#182a5c"/>
+  <!-- Soft Wispy Hair Strands Framing Cheeks & Shoulders -->
+  <path d="M158,200 C144,282 152,364 172,430" stroke="#13214a" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path d="M354,200 C368,282 360,364 340,430" stroke="#13214a" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path d="M188,104 Q256,78 326,108" stroke="url(#cHairSheen)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M160,218 C150,280 156,348 170,404" stroke="#5b84e0" stroke-width="3" stroke-opacity="0.4" fill="none" stroke-linecap="round"/>
+  <path d="M352,218 C362,280 356,348 342,404" stroke="#5b84e0" stroke-width="3" stroke-opacity="0.4" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="pkFur" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#f5f0f7"/>
+      <stop offset="100%" stop-color="#d8cde0"/>
+    </radialGradient>
+    <linearGradient id="pkPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffb8d2"/>
+      <stop offset="100%" stop-color="#e3568a"/>
+    </linearGradient>
+  </defs>
+  <!-- Fluffy curled Persian tail -->
+  <path d="M62,158 C24,158 20,110 46,102 C64,96 72,118 58,132" fill="none" stroke="#efe9f4" stroke-width="20" stroke-linecap="round"/>
+  <path d="M62,158 C24,158 20,110 46,102 C64,96 72,118 58,132" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  <!-- Fluffy sitting body -->
+  <ellipse cx="112" cy="148" rx="44" ry="42" fill="url(#pkFur)" stroke="#e2d8ea" stroke-width="1.5"/>
+  <!-- Chest fluff -->
+  <path d="M88,124 Q112,154 136,124 Q112,138 88,124 Z" fill="#ffffff"/>
+  <!-- Paws -->
+  <ellipse cx="94" cy="184" rx="13" ry="9" fill="#ffffff" stroke="#d8cde0" stroke-width="1.5"/>
+  <ellipse cx="130" cy="184" rx="13" ry="9" fill="#ffffff" stroke="#d8cde0" stroke-width="1.5"/>
+  <!-- Pearl collar -->
+  <g fill="#fff8fa" stroke="#e3b6c8" stroke-width="1">
+    <circle cx="84" cy="122" r="4.5"/><circle cx="93" cy="126" r="4.5"/><circle cx="102" cy="128" r="4.5"/>
+    <circle cx="112" cy="129" r="5"/><circle cx="122" cy="128" r="4.5"/><circle cx="131" cy="126" r="4.5"/><circle cx="140" cy="122" r="4.5"/>
+  </g>
+  <!-- Cat ears -->
+  <path d="M76,74 L70,38 L102,58 Z" fill="url(#pkFur)" stroke="#d8cde0" stroke-width="1.5"/>
+  <path d="M78,68 L75,46 L94,58 Z" fill="#ffc4d6"/>
+  <path d="M148,74 L154,38 L122,58 Z" fill="url(#pkFur)" stroke="#d8cde0" stroke-width="1.5"/>
+  <path d="M146,68 L149,46 L130,58 Z" fill="#ffc4d6"/>
+  <!-- Head -->
+  <ellipse cx="112" cy="86" rx="42" ry="36" fill="url(#pkFur)" stroke="#e2d8ea" stroke-width="1.5"/>
+  <!-- Pink silk bow -->
+  <path d="M92,48 L112,56 L92,64 Z M132,48 L112,56 L132,64 Z" fill="url(#pkPink)"/>
+  <circle cx="112" cy="56" r="5.5" fill="#ffd9e8" stroke="#d44479" stroke-width="1.5"/>
+  <!-- Sparkling aqua-blue Disney kitten eyes -->
+  <circle cx="95" cy="86" r="9.5" fill="#2399c7"/>
+  <circle cx="95" cy="86" r="5.5" fill="#102536"/>
+  <circle cx="92" cy="82.5" r="3.2" fill="#fff"/>
+  <circle cx="98" cy="89" r="1.4" fill="#fff"/>
+  <circle cx="129" cy="86" r="9.5" fill="#2399c7"/>
+  <circle cx="129" cy="86" r="5.5" fill="#102536"/>
+  <circle cx="126" cy="82.5" r="3.2" fill="#fff"/>
+  <circle cx="132" cy="89" r="1.4" fill="#fff"/>
+  <!-- Pink nose & dainty cat mouth -->
+  <polygon points="108,95 116,95 112,100" fill="#ff8fb1"/>
+  <path d="M104,102 Q108,107 112,101 Q116,107 120,102" stroke="#c97a96" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <path d="M74,94 L56,91 M74,100 L58,103 M150,94 L168,91 M150,100 L166,103" stroke="#cbbcd4" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

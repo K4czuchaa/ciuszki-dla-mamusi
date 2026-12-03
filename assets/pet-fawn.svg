@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="pfFur" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#f2c48d"/>
+      <stop offset="65%" stop-color="#cf8d53"/>
+      <stop offset="100%" stop-color="#9e5d2c"/>
+    </radialGradient>
+  </defs>
+  <!-- Cute tail -->
+  <path d="M56,128 C40,122 36,108 48,106 C58,106 62,118 64,126 Z" fill="#fff7e8"/>
+  <!-- Graceful fawn legs -->
+  <path d="M78,150 L74,196 M94,152 L92,196 M126,152 L126,196 M140,150 L144,196" stroke="#b5713c" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M72,196 L78,196 M90,196 L96,196 M124,196 L130,196 M142,196 L148,196" stroke="#4a2b17" stroke-width="7" stroke-linecap="round"/>
+  <!-- Body -->
+  <ellipse cx="106" cy="134" rx="46" ry="28" fill="url(#pfFur)"/>
+  <!-- Cream belly -->
+  <ellipse cx="108" cy="146" rx="34" ry="12" fill="#fff4df"/>
+  <!-- White woodland fawn spots -->
+  <g fill="#fff8eb" opacity="0.9">
+    <ellipse cx="82" cy="122" rx="5" ry="3.5"/><ellipse cx="98" cy="118" rx="5.5" ry="3.5"/>
+    <ellipse cx="116" cy="121" rx="5" ry="3.5"/><ellipse cx="90" cy="130" rx="4" ry="3"/>
+    <ellipse cx="108" cy="129" rx="4.5" ry="3"/>
+  </g>
+  <!-- Graceful neck -->
+  <path d="M124,122 C132,96 138,80 148,80 L162,92 C156,112 148,130 138,140 Z" fill="url(#pfFur)"/>
+  <path d="M142,96 C144,112 140,126 134,134" stroke="#fff4df" stroke-width="7" stroke-linecap="round"/>
+  <!-- Large gentle ears -->
+  <ellipse cx="128" cy="54" rx="18" ry="10" transform="rotate(-32 128 54)" fill="#cf8d53"/>
+  <ellipse cx="129" cy="55" rx="11" ry="5.5" transform="rotate(-32 129 55)" fill="#ffcad4"/>
+  <ellipse cx="164" cy="48" rx="16" ry="9" transform="rotate(24 164 48)" fill="#cf8d53"/>
+  <ellipse cx="163" cy="49" rx="10" ry="5" transform="rotate(24 163 49)" fill="#ffcad4"/>
+  <!-- Head -->
+  <ellipse cx="152" cy="76" rx="28" ry="24" fill="url(#pfFur)"/>
+  <!-- Muzzle -->
+  <ellipse cx="174" cy="84" rx="14" ry="10" fill="#fff4df"/>
+  <ellipse cx="183" cy="80" rx="5.5" ry="4" fill="#3d2215"/>
+  <path d="M170,89 Q177,93 183,88" stroke="#6b3e24" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Huge gentle doe eye -->
+  <circle cx="154" cy="74" r="9" fill="#2e180b"/>
+  <circle cx="152" cy="71" r="3" fill="#fff"/>
+  <circle cx="157" cy="77" r="1.4" fill="#fff"/>
+  <!-- Tiny pastel pink blossom crown -->
+  <g transform="translate(144,54)">
+    <circle cx="-8" cy="2" r="6" fill="#ff9ec2"/><circle cx="-8" cy="2" r="2.2" fill="#ffe680"/>
+    <circle cx="2" cy="-2" r="7" fill="#ffb8d4"/><circle cx="2" cy="-2" r="2.5" fill="#ffe680"/>
+    <circle cx="11" cy="3" r="5.5" fill="#ff9ec2"/><circle cx="11" cy="3" r="2" fill="#ffe680"/>
+  </g>
+</svg>
