@@ -6,9 +6,24 @@
 // Caitlyn: Piltover — Arcane (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '1.8.0';
+  const GAME_VERSION = '1.9.0';
 
   const CHANGELOG = [
+    {
+      version: '1.9.0',
+      date: '2026-12-03',
+      title: 'Prawdziwe Warkocze, Naturalne Loki, Torebki z Rękawiczkami, Wymagania Kolorystyczne & IG',
+      changes: [
+        'Przeprojektowano warkocze („Królewski Warkocz z Kwiatami” i „Dwa Delikatne Warkoczyki Wróżki”) — wyglądają teraz jak prawdziwe zaplecione pasma zamiast nakładających się owali.',
+        'Ulepszono jakość fryzur: wysmuklono „Długie Złote Loki Księżniczki” (koniec z efektem napuszonego hełmu) oraz zmiękczono przednie pasemka przy twarzy.',
+        'Zwężono i wysmuklono spodnie w „Turkusowej Kreacji Księżniczki Agrabahu”.',
+        'Dodano możliwość noszenia torebek razem z rękawiczkami operowymi (oraz bransoletkami) jednocześnie!',
+        'Zadania nie są już uruchomione od razu na starcie gry, a ich wymagania odkrywają się dopiero po kliknięciu „Akceptuj zadanie” (z czystą etykietą bez dopisku czasu).',
+        'Wzbogacono zadania o bardziej wymagające wytyczne kolorystyczne dla konkretnych elementów stroju.',
+        'Wydłużono odstęp między rozmowami z Mamusią do 1 minuty oraz ukryto oznaczenia bezpiecznej odpowiedzi u Caitlyn, aby trzeba było ją rozpoznać po treści.',
+        'Na Instagramie wszystkie odblokowane postacie (Mamusia, Caitlyn i Gertruda) mogą znowu komentować ten sam post jednocześnie, losując każdorazowo unikalny komentarz z 50 opcji.'
+      ]
+    },
     {
       version: '1.8.0',
       date: '2026-12-03',
@@ -319,40 +334,40 @@ window.GameWorld = (function () {
     }
   ];
 
-  // WYMAGANIA MAMUSI: 1 rzecz na 1 wymaganie, maksymalnie 4 wymagania na quest!
+  // WYMAGANIA MAMUSI: 1 rzecz na 1 wymaganie, max 4 wymagania — z konkretnymi wymaganiami kolorystycznymi!
   // Góry i doły sukienek są w pełni zaliczane do stroju galowego!
   const MOMMY_TASKS = [
     {
       id: 'mt_boudoir',
       title: 'Prywatny Pokaz w Buduarze',
-      desc: 'Mamusia chce zobaczyć Cię dziś w kuszącej, zmysłowej odsłonie. Zadbaj o każdy detal!',
+      desc: 'Mamusia chce zobaczyć Cię dziś w zmysłowej czerwieni lub głębokiej czerni. Zadbaj o każdy detal!',
       requirements: [
-        { label: 'Załóż seksowną bieliznę', check: eq => hasSlot(eq, 'lingerie') && hasTag(eq, 'seksowny') },
-        { label: 'Załóż buty na obcasie', check: eq => hasSlot(eq, 'shoes') },
+        { label: 'Załóż czerwoną lub czarną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['czerwony', 'czarny']) },
+        { label: 'Załóż czerwone lub czarne buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czerwony', 'czarny']) },
         { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
-        { label: 'Wybierz blond fryzurę', check: eq => hasSlot(eq, 'hair') }
+        { label: 'Załóż czarne lub różowe rękawiczki', check: eq => hasSlotAnyTag(eq, 'gloves', ['czarny', 'rozowy']) }
       ]
     },
     {
       id: 'mt_fairy_princess',
       title: 'Królewska Wróżka na Bal',
-      desc: 'Dzisiaj marzę o magii! Stwórz bajkową stylizację wróżki i księżniczki.',
+      desc: 'Dzisiaj marzę o różowo-złotej magii! Stwórz bajkową stylizację wróżki i księżniczki.',
       requirements: [
-        { label: 'Załóż strój galowy: suknię, górę lub dół sukienki', check: eq => hasGalaOutfit(eq) },
-        { label: 'Załóż Skrzydła Wróżek', check: eq => hasSlot(eq, 'wings') },
+        { label: 'Załóż różowy lub złoty strój galowy', check: eq => hasGalaAnyTag(eq, ['rozowy', 'zloty']) },
+        { label: 'Załóż różowe, złote lub fioletowe Skrzydła Wróżek', check: eq => hasSlotAnyTag(eq, 'wings', ['rozowy', 'zloty', 'fioletowy']) },
         { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż złote lub różowe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['zloty', 'rozowy']) }
       ]
     },
     {
       id: 'mt_luxury_chic',
       title: 'Milionerka na Zakupach',
-      desc: 'Wychodzimy na luksusowy deptak! Chcę widzieć klasę, szyk i perfekcyjne dodatki.',
+      desc: 'Wychodzimy na luksusowy deptak! Chcę widzieć jasną elegancję, stylowy żakiet i dopracowane dodatki.',
       requirements: [
-        { label: 'Załóż koszulkę', check: eq => hasSlot(eq, 'top') },
-        { label: 'Załóż elegancką kurtkę lub żakiet', check: eq => hasSlot(eq, 'jacket') },
+        { label: 'Załóż białą, różową lub złotą koszulkę', check: eq => hasSlotAnyTag(eq, 'top', ['bialy', 'rozowy', 'zloty']) },
+        { label: 'Załóż biały lub różowy żakiet albo bolerko', check: eq => hasSlotAnyTag(eq, 'jacket', ['bialy', 'rozowy']) },
         { label: 'Załóż okulary', check: eq => hasSlot(eq, 'glasses') },
-        { label: 'Załóż dodatek na rękę', check: eq => hasSlot(eq, 'handAcc') }
+        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') }
       ]
     },
     {
@@ -362,51 +377,51 @@ window.GameWorld = (function () {
       requirements: [
         { label: 'Załóż kreację z Królewskiej Garderoby', check: eq => hasCategory(eq, 'krolewska') },
         { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
-        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż niebieskie, białe lub złote kolczyki', check: eq => hasSlotAnyTag(eq, 'earrings', ['niebieski', 'bialy', 'zloty']) },
+        { label: 'Załóż niebieskie, białe lub złote buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['niebieski', 'bialy', 'zloty']) }
       ]
     },
     {
       id: 'mt_midnight_glam',
       title: 'Wieczorna Pokusa VIP',
-      desc: 'Dziś wieczorem idziemy na zamknięte przyjęcie galowe. Ma być elegancko i olśniewająco!',
+      desc: 'Dziś wieczorem idziemy na zamknięte przyjęcie galowe w czerni, szkarłacie lub szmaragdzie!',
       requirements: [
-        { label: 'Załóż strój galowy lub wieczorowy', check: eq => hasGalaOutfit(eq) || hasTag(eq, 'wieczorowy') },
-        { label: 'Załóż bieliznę', check: eq => hasSlot(eq, 'lingerie') },
-        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
-        { label: 'Załóż szpilki', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż czarny, czerwony lub zielony strój galowy', check: eq => hasGalaAnyTag(eq, ['czarny', 'czerwony', 'zielony']) },
+        { label: 'Załóż seksowną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['seksowny']) },
+        { label: 'Załóż czerwony, czarny lub złoty naszyjnik', check: eq => hasSlotAnyTag(eq, 'necklace', ['czerwony', 'czarny', 'zloty']) },
+        { label: 'Załóż czarne, czerwone lub zielone buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'czerwony', 'zielony']) }
       ]
     },
     {
       id: 'mt_custom_ballgown',
       title: 'Autorska Suknia Księżniczki',
-      desc: 'Skomponuj własną galową kreację z oddzielnej góry sukienki i balowego dołu!',
+      desc: 'Skomponuj własną galową kreację w odcieniach błękitu, fioletu lub różu!',
       requirements: [
-        { label: 'Załóż Górę sukienki', check: eq => hasSlot(eq, 'dressTop') },
-        { label: 'Załóż Dół sukienki', check: eq => hasSlot(eq, 'dressBottom') },
-        { label: 'Załóż dodatek na rękę', check: eq => hasSlot(eq, 'handAcc') },
+        { label: 'Załóż niebieską, fioletową lub różową Górę sukienki', check: eq => hasSlotAnyTag(eq, 'dressTop', ['niebieski', 'fioletowy', 'rozowy']) },
+        { label: 'Załóż niebieski, fioletowy lub różowy Dół sukienki', check: eq => hasSlotAnyTag(eq, 'dressBottom', ['niebieski', 'fioletowy', 'rozowy']) },
+        { label: 'Załóż rękawiczki operowe', check: eq => hasSlot(eq, 'gloves') },
         { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
       ]
     },
     {
       id: 'mt_cocktail_date',
       title: 'Szampański Koktajl w Penthouse',
-      desc: 'Szykujemy się na wieczór przy szampanie i błysku kryształów. Olśnij mnie!',
+      desc: 'Szykujemy się na wieczór w perłach, bieli i złocie przy blasku kryształów. Olśnij mnie!',
       requirements: [
-        { label: 'Załóż strój galowy: suknię, górę lub dół sukienki', check: eq => hasGalaOutfit(eq) },
-        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
-        { label: 'Załóż dodatek na rękę', check: eq => hasSlot(eq, 'handAcc') },
+        { label: 'Załóż biały, złoty lub niebieski strój galowy', check: eq => hasGalaAnyTag(eq, ['bialy', 'zloty', 'niebieski']) },
+        { label: 'Załóż kolczyki w kolorze bieli lub złota', check: eq => hasSlotAnyTag(eq, 'earrings', ['bialy', 'zloty']) },
+        { label: 'Załóż perłową lub kryształową torebkę albo bransoletki', check: eq => hasHandAccAnyTag(eq, ['bialy', 'zloty']) },
         { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
       ]
     },
     {
       id: 'mt_city_glam',
       title: 'Paryski Szyk na Deptaku',
-      desc: 'Zrób wrażenie w modnej dzielnicy! Spodnie lub spódnica, stylowy okrycie i biżuteria.',
+      desc: 'Zrób wrażenie w modnej dzielnicy! Spodnie lub spódnica w wyrazistym kolorze, okrycie i torebka.',
       requirements: [
-        { label: 'Załóż spodnie lub spódnicę', check: eq => hasSlot(eq, 'bottom') },
-        { label: 'Załóż kurtkę lub żakiet', check: eq => hasSlot(eq, 'jacket') },
-        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
+        { label: 'Załóż czarne, białe lub czerwone spodnie albo spódnicę', check: eq => hasSlotAnyTag(eq, 'bottom', ['czarny', 'bialy', 'czerwony']) },
+        { label: 'Załóż czarną, czerwoną lub niebieską kurtkę', check: eq => hasSlotAnyTag(eq, 'jacket', ['czarny', 'czerwony', 'niebieski']) },
+        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') },
         { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
       ]
     }
@@ -417,37 +432,37 @@ window.GameWorld = (function () {
       id: 'msq_opera',
       title: 'Królewski Bal Maskowy w Operze',
       location: 'Wielka Opera Królewska — Loża VIP',
-      intro: '„Kochanie, dziś wieczorem mamy prywatną lożę w Wielkiej Operze. Cała elita będzie patrzeć wyłącznie na nas. Chcę, żebyś wyglądała jak prawdziwa bajkowa księżniczka!”',
+      intro: '„Kochanie, dziś wieczorem mamy prywatną lożę w Wielkiej Operze. Cała elita będzie patrzeć wyłącznie na nas. Ubierz się w królewski róż, złoto lub szkarłat!”',
       epilogue: 'Gdy przekraczacie próg złotej loży, szmer zachwytu cichnie. Mamusia delikatnie obejmuje Cię w talii i szepcze do ucha: „Wszyscy myślą, że to opera jest dziś główną atrakcją... nie mają pojęcia, że przyszłam tu tylko po to, by podziwiać Ciebie.”',
       requirements: [
-        { label: 'Załóż strój galowy: suknię, górę lub dół sukienki', check: eq => hasGalaOutfit(eq) },
+        { label: 'Załóż różowy, złoty lub czerwony strój galowy', check: eq => hasGalaAnyTag(eq, ['rozowy', 'zloty', 'czerwony']) },
         { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
         { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
-        { label: 'Załóż dodatek na rękę', check: eq => hasSlot(eq, 'handAcc') }
+        { label: 'Załóż rękawiczki operowe', check: eq => hasSlot(eq, 'gloves') }
       ]
     },
     {
       id: 'msq_yacht',
       title: 'Nocny Rejs Prywatnym Jachtem',
       location: 'Luksusowy Jacht „Złota Róża” na Riwierze',
-      intro: '„Zarezerwowałam jacht tylko dla nas dwóch, skarbie. Blask księżyca, szampan i morska bryza... Ubierz się zmysłowo — tej nocy nie wracamy na ląd!”',
+      intro: '„Zarezerwowałam jacht tylko dla nas dwóch, skarbie. Blask księżyca, szampan i morska bryza... Ubierz się elegancko na chłodniejszy wieczór na pokładzie!”',
       epilogue: 'Na górnym pokładzie w blasku złotych lampionów Mamusia wznosi kieliszek szampana: „Za najpiękniejszą kobietę na pokładzie. Z Tobą każda noc smakuje jak czysta magia.”',
       requirements: [
-        { label: 'Załóż bieliznę', check: eq => hasSlot(eq, 'lingerie') },
-        { label: 'Załóż kurtkę, żakiet lub pelerynę', check: eq => hasSlot(eq, 'jacket') },
+        { label: 'Załóż białą, złotą lub czerwoną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['bialy', 'zloty', 'czerwony']) },
+        { label: 'Załóż białą, niebieską lub złotą kurtkę albo futerko', check: eq => hasSlotAnyTag(eq, 'jacket', ['bialy', 'niebieski', 'zloty']) },
         { label: 'Załóż okulary', check: eq => hasSlot(eq, 'glasses') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') }
       ]
     },
     {
       id: 'msq_fairy_gala',
       title: 'Zaczarowana Gala Sekretu Wróżek',
       location: 'Kryształowy Pawilon w Ogrodach Pałacowych',
-      intro: '„Zostałyśmy zaproszone na najbardziej ekskluzywną Galę Wróżek roku! Chcę, abyś założyła olśniewające skrzydła, galową kreację i lśniła jak z bajki!”',
+      intro: '„Zostałyśmy zaproszone na najbardziej ekskluzywną Galę Wróżek roku! Załóż olśniewające skrzydła i baśniowy strój galowy w odcieniach błękitu, fioletu lub różu!”',
       epilogue: 'Światła kryształowych żyrandoli odbijają się od Twoich skrzydeł, a flesze aparatów nie przestają błyskać. Mamusia uśmiecha się dumnie: „Perfekcyjna. Zawsze wiedziałam, że jesteś moim najcenniejszym skarbem.”',
       requirements: [
-        { label: 'Załóż Skrzydła Wróżek', check: eq => hasSlot(eq, 'wings') },
-        { label: 'Załóż strój galowy: suknię, górę lub dół sukienki', check: eq => hasGalaOutfit(eq) },
+        { label: 'Załóż niebieskie, fioletowe lub różowe Skrzydła Wróżek', check: eq => hasSlotAnyTag(eq, 'wings', ['niebieski', 'fioletowy', 'rozowy']) },
+        { label: 'Załóż niebieski, fioletowy lub różowy strój galowy', check: eq => hasGalaAnyTag(eq, ['niebieski', 'fioletowy', 'rozowy']) },
         { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
         { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') }
       ]
@@ -525,7 +540,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Sekretne spotkania smakują najlepiej, Pani Komisarz... 💙', rep: 14, tokens: 2, reply: 'Caitlyn uśmiecha się delikatnie: „Jesteś niezwykle niebezpieczna dla mojej reputacji... Masz tu 2 bilety do kasyna, śliczna.”' },
         { text: 'Twoja obecność też działa na mnie rozpraszająco, Caitlyn.', rep: 8, tokens: 0, reply: '„Cieszę się, że nie jestem w tym sama. Jesteś dziś zachwycająca.”' },
-        { text: '🛡️ Miło Cię spotkać — porozmawiajmy spokojnie o dzisiejszym dniu w pałacu.', rep: 3, tokens: 0, safe: true, reply: '„Oczywiście, pełna dyskrecja. Zawsze chętnie z Tobą porozmawiam.”' },
+        { text: 'Miło Cię spotkać — porozmawiajmy spokojnie o dzisiejszym dniu w pałacu.', rep: 3, tokens: 0, safe: true, reply: '„Oczywiście, pełna dyskrecja. Zawsze chętnie z Tobą porozmawiam.”' },
         { text: 'Lepiej nie ryzykować, zostańmy ostrożne.', rep: -4, tokens: 0, reply: '„Rozsądnie... choć czasem chciałabym zapomnieć o całej ostrożności.”' }
       ]
     },
@@ -535,7 +550,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Więc rzuć obowiązki na godzinę i porwij mnie... ✨', rep: 15, tokens: 2, reply: 'Caitlyn całuje Cię w wierzch dłoni: „Z Tobą łamanie zasad przychodzi mi zbyt łatwo. Łap 2 bilety na nasze wspólne szaleństwo!”' },
         { text: 'Brzmi jak doskonały plan na nasz następny sekretny wieczór.', rep: 9, tokens: 0, reply: '„Trzymam Cię za słowo. Będę odliczać każdą minutę.”' },
-        { text: '🛡️ Dziękuję za komplement, ale obowiązki są najważniejsze — powodzenia na służbie!', rep: 3, tokens: 0, safe: true, reply: '„Doceniam Twój takt. Do zobaczenia na oficjalnym przyjęciu.”' },
+        { text: 'Dziękuję za komplement, ale obowiązki są najważniejsze — powodzenia na służbie!', rep: 3, tokens: 0, safe: true, reply: '„Doceniam Twój takt. Do zobaczenia na oficjalnym przyjęciu.”' },
         { text: 'Jesteś urocza, kiedy tak mówisz.', rep: 2, tokens: 0, reply: '„Mówię zupełnie poważnie, kochanie.”' }
       ]
     },
@@ -545,7 +560,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Ciii... to pozostanie naszą słodką tajemnicą, Caitlyn. 🤫💙', rep: 16, tokens: 2, reply: '„Uwielbiam nasze tajemnice. Bierz te 2 bilety i obiecaj, że jeszcze dziś się zobaczymy.”' },
         { text: 'Nie kuś losu, bo jeszcze wykraczesz!', rep: 6, tokens: 0, reply: '„Spokojnie, zadbałam o dyskrecję... przynajmniej w większości.”' },
-        { text: '🛡️ Zmieńmy temat na modę i kolekcje z Piltover, dobrze?', rep: 3, tokens: 0, safe: true, reply: '„Dobry pomysł — ostatni pokaz w górnym mieście był naprawdę udany.”' },
+        { text: 'Zmieńmy temat na modę i kolekcje z Piltover, dobrze?', rep: 3, tokens: 0, safe: true, reply: '„Dobry pomysł — ostatni pokaz w górnym mieście był naprawdę udany.”' },
         { text: 'Nie porównuj się z nią.', rep: -6, tokens: 0, reply: '„Masz rację, przepraszam. Nie powinnam była zaczynać tego tematu.”' }
       ]
     },
@@ -555,7 +570,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Zamknięte drzwi i Ty w granatowym mundurze? Nie odmówię... 💙🔥', rep: 15, tokens: 2, reply: 'Caitlyn rumieni się lekko: „Zawsze wiesz, jak mnie rozbroić. Masz 2 bilety, moja słodka pokuso.”' },
         { text: 'Chętnie napiję się herbaty w spokoju.', rep: 7, tokens: 0, reply: '„Wspaniale. Z dala od zgiełku możemy porozmawiać bez masek.”' },
-        { text: '🛡️ Wypijmy herbatę przy otwartych drzwiach — wtedy nikt nie będzie plotkował.', rep: 3, tokens: 0, safe: true, reply: '„Bardzo dyplomatyczne rozwiązanie. Podam Ci filiżankę.”' },
+        { text: 'Wypijmy herbatę przy otwartych drzwiach — wtedy nikt nie będzie plotkował.', rep: 3, tokens: 0, safe: true, reply: '„Bardzo dyplomatyczne rozwiązanie. Podam Ci filiżankę.”' },
         { text: 'A co jeśli ktoś zapuka do gabinetu?', rep: -4, tokens: 0, reply: '„Nie martw się, kazałam nie przeszkadzać... choć rozumiem Twoje obawy.”' }
       ]
     },
@@ -565,7 +580,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Zostawiłam ją celowo — żebyś miała powód znów mnie wezwać. ✨💙', rep: 15, tokens: 2, reply: '„Sprytna jesteś... i skuteczna! Bierz 2 bilety, a wstążkę oddam Ci osobiście.”' },
         { text: 'Dobrze, że trafiła w Twoje ręce, a nie kogoś innego.', rep: 8, tokens: 0, reply: '„Pilnuję Twoich sekretów lepiej niż skarbca Piltover.”' },
-        { text: '🛡️ Dziękuję za znalezienie zguby! To bardzo uprzejme z Twojej strony.', rep: 3, tokens: 0, safe: true, reply: '„Cała przyjemność po mojej stronie — oto Twoja wstążka.”' },
+        { text: 'Dziękuję za znalezienie zguby! To bardzo uprzejme z Twojej strony.', rep: 3, tokens: 0, safe: true, reply: '„Cała przyjemność po mojej stronie — oto Twoja wstążka.”' },
         { text: 'Mogłaś ją po prostu odesłać przez posłańca.', rep: -5, tokens: 0, reply: '„Chciałam zobaczyć Cię osobiście... myślałam, że Ty mnie też.”' }
       ]
     },
@@ -575,7 +590,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Aresztuj mnie, Pani Komisarz — poddaję się bez walki... 😘💙', rep: 16, tokens: 2, reply: 'Caitlyn śmieje się cicho i przyciąga Cię za talię: „Dożywocie przy moim boku! Masz 2 bilety, skarbie.”' },
         { text: 'Niektóre zagadki lepiej po prostu przeżywać.', rep: 8, tokens: 0, reply: '„Mądre słowa. Z Tobą każda chwila jest bezcenna.”' },
-        { text: '🛡️ Trzymam kciuki za Twoje śledztwo — na pewno szybko je zamkniesz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję, wsparcie życzliwej przyjaciółki zawsze pomaga.”' },
+        { text: 'Trzymam kciuki za Twoje śledztwo — na pewno szybko je zamkniesz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję, wsparcie życzliwej przyjaciółki zawsze pomaga.”' },
         { text: 'Może powinnaś wrócić do swoich raportów.', rep: -6, tokens: 0, reply: '„Zimna jak zwykle... no dobrze, nie zatrzymuję Cię.”' }
       ]
     },
@@ -585,7 +600,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Podejdź bliżej, w półmroku zobaczysz jeszcze więcej detali... 🌙💙', rep: 14, tokens: 2, reply: '„Kusisz mnie niemożliwie... Masz tu 2 bilety, nie mogę oderwać od Ciebie wzroku.”' },
         { text: 'Cieszę się, że moja stylizacja Ci się podoba!', rep: 7, tokens: 0, reply: '„Zawsze masz nienaganny gust, bez wyjątku.”' },
-        { text: '🛡️ Masz rację, nocny widok z pałacowego tarasu jest dziś wyjątkowy.', rep: 3, tokens: 0, safe: true, reply: '„Prawda? Spokojna chwila na świeżym powietrzu dobrze nam zrobi.”' },
+        { text: 'Masz rację, nocny widok z pałacowego tarasu jest dziś wyjątkowy.', rep: 3, tokens: 0, safe: true, reply: '„Prawda? Spokojna chwila na świeżym powietrzu dobrze nam zrobi.”' },
         { text: 'Trochę tu chłodno, wracajmy do środka.', rep: -3, tokens: 0, reply: '„Oczywiście, oddam Ci swój płaszcz, żebyś nie zmarzła.”' }
       ]
     },
@@ -595,7 +610,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Bo przy mnie serce zawsze zdradza Twoje karty, Caitlyn... 🃏💙', rep: 15, tokens: 2, reply: '„Trafiłaś w dziesiątkę, jak zwykle. Masz 2 bilety — zagraj dziś dla mnie!”' },
         { text: 'Następnym razem usiądę po Twojej stronie stołu.', rep: 8, tokens: 0, reply: '„Wtedy wygraną mamy w kieszeni.”' },
-        { text: '🛡️ Życzę szczęścia przy następnym rozdaniu, Pani Komisarz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję — w kasynie chłodna głowa zawsze się przydaje.”' },
+        { text: 'Życzę szczęścia przy następnym rozdaniu, Pani Komisarz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję — w kasynie chłodna głowa zawsze się przydaje.”' },
         { text: 'Musisz więcej ćwiczyć blefowanie.', rep: -4, tokens: 0, reply: '„Przy Tobie żaden trening nie pomaga...”' }
       ]
     },
@@ -605,7 +620,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'A ja znów przeszłabym obok Ciebie tylko po to, byś mnie zatrzymała. 💖💙', rep: 15, tokens: 2, reply: 'Caitlyn chwyta Twoją dłoń: „Wiesz, jak trafić prosto w serce. Łap 2 bilety, śliczna!”' },
         { text: 'To było naprawdę pamiętne spotkanie.', rep: 7, tokens: 0, reply: '„Pamiętam nawet kolor sukienki, którą miałaś wtedy na sobie.”' },
-        { text: '🛡️ Cieszę się, że dobrze się dogadujemy — zawsze miło Cię widzieć.', rep: 3, tokens: 0, safe: true, reply: '„Mnie również. Zawsze możesz na mnie liczyć.”' },
+        { text: 'Cieszę się, że dobrze się dogadujemy — zawsze miło Cię widzieć.', rep: 3, tokens: 0, safe: true, reply: '„Mnie również. Zawsze możesz na mnie liczyć.”' },
         { text: 'Nie bądź taka sentymentalna.', rep: -5, tokens: 0, reply: '„Tylko przy Tobie pozwalam sobie na odrobinę czułości...”' }
       ]
     },
@@ -615,7 +630,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Niech plotkują dalej — nasze noce należą tylko do nas. 🤫✨', rep: 16, tokens: 2, reply: '„Dokładnie tak! Masz 2 bilety do kasyna, moja mała wspólniczko.”' },
         { text: 'Dyskrecja to nasza najmocniejsza strona.', rep: 7, tokens: 0, reply: '„I dlatego tak idealnie do siebie pasujemy.”' },
-        { text: '🛡️ Plotki szybko przemijają — lepiej skupić się na jutrzejszym balu.', rep: 3, tokens: 0, safe: true, reply: '„Słuszna uwaga. Widzimy się na sali balowej.”' },
+        { text: 'Plotki szybko przemijają — lepiej skupić się na jutrzejszym balu.', rep: 3, tokens: 0, safe: true, reply: '„Słuszna uwaga. Widzimy się na sali balowej.”' },
         { text: 'Uważaj, bo ściany mają uszy.', rep: -4, tokens: 0, reply: '„Sprawdziłam korytarz dwa razy — ale doceniam czujność.”' }
       ]
     },
@@ -625,7 +640,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Dla Ciebie wymknę się choćby o północy, Caitlyn... 🌌💙', rep: 15, tokens: 2, reply: '„Będę czekać przy szafirowej bramie! Weź te 2 bilety na dobry początek wieczoru.”' },
         { text: 'Brzmi spokojnie i elegancko — chętnie wpadnę.', rep: 8, tokens: 0, reply: '„Cudownie. Dopilnuję, by nikt nam nie przeszkadzał.”' },
-        { text: '🛡️ Ogrody zimowe są piękne w dzień — może obejrzymy je na otwartym spacerze?', rep: 3, tokens: 0, safe: true, reply: '„Bardzo rozsądna propozycja, chętnie się wybiorę w biały dzień.”' },
+        { text: 'Ogrody zimowe są piękne w dzień — może obejrzymy je na otwartym spacerze?', rep: 3, tokens: 0, safe: true, reply: '„Bardzo rozsądna propozycja, chętnie się wybiorę w biały dzień.”' },
         { text: 'Zobaczę, czy znajdę wolną chwilę.', rep: -5, tokens: 0, reply: '„Rozumiem... daj znać, jeśli zmienisz zdanie.”' }
       ]
     },
@@ -635,7 +650,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Następnym razem usiądę jeszcze bliżej, żebyś całkiem straciła wątek... 😘💙', rep: 15, tokens: 2, reply: '„Jesteś niemożliwa! Ale i tak daję Ci 2 bilety, bo uwielbiam tę grę.”' },
         { text: 'Dobrze, że chociaż ktoś potrafi rozjaśnić nudny bankiet!', rep: 8, tokens: 0, reply: '„Przy Tobie żaden bankiet nie jest nudny.”' },
-        { text: '🛡️ Przemówienia rady bywają długie — na szczęście już po wszystkim.', rep: 3, tokens: 0, safe: true, reply: '„Racja, w końcu możemy złapać chwilę oddechu.”' },
+        { text: 'Przemówienia rady bywają długie — na szczęście już po wszystkim.', rep: 3, tokens: 0, safe: true, reply: '„Racja, w końcu możemy złapać chwilę oddechu.”' },
         { text: 'Powinnaś była uważniej słuchać obrad.', rep: -4, tokens: 0, reply: '„Łatwo powiedzieć, gdy nie siedzisz naprzeciwko siebie...”' }
       ]
     },
@@ -645,7 +660,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Założę ją z przyjemnością... jeśli sama mi ją zapniesz. ✨💙', rep: 15, tokens: 2, reply: 'Caitlyn uśmiecha się ciepło: „Z największą przyjemnością! Masz 2 bilety, kochanie.”' },
         { text: 'Szafir to nasz wspólny ulubiony kolor, prawda?', rep: 8, tokens: 0, reply: '„Zdecydowanie — pasuje do Ciebie idealnie.”' },
-        { text: '🛡️ Na pewno prezentujesz się w niej znakomicie — Piltover słynie z krawców!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję! Polecę Ci tę pracownię przy najbliższej okazji.”' },
+        { text: 'Na pewno prezentujesz się w niej znakomicie — Piltover słynie z krawców!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję! Polecę Ci tę pracownię przy najbliższej okazji.”' },
         { text: 'Wolę jednak własną garderobę.', rep: -4, tokens: 0, reply: '„Z Twoim stylem wcale się nie dziwię.”' }
       ]
     },
@@ -655,7 +670,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Wiedziałam od razu — i zasługujesz za to na tajny pocałunek... 💙💋', rep: 16, tokens: 2, reply: '„W takim razie będę przynosić je codziennie! Łap 2 bilety do kasyna.”' },
         { text: 'Są przepiękne, od razu rozjaśniły cały pokój!', rep: 8, tokens: 0, reply: '„Tak jak Ty rozjaśniasz każdy mój dzień.”' },
-        { text: '🛡️ Śliczne kwiaty! Bardzo miły, przyjacielski gest, dziękuję.', rep: 3, tokens: 0, safe: true, reply: '„Cieszę się, że sprawiły Ci radość.”' },
+        { text: 'Śliczne kwiaty! Bardzo miły, przyjacielski gest, dziękuję.', rep: 3, tokens: 0, safe: true, reply: '„Cieszę się, że sprawiły Ci radość.”' },
         { text: 'Lepiej nie zostawiać kwiatów w korytarzu, ktoś je zauważy.', rep: -5, tokens: 0, reply: '„Dlatego nie było na nich podpisu... ale rozumiem.”' }
       ]
     },
@@ -665,7 +680,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Spakuj tylko paszport i szampana — jadę z Tobą choćby dziś! 🚂💙', rep: 15, tokens: 2, reply: '„Taka spontaniczność całkowicie mnie rozbraja! Bierz 2 bilety na szczęście.”' },
         { text: 'Weekend z dala od pałacowych plotek brzmi cudownie.', rep: 8, tokens: 0, reply: '„Obiecuję, że kiedyś to zorganizuję.”' },
-        { text: '🛡️ Podróż za miasto to świetny sposób na odpoczynek po ciężkim tygodniu.', rep: 3, tokens: 0, safe: true, reply: '„Dokładnie — świeże powietrze każdemu dobrze robi.”' },
+        { text: 'Podróż za miasto to świetny sposób na odpoczynek po ciężkim tygodniu.', rep: 3, tokens: 0, safe: true, reply: '„Dokładnie — świeże powietrze każdemu dobrze robi.”' },
         { text: 'Mam za dużo planów w pałacu, żeby wyjeżdżać.', rep: -4, tokens: 0, reply: '„Rozumiem, Twoja kariera w pałacu jest ważna.”' }
       ]
     },
@@ -675,7 +690,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Jeden walc na sali, a potem drugi tylko we dwie na tarasie... 💃💙', rep: 15, tokens: 2, reply: '„To najlepsza propozycja tego wieczoru! Masz 2 bilety, moja tancerko.”' },
         { text: 'Z przyjemnością zatańczę z Tobą, gdy orkiestra zagra wolniejszy utwór.', rep: 8, tokens: 0, reply: '„Będę wypatrywać Cię przy kryształowej kolumnie.”' },
-        { text: '🛡️ Oczywiście, zatańczę z Tobą z czystej uprzejmości na oficjalnym otwarciu!', rep: 3, tokens: 0, safe: true, reply: '„Wspaniale — pełna etykieta i zero podejrzeń.”' },
+        { text: 'Oczywiście, zatańczę z Tobą z czystej uprzejmości na oficjalnym otwarciu!', rep: 3, tokens: 0, safe: true, reply: '„Wspaniale — pełna etykieta i zero podejrzeń.”' },
         { text: 'Nie przepadam za tańcem na dużych balach.', rep: -4, tokens: 0, reply: '„Szkoda, ale uszanuję Twój wybór.”' }
       ]
     },
@@ -685,7 +700,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Zostań ze mną trochę dłużej, a sprawię, że nie zapomnisz tej nocy... ✨🔥', rep: 16, tokens: 2, reply: '„Przy Tobie tracę całe opanowanie... Masz 2 bilety, śliczna.”' },
         { text: 'Miło wiedzieć, że wywołuję na Twojej twarzy uśmiech.', rep: 8, tokens: 0, reply: '„Największy i najszczerszy.”' },
-        { text: '🛡️ Dobry humor to podstawa — cieszę się, że poprawiam Ci nastrój!', rep: 3, tokens: 0, safe: true, reply: '„Twoja pogoda ducha naprawdę potrafi rozjaśnić dzień.”' },
+        { text: 'Dobry humor to podstawa — cieszę się, że poprawiam Ci nastrój!', rep: 3, tokens: 0, safe: true, reply: '„Twoja pogoda ducha naprawdę potrafi rozjaśnić dzień.”' },
         { text: 'Nie przesadzaj, dopiero się poznajemy.', rep: -5, tokens: 0, reply: '„Masz rację, poniosło mnie...”' }
       ]
     },
@@ -695,42 +710,42 @@ window.GameWorld = (function () {
       options: [
         { text: 'Nie naprawiaj go — zatrzymajmy tę chwilę jeszcze raz, tu i teraz. ⏳💙', rep: 15, tokens: 2, reply: 'Caitlyn uśmiecha się czule: „Z Tobą każda sekunda to wieczność. Łap 2 bilety!”' },
         { text: 'To naprawdę poetyckie, Caitlyn — nie znałam Cię z tej strony.', rep: 8, tokens: 0, reply: '„Tylko Ty wydobywasz ze mnie tę romantyczną naturę.”' },
-        { text: '🛡️ Znam świetnego zegarmistrza w mieście, chętnie dam Ci adres!', rep: 3, tokens: 0, safe: true, reply: '„Haha, praktyczne podejście! Chętnie skorzystam z polecenia.”' },
+        { text: 'Znam świetnego zegarmistrza w mieście, chętnie dam Ci adres!', rep: 3, tokens: 0, safe: true, reply: '„Haha, praktyczne podejście! Chętnie skorzystam z polecenia.”' },
         { text: 'Po prostu wyczerpała się sprężyna, nic magicznego.', rep: -4, tokens: 0, reply: '„No cóż, twardo stąpasz po ziemi...”' }
       ]
     }
   ];
 
-  // WYMAGANIA CAITLYN: 1 rzecz na 1 wymaganie, max 4 wymagania!
+  // WYMAGANIA CAITLYN: 1 rzecz na 1 wymaganie, max 4 wymagania — z wytycznymi kolorystycznymi!
   const CAITLYN_TASKS = [
     {
       id: 'ct_piltover_elegance',
       title: 'Dyskretna Elegancja Piltover',
-      desc: 'Spotkamy się w mojej ulubionej herbaciarni w górnym mieście. Ubierz się wytwornie i z klasą!',
+      desc: 'Spotkamy się w mojej ulubionej herbaciarni w górnym mieście. Ubierz się wytwornie w błękit, granat lub biel!',
       requirements: [
-        { label: 'Załóż elegancki żakiet lub kurtkę', check: eq => hasSlot(eq, 'jacket') },
-        { label: 'Załóż strój galowy lub elegancką koszulkę', check: eq => hasGalaOutfit(eq) || hasSlot(eq, 'top') },
+        { label: 'Załóż niebieski, biały lub czarny żakiet albo kurtkę', check: eq => hasSlotAnyTag(eq, 'jacket', ['niebieski', 'bialy', 'czarny']) },
+        { label: 'Załóż niebieski lub biały strój galowy albo koszulkę', check: eq => hasGalaAnyTag(eq, ['niebieski', 'bialy']) || hasSlotAnyTag(eq, 'top', ['niebieski', 'bialy']) },
         { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż niebieskie lub białe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['niebieski', 'bialy']) }
       ]
     },
     {
       id: 'ct_secret_evening',
       title: 'Tajemnicza Schadzka o Zmierzchu',
-      desc: 'Czekam na tarasie z widokiem na zatokę. Załóż coś galowego lub wieczorowego — chcę zapamiętać ten widok na długo.',
+      desc: 'Czekam na tarasie z widokiem na zatokę. Załóż coś galowego w granacie, błękicie lub fiolecie!',
       requirements: [
-        { label: 'Załóż strój galowy: suknię, górę lub dół sukienki', check: eq => hasGalaOutfit(eq) },
+        { label: 'Załóż niebieski lub fioletowy strój galowy', check: eq => hasGalaAnyTag(eq, ['niebieski', 'fioletowy']) },
         { label: 'Załóż okulary dla niepoznaki', check: eq => hasSlot(eq, 'glasses') },
-        { label: 'Załóż dodatek na rękę', check: eq => hasSlot(eq, 'handAcc') },
+        { label: 'Załóż torebkę lub rękawiczki', check: eq => hasSlot(eq, 'bag') || hasSlot(eq, 'gloves') },
         { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
       ]
     },
     {
       id: 'ct_midnight_secret',
       title: 'Tylko Między Nami',
-      desc: 'Dziś wieczorem nikogo nie ma w rezydencji... Zaskocz mnie czymś zmysłowym i niezwykle kobiecym.',
+      desc: 'Dziś wieczorem nikogo nie ma w rezydencji... Zaskocz mnie zmysłową stylizacją w szafirze, fiolecie lub czerni.',
       requirements: [
-        { label: 'Załóż bieliznę', check: eq => hasSlot(eq, 'lingerie') },
+        { label: 'Załóż niebieską, fioletową lub czarną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['niebieski', 'fioletowy', 'czarny']) },
         { label: 'Załóż szpilki', check: eq => hasSlot(eq, 'shoes') },
         { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
         { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
@@ -833,9 +848,24 @@ window.GameWorld = (function () {
   ];
 
   function hasSlot(equipped, slot) { return Boolean(equipped && equipped[slot]); }
+  function itemHasAnyTag(itemId, tags) {
+    const item = itemId && window.GameWardrobe.ITEM_MAP[itemId];
+    return Boolean(item && item.tags && tags.some(t => item.tags.includes(t)));
+  }
+  function hasSlotAnyTag(equipped, slot, tags) {
+    return Boolean(equipped && equipped[slot] && itemHasAnyTag(equipped[slot], tags));
+  }
   // Góry sukienek (dressTop) i doły sukienek (dressBottom) są w pełni zaliczane do stroju galowego!
   function hasGalaOutfit(equipped) {
     return hasSlot(equipped, 'fullDress') || hasSlot(equipped, 'dressTop') || hasSlot(equipped, 'dressBottom');
+  }
+  function hasGalaAnyTag(equipped, tags) {
+    if (!equipped) return false;
+    return ['fullDress', 'dressTop', 'dressBottom'].some(sl => equipped[sl] && itemHasAnyTag(equipped[sl], tags));
+  }
+  function hasHandAccAnyTag(equipped, tags) {
+    if (!equipped) return false;
+    return ['handAcc', 'gloves', 'bag'].some(sl => equipped[sl] && itemHasAnyTag(equipped[sl], tags));
   }
   function hasTag(equipped, tag) {
     if (!equipped) return false;

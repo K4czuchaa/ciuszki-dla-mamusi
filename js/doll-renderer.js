@@ -106,65 +106,100 @@ window.DollRenderer = (function () {
       </g>`;
   }
 
-  // Seamless root-connected cascading princess ringlet curl (EVERY strand originates continuously from the head!)
+  // Authentic interlocking 3-strand woven braid (NO stacked ovals/eggs — real diagonal overlapping plait ribbons!)
+  function drawWovenBraid(startX, startY, links, stepY, baseW, driftX, gradId, deepId, outline, rootDark, shine) {
+    let out = '';
+    for (let i = 0; i < links; i++) {
+      const t = i / Math.max(1, links - 1);
+      const w = baseW * (1 - t * 0.44);
+      const h = stepY * 1.18;
+      const cx = startX + driftX * i + Math.sin(i * 0.55) * 1.4;
+      const y0 = startY + i * stepY;
+
+      // Left-over-right diagonal woven plait strand (tapered organic ribbon curving into the center V-crease)
+      const lx0 = cx - w, lx1 = cx + w * 0.16;
+      const ly0 = y0, ly1 = y0 + h * 0.92;
+      out += `
+        <path d="M${(lx0 + w * 0.14).toFixed(1)},${(ly0 - h * 0.08).toFixed(1)}
+                 C${(lx0 - w * 0.22).toFixed(1)},${(ly0 + h * 0.25).toFixed(1)} ${(lx0 + w * 0.08).toFixed(1)},${(ly0 + h * 0.72).toFixed(1)} ${lx1.toFixed(1)},${ly1.toFixed(1)}
+                 C${(cx + w * 0.26).toFixed(1)},${(ly0 + h * 0.52).toFixed(1)} ${(cx - w * 0.16).toFixed(1)},${(ly0 + h * 0.08).toFixed(1)} ${(lx0 + w * 0.14).toFixed(1)},${(ly0 - h * 0.08).toFixed(1)} Z"
+              fill="url(#${gradId})" stroke="${outline}" stroke-width="0.65" stroke-linejoin="round"/>
+        <!-- Shadow crease where strand tucks under opposite plait -->
+        <path d="M${(cx - w * 0.08).toFixed(1)},${(ly0 + h * 0.45).toFixed(1)} L${lx1.toFixed(1)},${ly1.toFixed(1)}" stroke="${rootDark}" stroke-width="1.15" opacity="0.52" stroke-linecap="round"/>
+        <!-- Fine diagonal hair-grain & glossy highlight along left strand -->
+        <path d="M${(lx0 + w * 0.16).toFixed(1)},${(ly0 + h * 0.18).toFixed(1)} Q${(cx - w * 0.35).toFixed(1)},${(ly0 + h * 0.42).toFixed(1)} ${(cx + w * 0.02).toFixed(1)},${(ly0 + h * 0.72).toFixed(1)}" fill="none" stroke="#fffef5" stroke-width="${(1.15 * (1 - t * 0.3)).toFixed(2)}" opacity="0.76" stroke-linecap="round"/>
+        <path d="M${(lx0 + w * 0.08).toFixed(1)},${(ly0 + h * 0.36).toFixed(1)} Q${(cx - w * 0.38).toFixed(1)},${(ly0 + h * 0.58).toFixed(1)} ${(cx - w * 0.02).toFixed(1)},${(ly0 + h * 0.84).toFixed(1)}" fill="none" stroke="${rootDark}" stroke-width="0.6" opacity="0.45" stroke-linecap="round"/>`;
+
+      // Right-over-left diagonal woven plait strand (interlocking half-step down!)
+      const ry0 = y0 + stepY * 0.48;
+      const ry1 = ry0 + h * 0.92;
+      const rx0 = cx + w, rx1 = cx - w * 0.16;
+      out += `
+        <path d="M${(rx0 - w * 0.14).toFixed(1)},${(ry0 - h * 0.08).toFixed(1)}
+                 C${(rx0 + w * 0.22).toFixed(1)},${(ry0 + h * 0.25).toFixed(1)} ${(rx0 - w * 0.08).toFixed(1)},${(ry0 + h * 0.72).toFixed(1)} ${rx1.toFixed(1)},${ry1.toFixed(1)}
+                 C${(cx - w * 0.26).toFixed(1)},${(ry0 + h * 0.52).toFixed(1)} ${(cx + w * 0.16).toFixed(1)},${(ry0 + h * 0.08).toFixed(1)} ${(rx0 - w * 0.14).toFixed(1)},${(ry0 - h * 0.08).toFixed(1)} Z"
+              fill="url(#${gradId})" stroke="${outline}" stroke-width="0.65" stroke-linejoin="round"/>
+        <path d="M${(cx + w * 0.08).toFixed(1)},${(ry0 + h * 0.45).toFixed(1)} L${rx1.toFixed(1)},${ry1.toFixed(1)}" stroke="${rootDark}" stroke-width="1.15" opacity="0.52" stroke-linecap="round"/>
+        <path d="M${(rx0 - w * 0.16).toFixed(1)},${(ry0 + h * 0.18).toFixed(1)} Q${(cx + w * 0.35).toFixed(1)},${(ry0 + h * 0.42).toFixed(1)} ${(cx - w * 0.02).toFixed(1)},${(ry0 + h * 0.72).toFixed(1)}" fill="none" stroke="#fffef5" stroke-width="${(1.15 * (1 - t * 0.3)).toFixed(2)}" opacity="0.76" stroke-linecap="round"/>
+        <path d="M${(rx0 - w * 0.08).toFixed(1)},${(ry0 + h * 0.36).toFixed(1)} Q${(cx + w * 0.38).toFixed(1)},${(ry0 + h * 0.58).toFixed(1)} ${(cx + w * 0.02).toFixed(1)},${(ry0 + h * 0.84).toFixed(1)}" fill="none" stroke="${rootDark}" stroke-width="0.6" opacity="0.45" stroke-linecap="round"/>`;
+    }
+    return out;
+  }
+
+  // Sleek, natural root-connected cascading princess ringlet curl (slimmed amplitude — ZERO puffed helmet look!)
   function drawConnectedRinglet(rootX, rootY, xTop, yTop, loops, dir, gradId, deepId, outline, rootDark, shine, scale = 1) {
     let out = '';
-    const stepY = 36 * scale;
-    const amp = 12.5 * scale * dir;
-    const w = 12.5 * scale;
+    const stepY = 32 * scale;
+    const amp = 7.6 * scale * dir;
+    const w = 9.0 * scale;
 
-    // 1. Continuous curved root-to-curl hair bridge connecting DIRECTLY into the scalp/temples (ZERO floating curls!)
-    out += `<path d="M${(rootX - 5 * scale).toFixed(1)},${rootY.toFixed(1)}
-                     C${(rootX - 3 * scale).toFixed(1)},${((rootY + yTop) * 0.5).toFixed(1)} ${(xTop - w * 0.7).toFixed(1)},${(yTop - 10 * scale).toFixed(1)} ${(xTop - w * 0.65).toFixed(1)},${(yTop + 8 * scale).toFixed(1)}
-                     L${(xTop + w * 0.45).toFixed(1)},${(yTop + 8 * scale).toFixed(1)}
-                     C${(xTop + w * 0.4).toFixed(1)},${(yTop - 10 * scale).toFixed(1)} ${(rootX + 5 * scale).toFixed(1)},${((rootY + yTop) * 0.5).toFixed(1)} ${(rootX + 5 * scale).toFixed(1)},${rootY.toFixed(1)} Z"
-                  fill="url(#${gradId})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.55"/>`;
-    out += `<path d="M${rootX.toFixed(1)},${(rootY + 2).toFixed(1)} Q${((rootX + xTop) * 0.5).toFixed(1)},${((rootY + yTop) * 0.55).toFixed(1)} ${xTop.toFixed(1)},${(yTop + 6).toFixed(1)}"
-                  fill="none" stroke="#fffef5" stroke-width="0.9" opacity="0.65" stroke-linecap="round"/>`;
+    // 1. Continuous curved root-to-curl hair bridge connecting DIRECTLY into the scalp/temples
+    out += `<path d="M${(rootX - 4 * scale).toFixed(1)},${rootY.toFixed(1)}
+                     C${(rootX - 2.5 * scale).toFixed(1)},${((rootY + yTop) * 0.5).toFixed(1)} ${(xTop - w * 0.6).toFixed(1)},${(yTop - 8 * scale).toFixed(1)} ${(xTop - w * 0.55).toFixed(1)},${(yTop + 7 * scale).toFixed(1)}
+                     L${(xTop + w * 0.42).toFixed(1)},${(yTop + 7 * scale).toFixed(1)}
+                     C${(xTop + w * 0.38).toFixed(1)},${(yTop - 8 * scale).toFixed(1)} ${(rootX + 4 * scale).toFixed(1)},${((rootY + yTop) * 0.5).toFixed(1)} ${(rootX + 4 * scale).toFixed(1)},${rootY.toFixed(1)} Z"
+                  fill="url(#${gradId})" stroke="${outline}" stroke-width="0.5" stroke-opacity="0.5"/>`;
+    out += `<path d="M${rootX.toFixed(1)},${(rootY + 2).toFixed(1)} Q${((rootX + xTop) * 0.5).toFixed(1)},${((rootY + yTop) * 0.55).toFixed(1)} ${xTop.toFixed(1)},${(yTop + 5).toFixed(1)}"
+                  fill="none" stroke="#fffef5" stroke-width="0.85" opacity="0.65" stroke-linecap="round"/>`;
 
-    // 2. Interconnected spiral corkscrew coils tapering gently downward
+    // 2. Slender interlocking spiral silk ribbons tapering gracefully downward
     for (let i = 0; i < loops; i++) {
       const y0 = yTop + i * stepY;
       const yMid = y0 + stepY * 0.52;
-      const y1 = y0 + stepY + 7 * scale;
-      const taper = 1 - i * 0.068;
+      const y1 = y0 + stepY + 6 * scale;
+      const taper = 1 - i * 0.065;
       const lw = w * taper;
       const la = amp * taper;
-      const x0 = xTop + (i % 2 === 0 ? -la * 0.18 : la * 0.18);
+      const x0 = xTop + (i % 2 === 0 ? -la * 0.14 : la * 0.14);
 
-      // Deep shadowed interior of spiral coil
-      out += `<path d="M${(x0 - lw * 0.42).toFixed(1)},${(y0 + 7 * scale).toFixed(1)}
-                       C${(x0 - la * 1.35).toFixed(1)},${(y0 + 18 * scale).toFixed(1)} ${(x0 - la * 1.25).toFixed(1)},${(yMid + 10 * scale).toFixed(1)} ${(x0 + lw * 0.18).toFixed(1)},${(y1 + 2 * scale).toFixed(1)}
-                       C${(x0 + la * 0.5).toFixed(1)},${(yMid + 8 * scale).toFixed(1)} ${(x0 - la * 0.4).toFixed(1)},${(y0 + 21 * scale).toFixed(1)} ${(x0 + lw * 0.32).toFixed(1)},${(y0 + 11 * scale).toFixed(1)} Z"
-                    fill="url(#${deepId})" stroke="${outline}" stroke-width="0.5" stroke-opacity="0.6" opacity="0.9"/>`;
+      // Soft shadowed underside of spiral twist
+      out += `<path d="M${(x0 - lw * 0.38).toFixed(1)},${(y0 + 6 * scale).toFixed(1)}
+                       C${(x0 - la * 1.15).toFixed(1)},${(y0 + 15 * scale).toFixed(1)} ${(x0 - la * 1.1).toFixed(1)},${(yMid + 8 * scale).toFixed(1)} ${(x0 + lw * 0.16).toFixed(1)},${(y1 + 2 * scale).toFixed(1)}
+                       C${(x0 + la * 0.42).toFixed(1)},${(yMid + 7 * scale).toFixed(1)} ${(x0 - la * 0.32).toFixed(1)},${(y0 + 18 * scale).toFixed(1)} ${(x0 + lw * 0.28).toFixed(1)},${(y0 + 10 * scale).toFixed(1)} Z"
+                    fill="url(#${deepId})" stroke="${outline}" stroke-width="0.45" stroke-opacity="0.55" opacity="0.88"/>`;
 
-      // Glossy S-curved outer coil ribbon
-      out += `<path d="M${(x0 - lw * 0.72).toFixed(1)},${y0.toFixed(1)}
-                       C${(x0 + la * 1.48).toFixed(1)},${(y0 + 7 * scale).toFixed(1)} ${(x0 + la * 1.56).toFixed(1)},${(yMid + 6 * scale).toFixed(1)} ${(x0 - lw * 0.25).toFixed(1)},${y1.toFixed(1)}
-                       C${(x0 + lw * 0.62).toFixed(1)},${(yMid + 8 * scale).toFixed(1)} ${(x0 + la * 0.52).toFixed(1)},${(y0 + 16 * scale).toFixed(1)} ${(x0 - lw * 0.82).toFixed(1)},${(y0 + 12 * scale).toFixed(1)} Z"
-                    fill="url(#${gradId})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.65"/>`;
+      // Sleek S-curved glossy outer ribbon
+      out += `<path d="M${(x0 - lw * 0.65).toFixed(1)},${y0.toFixed(1)}
+                       C${(x0 + la * 1.32).toFixed(1)},${(y0 + 6 * scale).toFixed(1)} ${(x0 + la * 1.36).toFixed(1)},${(yMid + 5 * scale).toFixed(1)} ${(x0 - lw * 0.22).toFixed(1)},${y1.toFixed(1)}
+                       C${(x0 + lw * 0.55).toFixed(1)},${(yMid + 7 * scale).toFixed(1)} ${(x0 + la * 0.45).toFixed(1)},${(y0 + 14 * scale).toFixed(1)} ${(x0 - lw * 0.72).toFixed(1)},${(y0 + 10 * scale).toFixed(1)} Z"
+                    fill="url(#${gradId})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.58"/>`;
 
-      // Airbrushed pearl silk highlight across curl ridge
-      out += `<path d="M${(x0 + la * 0.28).toFixed(1)},${(y0 + 6 * scale).toFixed(1)}
-                       Q${(x0 + la * 1.1).toFixed(1)},${(yMid - 1 * scale).toFixed(1)} ${(x0 + la * 0.18).toFixed(1)},${(y1 - 7 * scale).toFixed(1)}"
-                    fill="none" stroke="${shine}" stroke-width="${(2.8 * taper).toFixed(1)}" stroke-linecap="round" filter="url(#hairSheenBlur)" opacity="0.74"/>`;
-
-      // Ultra-fine layered individual silk strands wrapping around each curl
-      out += `<path d="M${(x0 - lw * 0.25).toFixed(1)},${(y0 + 3 * scale).toFixed(1)}
-                       C${(x0 + la * 1.12).toFixed(1)},${(y0 + 12 * scale).toFixed(1)} ${(x0 + la * 1.05).toFixed(1)},${(yMid + 4 * scale).toFixed(1)} ${(x0 - lw * 0.1).toFixed(1)},${(y1 - 3 * scale).toFixed(1)}"
-                    fill="none" stroke="#fffef5" stroke-width="0.9" stroke-linecap="round" opacity="0.76"/>`;
-      out += `<path d="M${(x0 - lw * 0.45).toFixed(1)},${(y0 + 8 * scale).toFixed(1)}
-                       C${(x0 + la * 0.8).toFixed(1)},${(y0 + 16 * scale).toFixed(1)} ${(x0 + la * 0.74).toFixed(1)},${(yMid + 7 * scale).toFixed(1)} ${(x0 - lw * 0.22).toFixed(1)},${(y1 - 1 * scale).toFixed(1)}"
-                    fill="none" stroke="${rootDark}" stroke-width="0.65" stroke-linecap="round" opacity="0.5"/>`;
-      out += `<path d="M${(x0 - lw * 0.1).toFixed(1)},${(y0 + 5 * scale).toFixed(1)}
-                       C${(x0 + la * 1.3).toFixed(1)},${(y0 + 13 * scale).toFixed(1)} ${(x0 + la * 1.25).toFixed(1)},${(yMid + 5 * scale).toFixed(1)} ${(x0 + lw * 0.05).toFixed(1)},${(y1 - 2 * scale).toFixed(1)}"
-                    fill="none" stroke="${rootDark}" stroke-width="0.55" stroke-linecap="round" opacity="0.38"/>`;
+      // Silk specular sheen & fine individual fibers
+      out += `<path d="M${(x0 + la * 0.22).toFixed(1)},${(y0 + 5 * scale).toFixed(1)}
+                       Q${(x0 + la * 0.95).toFixed(1)},${(yMid - 1 * scale).toFixed(1)} ${(x0 + la * 0.15).toFixed(1)},${(y1 - 6 * scale).toFixed(1)}"
+                    fill="none" stroke="${shine}" stroke-width="${(2.2 * taper).toFixed(1)}" stroke-linecap="round" filter="url(#hairSheenBlur)" opacity="0.72"/>`;
+      out += `<path d="M${(x0 - lw * 0.2).toFixed(1)},${(y0 + 3 * scale).toFixed(1)}
+                       C${(x0 + la * 0.95).toFixed(1)},${(y0 + 10 * scale).toFixed(1)} ${(x0 + la * 0.9).toFixed(1)},${(yMid + 4 * scale).toFixed(1)} ${(x0 - lw * 0.08).toFixed(1)},${(y1 - 2 * scale).toFixed(1)}"
+                    fill="none" stroke="#fffef5" stroke-width="0.82" stroke-linecap="round" opacity="0.76"/>`;
+      out += `<path d="M${(x0 - lw * 0.36).toFixed(1)},${(y0 + 7 * scale).toFixed(1)}
+                       C${(x0 + la * 0.72).toFixed(1)},${(y0 + 14 * scale).toFixed(1)} ${(x0 + la * 0.65).toFixed(1)},${(yMid + 6 * scale).toFixed(1)} ${(x0 - lw * 0.18).toFixed(1)},${(y1 - 1 * scale).toFixed(1)}"
+                    fill="none" stroke="${rootDark}" stroke-width="0.58" stroke-linecap="round" opacity="0.46"/>`;
     }
 
-    // Feathered curved wispy tip
+    // Feathered wispy tapered tip
     const yEnd = yTop + loops * stepY;
-    out += `<path d="M${(xTop - 3.5 * scale).toFixed(1)},${(yEnd - 4).toFixed(1)} Q${(xTop + amp * 0.85).toFixed(1)},${(yEnd + 13 * scale).toFixed(1)} ${(xTop - amp * 0.25).toFixed(1)},${(yEnd + 23 * scale).toFixed(1)} Q${(xTop + amp * 0.3).toFixed(1)},${(yEnd + 10 * scale).toFixed(1)} ${(xTop + 2.8 * scale).toFixed(1)},${(yEnd - 2).toFixed(1)} Z"
-                  fill="url(#${gradId})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.6"/>`;
+    out += `<path d="M${(xTop - 2.8 * scale).toFixed(1)},${(yEnd - 3).toFixed(1)} Q${(xTop + amp * 0.75).toFixed(1)},${(yEnd + 11 * scale).toFixed(1)} ${(xTop - amp * 0.2).toFixed(1)},${(yEnd + 20 * scale).toFixed(1)} Q${(xTop + amp * 0.25).toFixed(1)},${(yEnd + 9 * scale).toFixed(1)} ${(xTop + 2.2 * scale).toFixed(1)},${(yEnd - 2).toFixed(1)} Z"
+                  fill="url(#${gradId})" stroke="${outline}" stroke-width="0.5" stroke-opacity="0.55"/>`;
     return out;
   }
 
@@ -264,7 +299,10 @@ window.DollRenderer = (function () {
       svg += `<g filter="url(#aiSilkTexture)">${renderLingerie(map[equipped.lingerie].style)}</g>`;
     }
     if (equipped.shoes && map[equipped.shoes]) svg += renderShoes(map[equipped.shoes].style);
-    // RĘKAWICZKI NA NIŻSZEJ WARSTWIE NIŻ RESZTA UBRAŃ (przed sukienkami, topami i kurtkami!)
+    // RĘKAWICZKI (slot: gloves) NA NIŻSZEJ WARSTWIE NIŻ RESZTA UBRAŃ — można je nosić razem z torebką (slot: bag) i bransoletkami (slot: handAcc)!
+    if (equipped.gloves && map[equipped.gloves]) {
+      svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(map[equipped.gloves].style)}</g>`;
+    }
     const handItem = equipped.handAcc && map[equipped.handAcc] ? map[equipped.handAcc] : null;
     if (handItem && handItem.style.type === 'operaGloves') {
       svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(handItem.style)}</g>`;
@@ -287,7 +325,10 @@ window.DollRenderer = (function () {
     if (equipped.jacket && map[equipped.jacket]) {
       svg += `<g filter="url(#aiVelvetTexture)">${renderJacket(map[equipped.jacket].style)}</g>`;
     }
-    // Torebki i bransoletki zostają na wierzchu, żeby nie chowały się za spódnicą/kurtką!
+    // Torebki (slot: bag) oraz bransoletki (slot: handAcc) na wierzchu — nie chowają się za spódnicą/kurtką i działają razem z rękawiczkami!
+    if (equipped.bag && map[equipped.bag]) {
+      svg += renderHandAcc(map[equipped.bag].style);
+    }
     if (handItem && handItem.style.type !== 'operaGloves') {
       svg += renderHandAcc(handItem.style);
     }
@@ -468,23 +509,22 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'longCurls') {
-      // SEAMLESS HEAD-CONNECTED GOLDEN PRINCESS CURLS — EVERY strand grows directly from the crown/skull!
+      // SLEEK, NATURAL HEAD-HUGGING GOLDEN PRINCESS CURLS (slimmed profile — ZERO helmet/puffed cheeks!)
       return `<g filter="url(#hairShadow)">${defs}
-        <!-- Continuous silky blonde under-canopy seamlessly attached to skull & neck -->
-        <path d="M166,54 C156,92 150,148 152,218 C154,264 160,304 174,332 L226,332 C240,304 246,264 248,218 C250,148 244,92 234,54 Z"
-              fill="url(#${ids.gDeep})" opacity="0.95"/>
-        <!-- Fine vertical transition strands across back canopy -->
-        <path d="M174,78 C170,136 170,210 176,320 M190,82 L188,324 M210,82 L212,324 M226,78 C230,136 230,210 224,320" stroke="${s.c2}" stroke-width="1.4" opacity="0.55" fill="none"/>
-        <!-- Inner back ringlet columns connected directly to upper head roots (y=60..76) -->
-        ${drawConnectedRinglet(176, 62, 170, 118, 5, -1, ids.g, ids.gDeep, outline, rootDark, shine, 0.92)}
-        ${drawConnectedRinglet(224, 62, 230, 118, 5, 1, ids.g, ids.gDeep, outline, rootDark, shine, 0.92)}
-        <!-- Center back cascading ringlets connected smoothly to nape roots -->
-        ${drawConnectedRinglet(192, 92, 191, 152, 4, -1, ids.g, ids.gDeep, outline, rootDark, shine, 0.88)}
-        ${drawConnectedRinglet(208, 92, 209, 152, 4, 1, ids.g, ids.gDeep, outline, rootDark, shine, 0.88)}
-        <!-- Outer dramatic cascading corkscrew ringlets growing directly out of temples/ears (y=58)! -->
-        ${drawConnectedRinglet(168, 58, 154, 92, 6, -1, ids.gVol, ids.gDeep, outline, rootDark, shine, 1.0)}
-        ${drawConnectedRinglet(232, 58, 246, 92, 6, 1, ids.gVol, ids.gDeep, outline, rootDark, shine, 1.0)}
-        ${fairySparkles([[148, 162, 3.0], [252, 212, 3.0]], [[156, 258, 1.2], [244, 148, 1.2]])}
+        <!-- Slender silky blonde under-canopy hugging natural skull & neck proportions -->
+        <path d="M169,58 C162,94 157,150 158,214 C159,258 164,296 175,326 L225,326 C236,296 241,258 242,214 C243,150 238,94 231,58 Z"
+              fill="url(#${ids.gDeep})" opacity="0.94"/>
+        <path d="M175,82 C171,138 171,208 176,314 M191,84 L189,318 M209,84 L211,318 M225,82 C229,138 229,208 224,314" stroke="${s.c2}" stroke-width="1.25" opacity="0.52" fill="none"/>
+        <!-- Inner back ringlet columns nestled close behind shoulders -->
+        ${drawConnectedRinglet(177, 66, 173, 122, 6, -1, ids.g, ids.gDeep, outline, rootDark, shine, 0.86)}
+        ${drawConnectedRinglet(223, 66, 227, 122, 6, 1, ids.g, ids.gDeep, outline, rootDark, shine, 0.86)}
+        <!-- Center nape ringlets -->
+        ${drawConnectedRinglet(192, 96, 191, 152, 5, -1, ids.g, ids.gDeep, outline, rootDark, shine, 0.82)}
+        ${drawConnectedRinglet(208, 96, 209, 152, 5, 1, ids.g, ids.gDeep, outline, rootDark, shine, 0.82)}
+        <!-- Outer graceful cascading ringlets flowing close along shoulders (x=161 / 239 instead of wide 154 / 246!) -->
+        ${drawConnectedRinglet(171, 64, 161, 108, 6, -1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.88)}
+        ${drawConnectedRinglet(229, 64, 239, 108, 6, 1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.88)}
+        ${fairySparkles([[156, 172, 2.8], [244, 218, 2.8]], [[162, 260, 1.1], [238, 156, 1.1]])}
       </g>`;
     }
 
@@ -552,80 +592,66 @@ window.DollRenderer = (function () {
       <path d="M200,38.5 L200,54" stroke="${outline}" stroke-width="1.5" stroke-linecap="round" opacity="0.82"/>
       <path d="M200,40.5 L200,53" stroke="#f7dfd0" stroke-width="0.72" opacity="0.92"/>`;
 
-    // 1. ROYAL BRAID (FRONT LAYER ABOVE ALL CLOTHES + FLOWERS IN HAIR & BRAID!)
+    // 1. ROYAL BRAID (AUTHENTIC INTERLOCKING WOVEN 3-STRAND PLAIT + NATURAL FACE WISPS + BLOSSOMS!)
     if (s.type === 'royalBraid') {
-      const plaits = [
-        [226, 134, 10.5, 13, 18], [233, 152, 11, 13.5, -18], [229, 171, 11, 13.5, 16],
-        [236, 190, 10.5, 13.5, -16], [231, 210, 10.5, 13, 14], [237, 230, 10, 13, -14],
-        [232, 250, 9.5, 12.5, 12], [237, 270, 9, 12, -12], [233, 289, 8.2, 11, 10], [236, 307, 7.2, 10, -10]
-      ];
-      let braidHtml = '';
-      plaits.forEach(([cx, cy, rx, ry, rot]) => {
-        braidHtml += `
-          <g transform="rotate(${rot} ${cx} ${cy})">
-            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.75"/>
-            <path d="M${(cx - rx * 0.5).toFixed(1)},${(cy - ry * 0.45).toFixed(1)} Q${cx},${(cy - ry * 0.72).toFixed(1)} ${(cx + rx * 0.52).toFixed(1)},${(cy - ry * 0.15).toFixed(1)}" stroke="#fffef5" stroke-width="1.45" fill="none" stroke-linecap="round" opacity="0.78"/>
-            <path d="M${(cx - rx * 0.48).toFixed(1)},${(cy + ry * 0.18).toFixed(1)} Q${cx},${(cy + ry * 0.5).toFixed(1)} ${(cx + rx * 0.48).toFixed(1)},${(cy + ry * 0.12).toFixed(1)}" stroke="${rootDark}" stroke-width="0.8" fill="none" opacity="0.48"/>
-          </g>`;
-      });
-
+      const braidHtml = drawWovenBraid(228, 132, 11, 16.5, 10.2, 0.55, ids.gVol, ids.gDeep, outline, rootDark, shine);
       return `<g filter="url(#hairShadow)">${frontDefs}
-        <path d="M200,38 C178,38 167,52 167,78 C168,90 171,94 173,82 C176,64 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.65"/>
-        <path d="M200,38 C222,38 233,52 234,78 C235,98 234,118 228,136 L220,132 C224,114 226,96 226,82 C224,64 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.65"/>
-        <path d="M172,72 C164,96 164,122 158,150 C165,142 170,114 173,84 Z" fill="url(#${gL})" opacity="0.92"/>
-        <path d="M227,72 C233,94 235,114 240,136 C234,126 230,104 226,84 Z" fill="url(#${gR})" opacity="0.92"/>
+        <path d="M200,39 C179,39 169,52 168,77 C169,88 172,92 174,81 C177,64 187,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
+        <path d="M200,39 C221,39 231,52 232,77 C233,96 232,116 227,134 L220,131 C224,114 226,96 226,81 C223,64 213,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
+        <!-- Soft tapered natural face-framing wispy tendrils -->
+        <path d="M172,72 C167,92 168,112 161,134 C160,141 163,146 165,142 C166,133 171,110 173,84 Z" fill="url(#${gL})" opacity="0.9"/>
+        <path d="M169,88 C164,106 163,124 157,140" stroke="#fffef5" stroke-width="0.85" fill="none" opacity="0.68" stroke-linecap="round"/>
+        <path d="M227,72 C232,92 234,112 238,132 C233,122 229,104 226,84 Z" fill="url(#${gR})" opacity="0.9"/>
         ${naturalCrown}
-        ${paintedBlossom(175, 54, 4.8, '#ff99c2', '#ffe97d', 28)}
-        ${paintedBlossom(186, 46, 4.2, '#dcb3ff', '#ffe97d', 22)}
-        ${paintedBlossom(223, 52, 5.0, '#ffb09c', '#ffe97d', 30)}
-        ${paintedBlossom(231, 66, 4.3, '#ff99c2', '#ffe97d', 34)}
+        ${paintedBlossom(176, 54, 4.6, '#ff99c2', '#ffe97d', 28)}
+        ${paintedBlossom(187, 46, 4.0, '#dcb3ff', '#ffe97d', 22)}
+        ${paintedBlossom(223, 52, 4.8, '#ffb09c', '#ffe97d', 30)}
+        ${paintedBlossom(230, 66, 4.1, '#ff99c2', '#ffe97d', 34)}
         ${braidHtml}
-        <path d="M230,314 C228,332 234,346 244,356 C243,342 241,334 246,348 C248,334 245,322 241,312 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.7"/>
-        ${filigree('M228,314 Q236,319 243,314', '#ff8fb8', 2.1)}
-        ${paintedBlossom(231, 148, 5.2, '#ff96c2', '#ffe97d', 32)}
-        ${paintedBlossom(235, 186, 4.8, '#d4a6ff', '#ffe97d', 28)}
-        ${paintedBlossom(232, 224, 5.1, '#ffb599', '#ffe97d', 30)}
-        ${paintedBlossom(236, 262, 4.7, '#ff96c2', '#ffe97d', 28)}
-        ${paintedBlossom(234, 298, 4.4, '#b8e8ff', '#ffe97d', 26)}
-        ${fairySparkles([[232, 146, 3.2], [236, 224, 3.2], [176, 52, 2.8]], [[234, 298, 1.3], [224, 52, 1.2]])}
+        <!-- Feathered silk tassel below braid tie -->
+        <path d="M230,316 C228,334 233,348 242,358 C240,344 239,336 244,350 C246,336 244,324 239,315 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.65"/>
+        <path d="M234,318 C235,334 238,346 242,354" stroke="#fffef5" stroke-width="0.9" fill="none" opacity="0.72"/>
+        ${filigree('M228,317 Q235,321 242,317', '#ff8fb8', 2.2)}
+        ${paintedBlossom(230, 150, 4.9, '#ff96c2', '#ffe97d', 32)}
+        ${paintedBlossom(233, 188, 4.6, '#d4a6ff', '#ffe97d', 28)}
+        ${paintedBlossom(232, 226, 4.8, '#ffb599', '#ffe97d', 30)}
+        ${paintedBlossom(234, 264, 4.5, '#ff96c2', '#ffe97d', 28)}
+        ${paintedBlossom(234, 300, 4.2, '#b8e8ff', '#ffe97d', 26)}
+        ${fairySparkles([[231, 148, 3.0], [234, 226, 3.0], [176, 52, 2.6]], [[234, 300, 1.2], [224, 52, 1.1]])}
       </g>`;
     }
 
-    // 2. TWIN FAIRY BRAIDS (FRONT LAYER OVER BOTH SHOULDERS!)
+    // 2. TWIN FAIRY BRAIDS (AUTHENTIC WOVEN PLAITS OVER BOTH SHOULDERS — NO STACKED EGGS!)
     if (s.type === 'twinBraids') {
       let braids = '';
+      braids += drawWovenBraid(171, 126, 9, 13.8, 6.9, -0.45, ids.gVol, ids.gDeep, outline, rootDark, shine);
+      braids += drawWovenBraid(229, 126, 9, 13.8, 6.9, 0.45, ids.gVol, ids.gDeep, outline, rootDark, shine);
       [-1, 1].forEach(side => {
-        const baseX = side < 0 ? 172 : 228;
-        for (let i = 0; i < 8; i++) {
-          const cx = baseX + side * (i % 2 === 0 ? 0 : 4) + side * i * 0.4;
-          const cy = 128 + i * 16;
-          const rx = 6.8 - i * 0.25, ry = 9.5 - i * 0.25;
-          const rot = side * (i % 2 === 0 ? 15 : -15);
-          braids += `<g transform="rotate(${rot} ${cx.toFixed(1)} ${cy})">
-            <ellipse cx="${cx.toFixed(1)}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.65"/>
-            <path d="M${(cx - rx * 0.45).toFixed(1)},${(cy - ry * 0.4).toFixed(1)} Q${cx.toFixed(1)},${(cy - ry * 0.65).toFixed(1)} ${(cx + rx * 0.45).toFixed(1)},${(cy - ry * 0.2).toFixed(1)}" stroke="#fffef5" stroke-width="1.1" fill="none" opacity="0.75"/>
-          </g>`;
-        }
-        const tx = baseX + side * 4;
-        braids += `<path d="M${tx - 3},250 C${tx - 4},264 ${tx},274 ${tx + side * 4},282 C${tx + 4},270 ${tx + 4},258 ${tx + 3},250 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.6"/>`;
-        braids += filigree(`M${tx - 5},251 Q${tx},255 ${tx + 5},251`, '#ff99c2', 1.8);
+        const tx = side < 0 ? 167 : 233;
+        braids += `<path d="M${tx - 2.6},252 C${tx - 3.5},265 ${tx},275 ${tx + side * 3.5},283 C${tx + 3.5},271 ${tx + 3.5},259 ${tx + 2.6},252 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.58"/>`;
+        braids += filigree(`M${tx - 4.5},253 Q${tx},256.5 ${tx + 4.5},253`, '#ff99c2', 1.8);
       });
       return `<g filter="url(#hairShadow)">${frontDefs}
-        <path d="M200,38 C178,38 167,52 167,78 C166,98 168,116 172,130 L178,126 C175,112 174,94 174,80 C176,63 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.65"/>
-        <path d="M200,38 C222,38 233,52 233,78 C234,98 232,116 228,130 L222,126 C225,112 226,94 226,80 C224,63 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.65"/>
+        <path d="M200,39 C179,39 168,52 168,77 C167,96 168,114 171,129 L177,126 C175,112 174,94 174,80 C176,63 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
+        <path d="M200,39 C221,39 232,52 232,77 C233,96 232,114 229,129 L223,126 C225,112 226,94 226,80 C224,63 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
         ${naturalCrown}
         ${braids}
       </g>`;
     }
 
-    // 3. LONG PRINCESS CURLS — FRONT RINGLETS SEAMLESSLY CONNECTED TO THE TEMPLES/CROWN!
+    // 3. LONG PRINCESS CURLS — SLEEK NATURAL FACE-FRAMING STRANDS + DELICATE SPIRAL ENDS (ZERO PUFFED HELMET!)
     if (s.type === 'longCurls') {
       return `<g>${frontDefs}
-        <path d="M200,38 C177,38 166,52 165,78 C164,98 162,114 159,128 C166,120 171,102 173,82 C176,64 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.58" stroke-opacity="0.62"/>
-        <path d="M200,38 C223,38 234,52 235,78 C236,98 238,114 241,128 C234,120 229,102 227,82 C224,64 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.58" stroke-opacity="0.62"/>
-        <!-- Front face-framing ringlets growing continuously right out of the temple hairline (y=68)! -->
-        ${drawConnectedRinglet(170, 68, 162, 102, 3, -1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.72)}
-        ${drawConnectedRinglet(230, 68, 238, 102, 3, 1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.72)}
+        <!-- Slim, skull-hugging crown & soft face-framing tapered wave strands -->
+        <path d="M200,39.5 C180,39.5 169,52 168,76 C167,96 165,114 162,132 C166,126 170,114 172,98 C173,87 173,82 174,79 C176,63 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.54"/>
+        <path d="M200,39.5 C220,39.5 231,52 232,76 C233,96 235,114 238,132 C234,126 230,114 228,98 C227,87 227,82 226,79 C224,63 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.54"/>
+        <!-- Soft feathery cheekbone wisps tapering gracefully inward -->
+        <path d="M173,72 C168,90 169,108 165,124 C169,114 173,96 174,80 Z" fill="url(#${gL})" opacity="0.82"/>
+        <path d="M227,72 C232,90 231,108 235,124 C231,114 227,96 226,80 Z" fill="url(#${gR})" opacity="0.82"/>
+        <path d="M170,78 C167,96 167,114 163,128 M230,78 C233,96 233,114 237,128" stroke="#fffef5" stroke-width="0.9" fill="none" opacity="0.72" stroke-linecap="round"/>
+        <!-- Slender front ringlets starting BELOW the jawline (y=124) so cheeks/head stay sleek & natural! -->
+        ${drawConnectedRinglet(165, 114, 162, 130, 3, -1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.56)}
+        ${drawConnectedRinglet(235, 114, 238, 130, 3, 1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.56)}
         ${naturalCrown}
       </g>`;
     }
@@ -665,15 +691,18 @@ window.DollRenderer = (function () {
       <path d="M174,64 Q167,82 167,102 M226,64 Q233,82 233,102" stroke="#fff9de" stroke-width="2.2" stroke-dasharray="3 3" fill="none" opacity="0.82"/>` : '';
 
     return `<g>${frontDefs}
-      <path d="M200,38 C177,37.5 165,52 164,78 C162,108 160,146 153,${dropY} C159,${dropY - 12} 162,${dropY - 4} 166,${dropY - 22} C169,164 171,140 172,114 C173,94 173,86 174,80 C176,63 186,55 200,54 Z"
-            fill="url(#${gL})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.62"/>
-      <path d="M200,38 C223,37.5 235,52 236,78 C238,108 240,146 247,${dropY} C241,${dropY - 12} 238,${dropY - 4} 234,${dropY - 22} C231,164 229,140 228,114 C227,94 227,86 226,80 C224,63 214,55 200,54 Z"
-            fill="url(#${gR})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.62"/>
-      <path d="M174,64 C167,86 165,114 160,152 C168,142 174,110 175,84 Z" fill="${s.c1}" opacity="0.65"/>
-      <path d="M226,64 C233,86 235,114 240,152 C232,142 226,110 225,84 Z" fill="${s.c1}" opacity="0.65"/>
-      <path d="M167,78 C164,112 162,144 158,${dropY - 22} M233,78 C236,112 238,144 242,${dropY - 22}" stroke="${shine}" stroke-width="2.8" fill="none" filter="url(#hairSheenBlur)" opacity="0.66"/>
-      <path d="M169,76 C166,110 164,142 157,${dropY - 12} M231,76 C234,110 236,142 243,${dropY - 12}" stroke="#fffef5" stroke-width="1.05" fill="none" opacity="0.78" stroke-linecap="round"/>
-      <path d="M173,72 C170,104 168,136 164,${dropY - 34} M227,72 C230,104 232,136 236,${dropY - 34}" stroke="${rootDark}" stroke-width="0.72" fill="none" opacity="0.46" stroke-linecap="round"/>
+      <!-- Slimmed, natural face-framing silk side-strands with soft feathered multi-strand tips -->
+      <path d="M200,39.5 C179,39 168,52 167,77 C166,104 164,138 158,${dropY} C162,${dropY - 14} 164,${dropY - 5} 168,${dropY - 26} C170,160 172,136 173,112 C173.5,94 173.5,86 174.5,79 C176.5,63 186.5,55 200,54 Z"
+            fill="url(#${gL})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.55"/>
+      <path d="M200,39.5 C221,39 232,52 233,77 C234,104 236,138 242,${dropY} C238,${dropY - 14} 236,${dropY - 5} 232,${dropY - 26} C230,160 228,136 227,112 C226.5,94 226.5,86 225.5,79 C223.5,63 213.5,55 200,54 Z"
+            fill="url(#${gR})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.55"/>
+      <!-- Delicate airy face-framing wispy strands softly brushing the cheekbones -->
+      <path d="M174,64 C169,84 168,108 164,138 C168,128 173,104 175,82 Z" fill="${s.c1}" opacity="0.58"/>
+      <path d="M226,64 C231,84 232,108 236,138 C232,128 227,104 225,82 Z" fill="${s.c1}" opacity="0.58"/>
+      <path d="M175,68 C170,86 172,102 167,122 M225,68 C230,86 228,102 233,122" stroke="${s.c2}" stroke-width="0.8" fill="none" opacity="0.55" stroke-linecap="round"/>
+      <path d="M169,78 C167,110 165,140 161,${dropY - 24} M231,78 C233,110 235,140 239,${dropY - 24}" stroke="${shine}" stroke-width="2.4" fill="none" filter="url(#hairSheenBlur)" opacity="0.65"/>
+      <path d="M171,74 C168,108 166,138 160,${dropY - 14} M229,74 C232,108 234,138 240,${dropY - 14}" stroke="#fffef5" stroke-width="0.95" fill="none" opacity="0.78" stroke-linecap="round"/>
+      <path d="M173,72 C171,102 169,134 165,${dropY - 34} M227,72 C229,102 231,134 235,${dropY - 34}" stroke="${rootDark}" stroke-width="0.65" fill="none" opacity="0.42" stroke-linecap="round"/>
       ${templeTwist}
       ${halfUpBow}
       ${naturalCrown}
@@ -1067,6 +1096,7 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'jasmineSet') {
+      // Wysmuklone, elegancko drapowane jedwabne spodnie Księżniczki Agrabahu (bez efektu balona!)
       const g = uid('js');
       return `<g filter="url(#garmentShadow)">
         <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
@@ -1075,11 +1105,12 @@ window.DollRenderer = (function () {
         <ellipse cx="218" cy="176" rx="11" ry="6.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
         ${filigree('M141,165 Q161,155 172,167 Q200,157 228,167 Q239,155 259,165', s.trim, 1.45)}
         <circle cx="200" cy="177" r="6" fill="${lighten(s.trim, 0.2)}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.2"/>
-        <path d="M153,248 Q200,264 247,248 C268,312 270,430 233,544 L205,544 C202,462 200,382 200,306 C200,382 198,462 195,544 L167,544 C130,430 132,312 153,248 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.5"/>
-        <path d="M170,278 C154,352 158,448 176,536 M230,278 C246,352 242,448 224,536" stroke="${pearl}" stroke-width="9" fill="none" filter="url(#airbrushGlow)" opacity="0.48"/>
-        ${filigree('M153,252 Q200,270 247,252', s.trim, 2.8)}
-        ${filigree('M167,542 L195,542 M205,542 L233,542', s.trim, 1.5)}
-        ${fairySparkles([[200, 177, 4], [164, 382, 3.6], [236, 396, 3.6]], [[200, 262, 1.5]])}
+        <path d="M161,246 Q200,260 239,246 C253,294 252,412 232,544 L205,544 C203,460 201,380 200,304 C199,380 197,460 195,544 L168,544 C148,412 147,294 161,246 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
+        <path d="M174,274 C166,352 169,448 179,536 M226,274 C234,352 231,448 221,536" stroke="${pearl}" stroke-width="7" fill="none" filter="url(#airbrushGlow)" opacity="0.46"/>
+        <path d="M188,286 L186,538 M212,286 L214,538" stroke="${outC}" stroke-width="2.4" fill="none" filter="url(#softCrease)" opacity="0.28"/>
+        ${filigree('M161,250 Q200,265 239,250', s.trim, 2.6)}
+        ${filigree('M168,542 L195,542 M205,542 L232,542', s.trim, 1.5)}
+        ${fairySparkles([[200, 177, 4], [172, 382, 3.4], [228, 396, 3.4]], [[200, 260, 1.4]])}
       </g>`;
     }
 
@@ -1566,7 +1597,9 @@ window.DollRenderer = (function () {
       dressBottom: '65 220 270 360',
       fullDress: '55 135 290 455',
       lingerie: '140 135 120 235',
-      handAcc: '86 202 212 174',
+      gloves: '108 202 184 146',
+      bag: '84 290 78 90',
+      handAcc: '112 272 176 34',
       shoes: '166 534 68 58',
       wings: '10 68 380 272'
     };

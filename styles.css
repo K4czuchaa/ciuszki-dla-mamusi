@@ -930,8 +930,6 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   transition: all 0.2s;
 }
 .dialogue-opt:hover { background: rgba(255, 143, 184, 0.22); border-color: var(--rose); transform: translateX(4px); }
-.dialogue-opt.safe-opt { border-color: rgba(68, 207, 139, 0.36); background: rgba(68, 207, 139, 0.08); }
-.dialogue-opt.safe-opt:hover { background: rgba(68, 207, 139, 0.22); border-color: var(--emerald); }
 .drawer-header-actions { display: flex; align-items: center; gap: 8px; }
 
 /* TASK & STORY REQUIREMENT LISTS */

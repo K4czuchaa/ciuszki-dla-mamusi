@@ -70,17 +70,16 @@ window.GameEngine = (function () {
       pendingCaitlynDate: null, // { locationId, appearedAt } — automatyczne zaproszenie
       gertrudaChallenge: null,
       timers: {
-        nextMommyTaskAt: now,
-        nextMommyStoryAt: now,
-        nextMommyDateAt: now + 8000, // Pierwsze zaproszenie na randkę przychodzi automatycznie po 8 sek!
+        nextMommyTaskAt: now + 60 * 1000,   // Żadne zadanie nie startuje od razu przy starcie gry!
+        nextMommyStoryAt: now + 90 * 1000,
+        nextMommyDateAt: now + 60 * 1000,
         roseCooldownUntil: 0,
         caitlynRoseCdUntil: 0,
         mommyDialogueCdUntil: 0,
-        nextCaitlynTaskAt: now,
-        nextCaitlynDateAt: now + 10000,
+        nextCaitlynTaskAt: now + 60 * 1000,
+        nextCaitlynDateAt: now + 60 * 1000,
         caitlynFlirtCdUntil: 0,
-        nextGertrudaAt: now + 40000,
-        playerGertrudaCdUntil: 0,
+        nextGertrudaAt: now + 45 * 1000,
         lastPetDecayAt: now
       },
       notifications: [],
@@ -109,6 +108,14 @@ window.GameEngine = (function () {
       }
       const eq = { ...(parsed.equipped || def.equipped) };
       if (eq.hair === 'hair_high_ponytail') eq.hair = 'hair_hollywood_waves';
+      // Migracja starszych zapisów: przenieś rękawiczki/torebki z handAcc do nowych osobnych slotów gloves/bag!
+      if (eq.handAcc && window.GameWardrobe && window.GameWardrobe.ITEM_MAP[eq.handAcc]) {
+        const realSlot = window.GameWardrobe.ITEM_MAP[eq.handAcc].slot;
+        if (realSlot !== 'handAcc') {
+          eq[realSlot] = eq.handAcc;
+          delete eq.handAcc;
+        }
+      }
       const normTask = (t) => {
         if (!t) return null;
         if (typeof t.accepted !== 'boolean') return { ...t, accepted: false, expiresAt: null };
@@ -260,8 +267,8 @@ window.GameEngine = (function () {
       const oldLvl = state.level;
       state.level += levels;
       if (oldLvl < 3 && state.level >= 3) {
-        state.timers.nextCaitlynTaskAt = Date.now();
-        state.timers.nextCaitlynDateAt = Date.now() + 2000;
+        state.timers.nextCaitlynTaskAt = Date.now() + 45 * 1000;
+        state.timers.nextCaitlynDateAt = Date.now() + 45 * 1000;
       }
     }
     if (rep !== 0) {
@@ -290,8 +297,8 @@ window.GameEngine = (function () {
       const extra = unlocks.length ? ` Odblokowano: ${unlocks.join(', ')}!` : '';
       pushNotification(`Awans na Poziom ${state.level}! ✨`, `Gratulacje! Osiągnęłaś poziom ${state.level}.${extra}`, 'success');
       if (state.level === 3) {
-        state.timers.nextCaitlynTaskAt = Date.now();
-        state.timers.nextCaitlynDateAt = Date.now() + 3000;
+        state.timers.nextCaitlynTaskAt = Date.now() + 45 * 1000;
+        state.timers.nextCaitlynDateAt = Date.now() + 45 * 1000;
       }
     }
     notifyChange();
@@ -413,7 +420,7 @@ window.GameEngine = (function () {
     notifyChange();
   }
 
-  // -------------------- INSTAGRAM (50 UNIKALNYCH KOMENTARZY — LOSUJE SIĘ TYLKO JEDEN!) --------------------
+  // -------------------- INSTAGRAM (50 UNIKALNYCH KOMENTARZY — WSZYSTKIE ODBLOKOWANE POSTACIE KOMENTUJĄ JEDNOCZEŚNIE!) --------------------
   function publishInstagramPost(caption) {
     if (Object.keys(state.equipped).length === 0) {
       return { ok: false, msg: 'Najpierw ubierz lalkę, zanim opublikujesz zdjęcie!' };
@@ -427,30 +434,41 @@ window.GameEngine = (function () {
     };
 
     const allComments = Array.isArray(W.IG_COMMENTS) ? W.IG_COMMENTS : [];
-    const eligible = allComments.filter(c => c.author !== 'caitlyn' || state.level >= 3);
     if (!Array.isArray(state.usedIgCommentIds)) state.usedIgCommentIds = [];
-    let unused = eligible.filter(c => !state.usedIgCommentIds.includes(c.id));
-    if (unused.length === 0) {
-      state.usedIgCommentIds = [];
-      unused = eligible;
-    }
 
-    const picked = unused[cryptoRandomInt(unused.length)] || eligible[0];
-    const comments = [];
-    if (picked) {
+    const drawUniqueForAuthor = (authorKey) => {
+      const pool = allComments.filter(c => c.author === authorKey);
+      if (pool.length === 0) return null;
+      let unused = pool.filter(c => !state.usedIgCommentIds.includes(c.id));
+      if (unused.length === 0) {
+        const poolIds = new Set(pool.map(c => c.id));
+        state.usedIgCommentIds = state.usedIgCommentIds.filter(id => !poolIds.has(id));
+        unused = pool;
+      }
+      const picked = unused[cryptoRandomInt(unused.length)] || pool[0];
       state.usedIgCommentIds.push(picked.id);
-      const meta = authorMeta[picked.author] || authorMeta.mommy;
-      comments.push({
+      const meta = authorMeta[authorKey] || authorMeta.mommy;
+      return {
         id: 'cm_' + Date.now() + '_' + picked.id,
-        author: picked.author,
+        author: authorKey,
         name: meta.name,
         avatar: meta.avatar,
         text: picked.text,
         replies: picked.replies,
         likedByPlayer: false,
         repliedText: null
-      });
+      };
+    };
+
+    const comments = [];
+    const mCm = drawUniqueForAuthor('mommy');
+    if (mCm) comments.push(mCm);
+    if (state.level >= 3) {
+      const cCm = drawUniqueForAuthor('caitlyn');
+      if (cCm) comments.push(cCm);
     }
+    const gCm = drawUniqueForAuthor('gertruda');
+    if (gCm) comments.push(gCm);
 
     const fanLikes = 42 + state.level * 18 + cryptoRandomInt(85);
     const likedByChars = ['Mamusia'];
@@ -472,11 +490,11 @@ window.GameEngine = (function () {
     if (state.instagramPosts.length > 20) state.instagramPosts.length = 20;
     state.stats.igPosts += 1;
 
-    const cmName = comments[0] ? comments[0].name : 'Mamusia';
+    const names = comments.map(c => c.name).join(', ');
     pushNotification(
       'Nowy post na Instagramie! 📱❤️',
-      `${cmName} skomentowała Twoje zdjęcie! Odpowiedz na komentarz, aby zdobyć nagrodę.`,
-      comments[0] && comments[0].author === 'caitlyn' ? 'caitlyn' : (comments[0] && comments[0].author === 'gertruda' ? 'gertruda' : 'mommy')
+      `${names} skomentowały Twoje zdjęcie! Odpowiedz na komentarze, aby zdobyć nagrody.`,
+      'mommy'
     );
     notifyChange();
     return { ok: true, post };
@@ -658,7 +676,7 @@ window.GameEngine = (function () {
     const opt = dlg.options[optionIdx];
     state.mommyRep += opt.rep;
     if (opt.tokens > 0) state.tokens += opt.tokens;
-    state.timers.mommyDialogueCdUntil = Date.now() + 25 * 1000;
+    state.timers.mommyDialogueCdUntil = Date.now() + 60 * 1000; // 1 minuta odstępu między rozmowami z Mamusią!
     // Wylosuj kolejny unikalny dialog z talii bez powtórzeń!
     state.dialogueBags.currentMommyId = drawDialogueId('mommy');
     if (opt.tokens > 0) pushNotification('Mamusia zachwycona! 🔥', `+${opt.rep} reputacji oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'mommy');
@@ -679,7 +697,7 @@ window.GameEngine = (function () {
     state.dialogueBags.currentCaitlynId = drawDialogueId('caitlyn');
     if (opt.safe) {
       // Bezpieczna opcja: ZERO reakcji Mamusi i ZERO utraty reputacji!
-      pushNotification('Bezpieczna rozmowa z Caitlyn 🛡️', `+${opt.rep} reputacji z Caitlyn. Mamusia nic nie zauważyła!`, 'caitlyn');
+      pushNotification('Rozmowa z Caitlyn 💙', `+${opt.rep} reputacji z Caitlyn. Mamusia nic nie zauważyła!`, 'caitlyn');
     } else {
       if (opt.tokens > 0) pushNotification('Caitlyn zauroczona! 💙', `+${opt.rep} reputacji z Caitlyn oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'caitlyn');
       checkMommyDiscovery('flircie z Caitlyn');
@@ -1165,6 +1183,13 @@ window.GameEngine = (function () {
       const inv = { ...def.petInventory, ...(incoming.petInventory || {}) };
       const eq = { ...(incoming.equipped || def.equipped) };
       if (eq.hair === 'hair_high_ponytail') eq.hair = 'hair_hollywood_waves';
+      if (eq.handAcc && window.GameWardrobe && window.GameWardrobe.ITEM_MAP[eq.handAcc]) {
+        const realSlot = window.GameWardrobe.ITEM_MAP[eq.handAcc].slot;
+        if (realSlot !== 'handAcc') {
+          eq[realSlot] = eq.handAcc;
+          delete eq.handAcc;
+        }
+      }
       const normTask = (t) => {
         if (!t) return null;
         if (typeof t.accepted !== 'boolean') return { ...t, accepted: false, expiresAt: null };

@@ -625,10 +625,8 @@
               <span class="stage-quest-title">${icon} ${escapeHtml(ev.def.title)}</span>
               <span class="stage-quest-pending-pill">Do akceptacji</span>
             </div>
-            <ul class="stage-req-list">
-              ${ev.checks.map(c => `<li class="stage-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
-            </ul>
-            <button class="btn ${acceptBtnCls} btn-sm stage-accept-btn" data-kind="${kind}" style="width:100%;">✅ Akceptuj zadanie${kind !== 'mommy_story' ? ' — 10 min' : ''}</button>
+            <div class="small-note" style="margin-bottom:7px;">🔒 Wymagania dotyczące stroju odkryją się po zaakceptowaniu zadania.</div>
+            <button class="btn ${acceptBtnCls} btn-sm stage-accept-btn" data-kind="${kind}" style="width:100%;">✅ Akceptuj zadanie</button>
           </div>`);
       } else {
         const left = ref.expiresAt ? Math.max(0, Math.ceil((ref.expiresAt - Date.now()) / 1000)) : 0;
@@ -1110,12 +1108,9 @@
                     <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
                     <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
                   </div>
-                  <span class="stage-quest-pending-pill">⏳ 10 min po akceptacji</span>
+                  <span class="stage-quest-pending-pill">Do akceptacji</span>
                 </div>
-                <ul class="story-req-list">
-                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
-                </ul>
-                <div class="small-note" style="margin-bottom:10px;">Zadanie nie biegnie w tle — czas 10 minut zacznie się dopiero po kliknięciu „Akceptuj zadanie”.</div>
+                <div class="small-note" style="margin-bottom:10px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po kliknięciu „Akceptuj zadanie”.</div>
                 <button class="btn btn-rose" id="btn-accept-mommy-task">✅ Akceptuj zadanie</button>
               </div>`;
           }
@@ -1156,10 +1151,8 @@
                   <span class="stage-quest-pending-pill">Do akceptacji</span>
                 </div>
                 <p class="dialogue-quote" style="font-size:0.92rem;margin:8px 0;">${escapeHtml(ev.def.intro)}</p>
-                <ul class="story-req-list">
-                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
-                </ul>
-                <button class="btn btn-gold" id="btn-accept-mommy-story">✅ Akceptuj zadanie fabularne</button>
+                <div class="small-note" style="margin-bottom:10px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po zaakceptowaniu zadania.</div>
+                <button class="btn btn-gold" id="btn-accept-mommy-story">✅ Akceptuj zadanie</button>
               </div>`;
           }
           return `
@@ -1254,7 +1247,7 @@
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="alert-inline warn">
-          🤫 <strong>Ukryty Romans!</strong> Flirt i spotkania z Caitlyn niosą <strong>10%–15% ryzyka</strong>, że Mamusia się dowie — chyba że wybierzesz bezpieczną odpowiedź <strong>🛡️</strong>.
+          🤫 <strong>Ukryty Romans!</strong> Flirt i spotkania z Caitlyn niosą <strong>10%–15% ryzyka</strong>, że Mamusia się o nich dowie.
         </div>
 
         <div class="char-hero">
@@ -1292,11 +1285,11 @@
           <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong data-live-timer="caitlyn_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
 
-        <!-- SPICY FLIRT (+2 BILETY, BEZ POWTÓRZEŃ, BEZPIECZNA OPCJA 🛡️, LIVE TIMER!) -->
+        <!-- SPICY FLIRT (+2 BILETY, BEZ POWTÓRZEŃ, UKRYTA BEZPIECZNA OPCJA, LIVE TIMER!) -->
         <div class="dialogue-box caitlyn-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
             <strong style="color:#99ccff;">💙 Sekretny Podryw z Caitlyn</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO} • 🛡️ Bezpieczna = 0% ryzyka</span>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO}</span>
           </div>
           ${flirtLeft > 0 ? `
             ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
@@ -1306,13 +1299,13 @@
             <div class="dialogue-options">
               ${caitlynOptOrder.map(origIdx => {
                 const opt = fl.options[origIdx];
-                return `<button class="dialogue-opt cait-opt ${opt.safe ? 'safe-opt' : ''}" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+                return `<button class="dialogue-opt cait-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
               }).join('')}
             </div>
           `}
         </div>
 
-        <!-- CAITLYN TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT + LIVE TIMER! -->
+        <!-- CAITLYN TASK — WYMAGANIA UKRYTE PRZED AKCEPTACJĄ! -->
         <h3 style="color:#99ccff;margin:14px 0 8px;">📋 Zadanie od Caitlyn</h3>
         ${s.activeCaitlynTask ? (() => {
           const ev = E.evaluateTask(s.activeCaitlynTask);
@@ -1324,12 +1317,9 @@
                     <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
                     <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
                   </div>
-                  <span class="stage-quest-pending-pill">⏳ 10 min po akceptacji</span>
+                  <span class="stage-quest-pending-pill">Do akceptacji</span>
                 </div>
-                <ul class="story-req-list">
-                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
-                </ul>
-                <div class="small-note" style="margin-bottom:10px;">Zadanie nie biegnie w tle — czas 10 minut zacznie się dopiero po kliknięciu „Akceptuj zadanie”.</div>
+                <div class="small-note" style="margin-bottom:10px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po kliknięciu „Akceptuj zadanie”.</div>
                 <button class="btn btn-sapphire" id="btn-accept-cait-task">✅ Akceptuj zadanie</button>
               </div>`;
           }

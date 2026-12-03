@@ -153,17 +153,17 @@ window.GameWardrobe = (function () {
     { id: 'gls_amethyst_cateye', category: 'okulary', slot: 'glasses', name: 'Ametystowe kocie okulary z połyskiem', price: 11, tags: ['fioletowy', 'romantyczny', 'wieczorowy'], style: { type: 'catEye', frame: '#d9a6ff', lens: 'rgba(118,46,178,0.48)' } },
     { id: 'gls_emerald_glam', category: 'okulary', slot: 'glasses', name: 'Szmaragdowe okulary w złotej oprawie', price: 12, tags: ['zielony', 'zloty', 'elegancki'], style: { type: 'oversized', frame: '#f0c65e', lens: 'rgba(22,135,88,0.48)' } },
 
-    // ======================== 10. DODATKI NA RĘKĘ (+5 NOWYCH, PRAWDZIWE RĘKAWICZKI I RĄCZKI TOREBEK!) ========================
-    { id: 'hnd_opera_gloves', category: 'dodatki_reka', slot: 'handAcc', name: 'Satynowe rękawiczki operowe', price: 13, tags: ['ksiezniczka', 'elegancki', 'bialy', 'balowy'], style: { type: 'operaGloves', c1: '#ffffff', c2: '#e0d6eb', trim: '#ffe6a3' } },
+    // ======================== 10. DODATKI NA RĘKĘ (OSOBNE SLOTY: gloves + bag + handAcc -> MOŻNA NOSIĆ RAZEM!) ========================
+    { id: 'hnd_opera_gloves', category: 'dodatki_reka', slot: 'gloves', name: 'Satynowe rękawiczki operowe', price: 13, tags: ['ksiezniczka', 'elegancki', 'bialy', 'balowy'], style: { type: 'operaGloves', c1: '#ffffff', c2: '#e0d6eb', trim: '#ffe6a3' } },
     { id: 'hnd_gold_bangles', category: 'dodatki_reka', slot: 'handAcc', name: 'Złote bransoletki i pierścionki', price: 11, tags: ['zloty', 'elegancki', 'casual'], style: { type: 'bracelets', c1: '#ffe694', c2: '#c98e26' } },
-    { id: 'hnd_pearl_clutch', category: 'dodatki_reka', slot: 'handAcc', name: 'Perłowa torebka z rączką', price: 15, tags: ['elegancki', 'wieczorowy', 'bialy'], style: { type: 'clutch', c1: '#fff5f8', c2: '#e3b5c8', trim: '#e6b850' } },
-    { id: 'hnd_lace_gloves', category: 'dodatki_reka', slot: 'handAcc', name: 'Czarne koronkowe rękawiczki', price: 14, tags: ['seksowny', 'czarny', 'wieczorowy'], style: { type: 'operaGloves', c1: '#2a1d33', c2: '#0f0914', trim: '#e6be68', lace: true } },
-    { id: 'hnd_ruby_bag', category: 'dodatki_reka', slot: 'handAcc', name: 'Szkarłatna torebka ze złotą rączką', price: 16, tags: ['czerwony', 'wieczorowy', 'seksowny'], style: { type: 'clutch', c1: '#c41640', c2: '#6b081f', trim: '#ffe082' } },
+    { id: 'hnd_pearl_clutch', category: 'dodatki_reka', slot: 'bag', name: 'Perłowa torebka z rączką', price: 15, tags: ['elegancki', 'wieczorowy', 'bialy'], style: { type: 'clutch', c1: '#fff5f8', c2: '#e3b5c8', trim: '#e6b850' } },
+    { id: 'hnd_lace_gloves', category: 'dodatki_reka', slot: 'gloves', name: 'Czarne koronkowe rękawiczki', price: 14, tags: ['seksowny', 'czarny', 'wieczorowy'], style: { type: 'operaGloves', c1: '#2a1d33', c2: '#0f0914', trim: '#e6be68', lace: true } },
+    { id: 'hnd_ruby_bag', category: 'dodatki_reka', slot: 'bag', name: 'Szkarłatna torebka ze złotą rączką', price: 16, tags: ['czerwony', 'wieczorowy', 'seksowny'], style: { type: 'clutch', c1: '#c41640', c2: '#6b081f', trim: '#ffe082' } },
     // +5 NOWYCH DODATKÓW NA RĘKĘ
-    { id: 'hnd_pink_opera_gloves', category: 'dodatki_reka', slot: 'handAcc', name: 'Różowe satynowe rękawiczki operowe', price: 14, tags: ['ksiezniczka', 'rozowy', 'balowy'], style: { type: 'operaGloves', c1: '#ffc2dc', c2: '#d66898', trim: '#ffe8a8' } },
-    { id: 'hnd_champagne_lace_gloves', category: 'dodatki_reka', slot: 'handAcc', name: 'Szampańskie koronkowe rękawiczki', price: 15, tags: ['elegancki', 'zloty', 'romantyczny'], style: { type: 'operaGloves', c1: '#ffebc7', c2: '#c99752', trim: '#fff6de', lace: true } },
-    { id: 'hnd_noir_quilted_bag', category: 'dodatki_reka', slot: 'handAcc', name: 'Czarna pikowana torebka ze złotym uchwytem', price: 16, tags: ['czarny', 'elegancki', 'formalny'], style: { type: 'clutch', c1: '#2e2436', c2: '#110c17', trim: '#f2c866' } },
-    { id: 'hnd_sapphire_bag', category: 'dodatki_reka', slot: 'handAcc', name: 'Szafirowa torebka wieczorowa Piltover', price: 16, tags: ['niebieski', 'elegancki', 'wieczorowy'], style: { type: 'clutch', c1: '#3574db', c2: '#122866', trim: '#ffe38c' } },
+    { id: 'hnd_pink_opera_gloves', category: 'dodatki_reka', slot: 'gloves', name: 'Różowe satynowe rękawiczki operowe', price: 14, tags: ['ksiezniczka', 'rozowy', 'balowy'], style: { type: 'operaGloves', c1: '#ffc2dc', c2: '#d66898', trim: '#ffe8a8' } },
+    { id: 'hnd_champagne_lace_gloves', category: 'dodatki_reka', slot: 'gloves', name: 'Szampańskie koronkowe rękawiczki', price: 15, tags: ['elegancki', 'zloty', 'romantyczny'], style: { type: 'operaGloves', c1: '#ffebc7', c2: '#c99752', trim: '#fff6de', lace: true } },
+    { id: 'hnd_noir_quilted_bag', category: 'dodatki_reka', slot: 'bag', name: 'Czarna pikowana torebka ze złotym uchwytem', price: 16, tags: ['czarny', 'elegancki', 'formalny'], style: { type: 'clutch', c1: '#2e2436', c2: '#110c17', trim: '#f2c866' } },
+    { id: 'hnd_sapphire_bag', category: 'dodatki_reka', slot: 'bag', name: 'Szafirowa torebka wieczorowa Piltover', price: 16, tags: ['niebieski', 'elegancki', 'wieczorowy'], style: { type: 'clutch', c1: '#3574db', c2: '#122866', trim: '#ffe38c' } },
     { id: 'hnd_diamond_bracelets', category: 'dodatki_reka', slot: 'handAcc', name: 'Diamentowe bransoletki tenisowe', price: 13, tags: ['bialy', 'elegancki', 'wieczorowy'], style: { type: 'bracelets', c1: '#e6f6ff', c2: '#89c4eb' } },
 
     // ======================== 11. NASZYJNIKI (+5 NOWYCH) ========================
@@ -266,9 +266,9 @@ window.GameWardrobe = (function () {
     // +5 NOWYCH KREACJI PREMIUM
     { id: 'prm_celestial_sapphire', category: 'premium', slot: 'fullDress', name: 'Gwiezdna Suknia Szafirowej Cesarzowej', price: 45, tags: ['premium', 'ksiezniczka', 'niebieski', 'balowy', 'wieczorowy'], style: { type: 'princessGown', c1: '#a8d5ff', c2: '#234eb5', trim: '#ffe899', neckline: 'offShoulder', draped: true, sparkle: true, halo: true } },
     { id: 'prm_rosegold_gala', category: 'premium', slot: 'fullDress', name: 'Diamentowa Suknia Syrenka Różowego Złota', price: 44, tags: ['premium', 'rozowy', 'zloty', 'seksowny', 'wieczorowy'], style: { type: 'mermaidGown', c1: '#ffcad4', c2: '#c95d82', trim: '#fff2bd', slit: true, sparkle: true } },
-    { id: 'prm_diamond_gloves', category: 'premium', slot: 'handAcc', name: 'Diamentowe Rękawiczki Operowe Haute Couture', price: 25, tags: ['premium', 'bialy', 'elegancki', 'balowy'], style: { type: 'operaGloves', c1: '#ffffff', c2: '#d9e8ff', trim: '#ffe899', lace: true } },
+    { id: 'prm_diamond_gloves', category: 'premium', slot: 'gloves', name: 'Diamentowe Rękawiczki Operowe Haute Couture', price: 25, tags: ['premium', 'bialy', 'elegancki', 'balowy'], style: { type: 'operaGloves', c1: '#ffffff', c2: '#d9e8ff', trim: '#ffe899', lace: true } },
     { id: 'prm_gold_fur_coat', category: 'premium', slot: 'jacket', name: 'Cesarskie Futerko ze Złotego Kaszmiru', price: 32, tags: ['premium', 'zloty', 'elegancki', 'wieczorowy'], style: { type: 'furCoat', c1: '#fff6d9', c2: '#d6a456', trim: '#ffffff' } },
-    { id: 'prm_crystal_bag', category: 'premium', slot: 'handAcc', name: 'Kryształowa Torebka Diamentowej Królowej', price: 26, tags: ['premium', 'bialy', 'zloty', 'wieczorowy'], style: { type: 'clutch', c1: '#eef7ff', c2: '#a8d0f5', trim: '#ffe48f' } }
+    { id: 'prm_crystal_bag', category: 'premium', slot: 'bag', name: 'Kryształowa Torebka Diamentowej Królowej', price: 26, tags: ['premium', 'bialy', 'zloty', 'wieczorowy'], style: { type: 'clutch', c1: '#eef7ff', c2: '#a8d0f5', trim: '#ffe48f' } }
   ];
 
   const ITEM_MAP = {};
