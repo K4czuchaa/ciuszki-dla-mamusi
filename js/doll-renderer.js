@@ -40,6 +40,52 @@ window.DollRenderer = (function () {
   function darken(hex, amount) { return mixHex(hex, '#240b18', amount); }
   function lighten(hex, amount) { return mixHex(hex, '#fffdf7', amount); }
 
+  // -------------------- AI-GENERATED COUTURE GARMENT COLOR-TABLE COMPOSITOR (v2.0) --------------------
+  // Maps neutral silver-pearl AI garment luminance [0..1] into rich 6-stop couture fabric tones
+  // preserving 100% of AI-painted folds, lace, seams, lapels, zippers, buckles & specular silk shine!
+  function renderAiGarmentOverlay(imgPath, c1, c2, { sparkleCoords = null, shadow = true } = {}) {
+    const fId = uid('aig');
+    const rgb = (hex) => {
+      const c = hexToRgb(hex);
+      return [c.r / 255, c.g / 255, c.b / 255];
+    };
+    // Detect very dark (noir) vs light (white/pearl) vs vibrant color to tune specular & outline ramp cleanly
+    const c1Rgb = hexToRgb(c1);
+    const c1Lum = (0.299 * c1Rgb.r + 0.587 * c1Rgb.g + 0.114 * c1Rgb.b) / 255;
+    const isNoir = c1Lum < 0.28;
+    const isWhite = c1Lum > 0.90;
+
+    const s0 = darken(c2, isNoir ? 0.72 : (isWhite ? 0.62 : 0.58));
+    const s1 = darken(c2, isNoir ? 0.45 : (isWhite ? 0.42 : 0.30));
+    const s2 = isWhite ? darken(c2, 0.16) : c2;
+    const s3 = mixHex(s2, c1, isNoir ? 0.56 : 0.58);
+    const s4 = isNoir ? lighten(c1, 0.12) : c1;
+    const s5 = isNoir ? lighten(c1, 0.34) : (isWhite ? '#ffffff' : lighten(c1, 0.42));
+
+    const stops = [s0, s1, s2, s3, s4, s5].map(rgb);
+    const tR = stops.map(x => x[0].toFixed(3)).join(' ');
+    const tG = stops.map(x => x[1].toFixed(3)).join(' ');
+    const tB = stops.map(x => x[2].toFixed(3)).join(' ');
+
+    const sp = sparkleCoords ? fairySparkles(sparkleCoords.stars, sparkleCoords.dots) : '';
+    const drop = shadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.2" flood-color="#22091b" flood-opacity="0.30"/>' : '';
+
+    return `<g>
+      <defs>
+        <filter id="${fId}" color-interpolation-filters="sRGB" x="-8%" y="-6%" width="116%" height="114%">
+          <feComponentTransfer in="SourceGraphic" result="recol">
+            <feFuncR type="table" tableValues="${tR}"/>
+            <feFuncG type="table" tableValues="${tG}"/>
+            <feFuncB type="table" tableValues="${tB}"/>
+          </feComponentTransfer>
+          ${drop}
+        </filter>
+      </defs>
+      <image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${fId})"/>
+      ${sp}
+    </g>`;
+  }
+
   function satinGradDef(id, c1, c2, vertical) {
     const edge = darken(c2, 0.34);
     const mid = mixHex(c1, c2, 0.44);
@@ -287,70 +333,87 @@ window.DollRenderer = (function () {
       </filter>
     </defs>`;
 
-  function renderBackLayer(equipped) {
-    const map = window.GameWardrobe.ITEM_MAP;
+  function resolveItem(id, itemVariants) {
+    if (!id) return null;
+    if (window.GameWardrobe.getResolvedItem) return window.GameWardrobe.getResolvedItem(id, itemVariants);
+    return window.GameWardrobe.ITEM_MAP[id] || null;
+  }
+
+  function renderBackLayer(equipped, itemVariants) {
     let svg = '';
-    if (equipped.wings && map[equipped.wings]) svg += renderWings(map[equipped.wings].style);
-    if (equipped.jacket && map[equipped.jacket] && map[equipped.jacket].style.type === 'royalCape') {
-      svg += renderRoyalCapeBack(map[equipped.jacket].style);
+    const wingsIt = resolveItem(equipped.wings, itemVariants);
+    if (wingsIt) svg += renderWings(wingsIt.style);
+    const jktIt = resolveItem(equipped.jacket, itemVariants);
+    if (jktIt && jktIt.style.type === 'royalCape') {
+      svg += renderRoyalCapeBack(jktIt.style);
     }
     // Halter top silk tie ribbons cascading behind the nape of the neck!
-    if (equipped.top && map[equipped.top] && map[equipped.top].style.type === 'halter') {
-      svg += renderHalterNeckBack(map[equipped.top].style);
+    const topIt = resolveItem(equipped.top, itemVariants);
+    if (topIt && topIt.style.type === 'halter') {
+      svg += renderHalterNeckBack(topIt.style);
     }
-    if (equipped.hair && map[equipped.hair]) {
-      svg += `<g filter="url(#aiHairTexture)">${renderHairBack(map[equipped.hair].style)}</g>`;
+    const hairIt = resolveItem(equipped.hair, itemVariants);
+    if (hairIt) {
+      svg += `<g filter="url(#aiHairTexture)">${renderHairBack(hairIt.style)}</g>`;
     }
     return svg;
   }
 
-  function renderFrontLayer(equipped) {
-    const map = window.GameWardrobe.ITEM_MAP;
+  function renderFrontLayer(equipped, itemVariants) {
     let svg = '';
-    if (equipped.lingerie && map[equipped.lingerie]) {
-      svg += `<g filter="url(#aiSilkTexture)">${renderLingerie(map[equipped.lingerie].style)}</g>`;
-    }
-    if (equipped.shoes && map[equipped.shoes]) svg += renderShoes(map[equipped.shoes].style);
+    const lngIt = resolveItem(equipped.lingerie, itemVariants);
+    if (lngIt) svg += `<g filter="url(#aiSilkTexture)">${renderLingerie(lngIt.style)}</g>`;
+    const shoIt = resolveItem(equipped.shoes, itemVariants);
+    if (shoIt) svg += renderShoes(shoIt.style);
     // RĘKAWICZKI (slot: gloves) NA NIŻSZEJ WARSTWIE NIŻ RESZTA UBRAŃ — można je nosić razem z torebką (slot: bag) i bransoletkami (slot: handAcc)!
-    if (equipped.gloves && map[equipped.gloves]) {
-      svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(map[equipped.gloves].style)}</g>`;
-    }
-    const handItem = equipped.handAcc && map[equipped.handAcc] ? map[equipped.handAcc] : null;
+    const glvIt = resolveItem(equipped.gloves, itemVariants);
+    if (glvIt) svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(glvIt.style)}</g>`;
+    const handItem = resolveItem(equipped.handAcc, itemVariants);
     if (handItem && handItem.style.type === 'operaGloves') {
       svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(handItem.style)}</g>`;
     }
-    if (equipped.bottom && map[equipped.bottom]) {
-      svg += `<g filter="url(#aiSilkTexture)">${renderBottom(map[equipped.bottom].style)}</g>`;
+    const botIt = resolveItem(equipped.bottom, itemVariants);
+    if (botIt) {
+      const useAiBot = botIt.style.type === 'skinny' || botIt.style.type === 'palazzo' || botIt.style.type === 'mini' || botIt.style.type === 'pencil';
+      svg += useAiBot ? renderBottom(botIt.style) : `<g filter="url(#aiSilkTexture)">${renderBottom(botIt.style)}</g>`;
     }
-    if (equipped.dressBottom && map[equipped.dressBottom]) {
-      svg += `<g filter="url(#aiBrocadeTexture)">${renderDressBottom(map[equipped.dressBottom].style)}</g>`;
+    const dBotIt = resolveItem(equipped.dressBottom, itemVariants);
+    if (dBotIt) svg += renderDressBottom(dBotIt.style);
+    const topIt = resolveItem(equipped.top, itemVariants);
+    if (topIt) {
+      const useAiTop = topIt.style.type === 'halter' || topIt.style.type === 'puffTop' || topIt.style.type === 'camisole';
+      svg += useAiTop ? renderTop(topIt.style) : `<g filter="url(#aiSilkTexture)">${renderTop(topIt.style)}</g>`;
     }
-    if (equipped.top && map[equipped.top]) {
-      svg += `<g filter="url(#aiSilkTexture)">${renderTop(map[equipped.top].style)}</g>`;
+    const dTopIt = resolveItem(equipped.dressTop, itemVariants);
+    if (dTopIt) svg += renderDressTop(dTopIt.style);
+    const fDressIt = resolveItem(equipped.fullDress, itemVariants);
+    if (fDressIt) {
+      const useAiDress = fDressIt.style.type === 'princessGown' || fDressIt.style.type === 'mermaidGown' || fDressIt.style.type === 'cocktailMini' || fDressIt.style.type === 'grandPrizeGown';
+      svg += useAiDress ? renderFullDress(fDressIt.style) : `<g filter="url(#aiBrocadeTexture)">${renderFullDress(fDressIt.style)}</g>`;
     }
-    if (equipped.dressTop && map[equipped.dressTop]) {
-      svg += `<g filter="url(#aiBrocadeTexture)">${renderDressTop(map[equipped.dressTop].style)}</g>`;
-    }
-    if (equipped.fullDress && map[equipped.fullDress]) {
-      svg += `<g filter="url(#aiBrocadeTexture)">${renderFullDress(map[equipped.fullDress].style)}</g>`;
-    }
-    if (equipped.jacket && map[equipped.jacket]) {
-      svg += `<g filter="url(#aiVelvetTexture)">${renderJacket(map[equipped.jacket].style)}</g>`;
+    const jktIt = resolveItem(equipped.jacket, itemVariants);
+    if (jktIt) {
+      const useAiJkt = jktIt.style.type === 'blazer' || jktIt.style.type === 'moto' || jktIt.style.type === 'furCoat';
+      svg += useAiJkt ? renderJacket(jktIt.style) : `<g filter="url(#aiVelvetTexture)">${renderJacket(jktIt.style)}</g>`;
     }
     // Torebki (slot: bag) oraz bransoletki (slot: handAcc) na wierzchu — nie chowają się za spódnicą/kurtką i działają razem z rękawiczkami!
-    if (equipped.bag && map[equipped.bag]) {
-      svg += renderHandAcc(map[equipped.bag].style);
-    }
+    const bagIt = resolveItem(equipped.bag, itemVariants);
+    if (bagIt) svg += renderHandAcc(bagIt.style);
     if (handItem && handItem.style.type !== 'operaGloves') {
       svg += renderHandAcc(handItem.style);
     }
-    if (equipped.necklace && map[equipped.necklace]) svg += renderNecklace(map[equipped.necklace].style);
-    if (equipped.earrings && map[equipped.earrings]) svg += renderEarrings(map[equipped.earrings].style);
-    if (equipped.hair && map[equipped.hair]) {
-      svg += `<g filter="url(#aiHairTexture)">${renderHairFront(map[equipped.hair].style)}</g>`;
+    const nckIt = resolveItem(equipped.necklace, itemVariants);
+    if (nckIt) svg += renderNecklace(nckIt.style);
+    const earIt = resolveItem(equipped.earrings, itemVariants);
+    if (earIt) svg += renderEarrings(earIt.style);
+    const hairIt = resolveItem(equipped.hair, itemVariants);
+    if (hairIt) {
+      svg += `<g filter="url(#aiHairTexture)">${renderHairFront(hairIt.style)}</g>`;
     }
-    if (equipped.glasses && map[equipped.glasses]) svg += renderGlasses(map[equipped.glasses].style);
-    if (equipped.hairAcc && map[equipped.hairAcc]) svg += renderHairAcc(map[equipped.hairAcc].style);
+    const glsIt = resolveItem(equipped.glasses, itemVariants);
+    if (glsIt) svg += renderGlasses(glsIt.style);
+    const hAccIt = resolveItem(equipped.hairAcc, itemVariants);
+    if (hAccIt) svg += renderHairAcc(hAccIt.style);
     return svg;
   }
 
@@ -414,6 +477,25 @@ window.DollRenderer = (function () {
     };
   }
 
+  // Sculpted painterly silk lock with naturally tapered feathered tip, specular ribbon & fine individual hair strands
+  function drawSilkLock(xTop, yTop, c1x, c1y, c2x, c2y, xTip, yTip, wTop, wMid, gradId, outline, rootDark, shine, op = 1) {
+    return `<g opacity="${op}">
+      <path d="M${(xTop - wTop).toFixed(1)},${yTop.toFixed(1)}
+               C${(c1x - wMid).toFixed(1)},${c1y.toFixed(1)} ${(c2x - wMid * 0.68).toFixed(1)},${c2y.toFixed(1)} ${xTip.toFixed(1)},${yTip.toFixed(1)}
+               C${(c2x + wMid * 0.68).toFixed(1)},${c2y.toFixed(1)} ${(c1x + wMid).toFixed(1)},${c1y.toFixed(1)} ${(xTop + wTop).toFixed(1)},${yTop.toFixed(1)} Z"
+            fill="url(#${gradId})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.52"/>
+      <path d="M${(xTop - wTop * 0.25).toFixed(1)},${(yTop + 8).toFixed(1)}
+               C${(c1x - wMid * 0.18).toFixed(1)},${c1y.toFixed(1)} ${(c2x - wMid * 0.1).toFixed(1)},${c2y.toFixed(1)} ${xTip.toFixed(1)},${(yTip - 6).toFixed(1)}"
+            fill="none" stroke="#fffef5" stroke-width="1.05" opacity="0.72" stroke-linecap="round"/>
+      <path d="M${(xTop + wTop * 0.35).toFixed(1)},${(yTop + 10).toFixed(1)}
+               C${(c1x + wMid * 0.32).toFixed(1)},${c1y.toFixed(1)} ${(c2x + wMid * 0.24).toFixed(1)},${c2y.toFixed(1)} ${(xTip + wMid * 0.08).toFixed(1)},${(yTip - 10).toFixed(1)}"
+            fill="none" stroke="${rootDark}" stroke-width="0.65" opacity="0.46" stroke-linecap="round"/>
+      <path d="M${(xTop - wTop * 0.55).toFixed(1)},${(yTop + 14).toFixed(1)}
+               C${(c1x - wMid * 0.52).toFixed(1)},${c1y.toFixed(1)} ${(c2x - wMid * 0.35).toFixed(1)},${c2y.toFixed(1)} ${(xTip - wMid * 0.08).toFixed(1)},${(yTip - 12).toFixed(1)}"
+            fill="none" stroke="${shine}" stroke-width="0.7" opacity="0.55" stroke-linecap="round"/>
+    </g>`;
+  }
+
   function renderHairBack(s) {
     const ids = { g: uid('hb'), gDeep: uid('hbd'), gVol: uid('hbv'), gHi: uid('hbh') };
     const { outline, rootDark, shine, defs } = buildHairDefs(s, ids);
@@ -426,13 +508,14 @@ window.DollRenderer = (function () {
         <path d="M158,36 Q170,25 182,36 M160,42 Q170,33 180,42 M218,36 Q230,25 242,36 M220,42 Q230,33 240,42" stroke="${rootDark}" stroke-width="0.85" fill="none" opacity="0.5"/>
         <path d="M159,33 Q170,24 181,33 M219,33 Q230,24 241,33" stroke="#fffef5" stroke-width="1.2" fill="none" opacity="0.8"/>
         ${filigree('M157,48 Q170,54 183,48 M217,48 Q230,54 243,48', '#ff99c2', 1.9)}
-        <path d="M167,66 C155,100 151,138 153,178 C160,166 165,160 170,186 C179,170 189,168 200,178 C211,168 221,170 230,186 C235,160 240,166 247,178 C249,138 245,100 233,66 Z"
-              fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M156,128 Q200,118 244,128" stroke="url(#${ids.gHi})" stroke-width="7" fill="none" filter="url(#hairSheenBlur)"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M163,98 C159,124 158,150 157,172 M171,106 C169,132 169,156 170,180 M237,98 C241,124 242,150 243,172 M229,106 C231,132 231,156 230,180" stroke="${rootDark}" stroke-width="0.85" opacity="0.48"/>
-          <path d="M167,102 C164,128 163,152 164,170 M233,102 C236,128 237,152 236,170" stroke="#fffef5" stroke-width="1.15" opacity="0.72"/>
-        </g>
+        <!-- Soft multi-layered feathered loose back hair beneath space buns -->
+        <path d="M168,66 C158,100 155,138 158,176 C172,184 228,184 242,176 C245,138 242,100 232,66 Z" fill="url(#${ids.gDeep})" opacity="0.92"/>
+        ${drawSilkLock(174, 72, 161, 114, 155, 154, 152, 188, 12, 13, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(226, 72, 239, 114, 245, 154, 248, 188, 12, 13, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(186, 80, 179, 126, 174, 162, 171, 194, 13, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(214, 80, 221, 126, 226, 162, 229, 194, 13, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(200, 86, 198, 130, 202, 166, 200, 196, 14, 14, ids.gVol, outline, rootDark, shine)}
+        <path d="M157,132 Q200,120 243,132" stroke="url(#${ids.gHi})" stroke-width="7.5" fill="none" filter="url(#hairSheenBlur)"/>
       </g>`;
     }
 
@@ -464,59 +547,82 @@ window.DollRenderer = (function () {
     if (s.type === 'halfUpRibbon') {
       const rb = s.ribbon || '#ff96c0';
       return `<g filter="url(#hairShadow)">${defs}
-        <!-- Flowing glossy wavy back cascade -->
-        <path d="M165,64 C152,108 148,162 152,216 C146,256 146,294 156,326 C166,312 172,306 178,334 C188,318 194,316 200,328 C206,316 212,318 222,334 C228,306 234,312 244,326 C254,294 254,256 248,216 C252,162 248,108 235,64 Z"
-              fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M153,164 Q200,152 247,164 M152,254 Q200,242 248,254" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M162,110 Q170,164 158,224 Q166,272 162,318 M238,110 Q230,164 242,224 Q234,272 238,318" stroke="${rootDark}" stroke-width="0.85" opacity="0.5"/>
-          <path d="M170,118 Q178,172 168,232 Q174,278 174,324 M230,118 Q222,172 232,232 Q226,278 226,324" stroke="#fffef5" stroke-width="1.2" opacity="0.72"/>
-        </g>
+        <!-- Deep nape shadow canopy -->
+        <path d="M167,62 C156,112 152,188 156,282 C170,312 230,312 244,282 C248,188 244,112 233,62 Z" fill="url(#${ids.gDeep})" opacity="0.94"/>
+        <!-- 7 lush overlapping sculpted wavy silk locks with naturally feathered tips -->
+        ${drawSilkLock(173, 66, 155, 146, 147, 238, 154, 330, 14, 16, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(227, 66, 245, 146, 253, 238, 246, 330, 14, 16, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(183, 74, 167, 158, 174, 248, 170, 342, 15, 17, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(217, 74, 233, 158, 226, 248, 230, 342, 15, 17, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(193, 82, 185, 172, 192, 260, 188, 348, 14, 15, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(207, 82, 215, 172, 208, 260, 212, 348, 14, 15, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(200, 86, 196, 180, 204, 268, 200, 352, 15, 15, ids.gVol, outline, rootDark, shine)}
+        <!-- Soft outer organic wispy strands -->
+        <path d="M156,158 C144,198 148,242 141,284 M244,158 C256,198 252,242 259,284" stroke="${s.c1}" stroke-width="0.95" fill="none" opacity="0.72" stroke-linecap="round"/>
+        <!-- Dual glossy anisotropic silk halo bands -->
+        <path d="M153,166 Q200,152 247,166 M152,256 Q200,242 248,256" stroke="url(#${ids.gHi})" stroke-width="9" fill="none" filter="url(#hairSheenBlur)"/>
         <!-- Trailing silk ribbon tails peeking gracefully behind the shoulders -->
-        <path d="M176,120 C166,154 154,190 144,224 L152,222 C162,190 172,156 182,126 Z" fill="${rb}" stroke="${darken(rb, 0.35)}" stroke-width="0.8" opacity="0.9"/>
-        <path d="M224,120 C234,154 246,190 256,224 L248,222 C238,190 228,156 218,126 Z" fill="${rb}" stroke="${darken(rb, 0.35)}" stroke-width="0.8" opacity="0.9"/>
+        <path d="M174,116 C164,154 152,194 142,232 L151,228 C161,192 172,156 181,122 Z" fill="${rb}" stroke="${darken(rb, 0.35)}" stroke-width="0.8" opacity="0.92"/>
+        <path d="M226,116 C236,154 248,194 258,232 L249,228 C239,192 228,156 219,122 Z" fill="${rb}" stroke="${darken(rb, 0.35)}" stroke-width="0.8" opacity="0.92"/>
+        <path d="M175,122 C166,158 156,192 147,225 M225,122 C234,158 244,192 253,225" stroke="#fff6fa" stroke-width="0.9" fill="none" opacity="0.65"/>
       </g>`;
     }
 
     if (s.type === 'waterfallWaves') {
       return `<g filter="url(#hairShadow)">${defs}
-        <path d="M164,62 C148,108 142,164 146,222 C138,266 142,310 152,344 C162,330 168,324 176,352 C186,336 193,332 200,346 C207,332 214,336 224,352 C232,324 238,330 248,344 C258,310 262,266 254,222 C258,164 252,108 236,62 Z"
-              fill="url(#${ids.gDeep})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M166,64 C152,106 148,158 152,212 C146,254 148,296 156,332 C166,320 172,314 180,342 C189,328 194,324 200,336 C206,324 211,328 220,342 C228,314 234,320 244,332 C252,296 254,254 248,212 C252,158 248,106 234,64 Z"
-              fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.75"/>
-        <path d="M150,154 Q200,140 250,154 M148,224 Q200,210 252,224 M152,294 Q200,282 248,294" stroke="url(#${ids.gHi})" stroke-width="8.5" fill="none" filter="url(#hairSheenBlur)"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M158,104 C168,144 150,188 164,236 C152,276 164,308 160,334 M242,104 C232,144 250,188 236,236 C248,276 236,308 240,334" stroke="${rootDark}" stroke-width="0.9" opacity="0.54"/>
-          <path d="M166,112 C176,152 160,196 172,244 C164,284 174,312 174,338 M234,112 C224,152 240,196 228,244 C236,284 226,312 226,338" stroke="#fffef5" stroke-width="1.25" opacity="0.76"/>
-        </g>
+        <!-- Deep voluminous cascading shadow canopy -->
+        <path d="M165,60 C152,118 148,204 154,308 C170,338 230,338 246,308 C252,204 248,118 235,60 Z" fill="url(#${ids.gDeep})" opacity="0.95"/>
+        <!-- Lower long cascading tier (waist-length honey waves) -->
+        ${drawSilkLock(171, 66, 148, 152, 160, 250, 149, 346, 15, 17, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(229, 66, 252, 152, 240, 250, 251, 346, 15, 17, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(183, 72, 166, 164, 178, 266, 169, 360, 16, 18, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(217, 72, 234, 164, 222, 266, 231, 360, 16, 18, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(194, 80, 186, 182, 196, 278, 190, 366, 15, 16, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(206, 80, 214, 182, 204, 278, 210, 366, 15, 16, ids.g, outline, rootDark, shine)}
+        <!-- Mid-back waterfall upper-layer locks for lush dimensional depth -->
+        ${drawSilkLock(169, 66, 150, 132, 162, 194, 152, 248, 11, 13, ids.gVol, outline, rootDark, shine, 0.96)}
+        ${drawSilkLock(231, 66, 250, 132, 238, 194, 248, 248, 11, 13, ids.gVol, outline, rootDark, shine, 0.96)}
+        ${drawSilkLock(200, 84, 194, 178, 206, 268, 200, 356, 15, 16, ids.gVol, outline, rootDark, shine)}
+        <!-- Three luminous curved wave sheen bands -->
+        <path d="M150,148 Q200,134 250,148 M148,224 Q200,208 252,224 M152,298 Q200,284 248,298" stroke="url(#${ids.gHi})" stroke-width="9" fill="none" filter="url(#hairSheenBlur)"/>
+        <path d="M148,170 C138,210 144,254 139,296 M252,170 C262,210 256,254 261,296" stroke="${s.c1}" stroke-width="0.95" fill="none" opacity="0.72" stroke-linecap="round"/>
       </g>`;
     }
 
     if (s.type === 'layeredLob') {
       return `<g filter="url(#hairShadow)">${defs}
-        <path d="M167,64 C158,98 156,138 158,178 C166,170 172,184 182,174 C190,182 195,180 200,186 C205,180 210,182 218,174 C228,184 234,170 242,178 C244,138 242,98 233,64 Z"
-              fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M159,130 Q200,122 241,130" stroke="url(#${ids.gHi})" stroke-width="7" fill="none" filter="url(#hairSheenBlur)"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M164,104 L161,172 M173,110 L172,178 M227,110 L228,178 M236,104 L239,172" stroke="${rootDark}" stroke-width="0.8" opacity="0.45"/>
-          <path d="M168,108 L166,174 M232,108 L234,174" stroke="#fffef5" stroke-width="1.15" opacity="0.7"/>
-        </g>
+        <!-- Soft contoured under-canopy -->
+        <path d="M168,62 C160,100 158,140 162,174 C178,184 222,184 238,174 C242,140 240,100 232,62 Z" fill="url(#${ids.gDeep})" opacity="0.92"/>
+        <!-- Feathered collarbone-skimming platinum layered locks -->
+        ${drawSilkLock(173, 66, 160, 108, 154, 148, 160, 186, 12, 13, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(227, 66, 240, 108, 246, 148, 240, 186, 12, 13, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(183, 72, 174, 118, 170, 156, 176, 192, 13, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(217, 72, 226, 118, 230, 156, 224, 192, 13, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(194, 78, 190, 126, 190, 162, 192, 196, 12, 13, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(206, 78, 210, 126, 210, 162, 208, 196, 12, 13, ids.gVol, outline, rootDark, shine)}
+        <!-- Feathered upper shoulder flicks -->
+        ${drawSilkLock(168, 70, 157, 106, 151, 136, 148, 164, 8, 9, ids.gVol, outline, rootDark, shine, 0.94)}
+        ${drawSilkLock(232, 70, 243, 106, 249, 136, 252, 164, 8, 9, ids.gVol, outline, rootDark, shine, 0.94)}
+        <path d="M156,128 Q200,118 244,128" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
       </g>`;
     }
 
     if (s.type === 'waves') {
+      // UPGRADED PLUSH HOLLYWOOD GLAMOUR WAVES — sculpted S-wave overlapping back locks + radiant halo shine!
       return `<g filter="url(#hairShadow)">${defs}
-        <path d="M164,64 C151,98 145,138 147,182 C141,214 139,246 148,274 C159,260 166,254 172,278 C184,262 192,258 200,270 C208,258 216,262 228,278 C234,254 241,260 252,274 C261,246 259,214 253,182 C255,138 249,98 236,64 Z"
-              fill="url(#${ids.gDeep})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M166,64 C154,96 148,134 152,170 C156,198 144,226 151,260 C161,250 168,244 176,268 C188,255 194,252 200,262 C206,252 212,255 224,268 C232,244 239,250 249,260 C256,226 244,198 248,170 C252,134 246,96 234,64 Z"
-              fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M150,152 Q174,142 200,150 Q226,142 250,152" stroke="url(#${ids.gHi})" stroke-width="8.5" fill="none" filter="url(#hairSheenBlur)"/>
-        <path d="M148,218 Q174,206 200,214 Q226,206 252,218" stroke="url(#${ids.gHi})" stroke-width="7.5" fill="none" filter="url(#hairSheenBlur)" opacity="0.8"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M158,108 Q169,146 156,190 Q167,226 156,256 M242,108 Q231,146 244,190 Q233,226 244,256" stroke="${rootDark}" stroke-width="0.9" opacity="0.52"/>
-          <path d="M167,114 Q177,154 166,196 Q176,230 173,260 M233,114 Q223,154 234,196 Q224,230 227,260" stroke="#fffef5" stroke-width="1.25" opacity="0.74"/>
-          <path d="M148,144 C140,168 144,192 140,214 M252,144 C260,168 256,192 260,214" stroke="${s.c1}" stroke-width="0.75" opacity="0.68"/>
-        </g>
+        <path d="M165,62 C154,104 150,164 154,242 C168,268 232,268 246,242 C250,164 246,104 235,62 Z" fill="url(#${ids.gDeep})" opacity="0.94"/>
+        <!-- Sculpted Hollywood S-curved layered wave ribbons -->
+        ${drawSilkLock(171, 66, 149, 128, 164, 196, 149, 272, 14, 17, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(229, 66, 251, 128, 236, 196, 251, 272, 14, 17, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(182, 72, 164, 138, 178, 208, 167, 286, 15, 17, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(218, 72, 236, 138, 222, 208, 233, 286, 15, 17, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(193, 80, 184, 150, 194, 218, 187, 290, 14, 15, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(207, 80, 216, 150, 206, 218, 213, 290, 14, 15, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(200, 84, 195, 154, 205, 222, 200, 292, 15, 15, ids.gVol, outline, rootDark, shine)}
+        <!-- Soft sweeping Hollywood outer waves & silk sheen bands -->
+        <path d="M151,146 Q175,134 200,144 Q225,134 249,146" stroke="url(#${ids.gHi})" stroke-width="9" fill="none" filter="url(#hairSheenBlur)"/>
+        <path d="M149,214 Q175,202 200,212 Q225,202 251,214" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)" opacity="0.86"/>
+        <path d="M148,142 C139,170 146,204 140,236 M252,142 C261,170 254,204 260,236" stroke="${s.c1}" stroke-width="0.95" fill="none" opacity="0.72" stroke-linecap="round"/>
       </g>`;
     }
 
@@ -541,14 +647,20 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'longStraight') {
+      // UPGRADED GLASS-HAIR SILKY LONG STRAIGHT BLONDE — lush multi-layer feathered curtains, zero sawtooth zigzags!
       return `<g filter="url(#hairShadow)">${defs}
-        <path d="M165,64 C157,130 153,230 153,340 L165,328 L175,352 L188,336 L200,358 L212,336 L225,352 L235,328 L247,340 C247,230 243,130 235,64 Z"
-              fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.8"/>
-        <path d="M156,158 Q200,148 244,158 M155,252 Q200,244 245,252" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
-        <g stroke-linecap="round">
-          <path d="M160,104 L157,332 M169,112 L168,338 M178,120 L178,344 M222,120 L222,344 M231,112 L232,338 M240,104 L243,332" stroke="${rootDark}" stroke-width="0.8" opacity="0.48"/>
-          <path d="M164,108 L162,334 M174,116 L173,344 M226,116 L227,344 M236,108 L238,334" stroke="#fffef5" stroke-width="1.25" opacity="0.72"/>
-        </g>
+        <path d="M166,62 C158,136 155,232 156,334 C174,352 226,352 244,334 C245,232 242,136 234,62 Z" fill="url(#${ids.gDeep})" opacity="0.94"/>
+        <!-- 7 sleek overlapping straight silk sections tapering gracefully at waist length -->
+        ${drawSilkLock(171, 66, 160, 158, 155, 256, 154, 344, 13, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(229, 66, 240, 158, 245, 256, 246, 344, 13, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(181, 72, 173, 168, 170, 268, 169, 358, 14, 15, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(219, 72, 227, 168, 230, 268, 231, 358, 14, 15, ids.gVol, outline, rootDark, shine)}
+        ${drawSilkLock(192, 80, 188, 180, 186, 276, 186, 364, 14, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(208, 80, 212, 180, 214, 276, 214, 364, 14, 14, ids.g, outline, rootDark, shine)}
+        ${drawSilkLock(200, 84, 200, 186, 200, 282, 200, 368, 14, 14, ids.gVol, outline, rootDark, shine)}
+        <!-- Dual liquid-silk glossy reflection halos -->
+        <path d="M156,154 Q200,144 244,154 M155,248 Q200,238 245,248" stroke="url(#${ids.gHi})" stroke-width="9" fill="none" filter="url(#hairSheenBlur)"/>
+        <path d="M155,176 L150,318 M245,176 L250,318" stroke="${s.c1}" stroke-width="0.85" fill="none" opacity="0.65" stroke-linecap="round"/>
       </g>`;
     }
 
@@ -558,10 +670,14 @@ window.DollRenderer = (function () {
       </g>`;
     }
 
-    // glamBob — sleek slim Parisian chin-length bob
+    // UPGRADED PARISIAN GLAM FRENCH BOB — sculpted curved-under layered nape with silky depth!
     return `<g filter="url(#hairShadow)">${defs}
-      <path d="M170,66 C163,88 164,110 172,124 C180,128 190,127 200,127 C210,127 220,128 228,124 C236,110 237,88 230,66 Z"
-            fill="url(#${ids.gDeep})" stroke="${outline}" stroke-width="0.75"/>
+      <path d="M168,64 C160,88 161,114 170,130 C180,135 220,135 230,130 C239,114 240,88 232,64 Z" fill="url(#${ids.gDeep})" stroke="${outline}" stroke-width="0.7"/>
+      ${drawSilkLock(174, 68, 165, 96, 167, 118, 176, 134, 10, 11, ids.gVol, outline, rootDark, shine)}
+      ${drawSilkLock(226, 68, 235, 96, 233, 118, 224, 134, 10, 11, ids.gVol, outline, rootDark, shine)}
+      ${drawSilkLock(190, 74, 187, 102, 188, 122, 192, 134, 12, 12, ids.g, outline, rootDark, shine)}
+      ${drawSilkLock(210, 74, 213, 102, 212, 122, 208, 134, 12, 12, ids.g, outline, rootDark, shine)}
+      <path d="M167,108 Q200,101 233,108" stroke="url(#${ids.gHi})" stroke-width="6.5" fill="none" filter="url(#hairSheenBlur)"/>
     </g>`;
   }
 
@@ -680,41 +796,47 @@ window.DollRenderer = (function () {
       </g>`;
     }
 
-    // 5. GLAM FRENCH BOB — SLIM, RAZOR-FEATHERED
+    // 5. GLAM FRENCH BOB — UPGRADED RAZOR-FEATHERED PARISIAN CHIN-TUCKED SILK BOB
     if (s.type === 'glamBob') {
       return `<g>${frontDefs}
-        <path d="M200,38 C178,38 166,52 165,78 C164,98 166,114 175,127 C177,122 176,117 180,124 C174,112 173,95 174,80 C176,63 186,55 200,54 Z"
-              fill="url(#${gL})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.64"/>
-        <path d="M200,38 C222,38 234,52 235,78 C236,98 234,114 225,127 C223,122 224,117 220,124 C226,112 227,95 226,80 C224,63 214,55 200,54 Z"
-              fill="url(#${gR})" stroke="${outline}" stroke-width="0.6" stroke-opacity="0.64"/>
-        <path d="M173,70 C169,88 170,104 176,118 M227,70 C231,88 230,104 224,118" stroke="#fffef5" stroke-width="1.05" fill="none" opacity="0.75" stroke-linecap="round"/>
-        <path d="M168,78 C166,96 168,112 175,124 M232,78 C234,96 232,112 225,124" stroke="${rootDark}" stroke-width="0.75" fill="none" opacity="0.46" stroke-linecap="round"/>
+        <path d="M200,38.5 C178,38.5 166,52 164.5,78 C163.5,98 165,116 175.5,129 C178.5,123 177.5,116 181,125 C174.5,113 173,95 174,80 C176,63 186,55 200,54 Z"
+              fill="url(#${gL})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.6"/>
+        <path d="M200,38.5 C222,38.5 234,52 235.5,78 C236.5,98 235,116 224.5,129 C221.5,123 222.5,116 219,125 C225.5,113 227,95 226,80 C224,63 214,55 200,54 Z"
+              fill="url(#${gR})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.6"/>
+        <path d="M174,66 C168,85 169,105 177,121 C174,108 173,90 175,76 Z" fill="${s.c1}" opacity="0.65"/>
+        <path d="M226,66 C232,85 231,105 223,121 C226,108 227,90 225,76 Z" fill="${s.c1}" opacity="0.65"/>
+        <path d="M170,72 C166,90 168,108 176,122 M230,72 C234,90 232,108 224,122" stroke="${shine}" stroke-width="2.2" fill="none" filter="url(#hairSheenBlur)" opacity="0.7"/>
+        <path d="M173,70 C169,88 170,104 176,118 M227,70 C231,88 230,104 224,118" stroke="#fffef5" stroke-width="1.05" fill="none" opacity="0.82" stroke-linecap="round"/>
+        <path d="M168,78 C166,96 168,112 175,124 M232,78 C234,96 232,112 225,124" stroke="${rootDark}" stroke-width="0.72" fill="none" opacity="0.46" stroke-linecap="round"/>
         ${naturalCrown}
       </g>`;
     }
 
-    // 6. WAVES / LONG STRAIGHT / HALF-UP RIBBON / WATERFALL WAVES / LAYERED LOB
-    const dropY = s.type === 'layeredLob' ? 168 : (s.type === 'waves' ? 196 : 210);
+    // 6. UPGRADED LOOSE HAIRSTYLES: WAVES / LONG STRAIGHT / HALF-UP RIBBON / WATERFALL WAVES / LAYERED LOB
+    const dropY = s.type === 'layeredLob' ? 172 : (s.type === 'waves' ? 202 : (s.type === 'longStraight' ? 228 : 214));
+    const isWavyFront = s.type === 'waves' || s.type === 'waterfallWaves' || s.type === 'halfUpRibbon';
+    const waveX = isWavyFront ? 5.5 : 1.5;
     const halfUpBow = s.type === 'halfUpRibbon' ? `
       <g filter="url(#garmentShadow)">
-        <path d="M170,66 Q180,58 188,68 Q178,74 170,66 Z M230,66 Q220,58 212,68 Q222,74 230,66 Z" fill="${s.ribbon || '#ff96c0'}" stroke="${darken(s.ribbon || '#ff96c0', 0.35)}" stroke-width="0.8" opacity="0.9"/>
+        <path d="M170,66 Q180,58 188,68 Q178,74 170,66 Z M230,66 Q220,58 212,68 Q222,74 230,66 Z" fill="${s.ribbon || '#ff96c0'}" stroke="${darken(s.ribbon || '#ff96c0', 0.35)}" stroke-width="0.8" opacity="0.92"/>
       </g>` : '';
     const templeTwist = s.type === 'waterfallWaves' ? `
-      <path d="M174,64 Q167,82 167,102 M226,64 Q233,82 233,102" stroke="#fff9de" stroke-width="2.2" stroke-dasharray="3 3" fill="none" opacity="0.82"/>` : '';
+      <path d="M174,64 Q167,82 167,104 M226,64 Q233,82 233,104" stroke="#fff9de" stroke-width="2.2" stroke-dasharray="3 3" fill="none" opacity="0.85"/>` : '';
 
     return `<g>${frontDefs}
-      <!-- Slimmed, natural face-framing silk side-strands with soft feathered multi-strand tips -->
-      <path d="M200,39.5 C179,39 168,52 167,77 C166,104 164,138 158,${dropY} C162,${dropY - 14} 164,${dropY - 5} 168,${dropY - 26} C170,160 172,136 173,112 C173.5,94 173.5,86 174.5,79 C176.5,63 186.5,55 200,54 Z"
+      <!-- Multi-layered sculpted silk front curtains with soft organic feathered tips -->
+      <path d="M200,39.5 C179,39 167.5,52 166.5,77 C165.5,104 ${(164 - waveX).toFixed(1)},138 ${(157 + waveX * 0.4).toFixed(1)},${dropY} C161,${dropY - 16} 165,${dropY - 22} 167.5,${dropY - 40} C170,156 172,134 173,112 C173.5,94 173.5,86 174.5,79 C176.5,63 186.5,55 200,54 Z"
             fill="url(#${gL})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.55"/>
-      <path d="M200,39.5 C221,39 232,52 233,77 C234,104 236,138 242,${dropY} C238,${dropY - 14} 236,${dropY - 5} 232,${dropY - 26} C230,160 228,136 227,112 C226.5,94 226.5,86 225.5,79 C223.5,63 213.5,55 200,54 Z"
+      <path d="M200,39.5 C221,39 232.5,52 233.5,77 C234.5,104 ${(236 + waveX).toFixed(1)},138 ${(243 - waveX * 0.4).toFixed(1)},${dropY} C239,${dropY - 16} 235,${dropY - 22} 232.5,${dropY - 40} C230,156 228,134 227,112 C226.5,94 226.5,86 225.5,79 C223.5,63 213.5,55 200,54 Z"
             fill="url(#${gR})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.55"/>
-      <!-- Delicate airy face-framing wispy strands softly brushing the cheekbones -->
-      <path d="M174,64 C169,84 168,108 164,138 C168,128 173,104 175,82 Z" fill="${s.c1}" opacity="0.58"/>
-      <path d="M226,64 C231,84 232,108 236,138 C232,128 227,104 225,82 Z" fill="${s.c1}" opacity="0.58"/>
-      <path d="M175,68 C170,86 172,102 167,122 M225,68 C230,86 228,102 233,122" stroke="${s.c2}" stroke-width="0.8" fill="none" opacity="0.55" stroke-linecap="round"/>
-      <path d="M169,78 C167,110 165,140 161,${dropY - 24} M231,78 C233,110 235,140 239,${dropY - 24}" stroke="${shine}" stroke-width="2.4" fill="none" filter="url(#hairSheenBlur)" opacity="0.65"/>
-      <path d="M171,74 C168,108 166,138 160,${dropY - 14} M229,74 C232,108 234,138 240,${dropY - 14}" stroke="#fffef5" stroke-width="0.95" fill="none" opacity="0.78" stroke-linecap="round"/>
-      <path d="M173,72 C171,102 169,134 165,${dropY - 34} M227,72 C229,102 231,134 235,${dropY - 34}" stroke="${rootDark}" stroke-width="0.65" fill="none" opacity="0.42" stroke-linecap="round"/>
+      <!-- Secondary tapered inner cheek-to-collarbone curtain layers -->
+      <path d="M174,62 C168,84 169,112 162,148 C166,138 172,110 175,82 Z" fill="url(#${gL})" opacity="0.82"/>
+      <path d="M226,62 C232,84 231,112 238,148 C234,138 228,110 225,82 Z" fill="url(#${gR})" opacity="0.82"/>
+      <!-- Feathered cheekbone wisps & multi-strand glossy highlights -->
+      <path d="M175,68 C170,86 172,102 167,124 M225,68 C230,86 228,102 233,124" stroke="${s.c2}" stroke-width="0.8" fill="none" opacity="0.56" stroke-linecap="round"/>
+      <path d="M168,78 C166,110 ${(165 - waveX * 0.6).toFixed(1)},142 160,${dropY - 24} M232,78 C234,110 ${(235 + waveX * 0.6).toFixed(1)},142 240,${dropY - 24}" stroke="${shine}" stroke-width="2.6" fill="none" filter="url(#hairSheenBlur)" opacity="0.72"/>
+      <path d="M171,74 C168,108 ${(166 - waveX * 0.4).toFixed(1)},140 160,${dropY - 12} M229,74 C232,108 ${(234 + waveX * 0.4).toFixed(1)},140 240,${dropY - 12}" stroke="#fffef5" stroke-width="0.98" fill="none" opacity="0.82" stroke-linecap="round"/>
+      <path d="M173,72 C171,102 169,134 165,${dropY - 34} M227,72 C229,102 231,134 235,${dropY - 34}" stroke="${rootDark}" stroke-width="0.65" fill="none" opacity="0.44" stroke-linecap="round"/>
       ${templeTwist}
       ${halfUpBow}
       ${naturalCrown}
@@ -789,32 +911,10 @@ window.DollRenderer = (function () {
       <path d="M200,178 L200,226" stroke="${pearl}" stroke-width="4" filter="url(#airbrushGlow)" opacity="0.3"/>`;
 
     if (s.type === 'puffTop') {
-      return `<g filter="url(#garmentShadow)">${defs}
-        <ellipse cx="153" cy="162" rx="18" ry="20" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <ellipse cx="247" cy="162" rx="18" ry="20" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <ellipse cx="150" cy="156" rx="7" ry="9" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <ellipse cx="250" cy="156" rx="7" ry="9" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <path d="M164,158 Q200,174 236,158 C236,184 233,206 228.5,229 Q200,237 171.5,229 C167,206 164,184 164,158 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        ${bustGloss}
-        ${filigree('M165,158 Q200,174 235,158', s.trim, 1.35)}
-        ${filigree('M172,229 Q200,237 228,229', s.trim, 1.2)}
-        <path d="M192,167 Q200,175 208,167" fill="none" stroke="${lighten(s.trim, 0.3)}" stroke-width="1.8"/>
-        <circle cx="200" cy="171" r="3" fill="${lighten(s.trim, 0.45)}" stroke="${outC}" stroke-width="0.7"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-top-puff.png?v=2.0.0', s.c1, s.c2);
     }
     if (s.type === 'halter') {
-      // REAL SILK HALTER SCULPTED TO EXACT HOURGLASS WAIST [171..229] & HIP [165..235]!
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M185,123 C186,130 189,136 194,142 L187,145 C182,138 182,130 185,123 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.15"/>
-        <path d="M215,123 C214,130 211,136 206,142 L213,145 C218,138 218,130 215,123 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.15"/>
-        <path d="M185,128 Q200,136 215,128 L214,137 Q200,145 186,137 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.2"/>
-        <path d="M188,138 L164,172 C164,192 169,212 171,226 C170,232 167,237 166,241 Q200,249 234,241 C233,237 230,232 229,226 C231,212 236,192 236,172 L212,138 Q200,148 188,138 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        ${bustGloss}
-        <path d="M195,144 L182,188 M200,146 L200,192 M205,144 L218,188" stroke="${outC}" stroke-width="1.1" opacity="0.32" fill="none"/>
-        ${filigree('M186,129 Q200,137 214,129', s.trim, 1.35)}
-        ${filigree('M188,139 L165,172 M212,139 L235,172', s.trim, 1.3)}
-        <polygon points="200,136 204.5,142 200,148 195.5,142" fill="${lighten(s.trim, 0.5)}" stroke="${outC}" stroke-width="0.9"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-top-halter.png?v=2.0.0', s.c1, s.c2);
     }
     if (s.type === 'offShoulder') {
       return `<g filter="url(#garmentShadow)">${defs}
@@ -834,60 +934,18 @@ window.DollRenderer = (function () {
         <path d="M180,192 Q200,204 220,192" fill="none" stroke="${pearl}" stroke-width="1.2" opacity="0.35"/>
       </g>`;
     }
-    return `<g filter="url(#garmentShadow)">${defs}
-      <path d="M174,141 L169,166 M226,141 L231,166" stroke="${outC}" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M174,141 L169,166 M226,141 L231,166" stroke="${s.trim}" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M164,165 Q200,179 236,165 C235,190 231,210 229,226 C230,233 232,237 234,240 Q200,248 166,240 C168,237 170,233 171,226 C169,210 165,190 164,165 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-      ${bustGloss}
-      ${filigree('M165,166 Q200,179 235,166', s.trim, 1.3)}
-    </g>`;
+    return renderAiGarmentOverlay('assets/ai-top-camisole.png?v=2.0.0', s.c1, s.c2);
   }
 
-  // -------------------- PAINTERLY PRINCESS DRESS BODICES --------------------
+  // -------------------- AI-GENERATED PRINCESS DRESS BODICES --------------------
   function renderDressTop(s) {
-    const g = uid('dt');
-    const outC = darken(s.c2, 0.44);
-    const pearl = lighten(s.c1, 0.62);
-    let extra = '';
-    if (s.puff) {
-      extra += `
-        <ellipse cx="151" cy="162" rx="20" ry="22" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <ellipse cx="249" cy="162" rx="20" ry="22" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <ellipse cx="148" cy="155" rx="8" ry="10" fill="${pearl}" opacity="0.5" filter="url(#airbrushGlow)"/>
-        <ellipse cx="252" cy="155" rx="8" ry="10" fill="${pearl}" opacity="0.5" filter="url(#airbrushGlow)"/>
-        ${filigree('M137,174 Q151,182 165,174 M235,174 Q249,182 263,174', s.trim, 1.25)}`;
-    }
-    if (s.offShoulder) {
-      extra += `
-        <path d="M140,164 Q159,152 175,167 L168,188 Q149,189 140,178 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <path d="M260,164 Q241,152 225,167 L232,188 Q251,189 260,178 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <path d="M144,167 Q159,159 171,170 M256,167 Q241,159 229,170" fill="none" stroke="${pearl}" stroke-width="3.6" filter="url(#airbrushGlow)" opacity="0.65"/>
-        ${filigree('M141,164 Q159,153 174,167 M259,164 Q241,153 226,167', s.trim, 1.25)}`;
-    }
-    let lacing = '';
-    if (s.laced) {
-      lacing = `<path d="M193,180 L207,188 M207,180 L193,188 M193,196 L207,204 M207,196 L193,204 M193,212 L207,220 M207,212 L193,220" stroke="${lighten(s.trim, 0.35)}" stroke-width="1.7" stroke-linecap="round"/>`;
-    }
-    return `<g filter="url(#garmentShadow)">
-      <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-      ${extra}
-      <path d="M163,164 Q182,150 200,167 Q218,150 237,164 C236,188 232,208 228.5,230 Q200,250 171.5,230 C168,208 164,188 163,164 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-      <ellipse cx="182" cy="171" rx="11.5" ry="7.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
-      <ellipse cx="218" cy="171" rx="11.5" ry="7.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
-      <path d="M200,174 L200,236" stroke="${pearl}" stroke-width="6.5" filter="url(#airbrushGlow)" opacity="0.42"/>
-      <path d="M169,188 Q184,196 200,188 Q216,196 231,188" fill="none" stroke="${outC}" stroke-width="2.4" filter="url(#softCrease)" opacity="0.38"/>
-      ${filigree('M163,163 Q182,150 200,167 Q218,150 237,163', s.trim, 1.45)}
-      ${filigree('M178,167 C181,192 183,214 185,235 M222,167 C219,192 217,214 215,235', s.trim, 1.15, 0.85)}
-      ${filigree('M171,231 Q200,251 229,231', s.trim, 1.4)}
-      ${filigree('M179,182 C188,176 194,186 189,193 M221,182 C212,176 206,186 211,193', s.trim, 1.0, 0.8)}
-      ${lacing}
-      <polygon points="200,171 205.5,178 200,185 194.5,178" fill="${lighten(s.trim, 0.3)}" stroke="${darken(s.trim, 0.45)}" stroke-width="1"/>
-      <polygon points="200,173 203,178 200,182 197,178" fill="#ffffff" opacity="0.82"/>
-      ${fairySparkles([[200, 175, 3.8]], [[180, 168, 1.1], [220, 168, 1.1]])}
-    </g>`;
+    const baseAi = renderAiGarmentOverlay('assets/ai-dress-top.png?v=2.0.0', s.c1, s.c2, {
+      sparkleCoords: { stars: [[200, 175, 3.6]], dots: [[180, 168, 1.1], [220, 168, 1.1]] }
+    });
+    return baseAi;
   }
 
-  // -------------------- BOTTOMS (LOWERED NATURAL HIP-HUGGER WAISTBAND FOR PANTS!) --------------------
+  // -------------------- BOTTOMS (AI-GENERATED SKINNY, PALAZZO, MINI & PENCIL!) --------------------
   function renderBottom(s) {
     const g = uid('bt');
     const outC = darken(s.c2, 0.42);
@@ -895,17 +953,7 @@ window.DollRenderer = (function () {
     const defs = `<defs>${satinGradDef(g, s.c1, s.c2)}</defs>`;
 
     if (s.type === 'palazzo') {
-      // Tailored hip-hugging palazzo trousers fitted to measured hips [164..236] -> [149..251] & sleek fluid drape!
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M164,240 Q200,246 236,240 C248,262 252,286 251,322 L245,556 L203.5,556 L200,302 L196.5,556 L155,556 L149,322 C148,286 152,262 164,240 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <path d="M174,258 C171,348 171,454 171,552 M226,258 C229,348 229,454 229,552" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
-        <path d="M188,262 L187,552 M212,262 L213,552" stroke="${outC}" stroke-width="3.0" fill="none" filter="url(#softCrease)" opacity="0.32"/>
-        <path d="M176,254 L173,552 M224,254 L227,552" stroke="#ffffff" stroke-width="1.15" opacity="0.45"/>
-        <path d="M164,239 Q200,245 236,239 L238,248 Q200,254 162,248 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
-        <rect x="193" y="241" width="14" height="10" rx="3" fill="${lighten(s.trim, 0.45)}" stroke="${darken(s.trim, 0.48)}" stroke-width="1.1"/>
-        <circle cx="200" cy="246" r="2.5" fill="#ffffff"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-pants-palazzo.png?v=2.0.0', s.c1, s.c2);
     }
 
     if (s.type === 'flared') {
@@ -931,49 +979,15 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'skinny') {
-      // Precision anatomical skinny trousers hugging measured hips [149.5..250.5], knees [164..236], calves [161.5..238.5] & ankles [175.5..224.5]!
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M164,240 Q200,246 236,240
-                 C248,262 252,286 250,316
-                 C246,352 240,384 235.5,412
-                 C239.5,442 238,472 230.5,504
-                 L224.5,542 L205,542
-                 C204,502 204,458 205.5,416
-                 L201.5,300 L198.5,300 L194.5,416
-                 C196,458 196,502 195,542
-                 L175.5,542 L169.5,504
-                 C162,472 160.5,442 164.5,412
-                 C160,384 154,352 150,316
-                 C148,286 152,262 164,240 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M174,266 C174,322 176,380 178,420 C177,464 179,506 182,536" stroke="${pearl}" stroke-width="5" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
-        <path d="M226,266 C226,322 224,380 222,420 C223,464 221,506 218,536" stroke="${pearl}" stroke-width="5" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
-        <path d="M164,239 Q200,245 236,239 L238,247.5 Q200,253.5 162,247.5 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
-        <rect x="195" y="241" width="10" height="10" rx="2.5" fill="${lighten(s.trim, 0.5)}" stroke="${darken(s.trim, 0.48)}" stroke-width="1"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-pants-skinny.png?v=2.0.0', s.c1, s.c2);
     }
 
     if (s.type === 'mini') {
-      // Tailored curve-hugging mini skirt fitted cleanly to waist [169..231] & hips [149..251]!
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M169,232 Q200,237 231,232 C245,258 251,286 251,330 L212,330 L205.5,304 L198,330 L149,330 C149,286 155,258 169,232 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <path d="M175,248 C170,276 168,302 168,326 M225,248 C230,276 232,302 232,326" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
-        ${filigree('M150,328 L198,328 L205.5,304 L212,328 L250,328', s.trim, 1.3)}
-        <path d="M169,230 Q200,235 231,230 L233,238 Q200,243 167,238 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
-        <polygon points="200,231 205,236 200,241 195,236" fill="#ffffff" stroke="${darken(s.trim, 0.45)}" stroke-width="0.9"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-skirt-mini.png?v=2.0.0', s.c1, s.c2);
     }
 
     if (s.type === 'pencil') {
-      // Sculpted haute-couture pencil skirt hugging waist [169..231], hips [149..251] & knees [163.5..236.5]!
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M169,230 Q200,235 231,230 C246,258 251,288 245.5,352 L236.5,420 L163.5,420 L154.5,352 C149,288 154,258 169,230 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <path d="M180,248 C178,298 179,356 182,414 M220,248 C222,298 221,356 218,414" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.45"/>
-        <path d="M170,233 Q200,238 230,233" stroke="#fffdf8" stroke-width="4.2" stroke-dasharray="0.5 6" stroke-linecap="round"/>
-        ${filigree('M164.5,417 L235.5,417', s.trim, 1.15)}
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-skirt-pencil.png?v=2.0.0', s.c1, s.c2);
     }
 
     return `<g filter="url(#garmentShadow)">${defs}
@@ -987,45 +1001,15 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
-  // -------------------- PAINTERLY ROYAL BALLGOWN SKIRTS & FULL DRESSES --------------------
+  // -------------------- AI-GENERATED ROYAL BALLGOWN SKIRTS & FULL DRESSES --------------------
   function renderDressBottom(s) {
-    const g = uid('db'), gTulle = uid('dbt');
-    const outC = darken(s.c2, 0.44);
-    const pearl = lighten(s.c1, 0.62);
-    let extra = '';
-    if (s.draped) {
-      extra += `
-        <path d="M170,231 Q134,310 98,378 Q150,410 200,372 Q250,410 302,378 Q266,310 230,231 Z" fill="url(#${gTulle})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M132,356 Q166,386 200,362 Q234,386 268,356" fill="none" stroke="${pearl}" stroke-width="5.5" filter="url(#airbrushGlow)" opacity="0.58"/>
-        ${filigree('M98,378 Q150,410 200,372 Q250,410 302,378', s.trim, 1.65)}
-        <polygon points="200,364 206,372 200,380 194,372" fill="${lighten(s.trim, 0.4)}" stroke="${darken(s.trim, 0.45)}" stroke-width="1"/>`;
-    }
     const sparkles = s.shimmer
-      ? fairySparkles(
-          [[146, 342, 4.6], [254, 358, 4.6], [200, 448, 4.2], [122, 514, 3.6], [278, 518, 3.6]],
-          [[166, 398, 1.5], [236, 412, 1.5], [182, 488, 1.4], [220, 502, 1.4], [156, 536, 1.2], [244, 538, 1.2], [200, 316, 1.3]]
-        )
-      : fairySparkles([[164, 410, 3.4], [238, 424, 3.4]], [[200, 486, 1.3]]);
-
-    return `<g filter="url(#garmentShadow)">
-      <defs>
-        ${satinGradDef(g, s.c1, s.c2)}
-        <linearGradient id="${gTulle}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${pearl}" stop-opacity="0.72"/>
-          <stop offset="65%" stop-color="${s.c1}" stop-opacity="0.58"/>
-          <stop offset="100%" stop-color="${s.c2}" stop-opacity="0.38"/>
-        </linearGradient>
-      </defs>
-      <path d="M170,228 Q200,247 230,228 C282,286 322,408 332,562 Q266,586 200,572 Q134,586 68,562 C78,408 118,286 170,228 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.65"/>
-      <path d="M177,238 C158,342 130,452 104,564 M192,244 C188,354 184,462 182,570 M208,244 C212,354 216,462 218,570 M223,238 C242,342 270,452 296,564" stroke="${outC}" stroke-width="4.5" fill="none" filter="url(#softCrease)" opacity="0.34"/>
-      <path d="M184,244 C174,350 156,458 142,566 M200,246 L200,566 M216,244 C226,350 244,458 258,566" stroke="${pearl}" stroke-width="9" fill="none" filter="url(#airbrushGlow)" opacity="0.54"/>
-      <path d="M170,242 C142,340 108,448 86,556 M230,242 C258,340 292,448 314,556" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.38"/>
-      ${filigree('M73,552 Q136,574 200,560 Q264,574 327,552', s.trim, 1.85)}
-      ${filigree('M84,536 Q116,554 146,544 Q174,556 200,544 Q226,556 254,544 Q284,554 316,536', s.trim, 1.15, 0.85)}
-      ${filigree('M178,242 C164,342 138,444 114,544 M222,242 C236,342 262,444 286,544', s.trim, 1.0, 0.58)}
-      ${extra}
-      ${sparkles}
-    </g>`;
+      ? {
+          stars: [[146, 342, 4.2], [254, 358, 4.2], [200, 448, 3.8], [122, 514, 3.4], [278, 518, 3.4]],
+          dots: [[166, 398, 1.4], [236, 412, 1.4], [182, 488, 1.3], [220, 502, 1.3]]
+        }
+      : { stars: [[164, 410, 3.2], [238, 424, 3.2]], dots: [[200, 486, 1.2]] };
+    return renderAiGarmentOverlay('assets/ai-dress-bottom.png?v=2.0.0', s.c1, s.c2, { sparkleCoords: sparkles });
   }
 
   function renderFullDress(s) {
@@ -1033,76 +1017,30 @@ window.DollRenderer = (function () {
     const pearl = lighten(s.c1, 0.62);
 
     if (s.type === 'cocktailMini') {
-      const g = uid('ck');
-      return `<g filter="url(#garmentShadow)">
-        <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-        <path d="M174,142 L170,164 M226,142 L230,164" stroke="${darken(s.trim, 0.4)}" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M174,142 L170,164 M226,142 L230,164" stroke="${lighten(s.trim, 0.4)}" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M163,165 Q180,152 200,169 Q220,152 237,165 C235,188 232,208 228.5,228 C249,262 256,302 256,352 Q228,365 200,358 Q172,365 144,352 C144,302 151,262 171.5,228 C168,208 165,188 163,165 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <ellipse cx="182" cy="173" rx="11" ry="7" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
-        <ellipse cx="218" cy="173" rx="11" ry="7" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
-        <path d="M180,242 L166,352 M200,240 L200,355 M220,242 L234,352" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.48"/>
-        <path d="M175,244 L156,352 M225,244 L244,352" stroke="${outC}" stroke-width="2.8" fill="none" filter="url(#softCrease)" opacity="0.34"/>
-        ${filigree('M164,165 Q180,153 200,169 Q220,153 236,165', s.trim, 1.35)}
-        ${filigree('M171.5,228 Q200,239 228.5,228', s.trim, 2.0)}
-        ${filigree('M146,348 Q172,360 200,354 Q228,360 254,348', s.trim, 1.3)}
-        <polygon points="200,225 205,233 200,241 195,233" fill="#ffffff" stroke="${darken(s.trim, 0.45)}" stroke-width="1"/>
-        ${fairySparkles([[168, 294, 4], [232, 306, 4], [198, 336, 3.6]], [[182, 276, 1.3], [218, 286, 1.3], [160, 334, 1.2], [240, 338, 1.2]])}
-      </g>`;
+      const sp = s.sparkle ? {
+        stars: [[168, 294, 3.8], [232, 306, 3.8], [198, 336, 3.4]],
+        dots: [[182, 276, 1.2], [218, 286, 1.2]]
+      } : null;
+      return renderAiGarmentOverlay('assets/ai-cocktail.png?v=2.0.0', s.c1, s.c2, { sparkleCoords: sp });
     }
 
     if (s.type === 'grandPrizeGown') {
-      const g1 = uid('gp1'), g2 = uid('gp2'), gHalo = uid('gph');
-      return `<g filter="url(#garmentShadow)">
-        <defs>
-          <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff4cc"/><stop offset="28%" stop-color="${s.c1}"/><stop offset="58%" stop-color="${s.c2}"/><stop offset="88%" stop-color="${s.c3}"/><stop offset="100%" stop-color="#2b125c"/>
-          </linearGradient>
-          <linearGradient id="${g2}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fffef0" stop-opacity="0.88"/><stop offset="50%" stop-color="#ffd2eb" stop-opacity="0.58"/><stop offset="100%" stop-color="#9e54d4" stop-opacity="0.22"/>
-          </linearGradient>
-          <radialGradient id="${gHalo}" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fff3b8" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff99dc" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="200" cy="400" rx="158" ry="190" fill="url(#${gHalo})"/>
-        <path d="M161,162 Q182,147 200,166 Q218,147 239,162 L230,228 C290,288 332,412 344,570 Q272,594 200,578 Q128,594 56,570 C68,412 110,288 170,228 Z" fill="url(#${g1})" stroke="#54236b" stroke-width="1.75"/>
-        <path d="M178,244 C156,352 128,464 106,570 M200,248 L200,572 M222,244 C244,352 272,464 294,570" stroke="#fffdf5" stroke-width="10" fill="none" filter="url(#airbrushGlow)" opacity="0.48"/>
-        <path d="M170,228 Q200,250 230,228 C270,295 298,396 304,500 Q250,470 200,496 Q150,470 96,500 C102,396 130,295 170,228 Z" fill="url(#${g2})" stroke="#80409c" stroke-width="1.4"/>
-        <path d="M139,162 Q158,150 175,166 L168,187 Q149,187 139,176 Z M261,162 Q242,150 225,166 L232,187 Q251,187 261,176 Z" fill="#ffefc2" stroke="#8f5c20" stroke-width="1.35"/>
-        <ellipse cx="182" cy="171" rx="11" ry="7" fill="#ffffff" opacity="0.62" filter="url(#airbrushGlow)"/>
-        <ellipse cx="218" cy="171" rx="11" ry="7" fill="#ffffff" opacity="0.62" filter="url(#airbrushGlow)"/>
-        ${filigree('M162,162 Q182,148 200,166 Q218,148 238,162', '#ffe899', 1.65)}
-        ${filigree('M96,500 Q150,470 200,496 Q250,470 304,500', '#ffe899', 1.7)}
-        ${filigree('M62,562 Q130,586 200,570 Q270,586 338,562', '#ffe899', 1.9)}
-        <polygon points="200,218 209,232 200,246 191,232" fill="#99f2ff" stroke="#8a5a18" stroke-width="1.4"/>
-        <polygon points="200,221 205,232 200,241 195,232" fill="#ffffff" opacity="0.82"/>
-        ${fairySparkles([[138, 362, 6.2], [262, 382, 6.2], [200, 452, 7.2], [116, 522, 4.6], [284, 524, 4.6]], [[170, 314, 1.8], [230, 326, 1.8], [156, 442, 1.7], [244, 456, 1.7], [200, 530, 1.8]])}
-      </g>`;
+      const gHalo = uid('gph');
+      const halo = `<defs><radialGradient id="${gHalo}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff3b8" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff99dc" stop-opacity="0"/></radialGradient></defs><ellipse cx="200" cy="400" rx="158" ry="190" fill="url(#${gHalo})"/>`;
+      return halo + renderAiGarmentOverlay('assets/ai-ballgown.png?v=2.0.0', s.c1, s.c2, {
+        sparkleCoords: {
+          stars: [[138, 362, 6.0], [262, 382, 6.0], [200, 452, 6.8], [116, 522, 4.4], [284, 524, 4.4]],
+          dots: [[170, 314, 1.7], [230, 326, 1.7], [156, 442, 1.6], [244, 456, 1.6], [200, 530, 1.7]]
+        }
+      });
     }
 
     if (s.type === 'mermaidGown') {
-      // Hourglass-tailored couture mermaid gown hugging real bust [163..237], waist [171..229], hips [149.5..250.5] & knees [163.5..236.5]!
-      const g = uid('mg');
-      return `<g filter="url(#garmentShadow)">
-        <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-        <path d="M174,142 L170,164 M226,142 L230,164" stroke="${darken(s.trim, 0.4)}" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M174,142 L170,164 M226,142 L230,164" stroke="${lighten(s.trim, 0.45)}" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M163,166 Q180,152 200,170 Q220,152 237,166 C236,184 233,204 228.5,228 C246,256 251,286 245.5,332 L236.5,420 C252,470 270,528 282,566 Q254,578 228,568 L217,356 L204,568 Q160,580 118,566 C130,528 148,470 163.5,420 L154.5,332 C149,286 154,256 171.5,228 C167,204 164,184 163,166 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.5"/>
-        <ellipse cx="181" cy="173" rx="11" ry="7.5" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <ellipse cx="219" cy="173" rx="11" ry="7.5" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <path d="M176,246 C173,298 176,360 176,422 C170,472 160,520 151,562" stroke="${pearl}" stroke-width="7.5" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
-        <path d="M225,246 C228,286 225,326 221,354" stroke="${pearl}" stroke-width="5.5" fill="none" filter="url(#airbrushGlow)" opacity="0.38"/>
-        <path d="M239,458 C249,496 260,532 269,562" stroke="${pearl}" stroke-width="5.5" fill="none" filter="url(#airbrushGlow)" opacity="0.35"/>
-        ${filigree('M164,166 Q180,153 200,170 Q220,153 236,166', s.trim, 1.45)}
-        ${filigree('M172,229 Q200,241 228,229', s.trim, 2.1)}
-        ${filigree('M217,356 L228,566', s.trim, 1.45)}
-        ${filigree('M120,562 Q160,574 203,564 M229,564 Q254,572 280,562', s.trim, 1.35)}
-        <polygon points="200,225 206,233 200,241 194,233" fill="${lighten(s.trim, 0.4)}" stroke="${darken(s.trim, 0.48)}" stroke-width="1"/>
-        ${s.sparkle ? fairySparkles([[200, 232, 4.4], [168, 360, 4], [219, 392, 3.6]], [[180, 174, 1.2], [220, 174, 1.2]]) : fairySparkles([[200, 232, 3.6]], [[221, 386, 1.2]])}
-      </g>`;
+      const sp = s.sparkle ? {
+        stars: [[200, 232, 4.0], [168, 360, 3.8], [219, 392, 3.4]],
+        dots: [[180, 174, 1.1], [220, 174, 1.1]]
+      } : { stars: [[200, 232, 3.2]], dots: [[221, 386, 1.1]] };
+      return renderAiGarmentOverlay('assets/ai-mermaid.png?v=2.0.0', s.c1, s.c2, { sparkleCoords: sp });
     }
 
     if (s.type === 'jasmineSet') {
@@ -1142,9 +1080,11 @@ window.DollRenderer = (function () {
     }
 
     const halo = s.halo ? `<ellipse cx="200" cy="360" rx="146" ry="205" fill="#e8f4ff" opacity="0.16" filter="url(#airbrushGlow)"/>` : '';
-    return halo +
-      renderDressBottom({ c1: s.c1, c2: s.c2, trim: s.trim, draped: s.draped, shimmer: s.sparkle }) +
-      renderDressTop({ c1: s.c1, c2: s.c2, trim: s.trim, puff: s.neckline === 'puff', offShoulder: s.neckline === 'offShoulder', laced: s.laced });
+    const sp = s.sparkle ? {
+      stars: [[146, 342, 4.2], [254, 358, 4.2], [200, 448, 3.8], [122, 514, 3.4], [278, 518, 3.4]],
+      dots: [[166, 398, 1.4], [236, 412, 1.4], [182, 488, 1.3], [220, 502, 1.3]]
+    } : null;
+    return halo + renderAiGarmentOverlay('assets/ai-ballgown.png?v=2.0.0', s.c1, s.c2, { sparkleCoords: sp });
   }
 
   // -------------------- SLIMMER, SLEEKLY TAILORED JACKETS (ZERO BULK + ZERO SKIN LEAK!) --------------------
@@ -1198,76 +1138,15 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'furCoat') {
-      // Slimmed glamorous fur jacket with full upper-shoulder ridge coverage (y=129..143)
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M182,129 C163,130 148,135 141,144 C138,169 137,195 134,220 C129,246 124,268 120,290 L140,293 C147,268 154,245 159,221 C162,203 163,191 164,184 L183,144 Z"
-              fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M218,129 C237,130 252,135 259,144 C262,169 263,195 266,220 C271,246 276,268 280,290 L260,293 C253,268 246,245 241,221 C238,203 237,191 236,184 L217,144 Z"
-              fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M182,129 L163,144 L164,186 C167,205 169,220 165,236 C160,248 155,256 152,264 Q172,268 193,264 L191,170 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M218,129 L237,144 L236,186 C233,205 231,220 235,236 C240,248 245,256 248,264 Q228,268 207,264 L209,170 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M140,184 Q150,188 161,184 M134,224 Q146,229 158,224 M126,260 Q136,265 147,260" stroke="${outC}" stroke-width="1.8" opacity="0.26"/>
-          <path d="M260,184 Q250,188 239,184 M266,224 Q254,229 242,224 M274,260 Q264,265 253,260" stroke="${outC}" stroke-width="1.8" opacity="0.26"/>
-          <path d="M167,206 Q179,210 191,206 M162,238 Q176,243 192,238" stroke="${outC}" stroke-width="1.8" opacity="0.26"/>
-          <path d="M233,206 Q221,210 209,206 M238,238 Q224,243 208,238" stroke="${outC}" stroke-width="1.8" opacity="0.26"/>
-          <path d="M150,154 C144,196 138,242 131,284 M250,154 C256,196 262,242 269,284" stroke="${pearl}" stroke-width="5.5" filter="url(#airbrushGlow)" opacity="0.56"/>
-        </g>
-        <path d="M182,129 C163,136 154,156 177,183 L192,188 L187,138 Z" fill="${lighten(s.c1, 0.25)}" stroke="${outC}" stroke-width="1.25"/>
-        <path d="M218,129 C237,136 246,156 223,183 L208,188 L213,138 Z" fill="${lighten(s.c1, 0.25)}" stroke="${outC}" stroke-width="1.25"/>
-        <path d="M120,287 L140,291 M280,287 L260,291" stroke="#fffdf7" stroke-width="6.5" stroke-linecap="round"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-fur-coat.png?v=2.0.0', s.c1, s.c2);
     }
 
     if (s.type === 'moto') {
-      // Precision-tailored slim biker moto jacket hugging measured arms [122.5..137.5] & cinched waist [170..230]!
-      return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M182,129 C164,130 149,135 143,144 C140.5,168 139,195 136,219 C131,245 126.5,267 122.5,289 L137.5,291 C144.5,266 151.5,244 156.5,220 C159.5,202 161.5,190 163,184 L183,144 Z"
-              fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M218,129 C236,130 251,135 257,144 C259.5,168 261,195 264,219 C269,245 273.5,267 277.5,289 L262.5,291 C255.5,266 248.5,244 243.5,220 C240.5,202 238.5,190 237,184 L217,144 Z"
-              fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M182,129 L163,144 L164,186 C168,205 170.5,220 169,233 C166,242 161,248 159,254 L193,254 L191,168 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M218,129 L237,144 L236,186 C232,205 229.5,220 231,233 C234,242 239,248 241,254 L207,254 L209,168 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M150,152 C145,192 139,238 131,282 M250,152 C255,192 261,238 269,282" stroke="#ffffff" stroke-width="3.4" fill="none" filter="url(#airbrushGlow)" opacity="0.28"/>
-        <path d="M182,130 L169,162 L178,166 L172,175 L190,191 L191,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
-        <path d="M218,130 L231,162 L222,166 L228,175 L210,191 L209,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
-        ${filigree('M190,170 L188,252 M210,170 L212,252', s.trim, 1.3)}
-        ${filigree('M170,226 L181,233 M230,226 L219,233', s.trim, 1.1)}
-        ${filigree('M123.5,285 L137.5,288 M276.5,285 L262.5,288', s.trim, 1.4)}
-        <circle cx="174" cy="162" r="2" fill="${lighten(s.trim, 0.35)}" stroke="${darken(s.trim, 0.45)}" stroke-width="0.7"/>
-        <circle cx="226" cy="162" r="2" fill="${lighten(s.trim, 0.35)}" stroke="${darken(s.trim, 0.45)}" stroke-width="0.7"/>
-        <path d="M159,249 L193,249 L193,255 L158,255 Z M207,249 L241,249 L242,255 L207,255 Z" fill="${darken(s.c2, 0.2)}" stroke="${s.trim}" stroke-width="0.95"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-moto.png?v=2.0.0', s.c1, s.c2);
     }
 
-    // Precision-tailored Couture Blazer hugging real arms [122.5..137.5], cinched waist [170..230] & hips [155..245]!
-    return `<g filter="url(#garmentShadow)">${defs}
-      <path d="M182,129 C164,130 149,135 143,144 C140.5,168 139,195 136,219 C131,245 126.5,267 122.5,289 L137.5,291 C144.5,266 151.5,244 156.5,220 C159.5,202 161.5,190 163,184 L183,144 Z"
-            fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M218,129 C236,130 251,135 257,144 C259.5,168 261,195 264,219 C269,245 273.5,267 277.5,289 L262.5,291 C255.5,266 248.5,244 243.5,220 C240.5,202 238.5,190 237,184 L217,144 Z"
-            fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M182,129 L163,144 L164,186 C168,205 170.5,220 168.5,235 C163,247 158,255 155,262 Q173,266 192,262 L191,166 Z"
-            fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M218,129 L237,144 L236,186 C232,205 229.5,220 231.5,235 C237,247 242,255 245,262 Q227,266 208,262 L209,166 Z"
-            fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M150,152 C145,194 138,240 131,283 M250,152 C255,194 262,240 269,283" stroke="${pearl}" stroke-width="4.2" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
-      <path d="M176,174 C174,208 172,235 168,256 M224,174 C226,208 228,235 232,256" stroke="${pearl}" stroke-width="4.6" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
-      <path d="M182,130 L170,166 L188,196 L191,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
-      <path d="M218,130 L230,166 L212,196 L209,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
-      ${filigree('M182,130 L170,166 L188,196 M218,130 L230,166 L212,196', s.trim, 1.25)}
-      ${filigree('M123.5,284 L137.5,287 M276.5,284 L262.5,287', s.trim, 1.5)}
-      ${filigree('M163,242 L180,244 M237,242 L220,244', s.trim, 1.1)}
-      <g>
-        <circle cx="183" cy="212" r="2.8" fill="${lighten(s.trim, 0.25)}" stroke="${darken(s.trim, 0.48)}" stroke-width="0.85"/><circle cx="182" cy="211" r="0.85" fill="#fff"/>
-        <circle cx="183" cy="232" r="2.8" fill="${lighten(s.trim, 0.25)}" stroke="${darken(s.trim, 0.48)}" stroke-width="0.85"/><circle cx="182" cy="231" r="0.85" fill="#fff"/>
-        <circle cx="217" cy="212" r="2.8" fill="${lighten(s.trim, 0.25)}" stroke="${darken(s.trim, 0.48)}" stroke-width="0.85"/><circle cx="216" cy="211" r="0.85" fill="#fff"/>
-        <circle cx="217" cy="232" r="2.8" fill="${lighten(s.trim, 0.25)}" stroke="${darken(s.trim, 0.48)}" stroke-width="0.85"/><circle cx="216" cy="231" r="0.85" fill="#fff"/>
-      </g>
-    </g>`;
+    // AI-GENERATED TAILORED COUTURE BLAZER!
+    return renderAiGarmentOverlay('assets/ai-blazer.png?v=2.0.0', s.c1, s.c2);
   }
 
   // -------------------- ANATOMICAL OPERA GLOVES (WITH REAL LACE TEXTURE!) & HANDLE-HELD HANDBAGS --------------------
@@ -1593,19 +1472,19 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
-  function renderThumbnail(item) {
+  function renderThumbnail(item, itemVariants) {
     const viewBoxes = {
       hair: '104 6 196 244',
       hairAcc: '160 18 80 50',
       glasses: '166 68 68 34',
       earrings: '160 80 80 34',
       necklace: '172 122 56 48',
-      top: '132 114 136 138',
-      dressTop: '132 136 136 118',
-      jacket: '112 130 176 172',
-      bottom: '105 225 190 250',
-      dressBottom: '65 220 270 360',
-      fullDress: '55 135 290 455',
+      top: '132 114 136 148',
+      dressTop: '132 136 136 122',
+      jacket: '112 118 176 202',
+      bottom: '105 220 190 340',
+      dressBottom: '12 220 376 372',
+      fullDress: '12 128 376 466',
       lingerie: '140 135 120 235',
       gloves: '108 202 184 146',
       bag: '84 290 78 90',
@@ -1616,16 +1495,16 @@ window.DollRenderer = (function () {
     const vb = viewBoxes[item.slot] || '0 0 400 600';
     const eq = {};
     eq[item.slot] = item.id;
-    return `<svg viewBox="${vb}" class="item-thumb-svg" xmlns="http://www.w3.org/2000/svg">${SHARED_DEFS}${renderBackLayer(eq)}${renderFrontLayer(eq)}</svg>`;
+    return `<svg viewBox="${vb}" class="item-thumb-svg" xmlns="http://www.w3.org/2000/svg">${SHARED_DEFS}${renderBackLayer(eq, itemVariants)}${renderFrontLayer(eq, itemVariants)}</svg>`;
   }
 
-  function renderFullDollSvg(equipped) {
+  function renderFullDollSvg(equipped, itemVariants) {
     return `
       <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
         ${SHARED_DEFS}
-        <g class="layer-back">${renderBackLayer(equipped)}</g>
+        <g class="layer-back">${renderBackLayer(equipped, itemVariants)}</g>
         <image href="assets/doll-base.png" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
-        <g class="layer-front">${renderFrontLayer(equipped)}</g>
+        <g class="layer-front">${renderFrontLayer(equipped, itemVariants)}</g>
       </svg>`;
   }
 

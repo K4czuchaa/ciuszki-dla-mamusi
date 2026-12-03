@@ -27,11 +27,27 @@ window.GameWardrobe = (function () {
   ];
 
   const ITEMS = [
-    // ======================== 1. KOSZULKI (+5 NOWYCH) ========================
-    { id: 'top_silk_blush', category: 'koszulki', slot: 'top', name: 'Jedwabny top pudrowy róż', price: 14, tags: ['casual', 'elegancki', 'rozowy'], style: { type: 'camisole', c1: '#ffd6e6', c2: '#e38ab0', trim: '#fff4fa' } },
-    { id: 'top_pearl_crop', category: 'koszulki', slot: 'top', name: 'Perłowy crop-top z bufkami', price: 18, tags: ['elegancki', 'bialy', 'romantyczny'], style: { type: 'puffTop', c1: '#ffffff', c2: '#eadce8', trim: '#f5d78c' } },
-    { id: 'top_velvet_noir', category: 'koszulki', slot: 'top', name: 'Czarny welurowy top z dekoltem', price: 16, tags: ['wieczorowy', 'czarny', 'seksowny'], style: { type: 'vneckTop', c1: '#2d2433', c2: '#140f1a', trim: '#e0b868' } },
-    { id: 'top_champagne_halter', category: 'koszulki', slot: 'top', name: 'Szampański top wiązany na szyi', price: 17, tags: ['elegancki', 'zloty', 'wieczorowy'], style: { type: 'halter', c1: '#ffe9c2', c2: '#d4a359', trim: '#fff6de' } },
+    // ======================== 1. KOSZULKI (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'top_silk_blush', category: 'koszulki', slot: 'top', name: 'Jedwabny top pudrowy róż', price: 14, tags: ['casual', 'elegancki', 'rozowy'], style: { type: 'camisole', c1: '#ffd6e6', c2: '#e38ab0', trim: '#fff4fa' }, variants: [
+      { id: 'default', label: 'Pudrowy Róż', swatch: '#f5a6c7' },
+      { id: 'noir', label: 'Czarny Jedwab', swatch: '#2b2133', style: { c1: '#3a2d45', c2: '#120d17', trim: '#e6be68' }, tags: ['czarny'] },
+      { id: 'emerald', label: 'Szmaragd', swatch: '#2ea873', style: { c1: '#74e6b0', c2: '#1a7a50', trim: '#fff0b8' }, tags: ['zielony'] }
+    ] },
+    { id: 'top_pearl_crop', category: 'koszulki', slot: 'top', name: 'Perłowy crop-top z bufkami', price: 18, tags: ['elegancki', 'bialy', 'romantyczny'], style: { type: 'puffTop', c1: '#ffffff', c2: '#dfe5f2', trim: '#f5d78c' }, variants: [
+      { id: 'default', label: 'Perłowa Biel', swatch: '#f5f7fc' },
+      { id: 'rose', label: 'Różana Satyna', swatch: '#ff9ec4', style: { c1: '#ffd0e3', c2: '#d45a8e', trim: '#ffe9a6' }, tags: ['rozowy'] },
+      { id: 'sky', label: 'Błękit Nieba', swatch: '#8fd2ff', style: { c1: '#cceeff', c2: '#4d92d9', trim: '#ffffff' }, tags: ['niebieski'] }
+    ] },
+    { id: 'top_velvet_noir', category: 'koszulki', slot: 'top', name: 'Czarny welurowy top z dekoltem', price: 16, tags: ['wieczorowy', 'czarny', 'seksowny'], style: { type: 'vneckTop', c1: '#33283b', c2: '#140f1a', trim: '#e0b868' }, variants: [
+      { id: 'default', label: 'Czarny Welur', swatch: '#281f30' },
+      { id: 'ruby', label: 'Rubinowy', swatch: '#c91c45', style: { c1: '#e0315b', c2: '#6e0b22', trim: '#ffe085' }, tags: ['czerwony'] },
+      { id: 'plum', label: 'Śliwkowy', swatch: '#7c36b0', style: { c1: '#a85ce0', c2: '#44156b', trim: '#f5d78c' }, tags: ['fioletowy'] }
+    ] },
+    { id: 'top_champagne_halter', category: 'koszulki', slot: 'top', name: 'Szampański top wiązany na szyi', price: 17, tags: ['elegancki', 'zloty', 'wieczorowy'], style: { type: 'halter', c1: '#ffe9c2', c2: '#d4a359', trim: '#fff6de' }, variants: [
+      { id: 'default', label: 'Szampański', swatch: '#f2ca7e' },
+      { id: 'crimson', label: 'Szkarłatny', swatch: '#d6204b', style: { c1: '#eb3b64', c2: '#7a0c26', trim: '#ffe28a' }, tags: ['czerwony'] },
+      { id: 'noir', label: 'Czarny Atłas', swatch: '#251d2b', style: { c1: '#382c42', c2: '#110c17', trim: '#f0c766' }, tags: ['czarny'] }
+    ] },
     { id: 'top_lavender_offshoulder', category: 'koszulki', slot: 'top', name: 'Lawendowa hiszpanka z falbaną', price: 15, tags: ['romantyczny', 'fioletowy', 'casual'], style: { type: 'offShoulder', c1: '#e4ceff', c2: '#9c72d9', trim: '#f7ecff' } },
     { id: 'top_ruby_wrap', category: 'koszulki', slot: 'top', name: 'Rubinowa bluzka kopertowa', price: 18, tags: ['seksowny', 'czerwony', 'wieczorowy'], style: { type: 'vneckTop', c1: '#d9264d', c2: '#7a0c26', trim: '#ffd980' } },
     { id: 'top_emerald_silk', category: 'koszulki', slot: 'top', name: 'Szmaragdowy jedwabny top halter', price: 17, tags: ['elegancki', 'zielony', 'wieczorowy'], style: { type: 'halter', c1: '#6be3a8', c2: '#197a50', trim: '#fff3b8' } },
@@ -43,13 +59,29 @@ window.GameWardrobe = (function () {
     { id: 'top_amethyst_velvet', category: 'koszulki', slot: 'top', name: 'Ametystowy welurowy top V-neck', price: 18, tags: ['wieczorowy', 'fioletowy', 'seksowny'], style: { type: 'vneckTop', c1: '#9e54d6', c2: '#461570', trim: '#ffe2f2' } },
     { id: 'top_peach_organza', category: 'koszulki', slot: 'top', name: 'Brzoskwiniowa bluzka z organzy', price: 16, tags: ['romantyczny', 'casual', 'rozowy'], style: { type: 'puffTop', c1: '#ffd9c2', c2: '#e38868', trim: '#fff6eb' } },
 
-    // ======================== 2. KURTKI (+5 NOWYCH, WYSZCZUPLONE!) ========================
-    { id: 'jkt_ivory_blazer', category: 'kurtki', slot: 'jacket', name: 'Kremowy żakiet ze złotymi guzikami', price: 22, tags: ['elegancki', 'bialy', 'formalny'], style: { type: 'blazer', c1: '#fff8ee', c2: '#decbb3', trim: '#d9a441' } },
+    // ======================== 2. KURTKI (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'jkt_ivory_blazer', category: 'kurtki', slot: 'jacket', name: 'Kremowy żakiet ze złotymi guzikami', price: 22, tags: ['elegancki', 'bialy', 'formalny'], style: { type: 'blazer', c1: '#fff8ee', c2: '#decbb3', trim: '#d9a441' }, variants: [
+      { id: 'default', label: 'Kremowy', swatch: '#f5e8d5' },
+      { id: 'noir', label: 'Czarny VIP', swatch: '#221b29', style: { c1: '#352a3f', c2: '#110c17', trim: '#f0c766' }, tags: ['czarny'] },
+      { id: 'blush', label: 'Pudrowy Róż', swatch: '#f7adc9', style: { c1: '#ffd0e2', c2: '#c96890', trim: '#ffe69e' }, tags: ['rozowy'] }
+    ] },
     { id: 'jkt_rose_bolero', category: 'kurtki', slot: 'jacket', name: 'Różane bolerko z futerkiem', price: 20, tags: ['romantyczny', 'rozowy', 'ksiezniczka'], style: { type: 'bolero', c1: '#f7b2cd', c2: '#c96b92', trim: '#fff4f8' } },
-    { id: 'jkt_noir_leather', category: 'kurtki', slot: 'jacket', name: 'Czarna ramoneska ze złotym zamkiem', price: 24, tags: ['czarny', 'seksowny', 'casual'], style: { type: 'moto', c1: '#302736', c2: '#120e16', trim: '#e8c166' } },
-    { id: 'jkt_piltover_cape', category: 'kurtki', slot: 'jacket', name: 'Granatowy płaszczyk ze złotym haftem', price: 26, tags: ['elegancki', 'niebieski', 'formalny'], style: { type: 'blazer', c1: '#1d3263', c2: '#0f1a38', trim: '#e6b85c' } },
-    { id: 'jkt_champagne_fur', category: 'kurtki', slot: 'jacket', name: 'Luksusowe futerko szampańskie', price: 27, tags: ['elegancki', 'zloty', 'wieczorowy'], style: { type: 'furCoat', c1: '#fff3db', c2: '#d9b589', trim: '#ffe6a3' } },
-    { id: 'jkt_burgundy_velvet', category: 'kurtki', slot: 'jacket', name: 'Bordowy aksamitny żakiet VIP', price: 25, tags: ['wieczorowy', 'czerwony', 'seksowny'], style: { type: 'blazer', c1: '#9c1738', c2: '#4d081a', trim: '#f0c766' } },
+    { id: 'jkt_noir_leather', category: 'kurtki', slot: 'jacket', name: 'Czarna ramoneska ze złotym zamkiem', price: 24, tags: ['czarny', 'seksowny', 'casual'], style: { type: 'moto', c1: '#352a3d', c2: '#120e16', trim: '#e8c166' }, variants: [
+      { id: 'default', label: 'Czarna Skóra', swatch: '#231b29' },
+      { id: 'crimson', label: 'Bordowa', swatch: '#b81a40', style: { c1: '#d92852', c2: '#63091f', trim: '#ffe085' }, tags: ['czerwony'] },
+      { id: 'pearl', label: 'Biała Perła', swatch: '#f0f3fa', style: { c1: '#ffffff', c2: '#cfd8eb', trim: '#e8c166' }, tags: ['bialy'] }
+    ] },
+    { id: 'jkt_piltover_cape', category: 'kurtki', slot: 'jacket', name: 'Granatowy płaszczyk ze złotym haftem', price: 26, tags: ['elegancki', 'niebieski', 'formalny'], style: { type: 'blazer', c1: '#24407d', c2: '#0f1a38', trim: '#e6b85c' } },
+    { id: 'jkt_champagne_fur', category: 'kurtki', slot: 'jacket', name: 'Luksusowe futerko szampańskie', price: 27, tags: ['elegancki', 'zloty', 'wieczorowy'], style: { type: 'furCoat', c1: '#fff3db', c2: '#d9b589', trim: '#ffe6a3' }, variants: [
+      { id: 'default', label: 'Szampańskie', swatch: '#f5dcad' },
+      { id: 'snow', label: 'Śnieżnobiałe', swatch: '#f5f8ff', style: { c1: '#ffffff', c2: '#d5dff2', trim: '#ffffff' }, tags: ['bialy'] },
+      { id: 'noir', label: 'Czarne Norki', swatch: '#261e2e', style: { c1: '#3a2f45', c2: '#120d17', trim: '#e8c166' }, tags: ['czarny'] }
+    ] },
+    { id: 'jkt_burgundy_velvet', category: 'kurtki', slot: 'jacket', name: 'Bordowy aksamitny żakiet VIP', price: 25, tags: ['wieczorowy', 'czerwony', 'seksowny'], style: { type: 'blazer', c1: '#a81c40', c2: '#4d081a', trim: '#f0c766' }, variants: [
+      { id: 'default', label: 'Bordowy', swatch: '#9c1738' },
+      { id: 'emerald', label: 'Szmaragdowy', swatch: '#1e8a58', style: { c1: '#2ca36b', c2: '#0c3d26', trim: '#f5d27a' }, tags: ['zielony'] },
+      { id: 'sapphire', label: 'Szafirowy', swatch: '#2458b8', style: { c1: '#3d74db', c2: '#11255c', trim: '#f5d27a' }, tags: ['niebieski'] }
+    ] },
     // +5 NOWYCH KURTEK
     { id: 'jkt_blush_tweed', category: 'kurtki', slot: 'jacket', name: 'Paryski różowy żakiet tweedowy', price: 24, tags: ['elegancki', 'rozowy', 'formalny'], style: { type: 'blazer', c1: '#ffbfd8', c2: '#cc6894', trim: '#ffe7a3' } },
     { id: 'jkt_emerald_velvet', category: 'kurtki', slot: 'jacket', name: 'Szmaragdowy żakiet aksamitny', price: 25, tags: ['elegancki', 'zielony', 'wieczorowy'], style: { type: 'blazer', c1: '#238a5a', c2: '#0d422a', trim: '#f5d27a' } },
@@ -57,8 +89,12 @@ window.GameWardrobe = (function () {
     { id: 'jkt_crimson_moto', category: 'kurtki', slot: 'jacket', name: 'Szkarłatna lakierowana ramoneska', price: 25, tags: ['czerwony', 'seksowny', 'casual'], style: { type: 'moto', c1: '#c4183f', c2: '#5c081c', trim: '#ffe085' } },
     { id: 'jkt_lavender_fur', category: 'kurtki', slot: 'jacket', name: 'Lawendowe miękkie futerko wieczorowe', price: 26, tags: ['fioletowy', 'romantyczny', 'wieczorowy'], style: { type: 'furCoat', c1: '#ebd4ff', c2: '#a072cf', trim: '#ffffff' } },
 
-    // ======================== 3. GÓRY SUKIENEK (+5 NOWYCH, ZALICZANE DO STROJU GALOWEGO!) ========================
-    { id: 'dtop_rose_corset', category: 'gory_sukienek', slot: 'dressTop', name: 'Gorset Różanej Księżniczki', price: 19, tags: ['ksiezniczka', 'rozowy', 'romantyczny', 'galowy', 'balowy', 'wieczorowy', 'elegancki'], style: { type: 'princessBodice', c1: '#ff9ec4', c2: '#d64b84', trim: '#ffe69e', puff: true } },
+    // ======================== 3. GÓRY SUKIENEK (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'dtop_rose_corset', category: 'gory_sukienek', slot: 'dressTop', name: 'Gorset Różanej Księżniczki', price: 19, tags: ['ksiezniczka', 'rozowy', 'romantyczny', 'galowy', 'balowy', 'wieczorowy', 'elegancki'], style: { type: 'princessBodice', c1: '#ff9ec4', c2: '#d64b84', trim: '#ffe69e', puff: true }, variants: [
+      { id: 'default', label: 'Różany', swatch: '#ff9ec4' },
+      { id: 'sky', label: 'Błękitny', swatch: '#7cc8ff', style: { c1: '#bce6ff', c2: '#488fd9', trim: '#ffffff' }, tags: ['niebieski'] },
+      { id: 'gold', label: 'Złoty', swatch: '#f5cc68', style: { c1: '#ffeb99', c2: '#cc8f24', trim: '#fff7d4' }, tags: ['zloty'] }
+    ] },
     { id: 'dtop_ice_crystal', category: 'gory_sukienek', slot: 'dressTop', name: 'Błękitny gorset z kryształkami', price: 21, tags: ['ksiezniczka', 'niebieski', 'elegancki', 'galowy', 'balowy', 'wieczorowy'], style: { type: 'princessBodice', c1: '#b8e4ff', c2: '#559ee0', trim: '#ffffff', puff: false } },
     { id: 'dtop_gold_baroque', category: 'gory_sukienek', slot: 'dressTop', name: 'Złoty gorset balowy z odkrytymi ramionami', price: 22, tags: ['ksiezniczka', 'zloty', 'wieczorowy', 'galowy', 'balowy', 'elegancki'], style: { type: 'princessBodice', c1: '#ffe68c', c2: '#d49a2a', trim: '#fff7d4', offShoulder: true } },
     { id: 'dtop_lavender_lace', category: 'gory_sukienek', slot: 'dressTop', name: 'Lawendowy gorset sznurowany wstążką', price: 20, tags: ['ksiezniczka', 'fioletowy', 'romantyczny', 'galowy', 'balowy', 'wieczorowy', 'elegancki'], style: { type: 'princessBodice', c1: '#d9b5ff', c2: '#8953c7', trim: '#ffd6e9', laced: true } },
@@ -70,9 +106,17 @@ window.GameWardrobe = (function () {
     { id: 'dtop_peach_fairy', category: 'gory_sukienek', slot: 'dressTop', name: 'Brzoskwiniowy gorset z bufkami', price: 20, tags: ['ksiezniczka', 'rozowy', 'romantyczny', 'galowy', 'balowy', 'wieczorowy', 'elegancki'], style: { type: 'princessBodice', c1: '#ffd2b8', c2: '#e07a5f', trim: '#fff2d6', puff: true } },
     { id: 'dtop_noir_baroque', category: 'gory_sukienek', slot: 'dressTop', name: 'Czarny barokowy gorset ze złotem', price: 23, tags: ['czarny', 'seksowny', 'wieczorowy', 'galowy', 'balowy', 'elegancki'], style: { type: 'princessBodice', c1: '#35263d', c2: '#100a14', trim: '#f2ca68', laced: true } },
 
-    // ======================== 4. SPODNIE (+5 NOWYCH, OBNIŻONY PAS NA BIODRACH!) ========================
-    { id: 'pnt_white_palazzo', category: 'spodnie', slot: 'bottom', name: 'Białe spodnie palazzo z wysokim stanem', price: 18, tags: ['elegancki', 'bialy', 'formalny'], style: { type: 'palazzo', c1: '#fffdf9', c2: '#dfd4c9', trim: '#d9a441' } },
-    { id: 'pnt_noir_skinny', category: 'spodnie', slot: 'bottom', name: 'Czarne dopasowane spodnie ze złotym paskiem', price: 17, tags: ['czarny', 'seksowny', 'casual'], style: { type: 'skinny', c1: '#29222e', c2: '#110d14', trim: '#e6bd63' } },
+    // ======================== 4. SPODNIE (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'pnt_white_palazzo', category: 'spodnie', slot: 'bottom', name: 'Białe spodnie palazzo z wysokim stanem', price: 18, tags: ['elegancki', 'bialy', 'formalny'], style: { type: 'palazzo', c1: '#fffdf9', c2: '#dfd4c9', trim: '#d9a441' }, variants: [
+      { id: 'default', label: 'Kremowa Biel', swatch: '#faf6ef' },
+      { id: 'noir', label: 'Czarne', swatch: '#231c29', style: { c1: '#352b3d', c2: '#110c17', trim: '#e6bd63' }, tags: ['czarny'] },
+      { id: 'champagne', label: 'Szampańskie', swatch: '#f2cc85', style: { c1: '#ffebc2', c2: '#c99848', trim: '#fff5d6' }, tags: ['zloty'] }
+    ] },
+    { id: 'pnt_noir_skinny', category: 'spodnie', slot: 'bottom', name: 'Czarne dopasowane spodnie ze złotym paskiem', price: 17, tags: ['czarny', 'seksowny', 'casual'], style: { type: 'skinny', c1: '#322838', c2: '#110d14', trim: '#e6bd63' }, variants: [
+      { id: 'default', label: 'Czarne', swatch: '#231c29' },
+      { id: 'pearl', label: 'Białe', swatch: '#f5f7fc', style: { c1: '#ffffff', c2: '#d4dced', trim: '#e6bd63' }, tags: ['bialy'] },
+      { id: 'ruby', label: 'Bordowe', swatch: '#b51a40', style: { c1: '#d92852', c2: '#63091f', trim: '#ffe28a' }, tags: ['czerwony'] }
+    ] },
     { id: 'pnt_rose_satin', category: 'spodnie', slot: 'bottom', name: 'Satynowe spodnie w kolorze pudrowego różu', price: 19, tags: ['rozowy', 'elegancki', 'casual'], style: { type: 'palazzo', c1: '#f5b8cf', c2: '#bf6c8e', trim: '#ffe5f0' } },
     { id: 'pnt_navy_tailored', category: 'spodnie', slot: 'bottom', name: 'Granatowe cygaretki Piltover', price: 20, tags: ['niebieski', 'formalny', 'elegancki'], style: { type: 'skinny', c1: '#1c2f59', c2: '#0f1a36', trim: '#e0b458' } },
     { id: 'pnt_crimson_flare', category: 'spodnie', slot: 'bottom', name: 'Bordowe dzwony z aksamitu', price: 21, tags: ['czerwony', 'seksowny', 'wieczorowy'], style: { type: 'flared', c1: '#b81d46', c2: '#5c0920', trim: '#ffd980' } },
@@ -84,11 +128,19 @@ window.GameWardrobe = (function () {
     { id: 'pnt_lavender_palazzo', category: 'spodnie', slot: 'bottom', name: 'Lawendowe lejące spodnie satynowe', price: 19, tags: ['fioletowy', 'romantyczny', 'elegancki'], style: { type: 'palazzo', c1: '#e3c7ff', c2: '#925cc7', trim: '#fff0fb' } },
     { id: 'pnt_ruby_skinny', category: 'spodnie', slot: 'bottom', name: 'Rubinowe lakierowane rurki', price: 19, tags: ['czerwony', 'seksowny', 'wieczorowy'], style: { type: 'skinny', c1: '#cc1d46', c2: '#63081e', trim: '#ffe28a' } },
 
-    // ======================== 5. SPÓDNICE (+5 NOWYCH) ========================
+    // ======================== 5. SPÓDNICE (+5 NOWYCH + WARIANTY!) ========================
     { id: 'skr_blush_tulle', category: 'spodnice', slot: 'bottom', name: 'Tiulowa spódnica midi w kolorze różu', price: 18, tags: ['rozowy', 'romantyczny', 'ksiezniczka'], style: { type: 'midiTulle', c1: '#ffc4db', c2: '#d9719b', trim: '#fff0f6' } },
-    { id: 'skr_noir_mini', category: 'spodnice', slot: 'bottom', name: 'Czarna mini spódnica z rozcięciem', price: 16, tags: ['czarny', 'seksowny', 'wieczorowy'], style: { type: 'mini', c1: '#261e2b', c2: '#0f0b12', trim: '#e0b760' } },
+    { id: 'skr_noir_mini', category: 'spodnice', slot: 'bottom', name: 'Czarna mini spódnica z rozcięciem', price: 16, tags: ['czarny', 'seksowny', 'wieczorowy'], style: { type: 'mini', c1: '#302536', c2: '#0f0b12', trim: '#e0b760' }, variants: [
+      { id: 'default', label: 'Czarna', swatch: '#231b29' },
+      { id: 'ruby', label: 'Rubinowa', swatch: '#cf1f48', style: { c1: '#e6355e', c2: '#6e0b22', trim: '#ffe085' }, tags: ['czerwony'] },
+      { id: 'pearl', label: 'Perłowa', swatch: '#f5f7fc', style: { c1: '#ffffff', c2: '#d5ddf0', trim: '#f0c766' }, tags: ['bialy'] }
+    ] },
     { id: 'skr_gold_pleated', category: 'spodnice', slot: 'bottom', name: 'Złota plisowana spódnica jedwabna', price: 20, tags: ['zloty', 'elegancki', 'wieczorowy'], style: { type: 'midiTulle', c1: '#ffe79e', c2: '#c98e2b', trim: '#fff7d6' } },
-    { id: 'skr_pearl_pencil', category: 'spodnice', slot: 'bottom', name: 'Ołówkowa spódnica z perłowym paskiem', price: 19, tags: ['bialy', 'formalny', 'elegancki'], style: { type: 'pencil', c1: '#fff9f2', c2: '#dfd0c3', trim: '#ffffff' } },
+    { id: 'skr_pearl_pencil', category: 'spodnice', slot: 'bottom', name: 'Ołówkowa spódnica z perłowym paskiem', price: 19, tags: ['bialy', 'formalny', 'elegancki'], style: { type: 'pencil', c1: '#fff9f2', c2: '#dfd0c3', trim: '#ffffff' }, variants: [
+      { id: 'default', label: 'Perłowa', swatch: '#f7f1e8' },
+      { id: 'noir', label: 'Czarna', swatch: '#241c2b', style: { c1: '#352a3f', c2: '#100c14', trim: '#f0c766' }, tags: ['czarny'] },
+      { id: 'emerald', label: 'Szmaragdowa', swatch: '#289e68', style: { c1: '#52cc92', c2: '#115435', trim: '#ffe28a' }, tags: ['zielony'] }
+    ] },
     { id: 'skr_ruby_mini', category: 'spodnice', slot: 'bottom', name: 'Szkarłatna mini spódnica ze złotą klamrą', price: 17, tags: ['czerwony', 'seksowny', 'wieczorowy'], style: { type: 'mini', c1: '#cf1f48', c2: '#6e0b22', trim: '#ffe085' } },
     // +5 NOWYCH SPÓDNIC
     { id: 'skr_emerald_pencil', category: 'spodnice', slot: 'bottom', name: 'Szmaragdowa ołówkowa spódnica satynowa', price: 19, tags: ['zielony', 'elegancki', 'formalny'], style: { type: 'pencil', c1: '#35a872', c2: '#115435', trim: '#ffe28a' } },
@@ -97,8 +149,12 @@ window.GameWardrobe = (function () {
     { id: 'skr_lavender_midi', category: 'spodnice', slot: 'bottom', name: 'Lawendowa plisowana spódnica księżniczki', price: 19, tags: ['fioletowy', 'romantyczny', 'ksiezniczka'], style: { type: 'midiTulle', c1: '#e0bdff', c2: '#894cc4', trim: '#ffe3f5' } },
     { id: 'skr_rose_pencil', category: 'spodnice', slot: 'bottom', name: 'Różana ołówkowa spódnica z kokardą', price: 18, tags: ['rozowy', 'elegancki', 'formalny'], style: { type: 'pencil', c1: '#ffb3cf', c2: '#c75888', trim: '#ffe9a6' } },
 
-    // ======================== 6. DOŁY SUKIENEK (+5 NOWYCH, ZALICZANE DO STROJU GALOWEGO!) ========================
-    { id: 'dbot_rose_ballgown', category: 'doly_sukienek', slot: 'dressBottom', name: 'Balowy dół z różanego tiulu i falban', price: 24, tags: ['ksiezniczka', 'rozowy', 'balowy', 'galowy', 'wieczorowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#ffb3d1', c2: '#d44884', trim: '#ffe699', shimmer: true } },
+    // ======================== 6. DOŁY SUKIENEK (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'dbot_rose_ballgown', category: 'doly_sukienek', slot: 'dressBottom', name: 'Balowy dół z różanego tiulu i falban', price: 24, tags: ['ksiezniczka', 'rozowy', 'balowy', 'galowy', 'wieczorowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#ffb3d1', c2: '#d44884', trim: '#ffe699', shimmer: true }, variants: [
+      { id: 'default', label: 'Różany', swatch: '#ff9ec4' },
+      { id: 'sky', label: 'Błękitny', swatch: '#7cc8ff', style: { c1: '#bce6ff', c2: '#488fd9', trim: '#ffffff' }, tags: ['niebieski'] },
+      { id: 'emerald', label: 'Szmaragdowy', swatch: '#2da86e', style: { c1: '#85ebb0', c2: '#1b7a4a', trim: '#fff0b0' }, tags: ['zielony'] }
+    ] },
     { id: 'dbot_ice_ballgown', category: 'doly_sukienek', slot: 'dressBottom', name: 'Królewski dół z błękitnej organzy', price: 25, tags: ['ksiezniczka', 'niebieski', 'balowy', 'galowy', 'wieczorowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#bde6ff', c2: '#4d92d9', trim: '#ffffff', shimmer: true } },
     { id: 'dbot_gold_drape', category: 'doly_sukienek', slot: 'dressBottom', name: 'Złota spódnica balowa z drapowaniem', price: 26, tags: ['ksiezniczka', 'zloty', 'balowy', 'galowy', 'wieczorowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#ffea94', c2: '#cf8f21', trim: '#fff9d9', draped: true } },
     { id: 'dbot_lavender_dream', category: 'doly_sukienek', slot: 'dressBottom', name: 'Lawendowy dół z haftem kwiatowym', price: 24, tags: ['ksiezniczka', 'fioletowy', 'balowy', 'galowy', 'wieczorowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#e0c2ff', c2: '#8951c9', trim: '#ffd6eb', shimmer: true } },
@@ -110,13 +166,29 @@ window.GameWardrobe = (function () {
     { id: 'dbot_peach_blossom', category: 'doly_sukienek', slot: 'dressBottom', name: 'Brzoskwiniowy tiulowy dół wróżki', price: 24, tags: ['ksiezniczka', 'rozowy', 'balowy', 'galowy', 'wieczorowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#ffd4bd', c2: '#de7859', trim: '#fff3d6', draped: true, shimmer: true } },
     { id: 'dbot_noir_gala', category: 'doly_sukienek', slot: 'dressBottom', name: 'Czarny balowy dół ze złotym filigranem', price: 26, tags: ['czarny', 'balowy', 'wieczorowy', 'galowy', 'elegancki'], style: { type: 'ballSkirt', c1: '#352740', c2: '#0e0814', trim: '#f5cc6b', draped: true, shimmer: true } },
 
-    // ======================== 7. CAŁE SUKIENKI (+5 NOWYCH) ========================
-    { id: 'drs_aurora_pink', category: 'cale_sukienki', slot: 'fullDress', name: 'Suknia Śpiącej Róży', price: 32, tags: ['ksiezniczka', 'rozowy', 'balowy', 'romantyczny'], style: { type: 'princessGown', c1: '#ffa8cc', c2: '#cf3e7b', trim: '#ffe9a6', neckline: 'offShoulder', sparkle: true } },
+    // ======================== 7. CAŁE SUKIENKI (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'drs_aurora_pink', category: 'cale_sukienki', slot: 'fullDress', name: 'Suknia Śpiącej Róży', price: 32, tags: ['ksiezniczka', 'rozowy', 'balowy', 'romantyczny'], style: { type: 'princessGown', c1: '#ffa8cc', c2: '#cf3e7b', trim: '#ffe9a6', neckline: 'offShoulder', sparkle: true }, variants: [
+      { id: 'default', label: 'Różana', swatch: '#ff94be' },
+      { id: 'blue', label: 'Błękitna Magia', swatch: '#73c6ff', style: { c1: '#bce6ff', c2: '#3f87d9', trim: '#ffffff' }, tags: ['niebieski'] },
+      { id: 'gold', label: 'Złoty Blask', swatch: '#f5cb69', style: { c1: '#ffec99', c2: '#cf8e21', trim: '#fff7d4' }, tags: ['zloty'] }
+    ] },
     { id: 'drs_cinder_sky', category: 'cale_sukienki', slot: 'fullDress', name: 'Suknia Błękitnego Blasku', price: 34, tags: ['ksiezniczka', 'niebieski', 'balowy', 'elegancki'], style: { type: 'princessGown', c1: '#b8e8ff', c2: '#478fd6', trim: '#ffffff', neckline: 'sweetheart', sparkle: true } },
     { id: 'drs_emerald_lily', category: 'cale_sukienki', slot: 'fullDress', name: 'Suknia Szmaragdowej Lilii', price: 33, tags: ['ksiezniczka', 'zielony', 'balowy'], style: { type: 'princessGown', c1: '#b5f0ba', c2: '#2d9957', trim: '#fff0a8', neckline: 'petal', sparkle: true } },
-    { id: 'drs_crimson_velvet', category: 'cale_sukienki', slot: 'fullDress', name: 'Szkarłatna Suknia Wieczorowa', price: 35, tags: ['wieczorowy', 'czerwony', 'seksowny', 'elegancki'], style: { type: 'mermaidGown', c1: '#d9264d', c2: '#6e0b22', trim: '#ffd980', slit: true } },
-    { id: 'drs_noir_gala', category: 'cale_sukienki', slot: 'fullDress', name: 'Czarna Suknia Galowa z Rozcięciem', price: 34, tags: ['wieczorowy', 'czarny', 'seksowny', 'elegancki'], style: { type: 'mermaidGown', c1: '#2c2233', c2: '#0f0b14', trim: '#f0c766', slit: true } },
-    { id: 'drs_champagne_cocktail', category: 'cale_sukienki', slot: 'fullDress', name: 'Szampańska Sukienka Koktajlowa Mini', price: 29, tags: ['elegancki', 'zloty', 'seksowny', 'wieczorowy'], style: { type: 'cocktailMini', c1: '#fff0bf', c2: '#d49a38', trim: '#ffffff', sparkle: true } },
+    { id: 'drs_crimson_velvet', category: 'cale_sukienki', slot: 'fullDress', name: 'Szkarłatna Suknia Wieczorowa', price: 35, tags: ['wieczorowy', 'czerwony', 'seksowny', 'elegancki'], style: { type: 'mermaidGown', c1: '#e02d56', c2: '#6e0b22', trim: '#ffd980', slit: true }, variants: [
+      { id: 'default', label: 'Szkarłatna', swatch: '#d9264d' },
+      { id: 'emerald', label: 'Szmaragdowa', swatch: '#229c64', style: { c1: '#42bf84', c2: '#0d4a2d', trim: '#ffe699' }, tags: ['zielony'] },
+      { id: 'obsidian', label: 'Obsydian & Złoto', swatch: '#261d2e', style: { c1: '#3a2e45', c2: '#110b17', trim: '#f5cc6b', sparkle: true }, tags: ['czarny'] }
+    ] },
+    { id: 'drs_noir_gala', category: 'cale_sukienki', slot: 'fullDress', name: 'Czarna Suknia Galowa z Rozcięciem', price: 34, tags: ['wieczorowy', 'czarny', 'seksowny', 'elegancki'], style: { type: 'mermaidGown', c1: '#35293e', c2: '#0f0b14', trim: '#f0c766', slit: true }, variants: [
+      { id: 'default', label: 'Czarna', swatch: '#241c2b' },
+      { id: 'ruby', label: 'Rubinowa Noc', swatch: '#c91c45', style: { c1: '#e6325c', c2: '#6b0a20', trim: '#ffe085' }, tags: ['czerwony'] },
+      { id: 'pearl', label: 'Biała Perła', swatch: '#f5f8ff', style: { c1: '#ffffff', c2: '#cfd9f0', trim: '#f0c766', sparkle: true }, tags: ['bialy'] }
+    ] },
+    { id: 'drs_champagne_cocktail', category: 'cale_sukienki', slot: 'fullDress', name: 'Szampańska Sukienka Koktajlowa Mini', price: 29, tags: ['elegancki', 'zloty', 'seksowny', 'wieczorowy'], style: { type: 'cocktailMini', c1: '#fff0bf', c2: '#d49a38', trim: '#ffffff', sparkle: true }, variants: [
+      { id: 'default', label: 'Szampańska', swatch: '#f5d27a' },
+      { id: 'rosegold', label: 'Różane Złoto', swatch: '#f5a2ba', style: { c1: '#ffd4de', c2: '#d1688a', trim: '#ffe9a6', sparkle: true }, tags: ['rozowy'] },
+      { id: 'noir', label: 'Mała Czarna', swatch: '#241c2b', style: { c1: '#3a2d45', c2: '#110c17', trim: '#f0c766', sparkle: true }, tags: ['czarny'] }
+    ] },
     { id: 'drs_violet_princess', category: 'cale_sukienki', slot: 'fullDress', name: 'Ametystowa Suknia Zmierzchu', price: 34, tags: ['ksiezniczka', 'fioletowy', 'balowy', 'romantyczny'], style: { type: 'princessGown', c1: '#e5b8ff', c2: '#6e2ea8', trim: '#ffe69e', neckline: 'sweetheart', draped: true, sparkle: true } },
     { id: 'drs_grand_prize', category: 'cale_sukienki', slot: 'fullDress', name: '🏆 Suknia Gwiezdnej Cesarzowej', price: 0, grandPrize: true, tags: ['ksiezniczka', 'balowy', 'elegancki', 'wieczorowy', 'zloty', 'rozowy', 'premium', 'grandprize'], style: { type: 'grandPrizeGown', c1: '#ffe8b3', c2: '#d678b8', c3: '#5a32a3', trim: '#ffffff' } },
     // +5 NOWYCH CAŁYCH SUKIENEK
@@ -227,9 +299,13 @@ window.GameWardrobe = (function () {
     { id: 'wng_barbie_peach', category: 'skrzydla', slot: 'wings', name: 'Skrzydła Brzoskwiniowego Świtu', price: 25, tags: ['skrzydla', 'rozowy', 'wrozka', 'romantyczny'], style: { type: 'fairySecret', img: 'assets/wings-peach.png', c1: '#ffd4b8', c2: '#f08762' } },
     { id: 'wng_barbie_midnight', category: 'skrzydla', slot: 'wings', name: 'Skrzydła Gwiezdnej Północy', price: 27, tags: ['skrzydla', 'niebieski', 'fioletowy', 'wrozka'], style: { type: 'fairySecret', img: 'assets/wings-midnight.png', c1: '#9aa8ff', c2: '#3f3bc4' } },
 
-    // ======================== 16. BIELIZNA (+5 NOWYCH, USUNIĘTO POŃCZOCHY!) ========================
+    // ======================== 16. BIELIZNA (+5 NOWYCH + WARIANTY!) ========================
     { id: 'lng_scarlet_lace', category: 'bielizna', slot: 'lingerie', name: 'Seksowny koronkowy komplet szkarłatny', price: 18, tags: ['bielizna', 'seksowny', 'czerwony', 'wieczorowy'], style: { type: 'laceSet', c1: '#d91c45', c2: '#7a0922', garter: false } },
-    { id: 'lng_noir_corset', category: 'bielizna', slot: 'lingerie', name: 'Seksowny czarny gorset z koronką', price: 22, tags: ['bielizna', 'seksowny', 'czarny', 'wieczorowy'], style: { type: 'sexyCorset', c1: '#241929', c2: '#0d0712', trim: '#e6b85c', stockings: false } },
+    { id: 'lng_noir_corset', category: 'bielizna', slot: 'lingerie', name: 'Seksowny czarny gorset z koronką', price: 22, tags: ['bielizna', 'seksowny', 'czarny', 'wieczorowy'], style: { type: 'sexyCorset', c1: '#2d2036', c2: '#0d0712', trim: '#e6b85c', stockings: false }, variants: [
+      { id: 'default', label: 'Czarny', swatch: '#221729' },
+      { id: 'scarlet', label: 'Szkarłatny', swatch: '#cc143e', style: { c1: '#e0244f', c2: '#66081d', trim: '#ffe085' }, tags: ['czerwony'] },
+      { id: 'pearl', label: 'Perłowy', swatch: '#f5f7fc', style: { c1: '#ffffff', c2: '#d6def2', trim: '#f5d27a' }, tags: ['bialy'] }
+    ] },
     { id: 'lng_blush_satin', category: 'bielizna', slot: 'lingerie', name: 'Różana bielizna z tiulem i wstążkami', price: 16, tags: ['bielizna', 'rozowy', 'romantyczny'], style: { type: 'laceSet', c1: '#ffa3c8', c2: '#d45088', garter: false } },
     { id: 'lng_champagne_pearl', category: 'bielizna', slot: 'lingerie', name: 'Seksowna bielizna szampańska z perłami', price: 20, tags: ['bielizna', 'seksowny', 'zloty', 'elegancki'], style: { type: 'laceSet', c1: '#ffe9c4', c2: '#cfa05b', garter: false, pearls: true } },
     { id: 'lng_violet_silk', category: 'bielizna', slot: 'lingerie', name: 'Seksowny fioletowy gorset jedwabny', price: 21, tags: ['bielizna', 'seksowny', 'fioletowy', 'wieczorowy'], style: { type: 'sexyCorset', c1: '#6e289c', c2: '#290c42', trim: '#ffd9eb', stockings: false } },
@@ -240,23 +316,47 @@ window.GameWardrobe = (function () {
     { id: 'lng_ruby_corset', category: 'bielizna', slot: 'lingerie', name: 'Seksowny rubinowy gorset z czarną koronką', price: 23, tags: ['bielizna', 'seksowny', 'czerwony', 'wieczorowy'], style: { type: 'sexyCorset', c1: '#cc143e', c2: '#59061a', trim: '#ffe085', stockings: false, sparkle: true } },
     { id: 'lng_peach_lace', category: 'bielizna', slot: 'lingerie', name: 'Brzoskwiniowy koronkowy komplet', price: 18, tags: ['bielizna', 'romantyczny', 'rozowy', 'seksowny'], style: { type: 'laceSet', c1: '#ffc9b0', c2: '#d97659', garter: false, pearls: true } },
 
-    // ======================== 17. KRÓLEWSKA GARDEROBA (+5 NOWYCH) ========================
-    { id: 'roy_belle_gold', category: 'krolewska', slot: 'fullDress', name: 'Złota Suknia Belli', price: 36, tags: ['krolewska', 'ksiezniczka', 'zloty', 'balowy'], style: { type: 'princessGown', c1: '#ffec85', c2: '#d99816', trim: '#fff7c2', neckline: 'offShoulder', draped: true, sparkle: true } },
-    { id: 'roy_cinderella_ball', category: 'krolewska', slot: 'fullDress', name: 'Kryształowa Suknia Kopciuszka', price: 38, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'balowy'], style: { type: 'princessGown', c1: '#c4ecff', c2: '#4893e3', trim: '#ffffff', neckline: 'puff', draped: true, sparkle: true } },
-    { id: 'roy_rapunzel_lavender', category: 'krolewska', slot: 'fullDress', name: 'Lawendowa Suknia Roszpunki', price: 36, tags: ['krolewska', 'ksiezniczka', 'fioletowy', 'balowy'], style: { type: 'princessGown', c1: '#e2bdff', c2: '#8944c4', trim: '#ffd6eb', neckline: 'puff', laced: true, sparkle: true } },
-    { id: 'roy_jasmine_teal', category: 'krolewska', slot: 'fullDress', name: 'Turkusowa Kreacja Księżniczki Agrabahu', price: 35, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'seksowny'], style: { type: 'jasmineSet', c1: '#57e3db', c2: '#138a8c', trim: '#ffe078' } },
+    // ======================== 17. KRÓLEWSKA GARDEROBA (+5 NOWYCH + WARIANTY!) ========================
+    { id: 'roy_belle_gold', category: 'krolewska', slot: 'fullDress', name: 'Złota Suknia Belli', price: 36, tags: ['krolewska', 'ksiezniczka', 'zloty', 'balowy'], style: { type: 'princessGown', c1: '#ffec85', c2: '#d99816', trim: '#fff7c2', neckline: 'offShoulder', draped: true, sparkle: true }, variants: [
+      { id: 'default', label: 'Złota Balowa', swatch: '#f5cc58' },
+      { id: 'winter_red', label: 'Zimowa Czerwień', swatch: '#cf1f48', style: { c1: '#eb3862', c2: '#7a0a24', trim: '#ffe694' }, tags: ['czerwony'] },
+      { id: 'rose', label: 'Różana', swatch: '#ff9cc4', style: { c1: '#ffc2dc', c2: '#cc4b82', trim: '#ffe9a6' }, tags: ['rozowy'] }
+    ] },
+    { id: 'roy_cinderella_ball', category: 'krolewska', slot: 'fullDress', name: 'Kryształowa Suknia Kopciuszka', price: 38, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'balowy'], style: { type: 'princessGown', c1: '#c4ecff', c2: '#4893e3', trim: '#ffffff', neckline: 'puff', draped: true, sparkle: true }, variants: [
+      { id: 'default', label: 'Błękitna', swatch: '#7cc8ff' },
+      { id: 'silver', label: 'Srebrna Perła', swatch: '#eaf2ff', style: { c1: '#ffffff', c2: '#c5d4ed', trim: '#ffffff' }, tags: ['bialy'] },
+      { id: 'pink', label: 'Różowa', swatch: '#ffa6cc', style: { c1: '#ffd0e6', c2: '#d45c90', trim: '#fff4d4' }, tags: ['rozowy'] }
+    ] },
+    { id: 'roy_rapunzel_lavender', category: 'krolewska', slot: 'fullDress', name: 'Lawendowa Suknia Roszpunki', price: 36, tags: ['krolewska', 'ksiezniczka', 'fioletowy', 'balowy'], style: { type: 'princessGown', c1: '#e2bdff', c2: '#8944c4', trim: '#ffd6eb', neckline: 'puff', laced: true, sparkle: true }, variants: [
+      { id: 'default', label: 'Lawendowa', swatch: '#c48aff' },
+      { id: 'sun', label: 'Słoneczne Złoto', swatch: '#f5cc68', style: { c1: '#ffec99', c2: '#cf8e21', trim: '#fff5d6' }, tags: ['zloty'] },
+      { id: 'blossom', label: 'Kwiatowy Róż', swatch: '#ff9ec4', style: { c1: '#ffc9e0', c2: '#cc4e86', trim: '#ffe69e' }, tags: ['rozowy'] }
+    ] },
+    { id: 'roy_jasmine_teal', category: 'krolewska', slot: 'fullDress', name: 'Turkusowa Kreacja Księżniczki Agrabahu', price: 35, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'seksowny'], style: { type: 'jasmineSet', c1: '#57e3db', c2: '#138a8c', trim: '#ffe078' }, variants: [
+      { id: 'default', label: 'Turkusowa', swatch: '#35ccc6' },
+      { id: 'ruby', label: 'Rubinowa', swatch: '#d6224b', style: { c1: '#eb3d66', c2: '#7a0a24', trim: '#ffe28a' }, tags: ['czerwony'] },
+      { id: 'purple', label: 'Ametystowa', swatch: '#a855e8', style: { c1: '#d299ff', c2: '#63229e', trim: '#ffe694' }, tags: ['fioletowy'] }
+    ] },
     { id: 'roy_snow_classic', category: 'krolewska', slot: 'fullDress', name: 'Królewska Suknia Śnieżki', price: 34, tags: ['krolewska', 'ksiezniczka', 'zloty', 'balowy'], style: { type: 'snowGown', c1: '#1d377a', c2: '#ffe478', trim: '#d62848' } },
     { id: 'roy_velvet_cape', category: 'krolewska', slot: 'jacket', name: 'Królewska Peleryna z Gronostajem', price: 26, tags: ['krolewska', 'ksiezniczka', 'czerwony', 'balowy'], style: { type: 'royalCape', c1: '#a81439', c2: '#59081d', trim: '#fff7e8' } },
     { id: 'roy_queen_crown', category: 'krolewska', slot: 'hairAcc', name: 'Złota Korona Królewskiego Dworu', price: 22, tags: ['krolewska', 'ksiezniczka', 'zloty'], style: { type: 'royalCrown', c1: '#ffec99', c2: '#c9881c', gem: '#e62253' } },
     // +5 NOWYCH KRÓLEWSKICH KREACJI
     { id: 'roy_ariel_aqua', category: 'krolewska', slot: 'fullDress', name: 'Morska Suknia Syrenki Arielki', price: 37, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'zielony', 'balowy'], style: { type: 'mermaidGown', c1: '#6ef2de', c2: '#148787', trim: '#ffe8a8', slit: true, sparkle: true } },
     { id: 'roy_tiana_lily', category: 'krolewska', slot: 'fullDress', name: 'Suknia Zielonej Lilii Tiany', price: 37, tags: ['krolewska', 'ksiezniczka', 'zielony', 'balowy'], style: { type: 'princessGown', c1: '#c8f7b2', c2: '#379c52', trim: '#fff5b8', neckline: 'offShoulder', draped: true, sparkle: true } },
-    { id: 'roy_elsa_ice', category: 'krolewska', slot: 'fullDress', name: 'Lodowa Suknia Królowej Śniegu', price: 38, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'balowy', 'galowy'], style: { type: 'princessGown', c1: '#dcf7ff', c2: '#56b4eb', trim: '#ffffff', neckline: 'sweetheart', draped: true, sparkle: true } },
+    { id: 'roy_elsa_ice', category: 'krolewska', slot: 'fullDress', name: 'Lodowa Suknia Królowej Śniegu', price: 38, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'balowy', 'galowy'], style: { type: 'princessGown', c1: '#dcf7ff', c2: '#56b4eb', trim: '#ffffff', neckline: 'sweetheart', draped: true, sparkle: true }, variants: [
+      { id: 'default', label: 'Lodowy Błękit', swatch: '#94e2ff' },
+      { id: 'aurora', label: 'Zorza Fioletowa', swatch: '#c994ff', style: { c1: '#ecd4ff', c2: '#7a3ec4', trim: '#ffffff' }, tags: ['fioletowy'] },
+      { id: 'frost', label: 'Królewska Biel', swatch: '#f5faff', style: { c1: '#ffffff', c2: '#c9dcf5', trim: '#e6f5ff' }, tags: ['bialy'] }
+    ] },
     { id: 'roy_sapphire_cape', category: 'krolewska', slot: 'jacket', name: 'Szafirowa Peleryna Królowej Zimy', price: 26, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'balowy'], style: { type: 'royalCape', c1: '#2359bd', c2: '#0f2559', trim: '#f2f9ff' } },
     { id: 'roy_sapphire_crown', category: 'krolewska', slot: 'hairAcc', name: 'Szafirowa Korona Północy', price: 23, tags: ['krolewska', 'ksiezniczka', 'niebieski', 'bialy'], style: { type: 'royalCrown', c1: '#eef7ff', c2: '#89b4db', gem: '#2e74e8' } },
 
-    // ======================== 18. GARDEROBA PREMIUM (+5 NOWYCH, ODBLOKOWANIE 100 DIAMENTÓW) ========================
-    { id: 'prm_diamond_empress', category: 'premium', slot: 'fullDress', name: 'Platynowa Suknia Diamentowej Królowej', price: 42, tags: ['premium', 'ksiezniczka', 'balowy', 'elegancki', 'bialy'], style: { type: 'princessGown', c1: '#ffffff', c2: '#c7d9f7', trim: '#ffd980', neckline: 'sweetheart', draped: true, sparkle: true, halo: true } },
+    // ======================== 18. GARDEROBA PREMIUM (+5 NOWYCH + WARIANTY, ODBLOKOWANIE 100 DIAMENTÓW) ========================
+    { id: 'prm_diamond_empress', category: 'premium', slot: 'fullDress', name: 'Platynowa Suknia Diamentowej Królowej', price: 42, tags: ['premium', 'ksiezniczka', 'balowy', 'elegancki', 'bialy'], style: { type: 'princessGown', c1: '#ffffff', c2: '#c7d9f7', trim: '#ffd980', neckline: 'sweetheart', draped: true, sparkle: true, halo: true }, variants: [
+      { id: 'default', label: 'Platynowa', swatch: '#f2f6ff' },
+      { id: 'pink_dia', label: 'Różowy Diament', swatch: '#ffa8d0', style: { c1: '#ffd4e8', c2: '#d95898', trim: '#ffe9a6' }, tags: ['rozowy'] },
+      { id: 'noir_dia', label: 'Czarny Diament', swatch: '#281f33', style: { c1: '#3c2e4a', c2: '#100a17', trim: '#ffe28a' }, tags: ['czarny'] }
+    ] },
     { id: 'prm_obsidian_couture', category: 'premium', slot: 'fullDress', name: 'Haute Couture Suknia z Czarnego Aksamitu i Złota', price: 44, tags: ['premium', 'wieczorowy', 'czarny', 'seksowny', 'zloty'], style: { type: 'mermaidGown', c1: '#1d1424', c2: '#08040d', trim: '#ffd86b', slit: true, sparkle: true } },
     { id: 'prm_rose_gold_angel', category: 'premium', slot: 'wings', name: 'Imperialne Skrzydła Kryształowej Wróżki', price: 34, tags: ['premium', 'skrzydla', 'wrozka', 'zloty', 'rozowy'], style: { type: 'fairySecret', img: 'assets/wings-imperial.png', c1: '#fff0c4', c2: '#ff70c4', c3: '#94ecff', vein: '#ffffff', imperial: true } },
     { id: 'prm_couture_lingerie', category: 'premium', slot: 'lingerie', name: 'Luksusowa Bielizna Haute Couture z Diamentami', price: 30, tags: ['premium', 'bielizna', 'seksowny', 'czarny', 'zloty'], style: { type: 'sexyCorset', c1: '#3b0920', c2: '#14030b', trim: '#ffe494', stockings: false, sparkle: true } },
@@ -274,5 +374,26 @@ window.GameWardrobe = (function () {
   const ITEM_MAP = {};
   ITEMS.forEach(item => { ITEM_MAP[item.id] = item; });
 
-  return { CATEGORIES, ITEMS, ITEM_MAP };
+  const COLOR_TAGS = new Set(['rozowy', 'niebieski', 'czerwony', 'czarny', 'bialy', 'zloty', 'zielony', 'fioletowy']);
+
+  function getResolvedItem(itemId, itemVariants) {
+    const base = ITEM_MAP[itemId];
+    if (!base) return null;
+    if (!base.variants || !base.variants.length || !itemVariants) return base;
+    const vId = itemVariants[itemId];
+    if (!vId || vId === 'default') return base;
+    const v = base.variants.find(x => x.id === vId);
+    if (!v) return base;
+    const mergedTags = v.tags && v.tags.length
+      ? Array.from(new Set([...base.tags.filter(t => !COLOR_TAGS.has(t)), ...v.tags]))
+      : base.tags;
+    return {
+      ...base,
+      activeVariant: v,
+      tags: mergedTags,
+      style: { ...base.style, ...(v.style || {}) }
+    };
+  }
+
+  return { CATEGORIES, ITEMS, ITEM_MAP, getResolvedItem };
 })();

@@ -87,6 +87,11 @@
   let caitlynOptOrder = [];
   let caitlynReplyFeedback = null;
   let caitlynFlirtWasCooling = false;
+  let lastJoeDlgId = null;
+  let joeOptOrder = [];
+  let joeReplyFeedback = null;
+  let joeDlgWasCooling = false;
+  let igReactToCaption = true;
 
   let bj = { active: false, dealing: false, holeRevealed: false, deck: [], player: [], dealer: [], msg: 'Koszt rozpoczęcia gry: 1 bilet kasyna. Wygrana +30, Black Jack +50, przegrana -30 monet.' };
   let bjCardSeq = 0;
@@ -176,7 +181,7 @@
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
     } else if (entry.action && entry.action.type === 'goto_tab') {
-      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'));
+      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'joe' ? 'btn-joe' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')));
       actionHtml = `
         <div style="display:flex;gap:6px;margin-top:9px;">
           <button class="btn ${btnCls} btn-sm toast-goto-btn">${escapeHtml(entry.action.label || 'Otwórz')}</button>
@@ -532,6 +537,8 @@
     caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate) ? 'show' : ''}" id="dot-caitlyn"></span>`;
     document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate));
     document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
+    const dotJoe = document.getElementById('dot-joe');
+    if (dotJoe) dotJoe.classList.toggle('show', Boolean(s.pendingJoeSighting));
 
     const bgObj = World.BACKDROPS.find(b => b.id === s.backdropId) || World.BACKDROPS[0];
     document.getElementById('stage-backdrop').style.backgroundImage = `url('${bgObj.img}')`;
@@ -543,7 +550,7 @@
       btn.onclick = () => { E.setBackdrop(btn.dataset.bg); renderHudAndStage(); };
     });
 
-    document.getElementById('doll-mount').innerHTML = Doll.renderFullDollSvg(s.equipped);
+    document.getElementById('doll-mount').innerHTML = Doll.renderFullDollSvg(s.equipped, s.itemVariants);
 
     const petMount = document.getElementById('stage-pet-mount');
     if (s.activePetId && s.ownedPets[s.activePetId]) {
@@ -593,22 +600,47 @@
       if (equippedItems.length === 0) {
         eqListEl.innerHTML = `<div class="stage-equipped-header"><span>Założone elementy (0)</span><span>Kliknij element, aby zdjąć</span></div><div class="small-note">Brak wybranych elementów — wybierz ubrania w Garderobie.</div>`;
       } else {
+        const curVariants = s.itemVariants || {};
         eqListEl.innerHTML = `
           <div class="stage-equipped-header">
             <span>Założone elementy (${equippedItems.length})</span>
             <span>Kliknij, aby zdjąć</span>
           </div>
           <div class="equipped-chips">
-            ${equippedItems.map(item => `
-              <button class="eq-chip" data-unequip-id="${item.id}" title="Kliknij, aby zdjąć: ${escapeHtml(item.name)}">
-                <span>${catIconMap[item.category] || '✨'}</span>
-                <span class="eq-chip-name">${escapeHtml(item.name)}</span>
-                <span class="eq-chip-x">✕</span>
-              </button>`).join('')}
+            ${equippedItems.map(item => {
+              const hasVars = item.variants && item.variants.length > 1;
+              const activeVarId = curVariants[item.id] || 'default';
+              const activeVar = hasVars ? item.variants.find(v => v.id === activeVarId) : null;
+              return `
+                <div class="eq-chip-wrap">
+                  <button class="eq-chip" data-unequip-id="${item.id}" title="Kliknij, aby zdjąć: ${escapeHtml(item.name)}">
+                    <span>${catIconMap[item.category] || '✨'}</span>
+                    <span class="eq-chip-name">${escapeHtml(item.name)}${activeVar && activeVar.id !== 'default' ? ` (${escapeHtml(activeVar.label)})` : ''}</span>
+                    <span class="eq-chip-x">✕</span>
+                  </button>
+                  ${hasVars ? `
+                    <div class="stage-var-dots" title="Zmień wariant">
+                      ${item.variants.map(v => `
+                        <button class="variant-dot sm ${activeVarId === v.id ? 'active' : ''}"
+                                data-var-item="${item.id}" data-var-id="${v.id}"
+                                style="background:${v.swatch};"
+                                title="Wariant: ${escapeHtml(v.label)}"></button>`).join('')}
+                    </div>` : ''}
+                </div>`;
+            }).join('')}
           </div>`;
         eqListEl.querySelectorAll('.eq-chip').forEach(btn => {
           btn.onclick = () => {
             E.equipItem(btn.dataset.unequipId);
+            if (Sfx) Sfx.playEquip();
+            renderAll();
+          };
+        });
+        eqListEl.querySelectorAll('.variant-dot').forEach(dot => {
+          dot.onclick = (e) => {
+            e.stopPropagation();
+            E.setItemVariant(dot.dataset.varItem, dot.dataset.varId);
+            triggerStageSparkleBurst();
             if (Sfx) Sfx.playEquip();
             renderAll();
           };
@@ -686,7 +718,7 @@
               btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
             }
           } else if (n.action && n.action.type === 'goto_tab') {
-            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'));
+            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')));
             btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
           }
           return `
@@ -818,11 +850,24 @@
               ${items.map(item => {
                 const isEq = s.equipped[item.slot] === item.id;
                 const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
+                const hasVars = item.variants && item.variants.length > 1;
+                const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
+                const activeVar = hasVars ? item.variants.find(v => v.id === activeVarId) : null;
                 return `
                   <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
                     ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
-                    <div class="item-thumb-box">${Doll.renderThumbnail(item)}</div>
+                    ${hasVars ? '<span class="item-var-badge" title="Dostępne warianty kolorystyczne">🎨 ' + item.variants.length + '</span>' : ''}
+                    <div class="item-thumb-box">${Doll.renderThumbnail(item, s.itemVariants)}</div>
                     <div class="item-name">${escapeHtml(item.name)}</div>
+                    ${hasVars ? `
+                      <div class="variant-dots">
+                        ${item.variants.map(v => `
+                          <button class="variant-dot ${activeVarId === v.id ? 'active' : ''}"
+                                  data-var-item="${item.id}" data-var-id="${v.id}"
+                                  style="background:${v.swatch};"
+                                  title="Wariant: ${escapeHtml(v.label)}"></button>`).join('')}
+                      </div>
+                      <div class="variant-active-name">${escapeHtml(activeVar ? activeVar.label : item.variants[0].label)}</div>` : ''}
                     <div class="item-price">
                       ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}`}
                     </div>
@@ -837,6 +882,18 @@
     panel.querySelectorAll('.cat-pill').forEach(btn => { btn.onclick = () => { activeCategory = btn.dataset.cat; renderWardrobeTab(false); }; });
     const unl = document.getElementById('btn-unlock-premium');
     if (unl) unl.onclick = () => { const r = E.unlockPremiumWardrobe(); if (!r.ok) E.pushNotification('Garderoba Premium', r.msg, 'danger'); renderAll(); };
+    panel.querySelectorAll('.variant-dot').forEach(dot => {
+      dot.onclick = (e) => {
+        e.stopPropagation();
+        const r = E.setItemVariant(dot.dataset.varItem, dot.dataset.varId);
+        if (!r.ok) E.pushNotification('Wariant ubrania', r.msg, 'info');
+        else {
+          triggerStageSparkleBurst();
+          if (Sfx) Sfx.playEquip();
+        }
+        renderAll();
+      };
+    });
     panel.querySelectorAll('.item-card').forEach(card => {
       card.onclick = () => {
         const res = E.equipItem(card.dataset.item);
@@ -874,7 +931,7 @@
               return `
                 <div class="lookbook-card">
                   <div class="lookbook-preview" style="background-image:url('${bg.img}');">
-                    ${Doll.renderFullDollSvg(lk.items)}
+                    ${Doll.renderFullDollSvg(lk.items, lk.variants)}
                   </div>
                   <div class="lookbook-info">
                     <div>
@@ -898,7 +955,10 @@
         const lk = E.getState().savedOutfits.find(x => x.id === btn.dataset.look);
         if (!lk) return;
         E.clearOutfit();
-        Object.values(lk.items).forEach(id => E.equipItem(id));
+        Object.values(lk.items).forEach(id => {
+          E.equipItem(id);
+          if (lk.variants && lk.variants[id]) E.setItemVariant(id, lk.variants[id]);
+        });
         if (lk.backdropId) E.setBackdrop(lk.backdropId);
         triggerStageSparkleBurst();
         renderAll();
@@ -921,9 +981,15 @@
         </div>
 
         <!-- COMPOSER -->
-        <div class="ig-composer">
-          <input id="ig-caption-input" type="text" placeholder="Napisz opis do swojej aktualnej stylizacji..." style="flex:1;min-width:200px;padding:10px 13px;border-radius:11px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.07);color:#fff;font-size:0.88rem;font-family:inherit;" />
-          <button class="btn btn-rose" id="btn-ig-publish">📸 Opublikuj stylizację</button>
+        <div class="ig-composer" style="flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:8px;width:100%;flex-wrap:wrap;">
+            <input id="ig-caption-input" type="text" placeholder="Napisz opis do swojej aktualnej stylizacji (postacie na niego odpowiedzą!)..." style="flex:1;min-width:200px;padding:10px 13px;border-radius:11px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.07);color:#fff;font-size:0.88rem;font-family:inherit;" />
+            <button class="btn btn-rose" id="btn-ig-publish">📸 Opublikuj stylizację</button>
+          </div>
+          <label class="ig-caption-toggle">
+            <input type="checkbox" id="ig-react-caption" ${igReactToCaption ? 'checked' : ''} />
+            <span>💬 Postacie odpowiadają w komentarzach na opis mojego posta</span>
+          </label>
         </div>
 
         <!-- FEED -->
@@ -931,7 +997,7 @@
           <div class="task-card" style="text-align:center;padding:34px 16px;">
             <div style="font-size:2.4rem;margin-bottom:8px;">📱💖</div>
             <h3 style="color:var(--gold-light);margin-bottom:6px;">Twój profil czeka na pierwsze zdjęcie!</h3>
-            <p class="muted">Ubierz lalkę, wybierz tło i opublikuj post — Mamusia, Caitlyn i Gertruda natychmiast zostawią serduszka i komentarze!</p>
+            <p class="muted">Ubierz lalkę, wybierz tło, dodaj opis i opublikuj post — Mamusia, Caitlyn, Gertruda i Joe natychmiast zostawią komentarze!</p>
           </div>
         ` : `
           <div class="ig-feed">
@@ -952,7 +1018,7 @@
                   </div>
 
                   <div class="ig-post-photo" style="background-image:url('${bg.img}');">
-                    ${Doll.renderFullDollSvg(post.items)}
+                    ${Doll.renderFullDollSvg(post.items, post.variants)}
                     ${pet ? `<img src="${pet.img}" alt="${escapeHtml(pet.name)}" class="ig-post-pet" />` : ''}
                   </div>
 
@@ -970,7 +1036,7 @@
                             <img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" />
                             <div style="flex:1;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'gertruda' ? '#ff8fa3' : 'var(--rose)')};">${escapeHtml(cm.name)}</strong>
+                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : 'var(--rose)'))};">${escapeHtml(cm.name)}</strong>
                                 <button class="btn btn-sm ${cm.likedByPlayer ? 'btn-rose' : 'btn-ghost'} ig-like-cm" data-post="${post.id}" data-cm="${cm.id}" ${cm.likedByPlayer ? 'disabled' : ''}>
                                   ${cm.likedByPlayer ? '❤️ Polubiono' : '🤍 Polub'}
                                 </button>
@@ -981,7 +1047,7 @@
                                 <div class="ig-player-reply"><strong>Twoja odpowiedź:</strong> ${escapeHtml(cm.repliedText)}</div>
                               ` : `
                                 <div class="ig-reply-box">
-                                  <span class="small-note">Odpowiedz, aby zdobyć reputację:</span>
+                                  <span class="small-note">Odpowiedz na komentarz:</span>
                                   ${cm.replies.map((rp, rIdx) => `
                                     <button class="dialogue-opt ig-reply-btn" data-post="${post.id}" data-cm="${cm.id}" data-ridx="${rIdx}" style="padding:7px 10px;font-size:0.8rem;">
                                       💬 ${escapeHtml(rp.text)}
@@ -1000,9 +1066,11 @@
       </div>
     `;
 
+    const reactCb = document.getElementById('ig-react-caption');
+    if (reactCb) reactCb.onchange = () => { igReactToCaption = Boolean(reactCb.checked); };
     document.getElementById('btn-ig-publish').onclick = () => {
       const inp = document.getElementById('ig-caption-input');
-      const r = E.publishInstagramPost(inp ? inp.value : '');
+      const r = E.publishInstagramPost(inp ? inp.value : '', igReactToCaption);
       if (!r.ok) E.pushNotification('Instagram', r.msg, 'danger');
       renderAll();
     };
@@ -1522,6 +1590,108 @@
         <circle cx="160" cy="160" r="24" fill="#ffe694" stroke="#8f5c14" stroke-width="4"/>
         <text x="160" y="164" text-anchor="middle" font-size="16">👑</text>
       </svg>`;
+  }
+
+  // -------------------- TAB 6B: STALKER JOE („YOU” — KSIĘGARZ Z OBSESJĄ!) --------------------
+  function renderJoeTab(animate = false) {
+    const s = E.getState();
+    const now = Date.now();
+    const obs = Math.max(0, Math.min(100, s.joeObsession || 0));
+    const dlgLeft = Math.max(0, Math.ceil(((s.timers.joeDialogueCdUntil || 0) - now) / 1000));
+    const nextSightLeft = Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000));
+
+    const dlg = E.getCurrentDialogue('joe');
+    if (dlgLeft <= 0) {
+      joeReplyFeedback = null;
+      joeDlgWasCooling = false;
+    } else {
+      joeDlgWasCooling = true;
+    }
+    if (lastJoeDlgId !== dlg.id || joeOptOrder.length !== dlg.options.length) {
+      joeOptOrder = shuffledIndices(dlg.options.length, joeOptOrder);
+      lastJoeDlgId = dlg.id;
+    }
+
+    const obsLabel = obs >= 80 ? '🔥 Pełna Obsesja' : (obs >= 55 ? '👁️ Niebezpieczna Fiksacja' : (obs >= 30 ? '📖 Zauroczony Księgarz' : '🧢 Cichy Obserwator'));
+    const sightingDef = s.pendingJoeSighting ? World.JOE_SIGHTINGS.find(x => x.id === s.pendingJoeSighting.id) : null;
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="char-hero">
+          <img src="assets/char-joe.jpg" alt="Joe" class="char-portrait joe" />
+          <div>
+            <h2 style="color:#a6e3c8;">🧢 Joe</h2>
+            <p class="muted">Tajemniczy, czarujący księgarz w ciemnej czapce z daszkiem, który zawsze „przypadkiem” pojawia się tam, gdzie Ty. Zna Twój ulubiony smak kawy, czyta każdy Twój wpis i zostawia anonimowe prezenty...</p>
+            <div class="rep-box">
+              <div class="stat-chip">👁️ Obsesja Joe: <strong>${obs}%</strong></div>
+              <div class="stat-chip">📌 Status: <strong>${obsLabel}</strong></div>
+            </div>
+            <div class="obs-bar" title="Poziom obsesji Joe">
+              <div class="obs-fill" style="width:${obs}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAJEMNICZY PODARUNEK / OBSERWACJA -->
+        <h3 style="color:#a6e3c8;margin:14px 0 8px;">👁️ Ślady Obserwacji</h3>
+        ${sightingDef ? `
+          <div class="task-card joe-card">
+            <div class="task-top">
+              <div>
+                <strong style="font-size:1rem;color:#d6ffec;">${escapeHtml(sightingDef.title)}</strong>
+                <p class="muted" style="margin-top:4px;line-height:1.45;">${escapeHtml(sightingDef.desc)}</p>
+              </div>
+              <span class="stage-quest-pending-pill" style="background:rgba(82,196,154,0.2);border-color:rgba(120,230,185,0.5);color:#c2ffdf;">Nowy ślad</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn btn-joe btn-sm" id="btn-joe-accept">🎁 ${escapeHtml(sightingDef.acceptText)}</button>
+              <button class="btn btn-ghost btn-sm" id="btn-joe-reject">🛡️ ${escapeHtml(sightingDef.rejectText)}</button>
+            </div>
+          </div>
+        ` : `
+          <div class="task-card joe-card">
+            <p class="muted">Na razie za oknem panuje cisza... Kolejny niepokojący ślad od Joe pojawi się za <strong data-live-timer="joe_next_sighting">${E.formatTime(nextSightLeft)}</strong>.</p>
+          </div>
+        `}
+
+        <!-- MONOLOG I ROZMOWA Z JOE -->
+        <div class="dialogue-box joe-box" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <strong style="color:#a6e3c8;">📖 „Cześć, Ty...” — Spotkanie z Joe</strong>
+            <span class="small-note">Graj w jego grę po nagrody albo stawiaj granice!</span>
+          </div>
+          ${dlgLeft > 0 ? `
+            ${joeReplyFeedback ? `<div class="alert-inline">${escapeHtml(joeReplyFeedback)}</div>` : ''}
+            <p class="muted">Joe poprawia ciemną czapkę i znika między regałami księgarni... Ponownie pojawi się za <strong data-live-timer="joe_dlg_cd">${E.formatTime(dlgLeft)}</strong>.</p>
+          ` : `
+            <p class="dialogue-quote">„${escapeHtml(dlg.line)}”</p>
+            <div class="dialogue-options">
+              ${joeOptOrder.map(origIdx => {
+                const opt = dlg.options[origIdx];
+                return `<button class="dialogue-opt joe-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    const acc = document.getElementById('btn-joe-accept');
+    if (acc) acc.onclick = () => { E.resolveJoeSighting(true); if (Sfx) Sfx.playCoin(); renderAll(); };
+    const rej = document.getElementById('btn-joe-reject');
+    if (rej) rej.onclick = () => { E.resolveJoeSighting(false); if (Sfx) Sfx.playEquip(); renderAll(); };
+    panel.querySelectorAll('.joe-opt').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.answerJoeDialogue(dlg.id, Number(btn.dataset.idx));
+        if (res) {
+          joeReplyFeedback = `Joe: ${res.reply}`;
+          joeDlgWasCooling = true;
+          lastJoeDlgId = null;
+        }
+        renderAll();
+      };
+    });
   }
 
   function renderCasinoTab(animate = false) {
@@ -2056,6 +2226,7 @@
     else if (activeTab === 'mommy') renderMommyTab(animate);
     else if (activeTab === 'caitlyn') renderCaitlynTab(animate);
     else if (activeTab === 'gertruda') renderGertrudaTab(animate);
+    else if (activeTab === 'joe') renderJoeTab(animate);
     else if (activeTab === 'casino') renderCasinoTab(animate);
     else if (activeTab === 'pets') renderPetsTab(animate);
   }
@@ -2168,6 +2339,8 @@
         caitlyn_next_task: Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000)),
         caitlyn_next_date: Math.max(0, Math.ceil((s.timers.nextCaitlynDateAt - now) / 1000)),
         caitlyn_flirt_cd: Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000)),
+        joe_dlg_cd: Math.max(0, Math.ceil(((s.timers.joeDialogueCdUntil || 0) - now) / 1000)),
+        joe_next_sighting: Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000)),
         gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000))
       };
       document.querySelectorAll('[data-live-timer]').forEach(el => {
@@ -2177,7 +2350,7 @@
         }
       });
 
-      // 3. Auto-clear Mommy / Caitlyn previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
+      // 3. Auto-clear Mommy / Caitlyn / Joe previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
       if (mommyDlgWasCooling && liveValues.mommy_dlg_cd <= 0) {
         mommyDlgWasCooling = false;
         mommyReplyFeedback = null;
@@ -2187,6 +2360,11 @@
         caitlynFlirtWasCooling = false;
         caitlynReplyFeedback = null;
         if (activeTab === 'caitlyn') renderCaitlynTab(false);
+      }
+      if (joeDlgWasCooling && liveValues.joe_dlg_cd <= 0) {
+        joeDlgWasCooling = false;
+        joeReplyFeedback = null;
+        if (activeTab === 'joe') renderJoeTab(false);
       }
 
       // 4. Live Rose button cooldowns

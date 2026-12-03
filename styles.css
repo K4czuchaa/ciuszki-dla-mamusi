@@ -1617,3 +1617,135 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 .modal-box::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 99px; }
 .modal-box::-webkit-scrollbar-thumb { background: rgba(230, 184, 92, 0.45); border-radius: 99px; }
 .modal-box::-webkit-scrollbar-thumb:hover { background: rgba(230, 184, 92, 0.72); }
+
+/* ==================== v2.0.0: BRAND SUBTITLE, GARMENT VARIANTS, JOE STALKER & IG CAPTION TOGGLE ==================== */
+.brand-sub {
+  display: block;
+  max-width: 340px;
+  line-height: 1.28;
+  white-space: normal;
+  color: #ffd9ea;
+}
+
+.item-var-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background: rgba(25, 14, 36, 0.82);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 99px;
+}
+.variant-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.variant-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.variant-dot:hover {
+  transform: scale(1.18);
+  border-color: #fff;
+}
+.variant-dot.active {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 2px rgba(230, 184, 92, 0.65), 0 2px 6px rgba(0, 0, 0, 0.55);
+  transform: scale(1.12);
+}
+.variant-dot.sm {
+  width: 13px;
+  height: 13px;
+  border-width: 1.6px;
+}
+.variant-active-name {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.eq-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.stage-var-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* STALKER JOE THEME */
+.char-portrait.joe {
+  border-color: #52c49a;
+  box-shadow: 0 10px 28px rgba(15, 58, 44, 0.55);
+}
+.dialogue-box.joe-box {
+  background: linear-gradient(145deg, rgba(56, 158, 120, 0.16), rgba(16, 26, 28, 0.90));
+  border-color: rgba(102, 212, 168, 0.42);
+}
+.task-card.joe-card {
+  background: linear-gradient(145deg, rgba(42, 118, 92, 0.15), rgba(18, 22, 28, 0.72));
+  border-color: rgba(102, 212, 168, 0.42);
+}
+.btn-joe {
+  background: linear-gradient(135deg, #3ba37c, #1c5c46);
+  color: #e8fff5;
+  border: 1px solid rgba(138, 240, 198, 0.5);
+  box-shadow: 0 4px 14px rgba(24, 92, 68, 0.4);
+}
+.btn-joe:hover {
+  filter: brightness(1.12);
+}
+.toast.joe {
+  border-color: rgba(102, 212, 168, 0.6);
+  background: linear-gradient(145deg, rgba(24, 58, 48, 0.95), rgba(16, 24, 28, 0.96));
+}
+.obs-bar {
+  width: 100%;
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(102, 212, 168, 0.3);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.obs-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #42b88a, #e6b85c, #e63962);
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+/* INSTAGRAM CAPTION REPLY OPTION */
+.ig-caption-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.ig-caption-toggle input[type="checkbox"] {
+  accent-color: var(--rose);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}

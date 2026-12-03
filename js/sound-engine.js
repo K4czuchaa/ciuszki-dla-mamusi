@@ -292,6 +292,42 @@ window.SoundEngine = (function () {
           playTone(midiToFreq(m - 12), t, 0.28, { type: 'triangle', gain: 0.038, attack: 0.01, release: 0.14, filterFreq: 1600 });
         }
       }
+    },
+
+    // 5. JOE — Mroczno-romantyczny klimat thrillera z księgarni „You” (Cm9 - Abmaj7 - Fm9 - G7b9)
+    joe: {
+      label: 'Cicha Obsesja',
+      icon: '🧢',
+      stepMs: 375,
+      chords: [
+        [48, 55, 58, 62], // Cm9
+        [44, 51, 55, 60], // Abmaj7
+        [41, 48, 51, 55], // Fm9
+        [43, 50, 53, 56]  // G7b9
+      ],
+      melody: [72, 0, 75, 74, 72, 0, 67, 0,  68, 0, 72, 70, 67, 0, 0, 0,
+               65, 0, 68, 72, 70, 0, 68, 67,  71, 0, 74, 72, 71, 0, 67, 0],
+      playStep(t, step) {
+        const bar = Math.floor(step / 8) % this.chords.length;
+        const beat = step % 8;
+        const chord = this.chords[bar];
+        if (beat === 0) {
+          playTone(midiToFreq(chord[0] - 12), t, 2.8, { type: 'sine', gain: 0.09, attack: 0.3, release: 0.65, filterFreq: 650 });
+          chord.forEach((n, i) => {
+            playTone(midiToFreq(n), t + i * 0.05, 2.6, { type: 'triangle', gain: 0.036, attack: 0.25, release: 0.6, detune: (i % 2 ? 8 : -8), filterFreq: 1050 });
+          });
+        }
+        if (beat === 0 || beat === 5) {
+          playDrum(t, { pitch: 68, endPitch: 32, dur: 0.16, gain: 0.12 });
+        }
+        if (beat % 2 === 1) {
+          playTick(t, 0.022, 1120);
+        }
+        const m = this.melody[step % this.melody.length];
+        if (m) {
+          playTone(midiToFreq(m), t, 0.64, { type: 'sine', gain: 0.068, attack: 0.03, release: 0.5, filterFreq: 2000 });
+        }
+      }
     }
   };
 
@@ -327,6 +363,7 @@ window.SoundEngine = (function () {
     if (tab === 'mommy') setMood('mommy');
     else if (tab === 'caitlyn') setMood('caitlyn');
     else if (tab === 'gertruda') setMood('gertruda');
+    else if (tab === 'joe') setMood('joe');
     else setMood('neutral');
   }
 

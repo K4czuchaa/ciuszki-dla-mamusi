@@ -4,11 +4,26 @@
 // Sugar Mommy: 22 lata, fryzura wolf cut (ukryty opis w kodzie)
 // Gertruda: Zła matka Roszpunki (ukryty opis w kodzie)
 // Caitlyn: Piltover — Arcane (ukryty opis w kodzie)
+// Joe: Stalker wzorowany na Joe Goldbergu z serialu „You” na Netflixie — tajemniczy księgarz z obsesją (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '1.9.1';
+  const GAME_VERSION = '2.0.0';
 
   const CHANGELOG = [
+    {
+      version: '2.0.0',
+      date: '2026-12-03, 21:05',
+      title: 'Stalker Joe, Ubrania AI Haute Couture, Warianty Ubrań, Rozpuszczone Fryzury & Inteligentny Instagram',
+      changes: [
+        'Dodano zupełnie nową postać — stalkera Joe (tajemniczy księgarz w czapce z daszkiem z własnym portretem AI, osobistą zakładką, klimatem dźwiękowym, poziomem obsesji, 16 dialogami, niepokojącymi podarunkami i komentarzami na Instagramie)!',
+        'Wygenerowano przy użyciu AI dokładne, luksusowe ubrania haute couture idealnie dopasowane do sylwetki lalki (suknie balowe, syrenki, sukienki koktajlowe, góry i doły sukienek, żakiety, ramoneski, futerka, topy, spodnie cygaretki, palazzo oraz spódnice mini i ołówkowe).',
+        'Dodano możliwość zmiany wariantów kolorystycznych i stylowych dla ponad 20 kultowych ubrań bezpośrednio na kartach w Garderobie oraz w panelu założonych elementów (warianty zapisują się także w Lookbooku i postach IG).',
+        'Znacząco poprawiono jakość oraz tyły wszystkich rozpuszczonych fryzur poza lokami (wielowarstwowe jedwabiste pasma, naturalnie zwężane końcówki i świetliste refleksy).',
+        'Rozbudowano rozmowy o 10 nowych dialogów z Mamusią (łącznie 30), 10 nowych z Caitlyn (łącznie 28) oraz 16 z Joe!',
+        'Na Instagramie dodano opcję, dzięki której postacie (Mamusia, Caitlyn, Gertruda i Joe) reagują w komentarzach bezpośrednio na opis Twojego posta!',
+        'Instagram — Caitlyn: odpowiedź flirtem na jej komentarz ma teraz 50% szans, że Mamusia go zauważy (pozostałe interakcje zachowują dotychczasowe szanse), a w każdym komentarzu Caitlyn dodano też nieoznaczoną bezpieczną odpowiedź bez reakcji Mamusi i bez utraty reputacji.'
+      ]
+    },
     {
       version: '1.9.1',
       date: '2026-12-03, 19:55',
@@ -340,6 +355,96 @@ window.GameWorld = (function () {
         { text: 'Nocna kąpiel przy świecach i całusy aż do wschodu słońca... 🌊💋', rep: 15, tokens: 2, reply: 'Pakuj walizki, złotko! A na dobry start łap 2 bilety do kasyna!' },
         { text: 'Zrobiłybyśmy sesję zdjęciową na tarasie o zachodzie słońca.', rep: 5, tokens: 0, reply: 'Twoje zdjęcia na pewno rozbiłyby Instagrama!' },
         { text: 'Najpierw sprawdziłabym, czy dobrze działa Wi-Fi.', rep: -5, tokens: 0, reply: 'Haha, no cóż... chyba muszę popracować nad Twoją romantyczną stroną.' }
+      ]
+    },
+    {
+      id: 'md21',
+      line: 'Właśnie przyszedł kurier z pudełkiem ręcznie robionych pralinek z Belgii. Zjesz je sama, czy pozwolisz mi Cię nimi nakarmić?',
+      options: [
+        { text: 'Tylko z Twoich palców, Mamusiu — powoli i bez pośpiechu... 🍫💋', rep: 15, tokens: 2, reply: 'Mmm, uwielbiam tę Twoją słodką stronę! Masz 2 bilety do kasyna, skarbie.' },
+        { text: 'Podzielmy się przy kawie w ogrodzie.', rep: 5, tokens: 0, reply: 'Urocza i grzeczna — ale wiesz, że lubię też tę odważniejszą wersję Ciebie.' },
+        { text: 'Nie przepadam za czekoladą, odłóż je na później.', rep: -5, tokens: 0, reply: 'Szkoda, wybierałam je specjalnie z myślą o Tobie.' }
+      ]
+    },
+    {
+      id: 'md22',
+      line: 'Kiedy siedzisz na brzegu mojego łóżka i zapinasz te wysokie szpilki, tracę cały mój słynny spokój. Zdajesz sobie z tego sprawę?',
+      options: [
+        { text: 'Wiem — i dlatego zapinam je dziś wyjątkowo powoli... 🔥👠', rep: 16, tokens: 2, reply: 'Jesteś absolutnie niemożliwa... i perfekcyjna! Bierz 2 bilety, kusicielko.' },
+        { text: 'Te szpilki mają po prostu trudne zapięcie.', rep: 4, tokens: 0, reply: 'Jasne, jasne... dokładnie w to wierzę, kochanie.' },
+        { text: 'Nie patrz tak na mnie, bo się denerwuję.', rep: -5, tokens: 0, reply: 'Oj, nagle taka nieśmiała? Przecież uwielbiasz być podziwiana.' }
+      ]
+    },
+    {
+      id: 'md23',
+      line: 'Zaprojektowałam dla nas specjalną etykietę różowego szampana z Twoim imieniem. Jak powinniśmy uczcić pierwszą otwartą butelkę?',
+      options: [
+        { text: 'Toastem w bieliźnie, a potem zobaczymy, dokąd poniesie nas noc... 🥂🔥', rep: 15, tokens: 2, reply: 'Już otwieram butelkę! Łap 2 bilety do kasyna, moja muzo!' },
+        { text: 'Elegancką kolacją na tarasie z widokiem na miasto.', rep: 5, tokens: 0, reply: 'Klasa i styl — uwielbiam to w Tobie.' },
+        { text: 'Lepiej zachować ją na półce jako pamiątkę.', rep: -4, tokens: 0, reply: 'Szampan jest po to, żeby go pić i świętować, złotko.' }
+      ]
+    },
+    {
+      id: 'md24',
+      line: 'Dziś na aukcji sztuki przelicytowałam wszystkich o obraz, bo modelka miała dokładnie takie piwne oczy jak Ty...',
+      options: [
+        { text: 'Obraz może wisieć na ścianie, ale oryginał masz w swoich ramionach... 🎨💋', rep: 16, tokens: 2, reply: 'Ach, rozpływam się! Żaden mistrz nie namaluje Cię tak pięknie. Masz 2 bilety!' },
+        { text: 'To niesamowicie miły i hojny gest, Mamusiu!', rep: 5, tokens: 0, reply: 'Dla Ciebie zawsze wszystko, co najlepsze.' },
+        { text: 'Chyba wydajesz za dużo pieniędzy na obrazy.', rep: -6, tokens: 0, reply: 'Pieniądze są po to, żebym mogła otaczać się pięknem — czyli Tobą.' }
+      ]
+    },
+    {
+      id: 'md25',
+      line: 'Mam dziś wieczorem ochotę zasłonić wszystkie okna w penthousie i włączyć wolną muzykę. Zatańczysz ze mną bez świadków?',
+      options: [
+        { text: 'Zatańczę bardzo blisko — tak, żeby między nami nie zmieścił się nawet oddech... 💃💋', rep: 15, tokens: 2, reply: 'Moje serce właśnie przyspieszyło! Masz 2 bilety, moja tancerko.' },
+        { text: 'Uwielbiam wolne tańce przy dobrej muzyce!', rep: 5, tokens: 0, reply: 'Więc dziś wieczorem sala należy wyłącznie do nas.' },
+        { text: 'Wolę dziś po prostu poleżeć i obejrzeć serial.', rep: -5, tokens: 0, reply: 'No dobrze, chociaż liczyłam na nieco więcej iskier...' }
+      ]
+    },
+    {
+      id: 'md26',
+      line: 'Zauważyłam, że ostatnio ktoś dziwnie kręci się pod naszym apartamentem. Obiecaj mi, że będziesz trzymać się blisko mnie, skarbie.',
+      options: [
+        { text: 'Nigdzie się od Ciebie nie ruszam — w Twoich ramionach czuję się najbezpieczniej... 💕', rep: 14, tokens: 2, reply: 'Moja mądra, śliczna księżniczka. Nikt nie tknie Cię nawet palcem. Łap 2 bilety!' },
+        { text: 'Pewnie to tylko paparazzi albo fani z Instagrama.', rep: 4, tokens: 0, reply: 'Mimo wszystko każę ochronie mieć oczy szeroko otwarte.' },
+        { text: 'Poradzę sobie sama, nie potrzebuję niańki.', rep: -6, tokens: 0, reply: 'Troszczę się o Ciebie, kotku — nie unoś się tak.' }
+      ]
+    },
+    {
+      id: 'md27',
+      line: 'W garderobie pojawił się nowy jedwabny szlafrok w kolorze rubinu. Powiedz — założysz go dziś po kąpieli dla mnie?',
+      options: [
+        { text: 'Założę go luźno zawiązany... i pozwolę Ci go rozwiązać. 🔥💋', rep: 16, tokens: 2, reply: 'O rany, właśnie sprawiłaś, że zapomniałam o całym świecie! Masz 2 bilety!' },
+        { text: 'Rubin to cudowny kolor, na pewno będzie bardzo wygodny.', rep: 5, tokens: 0, reply: 'Wygodny i zabójczo zmysłowy — dokładnie jak Ty.' },
+        { text: 'Wolę moją starą piżamę.', rep: -5, tokens: 0, reply: 'Piżamę?! Przy rubinowym jedwabiu? Złotko, nie rób mi tego!' }
+      ]
+    },
+    {
+      id: 'md28',
+      line: 'Gdybyś mogła zażyczyć sobie dziś jedną absolutnie szaloną zachciankę bez limitu na karcie — co by to było?',
+      options: [
+        { text: 'Weekend na prywatnej wyspie tylko we dwie — bez ubrań i bez zegarków... 🏝️💋', rep: 16, tokens: 2, reply: 'Już dzwonię po pilota! A na rozgrzewkę łap 2 bilety do kasyna!' },
+        { text: 'Wykupienie całej nowej kolekcji haute couture z Paryża!', rep: 6, tokens: 0, reply: 'Haha, moja mała fashionistka! Zrobimy to jeszcze w tym tygodniu.' },
+        { text: 'W sumie niczego mi nie trzeba.', rep: -4, tokens: 0, reply: 'Skromność jest urocza, ale uwielbiam spełniać Twoje marzenia.' }
+      ]
+    },
+    {
+      id: 'md29',
+      line: 'Każdy w tym pałacu mówi o Twoim stylu, ale tylko ja znam ten Twój cichy, niegrzeczny uśmiech, gdy gasną światła...',
+      options: [
+        { text: 'Bo to uśmiech zarezerwowany wyłącznie dla Ciebie, Mamusiu... 😘🔥', rep: 15, tokens: 2, reply: 'I nigdy nikomu go nie oddam! Bierz 2 bilety, moja perełko.' },
+        { text: 'Lubię mieć swoje małe tajemnice.', rep: 4, tokens: 0, reply: 'Byle tylko wszystkie Twoje tajemnice dotyczyły mnie, kochanie.' },
+        { text: 'Wydaje Ci się, uśmiecham się tak zawsze.', rep: -5, tokens: 0, reply: 'Oj, wcale nie — dobrze znam każde Twoje spojrzenie.' }
+      ]
+    },
+    {
+      id: 'md30',
+      line: 'Przyniosłam Ci śniadanie do łóżka: croissanty, świeże truskawki i szampana. Który przysmak spróbujesz jako pierwszy?',
+      options: [
+        { text: 'Najpierw Twoje usta, a truskawki mogą chwilę poczekać... 🍓💋', rep: 16, tokens: 2, reply: 'Najlepszy poranek w całym roku! Masz 2 bilety, moja słodka gwiazdo!' },
+        { text: 'Zacznę od truskawek i kieliszka szampana!', rep: 5, tokens: 0, reply: 'Na zdrowie, księżniczko — zasługujesz na królewski początek dnia.' },
+        { text: 'Nie jestem jeszcze głodna, zostaw na stoliku.', rep: -5, tokens: 0, reply: 'Szkoda, chciałam Cię dzisiaj wyjątkowo rozpieścić.' }
       ]
     }
   ];
@@ -723,6 +828,306 @@ window.GameWorld = (function () {
         { text: 'Znam świetnego zegarmistrza w mieście, chętnie dam Ci adres!', rep: 3, tokens: 0, safe: true, reply: '„Haha, praktyczne podejście! Chętnie skorzystam z polecenia.”' },
         { text: 'Po prostu wyczerpała się sprężyna, nic magicznego.', rep: -4, tokens: 0, reply: '„No cóż, twardo stąpasz po ziemi...”' }
       ]
+    },
+    {
+      id: 'cf19',
+      line: 'Na patrolu w górnym mieście minęłam małą księgarnię, w której ktoś podejrzanie długo przyglądał się Twoim zdjęciom w gazecie. Zadbam o Twoje bezpieczeństwo... osobiście.',
+      options: [
+        { text: 'Przy takiej ochroniarce czuję się bezpiecznie... zwłaszcza po zmroku. 💙🔥', rep: 15, tokens: 2, reply: '„Zawsze będę stać na Twojej straży — bliżej, niż myślisz. Masz 2 bilety!”' },
+        { text: 'Dziękuję, że tak uważnie nad wszystkim czuwasz, Caitlyn.', rep: 8, tokens: 0, reply: '„Twoje bezpieczeństwo jest dla mnie absolutnym priorytetem.”' },
+        { text: 'Doceniam profesjonalizm straży Piltover — dziękuję za czujność!', rep: 3, tokens: 0, safe: true, reply: '„Służba to służba — w razie czego zawsze daj znać oficjalną drogą.”' },
+        { text: 'Na pewno przesadzasz, to był zwykły czytelnik.', rep: -4, tokens: 0, reply: '„Moja intuicja rzadko się myli... miej się na baczności.”' }
+      ]
+    },
+    {
+      id: 'cf20',
+      line: 'Zostawiłam otwarte okno w mojej wieży i wiatr nawiał płatki róż prosto na biurko. Od razu pomyślałam o Twoim zapachu...',
+      options: [
+        { text: 'Następnym razem przyjdę osobiście, żebyś nie musiała polegać na wietrze... 🌹💙', rep: 16, tokens: 2, reply: 'Caitlyn rumieni się lekko: „Zostawię uchylone drzwi na taras. Łap 2 bilety!”' },
+        { text: 'Wiosenny wiatr w pałacu naprawdę potrafi zaczarować wieczór.', rep: 7, tokens: 0, reply: '„Zwłaszcza gdy myślę o Tobie.”' },
+        { text: 'Ogrody pałacowe pięknie dziś kwitną, warto tam jutro pospacerować.', rep: 3, tokens: 0, safe: true, reply: '„Zdecydowanie — ogrodnicy wykonali w tym sezonie świetną pracę.”' },
+        { text: 'Lepiej zamknij okno, bo zmokną Ci dokumenty.', rep: -4, tokens: 0, reply: '„Haha, zawsze taka pragmatyczna...”' }
+      ]
+    },
+    {
+      id: 'cf21',
+      line: 'W tajnym sejfie w gabinecie trzymam tylko najważniejsze dowody... i jedną fotografię z balu, na której patrzysz prosto w obiektyw.',
+      options: [
+        { text: 'A co powiesz na prywatną fotografię tylko dla Twojego sejfu? 📸💙', rep: 16, tokens: 2, reply: '„To byłby najcenniejszy skarb w całym Piltover! Masz 2 bilety, śliczna.”' },
+        { text: 'Miło wiedzieć, że tak pięknie wspominasz tamten bal.', rep: 8, tokens: 0, reply: '„Nie zapomnę ani jednej minuty tego wieczoru.”' },
+        { text: 'Tamten bal dobroczynny był świetnie zorganizowany — piękne zdjęcia wyszły!', rep: 3, tokens: 0, safe: true, reply: '„Tak, fotograf miejski spisał się naprawdę na medal.”' },
+        { text: 'Trochę to dziwne trzymać moje zdjęcie w sejfie...', rep: -5, tokens: 0, reply: '„Nie chciałam, żeby ktokolwiek niepowołany je zobaczył — przepraszam.”' }
+      ]
+    },
+    {
+      id: 'cf22',
+      line: 'Gdybym zdjęła teraz płaszcz służbowy i zapomniała na godzinę o całej etykiecie Piltover — o co byś mnie poprosiła?',
+      options: [
+        { text: 'Żebyś zamknęła oczy i pozwoliła mi przejąć kontrolę... 🔥💙', rep: 16, tokens: 2, reply: 'Caitlyn wzdycha cicho: „Dla Ciebie oddam całą kontrolę. Bierz 2 bilety, pokuso!”' },
+        { text: 'Żebyśmy po prostu porozmawiały szczerze bez żadnego stresu.', rep: 8, tokens: 0, reply: '„Przy Tobie zawsze mogę wreszcie odetchnąć.”' },
+        { text: 'O chwilę spokojnej rozmowy przy filiżance herbaty Earl Grey.', rep: 3, tokens: 0, safe: true, reply: '„Klasycznie i z klasą — dokładnie tak, jak lubię.”' },
+        { text: 'Etykieta jest ważna, lepiej trzymaj się zasad.', rep: -4, tokens: 0, reply: '„Masz rację... obowiązki zawsze na pierwszym miejscu.”' }
+      ]
+    },
+    {
+      id: 'cf23',
+      line: 'Podobno nikt jeszcze nie wygrał ze mną w szachy. Ale mam wrażenie, że gdy siedzisz naprzeciwko, oddałabym Ci królową bez walki...',
+      options: [
+        { text: 'Zagrajmy więc o zakład — przegrana spełnia jedno sekretne życzenie... ♟️💙', rep: 15, tokens: 2, reply: '„W takim razie bardzo chętnie przegram tę partię! Masz 2 bilety!”' },
+        { text: 'Chętnie sprawdzę Twoje mistrzowskie otwarcie przy szachownicy.', rep: 8, tokens: 0, reply: '„Przygotuję szachy z kości słoniowej na nasze następne spotkanie.”' },
+        { text: 'Szachy to świetny trening umysłu — może kiedyś zagramy towarzysko w salonie!', rep: 3, tokens: 0, safe: true, reply: '„Z przyjemnością, czysta sportowa rywalizacja przy otwartych drzwiach.”' },
+        { text: 'Nie przepadam za grami planszowymi.', rep: -4, tokens: 0, reply: '„Rozumiem, znajdziemy coś znacznie bardziej emocjonującego.”' }
+      ]
+    },
+    {
+      id: 'cf24',
+      line: 'Każdy dźwięk kroków na korytarzu sprawia, że mam nadzieję, iż to właśnie Ty przyszłaś w odwiedziny po godzinach...',
+      options: [
+        { text: 'Więc nie zamykaj dziś drzwi na zamek — wpadnę cichutko po północy. 🌙💙', rep: 16, tokens: 2, reply: '„Będę czekać przy blasku kominka! Łap 2 bilety do kasyna, kochanie.”' },
+        { text: 'Cieszę się, że tak wyczekujesz naszych spotkań.', rep: 8, tokens: 0, reply: '„Każde z nich jest najjaśniejszym punktem mojego tygodnia.”' },
+        { text: 'Na korytarzu zawsze duży ruch — dobrze, że praca w pałacu idzie sprawnie!', rep: 3, tokens: 0, safe: true, reply: '„Racja, w pałacu zawsze sporo się dzieje o tej porze.”' },
+        { text: 'Nie powinnaś na mnie czekać po godzinach.', rep: -5, tokens: 0, reply: '„Wiem, że ryzykuję... ale serce nie słucha regulaminu.”' }
+      ]
+    },
+    {
+      id: 'cf25',
+      line: 'Kupiłam parę szafirowych rękawiczek, ale dopiero teraz widzę, jak idealnie wyglądałyby na Twoich dłoniach...',
+      options: [
+        { text: 'Założę je, jeśli sama powoli zsuniesz je ze mnie wieczorem... ✨💙', rep: 15, tokens: 2, reply: '„Oj, igrasz z moją samokontrolą! Masz 2 bilety, śliczna!”' },
+        { text: 'Masz niesamowite oko do eleganckich dodatków, Caitlyn!', rep: 8, tokens: 0, reply: '„Przy Tobie inspiracja przychodzi sama.”' },
+        { text: 'Szafir to świetny wybór na jesienno-zimowy sezon — piękny zakup!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję! W tym sezonie szafir zdecydowanie rządzi w Piltover.”' },
+        { text: 'Wolę sama wybierać swoje dodatki.', rep: -4, tokens: 0, reply: '„Oczywiście, nikt nie dorówna Twojemu wyczuciu stylu.”' }
+      ]
+    },
+    {
+      id: 'cf26',
+      line: 'Deszcz bębni o szyby w moim gabinecie, a w kominku trzaska ogień. Brakuje mi tu tylko jednego — Ciebie owiniętej w mój kaszmirowy koc.',
+      options: [
+        { text: 'Zrób miejsce pod tym kocem — już biegnę się ogrzać przy Tobie... 🔥💙', rep: 16, tokens: 2, reply: '„Najcieplejsza noc tej jesieni przed nami! Łap 2 bilety, kochanie.”' },
+        { text: 'Taki wieczór przy kominku brzmi absolutnie bajecznie.', rep: 8, tokens: 0, reply: '„Z Tobą nawet ulewa za oknem ma swój urok.”' },
+        { text: 'Pogoda faktycznie chłodna — dobrze, że w pałacu mamy ciepłe kominki!', rep: 3, tokens: 0, safe: true, reply: '„Prawda? Herbata i ciepły salon to najlepszy sposób na deszcz.”' },
+        { text: 'Zawsze mam własny płaszcz, nie marznę tak łatwo.', rep: -4, tokens: 0, reply: '„Twarda sztuka — i to też mi się w Tobie podoba.”' }
+      ]
+    },
+    {
+      id: 'cf27',
+      line: 'Wiesz, co jest najtrudniejsze na oficjalnych galach? Udawanie, że nie mam ochoty chwycić Cię za rękę na oczach wszystkich.',
+      options: [
+        { text: 'Wystarczy, że muśniesz moją dłoń ukradkiem — zrozumiem od razu... 🤫💙', rep: 15, tokens: 2, reply: '„Nasz tajny szyfr! Uwielbiam Cię... bierz 2 bilety do kasyna!”' },
+        { text: 'Ta nutka tajemnicy sprawia, że każda gala jest jeszcze bardziej ekscytująca.', rep: 8, tokens: 0, reply: '„Dokładnie tak — nikt nie domyśla się, co naprawdę czuję.”' },
+        { text: 'Na oficjalnych galach etykieta wymaga spokoju — świetnie sobie z tym radzisz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję, lata treningu dyplomacji robią swoje.”' },
+        { text: 'Lepiej zachować pełen dystans publicznie.', rep: -4, tokens: 0, reply: '„Oczywiście, zawsze dbam o Twoje dobro.”' }
+      ]
+    },
+    {
+      id: 'cf28',
+      line: 'Ostatnio śniłaś mi się w sukni z błękitnego jedwabiu na szczycie wieży zegarowej. Myślisz, że sny czasem się spełniają?',
+      options: [
+        { text: 'Jeśli zaprosisz mnie dziś na wieżę, spełnię ten sen co do detalu... 💙✨', rep: 16, tokens: 2, reply: 'Caitlyn uśmiecha się oczarowana: „Klucz już mam w kieszeni! Masz 2 bilety!”' },
+        { text: 'To bardzo romantyczny sen, Caitlyn.', rep: 8, tokens: 0, reply: '„Jeden z najpiękniejszych, jakie miałam.”' },
+        { text: 'Wieża zegarowa ma niesamowitą architekturę — warto ją zwiedzić z przewodnikiem!', rep: 3, tokens: 0, safe: true, reply: '„Haha, dokładnie — panorama całego miasta robi ogromne wrażenie.”' },
+        { text: 'Nie wierzę w znaczenie snów.', rep: -4, tokens: 0, reply: '„Szkoda, bo ten naprawdę wart był zapamiętania.”' }
+      ]
+    }
+  ];
+
+  // -------------------- STALKER JOE (WZOROWANY NA JOE GOLDBERGU Z „YOU”) — 16 DIALOGÓW & ZDARZENIA! --------------------
+  const JOE_DIALOGUES = [
+    {
+      id: 'jd1',
+      line: 'Cześć, Ty... Nie mogłem nie zauważyć, jak poprawiałaś dziś włosy przed witryną mojej księgarni. Ta stylizacja... nie ubrałaś się tak przypadkiem, prawda? Wiedziałem, że lubisz, gdy ktoś naprawdę na Ciebie patrzy.',
+      options: [
+        { text: 'Zauważyłam Twoje spojrzenie, Joe... trochę mnie to intryguje. 🧢✨', obsession: 12, coins: 22, tickets: 1, exp: 6, reply: 'Joe uśmiecha się cicho spod daszka czapki: „Wiedziałem. Rozumiemy się bez słów. Zostawiłem Ci coś małego z antykwariatu...”' },
+        { text: 'Po prostu przechodziłam obok księgarni, szukam nowej lektury.', obsession: 2, coins: 10, tickets: 0, exp: 5, reply: '„Oczywiście. Mam na zapleczu rzadkie pierwsze wydanie — zachowam je wyłącznie dla Ciebie.”' },
+        { text: 'Przestań mnie obserwować przez szybę, Joe. To niepokojące.', obsession: -10, coins: 0, tickets: 0, exp: 8, reply: 'Joe spuszcza wzrok, ale jego spojrzenie pozostaje intensywne: „Przepraszam... po prostu czasem trudno oderwać od Ciebie wzrok.”' }
+      ]
+    },
+    {
+      id: 'jd2',
+      line: 'Cześć, Ty. Zostawiłem na Twoim ulubionym stoliku w kawiarni gorące latte na owsianym mleku — bez cukru, dokładnie tak jak lubisz. Nie pytaj, skąd wiem... po prostu uważnie słucham świata wokół Ciebie.',
+      options: [
+        { text: 'Zapamiętałeś moją ulubioną kawę? To... dziwnie słodkie. ☕🖤', obsession: 12, coins: 24, tickets: 1, exp: 6, reply: '„Pamiętam znacznie więcej, niż myślisz. Zasługujesz na kogoś, kto widzi każdy szczegół. Weź ten drobiazg.”' },
+        { text: 'Dziękuję za kawę, ale wolę sama składać zamówienia.', obsession: 1, coins: 8, tickets: 0, exp: 5, reply: '„Rozumiem. Niezależna — kolejna rzecz, którą w Tobie podziwiam.”' },
+        { text: 'Nie będę piła niczego, co zostawiłeś bez mojej wiedzy!', obsession: -11, coins: 0, tickets: 0, exp: 8, reply: '„Ostrożna. Dobrze. Świat pełen jest ludzi, którzy nie mają tak czystych intencji jak ja.”' }
+      ]
+    },
+    {
+      id: 'jd3',
+      line: 'Cześć, Ty... Widziałem Twój ostatni wpis na Instagramie. Tyle pustych serduszek od obcych ludzi... Oni nie widzą prawdziwej Ciebie. Nie tak jak ja. Powiedz — czy Mamusia naprawdę Cię rozumie?',
+      options: [
+        { text: 'Czasem mam wrażenie, że nikt mnie nie zna tak dobrze jak Ty... 🤫', obsession: 14, coins: 25, tickets: 1, exp: 7, reply: 'Oczy Joe rozbłyskują: „W końcu to powiedziałaś. Zrobiłbym dla Ciebie absolutnie wszystko. Masz tu coś ode mnie.”' },
+        { text: 'Instagram to tylko zabawa modą, nie dorabiaj do tego historii.', obsession: 0, coins: 10, tickets: 0, exp: 5, reply: '„Może... ale nawet w zabawie zawsze widać kawałek prawdy.”' },
+        { text: 'Nie wtrącaj się w moje życie ani w moje relacje, Joe!', obsession: -12, coins: 0, tickets: 0, exp: 8, reply: '„Chcę Cię tylko chronić przed ludźmi, którzy na Ciebie nie zasługują... Ale uszanuję Twój dystans. Na razie.”' }
+      ]
+    },
+    {
+      id: 'jd4',
+      line: 'Znalazłem tę jedwabną apaszkę przy bramie pałacu. Pachnie dokładnie Twoimi perfumami. Zastanawiałem się przez chwilę, czy ją zatrzymać... ale wolę zobaczyć Twój uśmiech, kiedy ją oddaję.',
+      options: [
+        { text: 'Zatrzymaj mój zapach w pamięci, Joe... a apaszkę załóż mi sam. 🧣✨', obsession: 12, coins: 22, tickets: 1, exp: 6, reply: 'Joe delikatnie poprawia kołnierz: „Jesteś jak postać z najpiękniejszej powieści. Mam też dla Ciebie mały prezent.”' },
+        { text: 'Dziękuję za zwrot zguby — to było bardzo uprzejme.', obsession: 1, coins: 10, tickets: 0, exp: 5, reply: '„Zawsze możesz na mnie liczyć. Zawsze jestem gdzieś w pobliżu.”' },
+        { text: 'Skąd właściwie byłeś pod bramą mojego pałacu w środku nocy?!', obsession: -10, coins: 0, tickets: 0, exp: 8, reply: '„Tylko wieczorny spacer... Miasto nocą bywa niebezpieczne. Chciałem mieć pewność, że bezpiecznie wróciłaś.”' }
+      ]
+    },
+    {
+      id: 'jd5',
+      line: 'Cześć, Ty. Odłożyłem dla Ciebie w księgarni starą powieść romantyczną w skórzanej oprawie. Zakreśliłem ołówkiem trzy zdania, które przypomniały mi Twoje piwne oczy...',
+      options: [
+        { text: 'Przeczytam każde z tych zdań dziś przed snem... 📖🖤', obsession: 11, coins: 20, tickets: 1, exp: 6, reply: '„Wiedziałem, że masz duszę romantyczki. W środku między stronami włożyłem małą niespodziankę.”' },
+        { text: 'Lubię klasykę, zajrzę do niej w wolnej chwili.', obsession: 2, coins: 10, tickets: 0, exp: 5, reply: '„Daj znać, która strona spodobała Ci się najbardziej.”' },
+        { text: 'Nie przyjmuję prezentów od kogoś, kto śledzi mój rozkład dnia.', obsession: -10, coins: 0, tickets: 0, exp: 8, reply: '„To nie śledzenie, tylko przeznaczenie... ale dobrze, odłożę książkę na półkę.”' }
+      ]
+    },
+    {
+      id: 'jd6',
+      line: 'Ta czarna czapka z daszkiem jest niesamowita — ludzie zupełnie przestają Cię zauważać, gdy ją założysz. Wtedy widać wszystko: kto się śmieje, kto kłamie... i kto naprawdę Cię kocha.',
+      options: [
+        { text: 'A kiedy patrzysz na mnie spod tej czapki — co widzisz, Joe? 🧢', obsession: 13, coins: 24, tickets: 1, exp: 7, reply: '„Widzę kogoś, kto zasługuje na cały świat — i na ochronę przed każdym, kto stanie Ci na drodze.”' },
+        { text: 'Trochę jak niewidzialna peleryna, co? Sprytne.', obsession: 2, coins: 9, tickets: 0, exp: 5, reply: '„Dokładnie tak. Niewidzialność daje ogromną przewagę.”' },
+        { text: 'Właśnie dlatego powinieneś przestać się chować po kątach!', obsession: -11, coins: 0, tickets: 0, exp: 8, reply: 'Joe poprawia daszek i cofa się o krok: „Skoro wolisz mnie w pełnym świetle — niech będzie.”' }
+      ]
+    },
+    {
+      id: 'jd7',
+      line: 'Widziałem dziś Gertrudę, jak rzucała Ci zawistne spojrzenia na ulicy. Nienawidzę ludzi, którzy próbują zgasić Twój blask. Wystarczy jedno słowo, a... przekonam ją, żeby dała Ci spokój.',
+      options: [
+        { text: 'Podoba mi się, że tak o mnie walczysz, ale nie rób nic szalonego... 🖤', obsession: 13, coins: 26, tickets: 1, exp: 7, reply: '„Dla Ciebie jestem gotów na wiele, ale obiecuję — tylko dyskretna przysługa. Łap ten drobiazg.”' },
+        { text: 'Z Gertrudą radzę sobie sama w pojedynkach, nie trzeba jej straszyć.', obsession: 0, coins: 10, tickets: 0, exp: 5, reply: '„Silna i piękna. Nic dziwnego, że nie potrafię przestać o Tobie myśleć.”' },
+        { text: 'Trzymaj się z daleka od moich znajomych i rywalek, Joe!', obsession: -12, coins: 0, tickets: 0, exp: 8, reply: '„Jasne... żadnego mieszania się. Obiecuję, że będę tylko cichym widzem.”' }
+      ]
+    },
+    {
+      id: 'jd8',
+      line: 'Cześć, Ty... Stałaś dziś przy oknie w swoim buduarze dokładnie o 20:15. Światło żyrandola w Twoich blond włosach wyglądało jak kadr z filmu. Nie mogłem przejść obojętnie.',
+      options: [
+        { text: 'Może następnym razem nie stój na ulicy, tylko zapukaj... 🌙🧢', obsession: 14, coins: 25, tickets: 1, exp: 7, reply: 'Joe wstrzymuje oddech: „Naprawdę? To najpiękniejsze zaproszenie w moim życiu. Przyjmij ten upominek.”' },
+        { text: 'Chyba powinnam częściej zasłaniać zasłony wieczorem.', obsession: -2, coins: 8, tickets: 0, exp: 5, reply: '„Nie zasłaniaj — świat byłby wtedy o wiele ciemniejszy.”' },
+        { text: 'Podglądanie pod moim oknem to przesada! Zaraz wezwę Caitlyn!', obsession: -13, coins: 0, tickets: 0, exp: 9, reply: 'Twarz Joe na ułamek sekundy twardnieje: „Caitlyn? Spokojnie, już odchodzę. Nie ma potrzeby robić zamieszania.”' }
+      ]
+    },
+    {
+      id: 'jd9',
+      line: 'Naprawiałem dziś wieczorem stare wydanie sonetów w piwnicy antykwariatu i cały czas miałem przed oczami ten Twój ostatni strój. Wszystko, co zakładasz, staje się dziełem sztuki.',
+      options: [
+        { text: 'Masz oko poety, Joe — który detal spodobał Ci się najbardziej? ✨', obsession: 11, coins: 22, tickets: 1, exp: 6, reply: '„Każdy. Ale najbardziej sposób, w jaki idziesz, jakby cały świat należał do Ciebie.”' },
+        { text: 'Dziękuję, spędzam sporo czasu w Garderobie Królewskiej!', obsession: 2, coins: 10, tickets: 0, exp: 5, reply: '„Widać. Masz gust, któremu nikt nie dorówna.”' },
+        { text: 'Twoja piwnica brzmi trochę zbyt przerażająco, trzymajmy się z daleka.', obsession: -10, coins: 0, tickets: 0, exp: 8, reply: '„To tylko regały z książkami i kontrola wilgotności! Haha... naprawdę nic strasznego.”' }
+      ]
+    },
+    {
+      id: 'jd10',
+      line: 'Cześć, Ty. Zauważyłem, że ostatnio często bywasz w kasynie. Te światła, tłum, hazard... Uważaj tam na siebie. Zostawiłem Ci w kopercie coś na szczęście, gdyby krupier próbował oszukiwać.',
+      options: [
+        { text: 'Mój prywatny anioł stróż w czapce z daszkiem? Biorę tę kopertę! 🃏🧢', obsession: 12, coins: 20, tickets: 1, exp: 6, reply: '„Zawsze po Twojej stronie. Graj śmiało — będę patrzył z kąta sali.”' },
+        { text: 'Dziękuję za troskę, ale znam zasady kasyna.', obsession: 1, coins: 10, tickets: 0, exp: 5, reply: '„Wierzę w Ciebie. Wygrywasz wszystko, czego dotkniesz.”' },
+        { text: 'Chodzisz za mną nawet do kasyna?! Zostaw mnie w spokoju!', obsession: -11, coins: 0, tickets: 0, exp: 8, reply: '„Tylko przechodziłem obok... Dobrze, już znikam w tłumie.”' }
+      ]
+    },
+    {
+      id: 'jd11',
+      line: 'Kupiłem dwa bilety na nocny seans starego kina noir. Nikogo nie będzie w ostatnich rzędach. Tylko ciemność, srebrny ekran i my dwoje...',
+      options: [
+        { text: 'Kino noir i tajemniczy księgarz? Brzmi jak kuszący dreszczyk emocji... 🎬🖤', obsession: 13, coins: 24, tickets: 1, exp: 7, reply: '„Wiedziałem, że nie boisz się odrobiny mroku! Masz tu coś ode mnie na dobry wieczór.”' },
+        { text: 'Uwielbiam stare kino, może kiedyś wybierzemy się w dzień.', obsession: 2, coins: 9, tickets: 0, exp: 5, reply: '„W dzień czy w nocy — każde miejsce z Tobą jest idealne.”' },
+        { text: 'Nie pójdę z Tobą do ciemnego kina, zapomnij.', obsession: -10, coins: 0, tickets: 0, exp: 8, reply: '„Rozumiem. Jeszcze nie jesteś gotowa. Jestem cierpliwy.”' }
+      ]
+    },
+    {
+      id: 'jd12',
+      line: 'Cześć, Ty... Zastanawiałaś się kiedyś, czy ludzie, którzy dają Ci najdroższe diamenty, naprawdę znają Twoje serce — czy po prostu chcą mieć piękną ozdobę?',
+      options: [
+        { text: 'A Ty, Joe? Czego Ty ode mnie tak naprawdę chcesz? 🖤', obsession: 13, coins: 24, tickets: 1, exp: 7, reply: '„Chcę tylko widzieć Cię szczęśliwą i bezpieczną. I może... żebyś czasem spojrzała wyłącznie na mnie.”' },
+        { text: 'Luksus i uczucia wcale się nie wykluczają.', obsession: 0, coins: 10, tickets: 0, exp: 5, reply: '„Ciekawe podejście. Zawsze mnie zaskakujesz.”' },
+        { text: 'Nie próbuj nastawiać mnie przeciwko Mamusi, Joe!', obsession: -11, coins: 0, tickets: 0, exp: 8, reply: '„Tylko głośno myślę... Przepraszam, jeśli dotknąłem czułego punktu.”' }
+      ]
+    },
+    {
+      id: 'jd13',
+      line: 'Znalazłem w antykwariacie stary pamiętnik z pustymi kartkami ze złoconymi brzegami. Pomyślałem o Tobie... Bo każda Twoja historia zasługuje na to, żeby ją zapisać.',
+      options: [
+        { text: 'Zapiszę w nim nasze sekrety... tylko nie podglądaj! 📓✨', obsession: 12, coins: 22, tickets: 1, exp: 6, reply: 'Joe uśmiecha się półgębkiem: „Słowo księgarza. A w środku znajdziesz mały bonus.”' },
+        { text: 'Piękne wydanie, naprawdę masz dobry gust do książek.', obsession: 2, coins: 10, tickets: 0, exp: 5, reply: '„Dla Ciebie wybieram tylko najrzadsze perełki.”' },
+        { text: 'Zatrzymaj go dla siebie, nie potrzebuję Twoich pamiątek.', obsession: -10, coins: 0, tickets: 0, exp: 8, reply: '„Szkoda... myślałem, że sprawi Ci radość.”' }
+      ]
+    },
+    {
+      id: 'jd14',
+      line: 'Deszcz zmył dziś wszystkich z ulicy, więc mogłem spokojnie odprowadzić Cię wzrokiem aż pod sam taras. Wyglądałaś jak księżniczka uciekająca z własnego zamku.',
+      options: [
+        { text: 'Czasem naprawdę mam ochotę uciec przed wszystkimi... może z Tobą? 🌧️🧢', obsession: 14, coins: 26, tickets: 1, exp: 7, reply: '„Powiedz tylko słowo, a znikniemy stąd jeszcze tej nocy. Weź to ode mnie.”' },
+        { text: 'Po prostu spieszyłam się, żeby nie zmoczyć fryzury!', obsession: 1, coins: 9, tickets: 0, exp: 5, reply: '„Haha, i bardzo słusznie — te złote włosy trzeba chronić.”' },
+        { text: 'Nie odprowadzaj mnie z ukrycia, to jest naprawdę dziwne!', obsession: -12, coins: 0, tickets: 0, exp: 8, reply: '„Chciałem tylko sprawdzić, czy dotarłaś bezpiecznie. Już nie będę.”' }
+      ]
+    },
+    {
+      id: 'jd15',
+      line: 'Cześć, Ty. Ktoś zostawił Ci dziś rano złośliwy komentarz, ale... dziwnym trafem jego konto zniknęło pięć minut później. Internet potrafi być zaskakująco sprawiedliwy, prawda?',
+      options: [
+        { text: 'Joe... Ty naprawdę potrafisz być przerażająco oddany. 😏🖤', obsession: 13, coins: 25, tickets: 1, exp: 7, reply: '„Nikt nie ma prawa psuć Ci humoru. Zasługujesz wyłącznie na zachwyt. Łap drobiazg.”' },
+        { text: 'Pewnie po prostu moderatorzy usunęli ten wpis.', obsession: 1, coins: 10, tickets: 0, exp: 5, reply: '„Tak, na pewno moderatorzy. Bardzo... skuteczni moderatorzy.”' },
+        { text: 'Nie hakuj nikogo dla mnie! To przekracza wszelkie granice!', obsession: -12, coins: 0, tickets: 0, exp: 9, reply: '„Hej, nic nie zrobiłem — mówię tylko, że karma wraca!”' }
+      ]
+    },
+    {
+      id: 'jd16',
+      line: 'W księgarni pachnie starym papierem, deszczem i cynamonem. Zamykam za dziesięć minut... Jeśli przejdziesz obok, pamiętaj, że drzwi są otwarte wyłącznie dla Ciebie.',
+      options: [
+        { text: 'Wpadnę po zamknięciu — pokaż mi swoje najcenniejsze sekrety, Joe... 🕯️📖', obsession: 14, coins: 26, tickets: 1, exp: 7, reply: '„Czekam przy lampce między regałami. Masz tu coś ode mnie na dobry wieczór.”' },
+        { text: 'Może wpadnę jutro w południe, gdy będzie więcej klientów.', obsession: 0, coins: 9, tickets: 0, exp: 5, reply: '„W południe też na Ciebie poczekam. Zawsze czekam.”' },
+        { text: 'Zamknij drzwi na klucz i zapomnij mój adres, Joe.', obsession: -12, coins: 0, tickets: 0, exp: 9, reply: 'Joe patrzy długo w ciszy: „Łatwo powiedzieć... ale o kimś takim jak Ty nie da się zapomnieć.”' }
+      ]
+    }
+  ];
+
+  // Niepokojące spotkania / tajemnicze podarunki od stalkera Joe
+  const JOE_SIGHTINGS = [
+    {
+      id: 'js1',
+      title: 'Pierwsze wydanie na Twoim progu 📖',
+      desc: 'Pod drzwiami apartamentu leży owinięta w szary papier książka z odręcznym bilecikiem: „Cześć, Ty. Wiedziałem, że to Twój ulubiony autor. — J.”',
+      acceptText: 'Przyjmij podarunek (+25 monet, +10 Obsesji)',
+      rejectText: 'Odeślij paczkę (-10 Obsesji, +10 EXP)',
+      coins: 25, diamonds: 0, tokens: 0, obsGain: 10, obsDrop: 10
+    },
+    {
+      id: 'js2',
+      title: 'Tajemnicza koperta z kawiarni ☕',
+      desc: 'Kelner wręcza Ci zaklejoną kopertę bez nadawcy: w środku jest bilet do kasyna i dopisek „Widziałem, jak dziś błyszczałaś. Nie odwracaj się — jestem przy stoliku w rogu.”',
+      acceptText: 'Zachowaj bilet (+1 bilet, +12 Obsesji)',
+      rejectText: 'Zniszcz notatkę (-10 Obsesji, +10 EXP)',
+      coins: 0, diamonds: 0, tokens: 1, obsGain: 12, obsDrop: 10
+    },
+    {
+      id: 'js3',
+      title: 'Bukiet czarnych róż bez podpisu 🖤🌹',
+      desc: 'W garderobie stoi bukiet aksamitnych ciemnych róż, choć drzwi były zamknięte. Na wstążce widnieje napis: „Nikt nie patrzy na Ciebie tak uważnie jak ja.”',
+      acceptText: 'Zatrzymaj róże (+5 diamentów, +12 Obsesji)',
+      rejectText: 'Wyrzuć bukiet (-12 Obsesji, +12 EXP)',
+      coins: 0, diamonds: 5, tokens: 0, obsGain: 12, obsDrop: 12
+    },
+    {
+      id: 'js4',
+      title: 'Kluczyk do antykwariatu 🔑',
+      desc: 'W kieszeni płaszcza znajdujesz mosiężny kluczyk i karteczkę: „Gdybyś kiedyś chciała uciec przed pałacem i całym światem — księgarnia jest Twoja.”',
+      acceptText: 'Schowaj kluczyk (+30 monet, +14 Obsesji)',
+      rejectText: 'Zostaw u ochrony (-12 Obsesji, +12 EXP)',
+      coins: 30, diamonds: 0, tokens: 0, obsGain: 14, obsDrop: 12
+    },
+    {
+      id: 'js5',
+      title: 'Polaroid zrobiony z ulicy 📸',
+      desc: 'Za wycieraczką limuzyny ktoś wsunął zdjęcie z ukrycia, na którym śmiejesz się pod latarnią. Na odwrocie: „Cześć, Ty. Zawsze Cię odnajdę.”',
+      acceptText: 'Zatrzymaj zdjęcie (+1 bilet i +15 monet, +14 Obsesji)',
+      rejectText: 'Podrzyj zdjęcie (-14 Obsesji, +14 EXP)',
+      coins: 15, diamonds: 0, tokens: 1, obsGain: 14, obsDrop: 14
+    },
+    {
+      id: 'js6',
+      title: 'Szkatułka z antykwariatu 💎',
+      desc: 'Kurier zostawił aksamitne pudełeczko z notką: „Wiem, że zbierasz diamenty na Garderobę Premium. Pozwól, że pomogę — przecież wszystko o Tobie wiem.”',
+      acceptText: 'Przyjmij diamenty (+8 diamentów, +15 Obsesji)',
+      rejectText: 'Odmów odbioru (-12 Obsesji, +12 EXP)',
+      coins: 0, diamonds: 8, tokens: 0, obsGain: 15, obsDrop: 12
     }
   ];
 
@@ -804,21 +1209,77 @@ window.GameWorld = (function () {
     { id: 'ig21', author: 'mommy', text: 'Uwielbiam, kiedy błyszczysz tak pewnie siebie — zasługujesz na wszystkie diamenty świata 💎👑', replies: [{ text: 'Największym diamentem jesteś dla mnie Ty 💕', rep: 10 }, { text: 'Diamentów nigdy dość! ✨', rep: 6 }] },
     { id: 'ig22', author: 'mommy', text: 'Wyłączam powiadomienia od wszystkich innych — teraz oglądam tylko Twój profil 😍✨', replies: [{ text: 'Tak właśnie powinno być, Mamusiu! 💋', rep: 10 }, { text: 'Czuję się wyróżniona! 💖', rep: 5 }] },
 
-    // 14 UNIKALNYCH KOMENTARZY CAITLYN (OD POZIOMU 3)
-    { id: 'ig23', author: 'caitlyn', text: 'Wyglądasz olśniewająco... Trudno oderwać wzrok od Twojego profilu 💙✨', replies: [{ text: 'Na żywo wygląda jeszcze lepiej... napisz prywatnie 🤫💙', rep: 10, risky: true }, { text: 'Dziękuję, Pani Komisarz ✨', rep: 6, risky: false }] },
-    { id: 'ig24', author: 'caitlyn', text: 'Klasa, szyk i ten błysk w piwnych oczach. Zjawiskowa stylizacja 💙', replies: [{ text: 'Specjalnie dla Ciebie dodałam ten detal... 🌙💙', rep: 11, risky: true }, { text: 'Miło to słyszeć od kogoś z takim gustem! 💫', rep: 6, risky: false }] },
-    { id: 'ig25', author: 'caitlyn', text: 'Nawet w całym Piltover nie widziałam dziś równie eleganckiej kreacji 🏛️💙', replies: [{ text: 'Kiedyś zaprezentuję ją w Twoim gabinecie... 🤫', rep: 10, risky: true }, { text: 'Ogromny komplement, dziękuję! ✨', rep: 6, risky: false }] },
-    { id: 'ig26', author: 'caitlyn', text: 'To zdjęcie powinno być objęte ochroną — stanowisz poważne zagrożenie dla mojego skupienia 💙', replies: [{ text: 'W takim razie oddaję się w Twoje ręce 😘💙', rep: 11, risky: true }, { text: 'Haha, dziękuję za miłe słowa! ✨', rep: 5, risky: false }] },
-    { id: 'ig27', author: 'caitlyn', text: 'Niesamowite wyczucie proporcji i koloru. Zawsze imponujesz mi stylem 💙✨', replies: [{ text: 'Z Tobą u boku wyglądałabym jeszcze lepiej 🌙', rep: 10, risky: true }, { text: 'Bardzo dziękuję, Caitlyn! 💫', rep: 6, risky: false }] },
-    { id: 'ig28', author: 'caitlyn', text: 'Taka gracja i spokój w kadrze — aż chciałoby się zaprosić Cię na wieczorną herbatę 🍵💙', replies: [{ text: 'Tylko we dwie, przy zamkniętych drzwiach? 🤫💙', rep: 11, risky: true }, { text: 'Chętnie, brzmi bardzo elegancko! ✨', rep: 6, risky: false }] },
-    { id: 'ig29', author: 'caitlyn', text: 'Złote włosy na tym tle wyglądają jak z królewskiego obrazu olejnego 🖼️💙', replies: [{ text: 'Możesz powiesić moje zdjęcie nad biurkiem 😉💙', rep: 10, risky: true }, { text: 'Dziękuję za tak piękny komplement! ✨', rep: 5, risky: false }] },
-    { id: 'ig30', author: 'caitlyn', text: 'Gdyby istniał ranking najbardziej stylowych dam w mieście, właśnie zajęłaś pierwsze miejsce 🏆💙', replies: [{ text: 'A co jest nagrodą od Pani Komisarz? 💋💙', rep: 11, risky: true }, { text: 'To zaszczyt, dziękuję! ✨', rep: 6, risky: false }] },
-    { id: 'ig31', author: 'caitlyn', text: 'Nie potrafię przejść obojętnie obok tego ujęcia — absolutnie urzekające 💙🌙', replies: [{ text: 'To nie przechodź — spotkajmy się po zmroku 🤫', rep: 11, risky: true }, { text: 'Bardzo mi miło, dziękuję! 💫', rep: 6, risky: false }] },
-    { id: 'ig32', author: 'caitlyn', text: 'Ten uśmiech i idealnie dobrane dodatki... masz w sobie prawdziwą magię ✨💙', replies: [{ text: 'Magię zachowuję na nasze sekretne wieczory 💙', rep: 10, risky: true }, { text: 'Dziękuję pięknie! 🌸', rep: 5, risky: false }] },
-    { id: 'ig33', author: 'caitlyn', text: 'Przerwa w pracy od razu stała się przyjemniejsza, kiedy zobaczyłam ten post ☕💙', replies: [{ text: 'Mogę wpadać na Twoje przerwy częściej... 😘', rep: 10, risky: true }, { text: 'Cieszę się, że poprawiłam Ci dzień! ✨', rep: 6, risky: false }] },
-    { id: 'ig34', author: 'caitlyn', text: 'Subtelny szyk i niezwykła pewność siebie — właśnie to w Tobie podziwiam 💙', replies: [{ text: 'Ciekawe, co jeszcze we mnie podziwiasz... 🤫💙', rep: 11, risky: true }, { text: 'Bardzo to doceniam, Caitlyn! ✨', rep: 6, risky: false }] },
-    { id: 'ig35', author: 'caitlyn', text: 'Każdy Twój kolejny post podnosi poprzeczkę jeszcze wyżej — zachwycająca! 💫💙', replies: [{ text: 'Staram się szczególnie wtedy, gdy wiem, że patrzysz 💙', rep: 10, risky: true }, { text: 'Dziękuję za wsparcie! ✨', rep: 5, risky: false }] },
-    { id: 'ig36', author: 'caitlyn', text: 'Prawdziwy klejnot pałacu... aż szkoda, że mogę tylko zostawić komentarz 💙✨', replies: [{ text: 'Nie musisz poprzestawać na komentarzu... 🌙💙', rep: 11, risky: true }, { text: 'Każde dobre słowo bardzo cieszy! 💫', rep: 6, risky: false }] },
+    // 14 UNIKALNYCH KOMENTARZY CAITLYN (OD POZIOMU 3 — KAŻDY MA FLIRTY 50% RYZYKA + NIEOZNACZONĄ BEZPIECZNĄ ODPOWIEDŹ!)
+    { id: 'ig23', author: 'caitlyn', text: 'Wyglądasz olśniewająco... Trudno oderwać wzrok od Twojego profilu 💙✨', replies: [
+      { text: 'Na żywo wygląda jeszcze lepiej... napisz prywatnie 🤫💙', rep: 11, risky: true },
+      { text: 'Przy Tobie zawsze chętnie pozuję bliżej... 😘', rep: 8, risky: true },
+      { text: 'Dziękuję, miło widzieć Cię na moim profilu!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig24', author: 'caitlyn', text: 'Klasa, szyk i ten błysk w piwnych oczach. Zjawiskowa stylizacja 💙', replies: [
+      { text: 'Specjalnie dla Ciebie dodałam ten detal... 🌙💙', rep: 11, risky: true },
+      { text: 'Cieszę się, że wpadłam Ci w oko, Caitlyn 😉', rep: 8, risky: true },
+      { text: 'Dziękuję za miłą opinię o tej stylizacji!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig25', author: 'caitlyn', text: 'Nawet w całym Piltover nie widziałam dziś równie eleganckiej kreacji 🏛️💙', replies: [
+      { text: 'Kiedyś zaprezentuję ją w Twoim gabinecie... 🤫', rep: 11, risky: true },
+      { text: 'Dla Pani Komisarz mogę zrobić prywatny pokaz 💙', rep: 8, risky: true },
+      { text: 'Ogromny komplement, dziękuję pięknie!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig26', author: 'caitlyn', text: 'To zdjęcie powinno być objęte ochroną — stanowisz poważne zagrożenie dla mojego skupienia 💙', replies: [
+      { text: 'W takim razie oddaję się w Twoje ręce 😘💙', rep: 11, risky: true },
+      { text: 'Zawsze chętnie rozproszę Cię jeszcze bardziej 😉', rep: 8, risky: true },
+      { text: 'Haha, dziękuję — powodzenia w dzisiejszej służbie!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig27', author: 'caitlyn', text: 'Niesamowite wyczucie proporcji i koloru. Zawsze imponujesz mi stylem 💙✨', replies: [
+      { text: 'Z Tobą u boku wyglądałabym jeszcze lepiej 🌙', rep: 11, risky: true },
+      { text: 'Następną stylizację wybierzemy razem po zmroku 💙', rep: 8, risky: true },
+      { text: 'Bardzo dziękuję za ciepłe słowa!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig28', author: 'caitlyn', text: 'Taka gracja i spokój w kadrze — aż chciałoby się zaprosić Cię na wieczorną herbatę 🍵💙', replies: [
+      { text: 'Tylko we dwie, przy zamkniętych drzwiach? 🤫💙', rep: 11, risky: true },
+      { text: 'Na herbatę z Tobą wymknę się w każdej chwili 😘', rep: 8, risky: true },
+      { text: 'Dziękuję, herbata w pałacowym salonie to zawsze miły pomysł!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig29', author: 'caitlyn', text: 'Złote włosy na tym tle wyglądają jak z królewskiego obrazu olejnego 🖼️💙', replies: [
+      { text: 'Możesz powiesić moje zdjęcie nad łóżkiem 😉💙', rep: 11, risky: true },
+      { text: 'Chętnie zapozuję dla Ciebie prywatnie 🌙', rep: 8, risky: true },
+      { text: 'Dziękuję za tak poetycki komplement!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig30', author: 'caitlyn', text: 'Gdyby istniał ranking najbardziej stylowych dam w mieście, właśnie zajęłaś pierwsze miejsce 🏆💙', replies: [
+      { text: 'A co jest nagrodą od Pani Komisarz? 💋💙', rep: 11, risky: true },
+      { text: 'Odbiorę nagrodę osobiście dziś wieczorem 🤫', rep: 8, risky: true },
+      { text: 'To wielki zaszczyt, bardzo dziękuję!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig31', author: 'caitlyn', text: 'Nie potrafię przejść obojętnie obok tego ujęcia — absolutnie urzekające 💙🌙', replies: [
+      { text: 'To nie przechodź — spotkajmy się po zmroku 🤫', rep: 11, risky: true },
+      { text: 'Wiedziałam, że to zdjęcie przyciągnie Twój wzrok 😘', rep: 8, risky: true },
+      { text: 'Bardzo mi miło, dziękuję za komentarz!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig32', author: 'caitlyn', text: 'Ten uśmiech i idealnie dobrane dodatki... masz w sobie prawdziwą magię ✨💙', replies: [
+      { text: 'Magię zachowuję na nasze sekretne wieczory 💙', rep: 11, risky: true },
+      { text: 'Przy Tobie ta magia działa jeszcze mocniej 😘', rep: 8, risky: true },
+      { text: 'Dziękuję pięknie, cieszę się że dodatki pasują!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig33', author: 'caitlyn', text: 'Przerwa w pracy od razu stała się przyjemniejsza, kiedy zobaczyłam ten post ☕💙', replies: [
+      { text: 'Mogę wpadać na Twoje przerwy częściej... 😘', rep: 11, risky: true },
+      { text: 'Chętnie umilę Ci też czas po pracy 🤫💙', rep: 8, risky: true },
+      { text: 'Cieszę się, że zdjęcie poprawiło Ci dzień!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig34', author: 'caitlyn', text: 'Subtelny szyk i niezwykła pewność siebie — właśnie to w Tobie podziwiam 💙', replies: [
+      { text: 'Ciekawe, co jeszcze we mnie podziwiasz... 🤫💙', rep: 11, risky: true },
+      { text: 'Opowiesz mi o tym przy następnym spotkaniu? 😘', rep: 8, risky: true },
+      { text: 'Bardzo to doceniam, miłego dnia!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig35', author: 'caitlyn', text: 'Każdy Twój kolejny post podnosi poprzeczkę jeszcze wyżej — zachwycająca! 💫💙', replies: [
+      { text: 'Staram się szczególnie wtedy, gdy wiem, że patrzysz 💙', rep: 11, risky: true },
+      { text: 'Zawsze lubię robić na Tobie wrażenie 😘', rep: 8, risky: true },
+      { text: 'Dziękuję za miłe wsparcie!', rep: 4, risky: false, safe: true }
+    ] },
+    { id: 'ig36', author: 'caitlyn', text: 'Prawdziwy klejnot pałacu... aż szkoda, że mogę tylko zostawić komentarz 💙✨', replies: [
+      { text: 'Nie musisz poprzestawać na komentarzu... 🌙💙', rep: 11, risky: true },
+      { text: 'Napisz do mnie prywatnie, Pani Komisarz 🤫', rep: 8, risky: true },
+      { text: 'Każde dobre słowo tutaj bardzo mnie cieszy!', rep: 4, risky: false, safe: true }
+    ] },
 
     // 14 UNIKALNYCH KOMENTARZY GERTRUDY
     { id: 'ig37', author: 'gertruda', text: 'Pff, znowu te same złote włoski i pozowanie? Zobaczymy, czy w pojedynku będziesz równie pewna siebie 🖤', replies: [{ text: 'Zazdrość źle wpływa na cerę, Gertrudo 💅✨', exp: 5 }, { text: 'Zawsze jestem gotowa się obronić 🛡️', exp: 5 }] },
@@ -834,8 +1295,177 @@ window.GameWorld = (function () {
     { id: 'ig47', author: 'gertruda', text: 'Ciekawe, ile monet wydałaś na ten strój — za chwilę i tak przegrasz je ze mną w pojedynku 😏', replies: [{ text: 'Nie licz na łatwe monety, Gertrudo 🛡️', exp: 5 }, { text: 'Stać mnie na jeszcze piękniejsze kreacje! 💎', exp: 5 }] },
     { id: 'ig48', author: 'gertruda', text: 'To tło jest ładniejsze niż sama stylizacja — taka mała szczera opinia 🙄🖤', replies: [{ text: 'Dobrze dobrane tło to sztuka, polecam spróbować 📸', exp: 5 }, { text: 'Dzięki za komentarz, algorytm Cię kocha! 💖', exp: 5 }] },
     { id: 'ig49', author: 'gertruda', text: 'Złote loki, brokat i uśmiech księżniczki... naprawdę myślisz, że to na mnie działa? 🖤', replies: [{ text: 'Skoro tu piszesz, to ewidentnie działa 😘', exp: 5 }, { text: 'Nie musi działać na Ciebie, wystarczy cały pałac! 👑', exp: 5 }] },
-    { id: 'ig50', author: 'gertruda', text: 'Naciesz się tymi serduszkami, póki możesz — niedługo znowu sprawdzę Twoją formę! ⚔️🖤', replies: [{ text: 'Czekam spokojnie, moja korona ani drgnie 👑', exp: 5 }, { text: 'Dzięki za zapowiedź, będę gotowa! 🛡️', exp: 5 }] }
+    { id: 'ig50', author: 'gertruda', text: 'Naciesz się tymi serduszkami, póki możesz — niedługo znowu sprawdzę Twoją formę! ⚔️🖤', replies: [{ text: 'Czekam spokojnie, moja korona ani drgnie 👑', exp: 5 }, { text: 'Dzięki za zapowiedź, będę gotowa! 🛡️', exp: 5 }] },
+
+    // 14 UNIKALNYCH KOMENTARZY JOE (STALKER „YOU”)
+    { id: 'ig51', author: 'joe', text: 'Cześć, Ty... Zauważyłem to zdjęcie sekundę po publikacji. Światło w tym pokoju idealnie wydobywa Twój uśmiech. 🧢', replies: [{ text: 'Zawsze jesteś taki szybki, Joe? 😉', obs: 6, exp: 5 }, { text: 'Trochę przerażające, że obserwujesz każdą sekundę...', obs: -6, exp: 6 }] },
+    { id: 'ig52', author: 'joe', text: 'Wszyscy widzą tylko ładny strój... ale ja widzę znacznie więcej. Masz dziś ten wyjątkowy błysk w oczach. 📖', replies: [{ text: 'Ciekawe, co jeszcze widzisz między wierszami... 🖤', obs: 6, exp: 5 }, { text: 'To tylko zdjęcie stylizacji, Joe.', obs: -5, exp: 6 }] },
+    { id: 'ig53', author: 'joe', text: 'Zrobiłaś to zdjęcie tuż przy oknie, prawda? Znam dokładnie to światło o tej porze dnia. 🧢✨', replies: [{ text: 'Masz niesamowite oko do detali, Joe...', obs: 7, exp: 5 }, { text: 'Skąd niby wiesz, które okno jest moje?!', obs: -7, exp: 6 }] },
+    { id: 'ig54', author: 'joe', text: 'Gdybyś była bohaterką powieści, właśnie dla tego rozdziału czytałbym do rana. 🕯️📖', replies: [{ text: 'To bardzo poetycki komentarz, dziękuję! ✨', obs: 5, exp: 5 }, { text: 'Nie jestem postacią z Twojej książki, Joe.', obs: -6, exp: 6 }] },
+    { id: 'ig55', author: 'joe', text: 'Ten krój podkreśla każdą linię — nikt z komentujących nie docenia Cię tak, jak na to zasługujesz. 🧢', replies: [{ text: 'Dobrze wiedzieć, że ktoś docenia każdy detal 😉', obs: 6, exp: 5 }, { text: 'Dzięki, ale mam tu mnóstwo życzliwych osób.', obs: -5, exp: 6 }] },
+    { id: 'ig56', author: 'joe', text: 'Cześć, Ty. Włączyłem powiadomienia tylko dla Twojego profilu. Nie mogłem przegapić tej kreacji. 🖤', replies: [{ text: 'Mój najwierniejszy obserwator? 🧢✨', obs: 7, exp: 5 }, { text: 'Może lepiej wyłącz te powiadomienia...', obs: -6, exp: 6 }] },
+    { id: 'ig57', author: 'joe', text: 'Przechodziłem przed chwilą obok Twojej kawiarni i myślałem o Tobie — a tu nagle taki post. Przypadek? Nie wierzę w przypadki. ☕', replies: [{ text: 'Przeznaczenie działa w tajemniczy sposób... 😉', obs: 6, exp: 5 }, { text: 'To brzmi jak zwykły stalking, Joe!', obs: -7, exp: 6 }] },
+    { id: 'ig58', author: 'joe', text: 'Piękna jak zawsze... choć zastanawiam się, dla kogo właściwie wrzuciłaś to ujęcie dzisiaj. 🧢', replies: [{ text: 'Zgadnij — może dla kogoś w ciemnej czapce? 🤫', obs: 7, exp: 5 }, { text: 'Dla siebie — nie muszę się tłumaczyć.', obs: -6, exp: 6 }] },
+    { id: 'ig59', author: 'joe', text: 'Zapisałem tę fotografię w pamięci. Żadne muzeum nie ma takiego portretu. 🖼️', replies: [{ text: 'Komplement godny starego antykwariusza ✨', obs: 5, exp: 5 }, { text: 'Wystarczy polubienie, nie zapisuj moich zdjęć!', obs: -6, exp: 6 }] },
+    { id: 'ig60', author: 'joe', text: 'Cześć, Ty... Ta stylizacja ma w sobie coś tajemniczego. Dokładnie jak Ty, gdy myślisz, że nikt nie patrzy. 🌙', replies: [{ text: 'A Ty oczywiście zawsze patrzysz, prawda? 😉', obs: 6, exp: 5 }, { text: 'Przestań pisać takie dziwne komentarze.', obs: -7, exp: 6 }] },
+    { id: 'ig61', author: 'joe', text: 'W mojej księgarni jest cisza, deszcz stuka w szybę, a na ekranie pojawia się to zdjęcie... idealny wieczór. 🌧️📖', replies: [{ text: 'Cieszę się, że rozjaśniłam Ci wieczór 🕯️', obs: 6, exp: 5 }, { text: 'Wróć lepiej do układania książek, Joe.', obs: -5, exp: 6 }] },
+    { id: 'ig62', author: 'joe', text: 'Ktoś w komentarzach znów próbuje się do Ciebie zbliżyć... ale spokojnie, mam oko na wszystko. 🧢🖤', replies: [{ text: 'Mój tajemniczy obrońca... intrygujące 🤫', obs: 7, exp: 5 }, { text: 'Nie potrzebuję ochrony w komentarzach!', obs: -7, exp: 6 }] },
+    { id: 'ig63', author: 'joe', text: 'Te kolory do Twoich blond włosów... zapiera dech. Wiedziałem, że dziś wybierzesz właśnie ten odcień. ✨', replies: [{ text: 'Czytasz mi w myślach, Joe? 😏', obs: 6, exp: 5 }, { text: 'Skąd mogłeś wiedzieć, co wybiorę?!', obs: -6, exp: 6 }] },
+    { id: 'ig64', author: 'joe', text: 'Cześć, Ty. Zostawię tu tylko skromny ślad — resztę powiem Ci, gdy znów spotkamy się „przypadkiem”. 🧢', replies: [{ text: 'W takim razie do kolejnego „przypadku” 😉', obs: 7, exp: 5 }, { text: 'Mam nadzieję, że nie będzie żadnych przypadków!', obs: -7, exp: 6 }] }
   ];
+
+  // -------------------- INTELIGENTNE ODPOWIEDZI POSTACI NA OPIS POSTA NA INSTAGRAMIE! --------------------
+  function buildCaptionAwareComment(author, rawCaption) {
+    const clean = String(rawCaption || '').trim().replace(/\s+/g, ' ');
+    if (!clean) return null;
+    const low = clean.toLowerCase();
+    const snippet = clean.length > 52 ? clean.slice(0, 49).trim() + '...' : clean;
+
+    const mommyReplies = [
+      { text: 'Tylko przy Tobie tak się czuję, Mamusiu... 😘💋', rep: 11 },
+      { text: 'Cieszę się, że przeczytałaś mój opis! 💖✨', rep: 6 }
+    ];
+    const caitlynReplies = [
+      { text: 'Ten opis był sekretną wiadomością właśnie dla Ciebie... 🤫💙', rep: 11, risky: true },
+      { text: 'Chętnie dopowiem Ci ciąg dalszy dziś po zmroku 😘💙', rep: 8, risky: true },
+      { text: 'Dziękuję za miły komentarz, cieszę się że wpadłaś!', rep: 4, risky: false, safe: true }
+    ];
+    const gertrudaReplies = [
+      { text: 'Mój opis i tak zebrał więcej serduszek niż cały Twój profil 💅👑', exp: 6 },
+      { text: 'Dzięki za uważną lekturę, fanko numer jeden! 😘', exp: 5 }
+    ];
+    const joeReplies = [
+      { text: 'Zawsze wyłapujesz każde moje słowo, Joe... 🧢✨', obs: 7, exp: 5 },
+      { text: 'Nie analizuj tak każdego mojego opisu, proszę.', obs: -6, exp: 6 }
+    ];
+
+    const topics = [
+      {
+        re: /książ|ksiaz|czyta|księgar|ksiegar|poezj|bibliot|joe|stalk|you\b/,
+        mommy: `„${snippet}”... Czytanie jest urocze, skarbie, ale uważaj na podejrzanych typów z księgarni — masz mnie! 💋👑`,
+        caitlyn: `„${snippet}”... Uwielbiam, gdy sięgasz po dobrą lekturę — może polecisz mi coś przy herbacie w Piltover? 📖💙`,
+        gertruda: `„${snippet}” — oho, nagle udajemy wielką intelektualistkę w sukience? Dramat 🙄🖤`,
+        joe: `„${snippet}”... Cześć, Ty. Wspomniałaś o książkach — to nie może być przypadek. Wiedziałem, że myślisz o mojej księgarni. 📖🧢`
+      },
+      {
+        re: /kaw|herbat|kawiarn|latte|match|poran|rano|śniad|sniad/,
+        mommy: `„${snippet}”... Następnym razem pijemy poranną kawę i szampana wyłącznie w moim łóżku, złotko ☕💋`,
+        caitlyn: `„${snippet}”... Filiżanka dobrej herbaty z Tobą o tej porze byłaby najlepszą częścią mojego dnia 🍵💙`,
+        gertruda: `„${snippet}” — wielkie rzeczy, kawa i fotka. Zobaczymy, czy będziesz taka rześka w pojedynku! ☕🙄`,
+        joe: `„${snippet}”... Wiem dokładnie, jaką kawę pijesz i w której kawiarni siadasz przy oknie. Piękny poranek. ☕🧢`
+      },
+      {
+        re: /randk|wieczór|wieczor|noc|kolacj|wino|szampan|spacer|kino|teatr/,
+        mommy: `„${snippet}”... Ten wieczór zapowiada się gorąco — już chłodzę szampana i czekam na Ciebie w buduarze! 🥂🔥`,
+        caitlyn: `„${snippet}”... Gdybym tylko mogła porwać Cię z tego wieczoru na nasz sekretny balkon... 🌙💙`,
+        gertruda: `„${snippet}” — romantyczne wieczorki, podczas gdy ja ostrzę taktykę? Słodka naiwność 🖤😏`,
+        joe: `„${snippet}”... Wieczorne wyjście w takim stroju? Zadbam z daleka, żeby nikt nie popsuł Ci tej nocy. 🌙🧢`
+      },
+      {
+        re: /mamu|kocha|miłoś|milos|serce|tęskn|teskn|cału|calu|skarb|buzi|seksi|gorąc|gorac/,
+        mommy: `„${snippet}”... Mój Boże, kochanie, stopiłaś mnie tym opisem! Już biegnę Cię wycałować 💋🔥👑`,
+        caitlyn: `„${snippet}”... Czytając takie słowa aż żałuję, że nie mogę głośno powiedzieć, co sama czuję 💙✨`,
+        gertruda: `„${snippet}” — fuj, od tego cukru zaraz dostanę alergii! Trochę umiaru 🙄🖤`,
+        joe: `„${snippet}”... Miłość to poważne słowo, Ty. Tylko ja potrafię kochać Cię naprawdę bezgranicznie. 🖤🧢`
+      },
+      {
+        re: /caitlyn|piltover|komisarz|tajem|sekret|niebiesk|szafir/,
+        mommy: `„${snippet}”... Hmm, tajemnice i szafiry? Mam nadzieję, że wszystkie Twoje sekrety dotyczą wyłącznie mnie, kotku 👀💋`,
+        caitlyn: `„${snippet}”... Uśmiechnęłam się od ucha do ucha, czytając ten opis — dyskrecja przede wszystkim 💙🤫`,
+        gertruda: `„${snippet}” — jakieś sekreciki? Ciekawe, co na to powie Twoja ukochana Mamusia... 😏🖤`,
+        joe: `„${snippet}”... Zauważyłem, że ostatnio często wspominasz o tajemnicach. Nie martw się — rozgryzę każdą z nich. 🧢`
+      },
+      {
+        re: /kasyn|kart|wyścig|wyscig|koń|koni|pieniądz|pieniadz|monet|diament|bogat|luksus|zakup|vip/,
+        mommy: `„${snippet}”... Uwielbiam Twój apetyt na luksus! Czarna karta VIP i żetony już czekają, skarbie 💎🥂`,
+        caitlyn: `„${snippet}”... Klasa i rozmach! Trzymam kciuki za Twoje szczęście przy stoliku w kasynie 🃏💙`,
+        gertruda: `„${snippet}” — chwalisz się monetami? Zobaczymy, ile z nich zostanie Ci po naszym kolejnym starciu! ⚔️🖤`,
+        joe: `„${snippet}”... Pieniądze i błyskotki ich zaślepiają, ale ja wiem, że pod tym luksusem kryje się wrażliwa dusza. 🧢`
+      },
+      {
+        re: /imprez|bal|taniec|tańcz|tancz|muzyk|klub|zabaw|opera/,
+        mommy: `„${snippet}”... Królowa parkietu i całej sali balowej! Pierwszy i ostatni taniec należy tylko do mnie 💃💋`,
+        caitlyn: `„${snippet}”... Wyglądasz jak zjawisko stworzone na wielki bal — zarezerwujesz dla mnie choć jeden walc? ✨💙`,
+        gertruda: `„${snippet}” — znowu balujesz zamiast trenować? Łatwiejsza wygrana dla mnie! 🙄🖤`,
+        joe: `„${snippet}”... Tłumy na balu bywają męczące. Jeśli zechcesz na chwilę zniknąć — będę przy wyjściu bocznym. 🧢`
+      },
+      {
+        re: /księżnicz|ksieznicz|królow|krolow|wróżk|wrozk|skrzyd|magi|bajk|pałac|palac|koron/,
+        mommy: `„${snippet}”... Najprawdziwsza księżniczka mojego serca — korona leży na Tobie idealnie, skarbie! 👑💖`,
+        caitlyn: `„${snippet}”... Czysta magia w każdym detalu — przy Tobie cały pałac nabiera blasku ✨💙`,
+        gertruda: `„${snippet}” — „księżniczka”... Serio? Zobaczymy, jak długo ta bajka potrwa! 🖤🙄`,
+        joe: `„${snippet}”... Księżniczka w złotej klatce... czasem trzeba kogoś, kto otworzy drzwi i pokaże Ci prawdziwy świat. 👑🧢`
+      },
+      {
+        re: /kot|pies|zwierz|pupil|ptasz|kameleon|jelon|tygry/,
+        mommy: `„${snippet}”... Nawet Twój pupil wie, że ma najpiękniejszą i najbardziej stylową właścicielkę! 🐾💖`,
+        caitlyn: `„${snippet}”... Urocze! Twoja troska o zwierzaki pokazuje, jak wielkie masz serce 🐾💙`,
+        gertruda: `„${snippet}” — słodkie zwierzątka, żeby nabić polubienia? Bardzo sprytne 🙄🖤`,
+        joe: `„${snippet}”... Zawsze podziwiałem, jak czule zajmujesz się pupilami. To mówi o Tobie wszystko. 🐾🧢`
+      },
+      {
+        re: /zmęczon|zmeczon|smutn|deszcz|zimn|chłod|chlod|spać|spac|sen|łóżk|lozk/,
+        mommy: `„${snippet}”... Chodź szybko do mnie, skarbie — ciepły buduar, masaż i od razu poprawię Ci nastrój 💕🔥`,
+        caitlyn: `„${snippet}”... Mam nadzieję, że wieczór przyniesie Ci chwilę ukojenia — gdybyś chciała porozmawiać, jestem tu 💙🌙`,
+        gertruda: `„${snippet}” — zmęczona pozowaniem? Ojej, jakie ciężkie życie celebrytki 🙄🖤`,
+        joe: `„${snippet}”... Cześć, Ty. Gdy świat Cię męczy, pamiętaj, że jest ktoś, kto zawsze cicho nad Tobą czuwa. 🌧️🧢`
+      },
+      {
+        re: /gertrud|rywal|pojedynek|wygra|walk/,
+        mommy: `„${snippet}”... Roznieś ją w pył, kochanie — a potem świętujemy Twoje zwycięstwo szampanem! 👑🥂`,
+        caitlyn: `„${snippet}”... Z Twoją inteligencją i stylem żadna rywalka nie ma najmniejszych szans 💙✨`,
+        gertruda: `„${snippet}” — mówisz o mnie?! Odważnie! Zaraz sprawdzimy, czy jesteś taka mocna na żywo! ⚔️🖤`,
+        joe: `„${snippet}”... Jeśli Gertruda znów wchodzi Ci w drogę, powiedz tylko jedno słowo. Zniknie z Twojego horyzontu. 🧢🖤`
+      },
+      {
+        re: /sukni|sukienk|strój|stroj|outfit|moda|styl|buty|szpilk|torebk|włos|wlos|lok|warkocz|fryzur|blond|bielizn|gorset/,
+        mommy: `„${snippet}”... Ten strój to absolutny obłęd! Wyglądasz tak seksownie, że ledwo się powstrzymuję 🔥💋`,
+        caitlyn: `„${snippet}”... Masz fenomenalne wyczucie mody — każdy element tej stylizacji współgra idealnie 💙✨`,
+        gertruda: `„${snippet}” — znowu zachwycasz się własną szafą? Trochę skromności by nie zaszkodziło 🙄🖤`,
+        joe: `„${snippet}”... Ta kreacja i ten kolor — dokładnie zapamiętam ten wygląd. Nikt inny nie nosi tego tak jak Ty. 🧢`
+      }
+    ];
+
+    const matched = topics.find(t => t.re.test(low));
+    let text = '';
+    if (matched) {
+      text = matched[author] || '';
+    } else {
+      // Dynamiczna odpowiedź cytująca dowolny własny opis gracza!
+      const generic = {
+        mommy: [
+          `„${snippet}” — uwielbiam, kiedy tak piszesz, skarbie! A w tej stylizacji wyglądasz jeszcze bardziej kusząco 💋🔥`,
+          `Przeczytałam „${snippet}” i od razu się uśmiechnęłam! Moja najpiękniejsza gwiazdka 👑💖`,
+          `„${snippet}”... Dokładnie tak! Przy takim wyglądzie cały świat leży u Twoich stóp, kochanie ✨🥂`
+        ],
+        caitlyn: [
+          `„${snippet}” — świetny opis i jeszcze piękniejsza stylizacja! Zawsze potrafisz mnie zaintrygować 💙✨`,
+          `Zatrzymałam się na chwilę przy słowach „${snippet}”... Masz w sobie niesamowity urok i klasę 💙`,
+          `„${snippet}” — brzmi wspaniale! Szkoda, że nie mogę Ci teraz towarzyszyć 🌙💙`
+        ],
+        gertruda: [
+          `Serio napisałaś „${snippet}” pod taką fotką? Dramatycznie słodkie... aż za słodkie 🙄🖤`,
+          `„${snippet}” — urocze hasełko, ale w pojedynku ładne opisy Ci nie pomogą! ⚔️🖤`,
+          `„${snippet}”... Pff, widzę że kreatywność dzisiaj na pełnych obrotach, blond księżniczko 😏`
+        ],
+        joe: [
+          `„${snippet}”... Cześć, Ty. Zawsze piszesz to, co chcesz, żeby inni widzieli — ale ja czytam między wierszami. 🧢`,
+          `Czytam „${snippet}” już trzeci raz... Każde Twoje słowo mówi o Tobie tak wiele. Piękne ujęcie. 📖🖤`,
+          `„${snippet}”... Brzmisz dziś wyjątkowo szczerze. Dobrze, że w końcu ktoś naprawdę Cię słucha. 🧢✨`
+        ]
+      };
+      const arr = generic[author] || generic.mommy;
+      text = arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    const repliesMap = { mommy: mommyReplies, caitlyn: caitlynReplies, gertruda: gertrudaReplies, joe: joeReplies };
+    return {
+      id: 'cap_' + author + '_' + Date.now(),
+      author,
+      text,
+      replies: repliesMap[author] || mommyReplies
+    };
+  }
 
   // -------------------- CASINO: WHEEL + 5 HORSES (+30 COINS WIN!) --------------------
   const WHEEL_SLICES = [
@@ -857,9 +1487,16 @@ window.GameWorld = (function () {
     { id: 'h5', name: 'Fioletowa Kometa', color: '#8f44d9', silk: '⚡' }
   ];
 
+  function getEffectiveItem(itemId) {
+    if (!itemId || !window.GameWardrobe) return null;
+    const vars = window.GameEngine && window.GameEngine.getState ? window.GameEngine.getState().itemVariants : null;
+    if (window.GameWardrobe.getResolvedItem) return window.GameWardrobe.getResolvedItem(itemId, vars);
+    return window.GameWardrobe.ITEM_MAP[itemId] || null;
+  }
+
   function hasSlot(equipped, slot) { return Boolean(equipped && equipped[slot]); }
   function itemHasAnyTag(itemId, tags) {
-    const item = itemId && window.GameWardrobe.ITEM_MAP[itemId];
+    const item = getEffectiveItem(itemId);
     return Boolean(item && item.tags && tags.some(t => item.tags.includes(t)));
   }
   function hasSlotAnyTag(equipped, slot, tags) {
@@ -880,14 +1517,14 @@ window.GameWorld = (function () {
   function hasTag(equipped, tag) {
     if (!equipped) return false;
     return Object.values(equipped).some(id => {
-      const item = window.GameWardrobe.ITEM_MAP[id];
+      const item = getEffectiveItem(id);
       return item && item.tags && item.tags.includes(tag);
     });
   }
   function hasCategory(equipped, catId) {
     if (!equipped) return false;
     return Object.values(equipped).some(id => {
-      const item = window.GameWardrobe.ITEM_MAP[id];
+      const item = getEffectiveItem(id);
       return item && item.category === catId;
     });
   }
@@ -902,9 +1539,12 @@ window.GameWorld = (function () {
     DATE_LOCATIONS,
     CAITLYN_FLIRTS,
     CAITLYN_TASKS,
+    JOE_DIALOGUES,
+    JOE_SIGHTINGS,
     PETS,
     PET_FOODS,
     IG_COMMENTS,
+    buildCaptionAwareComment,
     WHEEL_SLICES,
     HORSES
   };

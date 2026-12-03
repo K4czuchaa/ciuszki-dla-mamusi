@@ -8,6 +8,7 @@
 // ============================================================================
 // Sugar Mommy internal character note: 22 lata, fryzura wolf cut (ukryte przed UI)
 // Gertruda internal note: Zła matka Roszpunki (ukryte przed UI)
+// Joe internal note: Stalker wzorowany na Joe Goldbergu z serialu „You” (ukryte przed UI)
 
 window.GameEngine = (function () {
   const SAVE_KEY = 'royal_atelier_save_v1';
@@ -23,6 +24,7 @@ window.GameEngine = (function () {
     CAITLYN_TASK_DEADLINE: 10 * 60 * 1000, // 10 minut na wykonanie po akceptacji
     CAITLYN_DATE: 30 * 60 * 1000,       // Co 30 minut (automatyczne zaproszenie)
     GERTRUDA_DUEL: 3 * 60 * 1000,
+    JOE_SIGHTING: 8 * 60 * 1000,        // Co 8 minut tajemnicza wizyta/podarunek od Joe
     PET_DECAY_TICK: 35 * 1000
   };
 
@@ -40,6 +42,7 @@ window.GameEngine = (function () {
       exp: 0,
       mommyRep: 15,
       caitlynRep: 0,
+      joeObsession: 15,
       premiumUnlocked: false,
       grandPrizeWon: false,
       petInventory: {
@@ -56,11 +59,12 @@ window.GameEngine = (function () {
         fullDress: 'drs_aurora_pink',
         shoes: 'sho_rose_stilettos'
       },
+      itemVariants: {},
       paidOutfitKey: null,
       savedOutfits: [],
       instagramPosts: [],
       usedIgCommentIds: [],
-      dialogueBags: { mommy: [], caitlyn: [], currentMommyId: null, currentCaitlynId: null, lastMommyId: null, lastCaitlynId: null },
+      dialogueBags: { mommy: [], caitlyn: [], joe: [], currentMommyId: null, currentCaitlynId: null, currentJoeId: null, lastMommyId: null, lastCaitlynId: null, lastJoeId: null },
       ownedPets: {},
       activePetId: null,
       activeMommyTask: null,
@@ -68,6 +72,7 @@ window.GameEngine = (function () {
       activeCaitlynTask: null,
       pendingMommyDate: null,   // { locationId, appearedAt } — automatyczne zaproszenie
       pendingCaitlynDate: null, // { locationId, appearedAt } — automatyczne zaproszenie
+      pendingJoeSighting: null, // { id, appearedAt } — tajemniczy podarunek / obserwacja od Joe
       gertrudaChallenge: null,
       timers: {
         nextMommyTaskAt: now + 60 * 1000,   // Żadne zadanie nie startuje od razu przy starcie gry!
@@ -79,6 +84,8 @@ window.GameEngine = (function () {
         nextCaitlynTaskAt: now + 60 * 1000,
         nextCaitlynDateAt: now + 60 * 1000,
         caitlynFlirtCdUntil: 0,
+        joeDialogueCdUntil: 0,
+        nextJoeSightingAt: now + 90 * 1000,
         nextGertrudaAt: now + 45 * 1000,
         lastPetDecayAt: now
       },
@@ -134,6 +141,9 @@ window.GameEngine = (function () {
         pendingCaitlynDate: cRep >= 50 ? (parsed.pendingCaitlynDate || null) : null,
         petInventory: inv,
         equipped: eq,
+        itemVariants: { ...(parsed.itemVariants || {}) },
+        joeObsession: typeof parsed.joeObsession === 'number' ? Math.max(0, Math.min(100, parsed.joeObsession)) : def.joeObsession,
+        pendingJoeSighting: parsed.pendingJoeSighting || null,
         ownedPets: { ...(parsed.ownedPets || {}) },
         instagramPosts: Array.isArray(parsed.instagramPosts) ? parsed.instagramPosts.slice(0, 20) : [],
         usedIgCommentIds: Array.isArray(parsed.usedIgCommentIds) ? parsed.usedIgCommentIds : [],
@@ -198,12 +208,14 @@ window.GameEngine = (function () {
     return a;
   }
 
-  // Non-repeating dialogue deck (shuffle-bag) for Mommy & Caitlyn!
+  // Non-repeating dialogue deck (shuffle-bag) for Mommy, Caitlyn & Joe!
   function drawDialogueId(who) {
-    const pool = who === 'mommy' ? window.GameWorld.MOMMY_DIALOGUES : window.GameWorld.CAITLYN_FLIRTS;
-    const bagKey = who === 'mommy' ? 'mommy' : 'caitlyn';
-    const lastKey = who === 'mommy' ? 'lastMommyId' : 'lastCaitlynId';
-    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], currentMommyId: null, currentCaitlynId: null, lastMommyId: null, lastCaitlynId: null };
+    const pool = who === 'mommy'
+      ? window.GameWorld.MOMMY_DIALOGUES
+      : (who === 'joe' ? window.GameWorld.JOE_DIALOGUES : window.GameWorld.CAITLYN_FLIRTS);
+    const bagKey = who === 'mommy' ? 'mommy' : (who === 'joe' ? 'joe' : 'caitlyn');
+    const lastKey = who === 'mommy' ? 'lastMommyId' : (who === 'joe' ? 'lastJoeId' : 'lastCaitlynId');
+    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], joe: [], currentMommyId: null, currentCaitlynId: null, currentJoeId: null, lastMommyId: null, lastCaitlynId: null, lastJoeId: null };
     const validIds = new Set(pool.map(d => d.id));
     let bag = Array.isArray(state.dialogueBags[bagKey]) ? state.dialogueBags[bagKey].filter(id => validIds.has(id)) : [];
     if (bag.length === 0) {
@@ -221,9 +233,11 @@ window.GameEngine = (function () {
   }
 
   function getCurrentDialogue(who) {
-    const pool = who === 'mommy' ? window.GameWorld.MOMMY_DIALOGUES : window.GameWorld.CAITLYN_FLIRTS;
-    const curKey = who === 'mommy' ? 'currentMommyId' : 'currentCaitlynId';
-    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], currentMommyId: null, currentCaitlynId: null, lastMommyId: null, lastCaitlynId: null };
+    const pool = who === 'mommy'
+      ? window.GameWorld.MOMMY_DIALOGUES
+      : (who === 'joe' ? window.GameWorld.JOE_DIALOGUES : window.GameWorld.CAITLYN_FLIRTS);
+    const curKey = who === 'mommy' ? 'currentMommyId' : (who === 'joe' ? 'currentJoeId' : 'currentCaitlynId');
+    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], joe: [], currentMommyId: null, currentCaitlynId: null, currentJoeId: null, lastMommyId: null, lastCaitlynId: null, lastJoeId: null };
     let curId = state.dialogueBags[curKey];
     let found = pool.find(d => d.id === curId);
     if (!found) {
@@ -364,6 +378,35 @@ window.GameEngine = (function () {
     return { ok: true, equipped: true };
   }
 
+  function setItemVariant(itemId, variantId) {
+    const item = window.GameWardrobe.ITEM_MAP[itemId];
+    if (!item || !item.variants || !item.variants.length) return { ok: false, msg: 'Ten element nie ma dodatkowych wariantów.' };
+    if (item.category === 'premium' && !state.premiumUnlocked) return { ok: false, msg: 'Najpierw odblokuj Garderobę Premium za 100 diamentów!' };
+    if (!item.variants.some(v => v.id === variantId)) return { ok: false, msg: 'Nieznany wariant.' };
+    if (!state.itemVariants) state.itemVariants = {};
+    if (variantId === 'default') delete state.itemVariants[itemId];
+    else state.itemVariants[itemId] = variantId;
+
+    // Automatycznie załóż element po wybraniu wariantu, aby od razu było go widać na lalce!
+    if (state.equipped[item.slot] !== itemId) {
+      if (item.slot === 'fullDress') {
+        delete state.equipped.top; delete state.equipped.bottom;
+        delete state.equipped.dressTop; delete state.equipped.dressBottom;
+      } else if (item.slot === 'top' || item.slot === 'dressTop') {
+        delete state.equipped.fullDress;
+        if (item.slot === 'top') delete state.equipped.dressTop;
+        if (item.slot === 'dressTop') delete state.equipped.top;
+      } else if (item.slot === 'bottom' || item.slot === 'dressBottom') {
+        delete state.equipped.fullDress;
+        if (item.slot === 'bottom') delete state.equipped.dressBottom;
+        if (item.slot === 'dressBottom') delete state.equipped.bottom;
+      }
+      state.equipped[item.slot] = itemId;
+    }
+    notifyChange();
+    return { ok: true, variantId };
+  }
+
   function clearOutfit() { state.equipped = {}; notifyChange(); }
 
   function unlockPremiumWardrobe() {
@@ -407,7 +450,8 @@ window.GameEngine = (function () {
       cost,
       backdropId: state.backdropId,
       date: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
-      items: { ...state.equipped }
+      items: { ...state.equipped },
+      variants: { ...(state.itemVariants || {}) }
     });
     if (state.savedOutfits.length > 18) state.savedOutfits.length = 18;
     pushNotification('Strój zapisany w Lookbooku! 📸', 'Stylizacja została dodana do Twojego Lookbooka (bez dodatkowej opłaty).', 'info', { type: 'goto_tab', tab: 'lookbook', label: '📸 Zobacz' });
@@ -420,8 +464,8 @@ window.GameEngine = (function () {
     notifyChange();
   }
 
-  // -------------------- INSTAGRAM (50 UNIKALNYCH KOMENTARZY — WSZYSTKIE ODBLOKOWANE POSTACIE KOMENTUJĄ JEDNOCZEŚNIE!) --------------------
-  function publishInstagramPost(caption) {
+  // -------------------- INSTAGRAM (ODPOWIEDZI NA OPIS POSTA + 50% FLIRT CAITLYN + BEZPIECZNA OPCJA + STALKER JOE!) --------------------
+  function publishInstagramPost(caption, reactToCaption = true) {
     if (Object.keys(state.equipped).length === 0) {
       return { ok: false, msg: 'Najpierw ubierz lalkę, zanim opublikujesz zdjęcie!' };
     }
@@ -430,13 +474,35 @@ window.GameEngine = (function () {
     const authorMeta = {
       mommy: { name: 'Mamusia', avatar: 'assets/char-mommy.jpg' },
       caitlyn: { name: 'Caitlyn', avatar: 'assets/char-caitlyn.jpg' },
-      gertruda: { name: 'Gertruda', avatar: 'assets/char-gertruda.jpg' }
+      gertruda: { name: 'Gertruda', avatar: 'assets/char-gertruda.jpg' },
+      joe: { name: 'Joe', avatar: 'assets/char-joe.jpg' }
     };
+
+    const rawUserCaption = String(caption || '').trim();
+    const useCaptionReply = Boolean(reactToCaption && rawUserCaption.length > 0 && typeof W.buildCaptionAwareComment === 'function');
 
     const allComments = Array.isArray(W.IG_COMMENTS) ? W.IG_COMMENTS : [];
     if (!Array.isArray(state.usedIgCommentIds)) state.usedIgCommentIds = [];
 
     const drawUniqueForAuthor = (authorKey) => {
+      const meta = authorMeta[authorKey] || authorMeta.mommy;
+      if (useCaptionReply) {
+        const capCm = W.buildCaptionAwareComment(authorKey, rawUserCaption);
+        if (capCm) {
+          const reps = authorKey === 'caitlyn' ? shuffleArrayCopy(capCm.replies) : capCm.replies;
+          return {
+            id: 'cm_' + Date.now() + '_' + capCm.id,
+            author: authorKey,
+            name: meta.name,
+            avatar: meta.avatar,
+            text: capCm.text,
+            replies: reps,
+            likedByPlayer: false,
+            repliedText: null
+          };
+        }
+      }
+
       const pool = allComments.filter(c => c.author === authorKey);
       if (pool.length === 0) return null;
       let unused = pool.filter(c => !state.usedIgCommentIds.includes(c.id));
@@ -447,14 +513,14 @@ window.GameEngine = (function () {
       }
       const picked = unused[cryptoRandomInt(unused.length)] || pool[0];
       state.usedIgCommentIds.push(picked.id);
-      const meta = authorMeta[authorKey] || authorMeta.mommy;
+      const reps = authorKey === 'caitlyn' ? shuffleArrayCopy(picked.replies) : picked.replies;
       return {
         id: 'cm_' + Date.now() + '_' + picked.id,
         author: authorKey,
         name: meta.name,
         avatar: meta.avatar,
         text: picked.text,
-        replies: picked.replies,
+        replies: reps,
         likedByPlayer: false,
         repliedText: null
       };
@@ -469,15 +535,18 @@ window.GameEngine = (function () {
     }
     const gCm = drawUniqueForAuthor('gertruda');
     if (gCm) comments.push(gCm);
+    const jCm = drawUniqueForAuthor('joe');
+    if (jCm) comments.push(jCm);
 
     const fanLikes = 42 + state.level * 18 + cryptoRandomInt(85);
-    const likedByChars = ['Mamusia'];
-    if (state.level >= 3) likedByChars.push('Caitlyn');
+    const likedByChars = ['Mamusia', 'Joe'];
+    if (state.level >= 3) likedByChars.splice(1, 0, 'Caitlyn');
 
     const post = {
       id: postId,
-      caption: (caption || 'Nowa stylizacja w Ciuszki dla mamusi ✨👑').trim(),
+      caption: rawUserCaption || 'Nowa stylizacja w Ciuszki dla mamusi ✨👑',
       items: { ...state.equipped },
+      variants: { ...(state.itemVariants || {}) },
       backdropId: state.backdropId,
       petId: state.activePetId,
       likes: fanLikes,
@@ -493,7 +562,7 @@ window.GameEngine = (function () {
     const names = comments.map(c => c.name).join(', ');
     pushNotification(
       'Nowy post na Instagramie! 📱❤️',
-      `${names} skomentowały Twoje zdjęcie! Odpowiedz na komentarze, aby zdobyć nagrody.`,
+      `${names} skomentowali Twoje zdjęcie! Odpowiedz na komentarze, aby zdobyć nagrody.`,
       'mommy'
     );
     notifyChange();
@@ -516,6 +585,10 @@ window.GameEngine = (function () {
     } else if (cm.author === 'gertruda') {
       addExp(2);
       pushNotification('Instagram 💅', 'Zareagowałaś z dystansem na komentarz Gertrudy! +2 EXP.', 'info');
+    } else if (cm.author === 'joe') {
+      state.joeObsession = Math.min(100, (state.joeObsession || 0) + 4);
+      addExp(2);
+      pushNotification('Instagram 🧢 Joe', 'Polubiłaś komentarz Joe... jego obsesja rośnie (+4). +2 EXP.', 'joe');
     }
     notifyChange();
   }
@@ -533,11 +606,28 @@ window.GameEngine = (function () {
       pushNotification('Odpowiedź dla Mamusi 💋', `Mamusia uwielbia Twoją odpowiedź na Instagramie! +${opt.rep} reputacji.`, 'mommy');
     } else if (cm.author === 'caitlyn') {
       state.caitlynRep += opt.rep;
-      pushNotification('Odpowiedź dla Caitlyn 💙', `Caitlyn uśmiechnęła się na Twój komentarz! +${opt.rep} reputacji.`, 'caitlyn');
-      if (opt.risky) checkMommyDiscovery('publicznym flircie z Caitlyn na Instagramie');
+      if (opt.safe || !opt.risky) {
+        // Bezpieczna (nieoznaczona) odpowiedź na komentarz Caitlyn: ZERO niepokoju Mamusi i ZERO utraty reputacji!
+        pushNotification('Odpowiedź dla Caitlyn 💙', `Caitlyn uśmiechnęła się na Twój komentarz (+${opt.rep} reputacji).`, 'caitlyn');
+      } else {
+        // Flirt w odpowiedzi na komentarz Caitlyn na Instagramie: DOKŁADNIE 50% szans, że Mamusia się dowie!
+        pushNotification('Odpowiedź dla Caitlyn 💙', `Flirt w komentarzu! +${opt.rep} reputacji z Caitlyn.`, 'caitlyn');
+        checkMommyDiscovery('publicznym flircie z Caitlyn na Instagramie', 0.50);
+      }
     } else if (cm.author === 'gertruda') {
       addExp(opt.exp || 5);
       pushNotification('Cięta riposta! 💅', `Twoja odpowiedź dla Gertrudy zebrała mnóstwo serduszek! +${opt.exp || 5} EXP.`, 'success');
+    } else if (cm.author === 'joe') {
+      const obsDelta = typeof opt.obs === 'number' ? opt.obs : 0;
+      state.joeObsession = Math.max(0, Math.min(100, (state.joeObsession || 0) + obsDelta));
+      addExp(opt.exp || 5);
+      pushNotification(
+        'Odpowiedź dla Joe 🧢',
+        obsDelta > 0
+          ? `Joe nie odrywa wzroku od ekranu... Obsesja +${obsDelta}, +${opt.exp || 5} EXP.`
+          : `Postawiłaś Joe wyraźną granicę (Obsesja ${obsDelta}). +${opt.exp || 5} EXP.`,
+        'joe'
+      );
     }
     notifyChange();
   }
@@ -655,8 +745,8 @@ window.GameEngine = (function () {
     return { ok: true, cost, reward: reward.total, tokensWon, epilogue };
   }
 
-  function checkMommyDiscovery(contextLabel) {
-    const chance = 0.10 + Math.random() * 0.05;
+  function checkMommyDiscovery(contextLabel, customChance = null) {
+    const chance = typeof customChance === 'number' ? customChance : (0.10 + Math.random() * 0.05);
     const discovered = Math.random() < chance;
     if (discovered) {
       const repLoss = 15;
@@ -763,6 +853,60 @@ window.GameEngine = (function () {
     }
     notifyChange();
     return choice;
+  }
+
+  // -------------------- STALKER JOE (DIALOGI & TAJEMNICZE PODARUNKI) --------------------
+  function answerJoeDialogue(dialogueId, optionIdx) {
+    const dlg = window.GameWorld.JOE_DIALOGUES.find(d => d.id === dialogueId);
+    if (!dlg || !dlg.options[optionIdx]) return null;
+    const opt = dlg.options[optionIdx];
+    const prevObs = state.joeObsession || 0;
+    state.joeObsession = Math.max(0, Math.min(100, prevObs + (opt.obsession || 0)));
+    if (opt.coins > 0) state.coins += opt.coins;
+    if (opt.tokens > 0) state.tokens += opt.tokens;
+    state.timers.joeDialogueCdUntil = Date.now() + 45 * 1000;
+    state.dialogueBags.currentJoeId = drawDialogueId('joe');
+
+    const rewardParts = [];
+    if (opt.coins > 0) rewardParts.push(`+${opt.coins} monet`);
+    if (opt.tokens > 0) rewardParts.push(`+${opt.tokens} bilet`);
+    if (opt.exp > 0) rewardParts.push(`+${opt.exp} EXP`);
+    const obsText = opt.obsession > 0 ? `Obsesja Joe +${opt.obsession}` : (opt.obsession < 0 ? `Obsesja Joe ${opt.obsession}` : 'Dystans zachowany');
+
+    pushNotification(
+      opt.obsession < 0 ? 'Postawiłaś granicę Joe 🛡️' : 'Cicha rozmowa z Joe 🧢',
+      `${obsText}${rewardParts.length ? ' • ' + rewardParts.join(', ') : ''}.`,
+      'joe'
+    );
+    if (state.joeObsession >= 85 && prevObs < 85) {
+      pushNotification('⚠️ Obsesja Joe sięga zenitu!', 'Joe jest Tobą całkowicie opętany — uważaj, co zostawia pod Twoimi drzwiami...', 'danger', { type: 'goto_tab', tab: 'joe', label: '🧢 Sprawdź Joe' });
+    }
+    if (opt.exp > 0) addExp(opt.exp);
+    notifyChange();
+    return opt;
+  }
+
+  function resolveJoeSighting(accept) {
+    if (!state.pendingJoeSighting) return { ok: false, msg: 'Brak aktywnego zdarzenia od Joe.' };
+    const def = window.GameWorld.JOE_SIGHTINGS.find(s => s.id === state.pendingJoeSighting.id);
+    state.pendingJoeSighting = null;
+    state.timers.nextJoeSightingAt = Date.now() + INTERVALS.JOE_SIGHTING;
+    if (!def) { notifyChange(); return { ok: false }; }
+
+    if (accept) {
+      state.joeObsession = Math.min(100, (state.joeObsession || 0) + (def.obsGain || 10));
+      if (def.coins) state.coins += def.coins;
+      if (def.diamonds) state.diamonds += def.diamonds;
+      if (def.tokens) state.tokens += def.tokens;
+      addExp(8);
+      pushNotification('Przyjęłaś podarunek od Joe 🧢', `„${def.title}” — Obsesja Joe rośnie (+${def.obsGain}).`, 'joe');
+    } else {
+      state.joeObsession = Math.max(0, (state.joeObsession || 0) - (def.obsDrop || 10));
+      addExp(12);
+      pushNotification('Odrzuciłaś podarunek Joe 🛡️', `Obsesja Joe spadła (-${def.obsDrop}) • +12 EXP.`, 'success');
+    }
+    notifyChange();
+    return { ok: true };
   }
 
   // -------------------- GERTRUDA --------------------
@@ -1125,6 +1269,22 @@ window.GameEngine = (function () {
       changed = true;
     }
 
+    // 7b. Stalker Joe obsessive sighting / anonymous bookstore gift!
+    if (!state.pendingJoeSighting && now >= (state.timers.nextJoeSightingAt || 0)) {
+      const pool = window.GameWorld.JOE_SIGHTINGS;
+      if (pool && pool.length) {
+        const pick = pool[cryptoRandomInt(pool.length)];
+        state.pendingJoeSighting = { id: pick.id, appearedAt: now };
+        pushNotification(
+          '🧢 Ktoś Cię obserwuje... (Joe)',
+          `${pick.title} — zajrzyj do zakładki Joe, aby zdecydować, co z tym zrobić.`,
+          'joe',
+          { type: 'goto_tab', tab: 'joe', label: '👁️ Sprawdź' }
+        );
+        changed = true;
+      }
+    }
+
     // 8. Pet decay
     if (now - state.timers.lastPetDecayAt >= INTERVALS.PET_DECAY_TICK) {
       const ticks = Math.min(10, Math.floor((now - state.timers.lastPetDecayAt) / INTERVALS.PET_DECAY_TICK));
@@ -1204,6 +1364,9 @@ window.GameEngine = (function () {
         activeCaitlynTask: normTask(incoming.activeCaitlynTask),
         petInventory: inv,
         equipped: eq,
+        itemVariants: { ...(incoming.itemVariants || {}) },
+        joeObsession: typeof incoming.joeObsession === 'number' ? Math.max(0, Math.min(100, incoming.joeObsession)) : def.joeObsession,
+        pendingJoeSighting: incoming.pendingJoeSighting || null,
         ownedPets: { ...(incoming.ownedPets || {}) },
         savedOutfits: Array.isArray(incoming.savedOutfits) ? incoming.savedOutfits.slice(0, 18) : [],
         instagramPosts: Array.isArray(incoming.instagramPosts) ? incoming.instagramPosts.slice(0, 20) : [],
@@ -1248,6 +1411,7 @@ window.GameEngine = (function () {
     getTotalCoinMultiplier,
     getOutfitCost,
     equipItem,
+    setItemVariant,
     clearOutfit,
     unlockPremiumWardrobe,
     isCurrentOutfitPaid,
@@ -1264,6 +1428,8 @@ window.GameEngine = (function () {
     completeTask,
     answerMommyDialogue,
     answerCaitlynFlirt,
+    answerJoeDialogue,
+    resolveJoeSighting,
     getCurrentDialogue,
     giveRose,
     declinePendingDate,
