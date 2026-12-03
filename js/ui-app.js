@@ -30,36 +30,61 @@
     <path d="M17.5,6.5 L18.5,9 L21,9.3 L19,11 L19.6,13.5 L17.5,12.2 L15.4,13.5 L16,11 L14,9.3 L16.5,9 Z" fill="#fff7d4"/>
   </svg>`;
 
+  function cryptoRandInt(max) {
+    if (max <= 1) return 0;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
   function shuffledIndices(len, prevOrder) {
     const arr = Array.from({ length: len }, (_, i) => i);
     for (let attempt = 0; attempt < 6; attempt++) {
       for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = cryptoRandInt(i + 1);
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
-      if (!prevOrder || arr.some((v, idx) => v !== prevOrder[idx])) break;
+      if (!prevOrder || arr.length !== prevOrder.length || arr.some((v, idx) => v !== prevOrder[idx])) break;
     }
     return arr;
   }
 
-  function pickNextDialogueIdx(curr, len) {
-    if (len <= 1) return 0;
-    let next = curr;
-    for (let tries = 0; tries < 8 && next === curr; tries++) {
-      next = Math.floor(Math.random() * len);
+  // Zwiększona losowość i unikalność wyborów Gertrudy w Kamień, Papier, Nożyce (talia + blokada powtórzeń!)
+  let gertrudaRpsBag = [];
+  let lastGertrudaRpsMove = null;
+  function pickGertrudaRpsMove() {
+    if (gertrudaRpsBag.length === 0) {
+      const base = ['kamien', 'papier', 'nozyce', 'kamien', 'papier', 'nozyce'];
+      for (let i = base.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [base[i], base[j]] = [base[j], base[i]];
+      }
+      gertrudaRpsBag = base;
     }
-    return next === curr ? (curr + 1) % len : next;
+    // Jeśli pierwszy ruch z talii jest taki sam jak poprzedni, z 85% szans zamień z innym w talii (unika monotonii!)
+    if (lastGertrudaRpsMove && gertrudaRpsBag[0] === lastGertrudaRpsMove && cryptoRandInt(100) < 85) {
+      const altIdx = gertrudaRpsBag.findIndex(m => m !== lastGertrudaRpsMove);
+      if (altIdx > 0) {
+        [gertrudaRpsBag[0], gertrudaRpsBag[altIdx]] = [gertrudaRpsBag[altIdx], gertrudaRpsBag[0]];
+      }
+    }
+    const move = gertrudaRpsBag.shift();
+    lastGertrudaRpsMove = move;
+    return move;
   }
 
   let activeTab = 'wardrobe';
   let activeCategory = 'cale_sukienki';
   let activeCasinoTab = 'blackjack';
-  let currentMommyDialogueIdx = Math.floor(Math.random() * World.MOMMY_DIALOGUES.length);
-  let mommyOptOrder = shuffledIndices(3);
+  let lastMommyDlgId = null;
+  let mommyOptOrder = [];
   let mommyReplyFeedback = null;
   let mommyDlgWasCooling = false;
-  let currentCaitlynFlirtIdx = Math.floor(Math.random() * World.CAITLYN_FLIRTS.length);
-  let caitlynOptOrder = shuffledIndices(3);
+  let lastCaitlynFlirtId = null;
+  let caitlynOptOrder = [];
   let caitlynReplyFeedback = null;
   let caitlynFlirtWasCooling = false;
 
@@ -68,7 +93,7 @@
   let wheelAngle = 0;
   let wheelSpinning = false;
   let wheelMsg = 'Koszt obrotu to 1 bilet kasyna. Zakręć i wygraj nagrody!';
-  let horse = { selected: 'h1', racing: false, rafId: null, positions: { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0 }, msg: 'Wybierz jednego z 5 koni i obstaw! Wygrana +30 monet, przegrana -30 monet.' };
+  let horse = { selected: 'h1', racing: false, rafId: null, positions: { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0 }, msg: 'Koszt startu: 1 bilet kasyna. Wybierz jednego z 5 koni! Wygrana +30 monet, przegrana -30 monet.' };
 
   let tttBoard = Array(9).fill('');
   let duelMsg = '';
@@ -639,7 +664,9 @@
       btn.onclick = () => handleCompleteTask(btn.dataset.kind);
     });
 
-    // Notification Drawer (including clickable date invites, task accepts & "Otwórz" / "Broń się" tab jumps!)
+    // Notification Drawer (including clear button, clickable date invites, task accepts & tab jumps!)
+    const clearNotifBtn = document.getElementById('btn-clear-notifs');
+    if (clearNotifBtn) clearNotifBtn.disabled = s.notifications.length === 0;
     const dList = document.getElementById('notif-drawer-list');
     if (dList) {
       dList.innerHTML = s.notifications.length === 0
@@ -997,15 +1024,16 @@
     const nextStoryLeft = Math.max(0, Math.ceil((s.timers.nextMommyStoryAt - now) / 1000));
     const nextDateLeft = Math.max(0, Math.ceil((s.timers.nextMommyDateAt - now) / 1000));
 
-    const dlg = World.MOMMY_DIALOGUES[currentMommyDialogueIdx % World.MOMMY_DIALOGUES.length];
+    const dlg = E.getCurrentDialogue('mommy');
     if (dlgLeft <= 0) {
       mommyReplyFeedback = null;
       mommyDlgWasCooling = false;
     } else {
       mommyDlgWasCooling = true;
     }
-    if (!mommyOptOrder || mommyOptOrder.length !== dlg.options.length) {
-      mommyOptOrder = shuffledIndices(dlg.options.length);
+    if (lastMommyDlgId !== dlg.id || mommyOptOrder.length !== dlg.options.length) {
+      mommyOptOrder = shuffledIndices(dlg.options.length, mommyOptOrder);
+      lastMommyDlgId = dlg.id;
     }
     const cost = E.getOutfitCost();
     const regRewardPreview = E.calculateTaskReward(cost, false);
@@ -1032,7 +1060,7 @@
           </div>
         </div>
 
-        <!-- AUTO DATE INVITATION BANNER -->
+        <!-- AUTO DATE INVITATION BANNER (OD 50 REPUTACJI!) -->
         ${pendingLoc ? `
           <div class="invite-card">
             <div>
@@ -1044,11 +1072,13 @@
               <button class="btn btn-ghost btn-sm" id="btn-decline-mommy-date">Odrzuć</button>
             </div>
           </div>
+        ` : (s.mommyRep < 50 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Zaproszenia na randki od Mamusi odblokują się przy <strong>50 reputacji</strong> (obecnie: <strong>${s.mommyRep} / 50</strong>).</div>
         ` : `
-          <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong>${E.formatTime(nextDateLeft)}</strong></div>
-        `}
+          <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong data-live-timer="mommy_next_date">${E.formatTime(nextDateLeft)}</strong></div>
+        `)}
 
-        <!-- SPICY DIALOGUE (ODPOWIEDŹ ZNIKA PO POJAWIENIU NOWEGO DIALOGU + MIESZANA KOLEJNOŚĆ OPCJI +2 BILETY!) -->
+        <!-- SPICY DIALOGUE (BEZ POWTÓRZEŃ + LIVE TIMER + MIESZANE OPCJE +2 BILETY!) -->
         <div class="dialogue-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <strong style="color:var(--rose);">🔥 Pikantna rozmowa z Mamusią</strong>
@@ -1056,7 +1086,7 @@
           </div>
           ${dlgLeft > 0 ? `
             ${mommyReplyFeedback ? `<div class="alert-inline">${escapeHtml(mommyReplyFeedback)}</div>` : ''}
-            <p class="muted">Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za <strong id="mommy-dlg-cd">${E.formatTime(dlgLeft)}</strong>.</p>
+            <p class="muted">Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za <strong id="mommy-dlg-cd" data-live-timer="mommy_dlg_cd">${E.formatTime(dlgLeft)}</strong>.</p>
           ` : `
             <p class="dialogue-quote">„${escapeHtml(dlg.line)}”</p>
             <div class="dialogue-options">
@@ -1068,7 +1098,7 @@
           `}
         </div>
 
-        <!-- REGULAR TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT + 1 RZECZ NA WYMAGANIE! -->
+        <!-- REGULAR TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT + LIVE TIMER! -->
         <h3 style="color:var(--gold-light);margin:14px 0 8px;">📋 Zadanie od Mamusi</h3>
         ${s.activeMommyTask ? (() => {
           const ev = E.evaluateTask(s.activeMommyTask);
@@ -1108,10 +1138,10 @@
               <button class="btn btn-rose" id="btn-submit-mommy-task" ${ev.ready ? '' : 'disabled'}>💋 Oddaj zadanie Mamusi</button>
             </div>`;
         })() : `
-          <div class="task-card"><p class="muted">Świetna robota! Kolejne zadanie od Mamusi pojawi się za <strong>${E.formatTime(nextTaskLeft)}</strong>.</p></div>
+          <div class="task-card"><p class="muted">Świetna robota! Kolejne zadanie od Mamusi pojawi się za <strong data-live-timer="mommy_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
         `}
 
-        <!-- STORY QUEST — RÓWNIEŻ WYMAGA AKCEPTACJI! -->
+        <!-- STORY QUEST — ODBLOKOWYWANE OD 20 REPUTACJI + WYMAGA AKCEPTACJI! -->
         <h3 style="color:var(--gold-light);margin:14px 0 8px;">✨ Zadanie Fabularne</h3>
         ${s.activeMommyStory ? (() => {
           const ev = E.evaluateTask(s.activeMommyStory);
@@ -1150,9 +1180,11 @@
               </div>
               <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Ruszaj z Mamusią</button>
             </div>`;
-        })() : `
-          <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong>${E.formatTime(nextStoryLeft)}</strong>.</p></div>
-        `}
+        })() : (s.mommyRep < 20 ? `
+          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>20 reputacji u Mamusi</strong> (obecnie: <strong>${s.mommyRep} / 20</strong>).</p></div>
+        ` : `
+          <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong data-live-timer="mommy_next_story">${E.formatTime(nextStoryLeft)}</strong>.</p></div>
+        `)}
       </div>
     `;
 
@@ -1169,9 +1201,7 @@
         if (res) {
           mommyReplyFeedback = `Mamusia: „${res.reply}”`;
           mommyDlgWasCooling = true;
-          currentMommyDialogueIdx = pickNextDialogueIdx(currentMommyDialogueIdx, World.MOMMY_DIALOGUES.length);
-          const nextDlg = World.MOMMY_DIALOGUES[currentMommyDialogueIdx];
-          mommyOptOrder = shuffledIndices(nextDlg.options.length, mommyOptOrder);
+          lastMommyDlgId = null;
         }
         renderAll();
       };
@@ -1206,15 +1236,16 @@
     const flirtLeft = Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000));
     const nextDateLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynDateAt - now) / 1000));
-    const fl = World.CAITLYN_FLIRTS[currentCaitlynFlirtIdx % World.CAITLYN_FLIRTS.length];
+    const fl = E.getCurrentDialogue('caitlyn');
     if (flirtLeft <= 0) {
       caitlynReplyFeedback = null;
       caitlynFlirtWasCooling = false;
     } else {
       caitlynFlirtWasCooling = true;
     }
-    if (!caitlynOptOrder || caitlynOptOrder.length !== fl.options.length) {
-      caitlynOptOrder = shuffledIndices(fl.options.length);
+    if (lastCaitlynFlirtId !== fl.id || caitlynOptOrder.length !== fl.options.length) {
+      caitlynOptOrder = shuffledIndices(fl.options.length, caitlynOptOrder);
+      lastCaitlynFlirtId = fl.id;
     }
     const cost = E.getOutfitCost();
     const rewardPreview = E.calculateTaskReward(cost, false);
@@ -1223,7 +1254,7 @@
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="alert-inline warn">
-          🤫 <strong>Ukryty Romans!</strong> Każde spotkanie z Caitlyn niesie <strong>10%–15% ryzyka</strong>, że Mamusia się o nim dowie.
+          🤫 <strong>Ukryty Romans!</strong> Flirt i spotkania z Caitlyn niosą <strong>10%–15% ryzyka</strong>, że Mamusia się dowie — chyba że wybierzesz bezpieczną odpowiedź <strong>🛡️</strong>.
         </div>
 
         <div class="char-hero">
@@ -1243,7 +1274,7 @@
           </div>
         </div>
 
-        <!-- AUTO DATE INVITATION BANNER (IDENTICAL MECHANIC TO MOMMY!) -->
+        <!-- AUTO DATE INVITATION BANNER (OD 50 REPUTACJI Z CAITLYN!) -->
         ${pendingLoc ? `
           <div class="invite-card caitlyn-inv">
             <div>
@@ -1255,31 +1286,33 @@
               <button class="btn btn-ghost btn-sm" id="btn-decline-cait-date">Odrzuć</button>
             </div>
           </div>
+        ` : (s.caitlynRep < 50 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Tajne zaproszenia na randki od Caitlyn odblokują się przy <strong>50 reputacji z Caitlyn</strong> (obecnie: <strong>${s.caitlynRep} / 50</strong>).</div>
         ` : `
-          <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong>${E.formatTime(nextDateLeft)}</strong></div>
-        `}
+          <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong data-live-timer="caitlyn_next_date">${E.formatTime(nextDateLeft)}</strong></div>
+        `)}
 
-        <!-- SPICY FLIRT (+2 BILETY, MIESZANA KOLEJNOŚĆ OPCJI, ODPOWIEDŹ ZNIKA PRZY NOWYM DIALOGU!) -->
+        <!-- SPICY FLIRT (+2 BILETY, BEZ POWTÓRZEŃ, BEZPIECZNA OPCJA 🛡️, LIVE TIMER!) -->
         <div class="dialogue-box caitlyn-box" style="margin-top:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
             <strong style="color:#99ccff;">💙 Sekretny Podryw z Caitlyn</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO}</span>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO} • 🛡️ Bezpieczna = 0% ryzyka</span>
           </div>
           ${flirtLeft > 0 ? `
             ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
-            <p class="muted">Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za <strong id="caitlyn-flirt-cd">${E.formatTime(flirtLeft)}</strong>.</p>
+            <p class="muted">Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za <strong id="caitlyn-flirt-cd" data-live-timer="caitlyn_flirt_cd">${E.formatTime(flirtLeft)}</strong>.</p>
           ` : `
             <p class="dialogue-quote">„${escapeHtml(fl.line)}”</p>
             <div class="dialogue-options">
               ${caitlynOptOrder.map(origIdx => {
                 const opt = fl.options[origIdx];
-                return `<button class="dialogue-opt cait-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+                return `<button class="dialogue-opt cait-opt ${opt.safe ? 'safe-opt' : ''}" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
               }).join('')}
             </div>
           `}
         </div>
 
-        <!-- CAITLYN TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT! -->
+        <!-- CAITLYN TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT + LIVE TIMER! -->
         <h3 style="color:#99ccff;margin:14px 0 8px;">📋 Zadanie od Caitlyn</h3>
         ${s.activeCaitlynTask ? (() => {
           const ev = E.evaluateTask(s.activeCaitlynTask);
@@ -1319,7 +1352,7 @@
               <button class="btn btn-sapphire" id="btn-submit-cait-task" ${ev.ready ? '' : 'disabled'}>💙 Spotkaj się z Caitlyn</button>
             </div>`;
         })() : `
-          <div class="task-card caitlyn-task"><p class="muted">Kolejne zadanie od Caitlyn pojawi się za <strong>${E.formatTime(nextTaskLeft)}</strong>.</p></div>
+          <div class="task-card caitlyn-task"><p class="muted">Kolejne zadanie od Caitlyn pojawi się za <strong data-live-timer="caitlyn_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
         `}
       </div>
     `;
@@ -1337,9 +1370,7 @@
         if (res) {
           caitlynReplyFeedback = res.reply;
           caitlynFlirtWasCooling = true;
-          currentCaitlynFlirtIdx = pickNextDialogueIdx(currentCaitlynFlirtIdx, World.CAITLYN_FLIRTS.length);
-          const nextFl = World.CAITLYN_FLIRTS[currentCaitlynFlirtIdx];
-          caitlynOptOrder = shuffledIndices(nextFl.options.length, caitlynOptOrder);
+          lastCaitlynFlirtId = null;
         }
         renderAll();
       };
@@ -1373,13 +1404,13 @@
       duelHtml = `
         <div class="task-card" style="text-align:center;">
           ${lastDuelOutcome ? `<div class="alert-inline">${escapeHtml(lastDuelOutcome)}</div>` : ''}
-          <p class="muted" style="margin-bottom:8px;">🛡️ Gertruda szykuje kolejną zasadzkę... Kolejny atak nastąpi za <strong id="gertruda-next-cd">${E.formatTime(nextLeft)}</strong>.</p>
-          <p class="small-note">Tylko Gertruda może wyzwać Cię na pojedynek — Twoim zadaniem jest obrona w wylosowanej grze 50/50: Kółko i Krzyżyk albo Kamień, Papier, Nożyce.</p>
+          <p class="muted" style="margin-bottom:8px;">🛡️ Gertruda szykuje kolejną zasadzkę... Kolejny atak nastąpi za <strong id="gertruda-next-cd" data-live-timer="gertruda_next">${E.formatTime(nextLeft)}</strong>.</p>
+          <p class="small-note">Tylko Gertruda może wyzwać Cię na pojedynek — Twoim zadaniem jest obrona w wylosowanej grze.</p>
         </div>`;
     } else if (ch.mode === 'ttt') {
       duelHtml = `
         <div class="task-card" style="text-align:center;border-color:var(--crimson);">
-          <h3 style="color:#ff8fa3;">🛡️ Obrona 50/50: Kółko i Krzyżyk!</h3>
+          <h3 style="color:#ff8fa3;">Kółko i Krzyżyk</h3>
           <p class="small-note">Ty grasz <strong>X</strong>, Gertruda gra <strong>O</strong>.</p>
           ${duelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(duelMsg)}</div>` : ''}
           <div class="ttt-board">
@@ -1389,7 +1420,7 @@
     } else {
       duelHtml = `
         <div class="task-card" style="text-align:center;border-color:var(--crimson);">
-          <h3 style="color:#ff8fa3;">🛡️ Obrona 50/50: Kamień, Papier, Nożyce!</h3>
+          <h3 style="color:#ff8fa3;">Kamień, Papier, Nożyce</h3>
           <p class="small-note">Wybierz swój ruch i odeprzyj atak rywalki.</p>
           ${duelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(duelMsg)}</div>` : ''}
           <div class="rps-choices">
@@ -1407,7 +1438,7 @@
           <img src="assets/char-gertruda.jpg" alt="Gertruda" class="char-portrait gertruda" />
           <div>
             <h2 style="color:#ff8fa3;">⚔️ Gertruda</h2>
-            <p class="muted">Twoja bezwzględna rywalka zazdrosna o Twoje złote włosy i pałacowy sukces! To wyłącznie ona wyzywa Cię z zaskoczenia na pojedynek 50/50, a Ty musisz się obronić.</p>
+            <p class="muted">Twoja bezwzględna rywalka zazdrosna o Twoje złote włosy i pałacowy sukces! To wyłącznie ona wyzywa Cię z zaskoczenia na pojedynek, a Ty musisz się obronić.</p>
             <div class="rep-box">
               <div class="stat-chip">🏆 Obrona wygrana: <strong>+20</strong> ${COIN_ICO} lub <strong>+10 💎</strong> oraz <strong>+25 EXP</strong></div>
               <div class="stat-chip">💀 Przegrana: <strong>-30</strong> ${COIN_ICO}</div>
@@ -1434,9 +1465,8 @@
     panel.querySelectorAll('.rps-btn').forEach(btn => {
       btn.onclick = () => {
         const playerMove = btn.dataset.move;
-        const moves = ['kamien', 'papier', 'nozyce'];
         const labels = { kamien: '🪨 Kamień', papier: '📄 Papier', nozyce: '✂️ Nożyce' };
-        const aiMove = moves[Math.floor(Math.random() * 3)];
+        const aiMove = pickGertrudaRpsMove();
         if (playerMove === aiMove) duelMsg = `Obie wybrałyście ${labels[playerMove]}! Remis — spróbuj ponownie!`;
         else {
           const win = (playerMove === 'kamien' && aiMove === 'nozyce') || (playerMove === 'papier' && aiMove === 'kamien') || (playerMove === 'nozyce' && aiMove === 'papier');
@@ -1562,8 +1592,8 @@
               </div>`).join('')}
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:5px;">5 zawodników • Wygrana <strong>+30</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO}</span>
-            <button class="btn btn-gold" id="btn-start-race" ${horse.racing ? 'disabled' : ''}>🏁 Start wyścigu!</button>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:5px;">Wejście: <strong>1 bilet</strong> ${TICKET_ICO} • 5 zawodników • Wygrana <strong>+30</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO}</span>
+            <button class="btn btn-gold" id="btn-start-race" ${horse.racing || s.tokens < 1 ? 'disabled' : ''}>${TICKET_ICO} Start wyścigu — 1 bilet</button>
           </div>
         </div>`;
     }
@@ -1735,9 +1765,17 @@
     const raceBtn = document.getElementById('btn-start-race');
     if (raceBtn) raceBtn.onclick = () => {
       if (horse.racing) return;
+      // Pobierz 1 bilet kasyna za start wyścigu konnego!
       horse.racing = true;
+      const startRes = E.casinoStartHorseRace();
+      if (!startRes.ok) {
+        horse.racing = false;
+        horse.msg = startRes.msg;
+        renderCasinoTab(false);
+        return;
+      }
       horse.positions = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0 };
-      horse.msg = '5 koni ruszyło z bramki startowej! 🏇💨';
+      horse.msg = 'Pobrano 1 bilet — 5 koni ruszyło z bramki startowej! 🏇💨';
       renderCasinoTab(false);
 
       // Ultra-smooth 60 FPS requestAnimationFrame horse physics with momentum, sprint surges & galloping stride!
@@ -2037,6 +2075,9 @@
     document.getElementById('cost-coin-ico').innerHTML = COIN_ICO;
     document.getElementById('hud-ticket-ico').innerHTML = TICKET_ICO;
 
+    // Preload all 6 backdrops immediately so switching backgrounds is 100% instant with ZERO appear delay!
+    World.BACKDROPS.forEach(b => { const img = new Image(); img.src = b.img; });
+
     initAmbientSparkles();
     applyAnimationsFlag();
 
@@ -2098,17 +2139,19 @@
     document.getElementById('btn-settings').onclick = openSettingsModal;
     document.getElementById('btn-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.toggle('hidden'); };
     document.getElementById('close-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.add('hidden'); };
+    const clearNotifsBtn = document.getElementById('btn-clear-notifs');
+    if (clearNotifsBtn) clearNotifsBtn.onclick = () => { E.clearNotifications(); renderAll(); };
     document.getElementById('modal-overlay').onclick = (e) => { if (e.target.id === 'modal-overlay') closeModal(); };
 
     E.tick();
     renderAll();
 
-    // Lightweight 1-second timer ticker — updates countdown pills in-place without rebuilding DOM or flickering cards/pets!
+    // LIVE 1-second timer ticker — updates EVERY SINGLE timer in-place across the whole UI without ever needing to change tabs!
     setInterval(() => {
       const s = E.getState();
       const now = Date.now();
 
-      // Update ALL accepted task countdown pills cleanly (both in Garderoba stage preview & Mommy/Caitlyn tab!)
+      // 1. Accepted active task deadline pills (stage preview + Mamusia / Caitlyn tabs)
       document.querySelectorAll('[data-task-timer="mommy_regular"]').forEach(el => {
         if (s.activeMommyTask && s.activeMommyTask.accepted && s.activeMommyTask.expiresAt) {
           el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
@@ -2120,26 +2163,37 @@
         }
       });
 
-      // Mommy dialogue cooldown: keep her reply visible until new dialogue arrives, then auto-clear & show new shuffled dialogue!
-      const mDlgLeft = Math.max(0, Math.ceil((s.timers.mommyDialogueCdUntil - now) / 1000));
-      const mDlgEl = document.getElementById('mommy-dlg-cd');
-      if (mDlgEl) mDlgEl.textContent = E.formatTime(mDlgLeft);
-      if (mommyDlgWasCooling && mDlgLeft <= 0) {
+      // 2. ALL waiting/cooldown timers across Mamusia, Caitlyn, Gertruda (live every second!)
+      const liveValues = {
+        mommy_next_task: Math.max(0, Math.ceil((s.timers.nextMommyTaskAt - now) / 1000)),
+        mommy_next_story: Math.max(0, Math.ceil((s.timers.nextMommyStoryAt - now) / 1000)),
+        mommy_next_date: Math.max(0, Math.ceil((s.timers.nextMommyDateAt - now) / 1000)),
+        mommy_dlg_cd: Math.max(0, Math.ceil((s.timers.mommyDialogueCdUntil - now) / 1000)),
+        caitlyn_next_task: Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000)),
+        caitlyn_next_date: Math.max(0, Math.ceil((s.timers.nextCaitlynDateAt - now) / 1000)),
+        caitlyn_flirt_cd: Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000)),
+        gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000))
+      };
+      document.querySelectorAll('[data-live-timer]').forEach(el => {
+        const key = el.dataset.liveTimer;
+        if (Object.prototype.hasOwnProperty.call(liveValues, key)) {
+          el.textContent = E.formatTime(liveValues[key]);
+        }
+      });
+
+      // 3. Auto-clear Mommy / Caitlyn previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
+      if (mommyDlgWasCooling && liveValues.mommy_dlg_cd <= 0) {
         mommyDlgWasCooling = false;
         mommyReplyFeedback = null;
         if (activeTab === 'mommy') renderMommyTab(false);
       }
-
-      // Caitlyn flirt cooldown: same auto-clear behavior!
-      const cFlirtLeft = Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000));
-      const cFlirtEl = document.getElementById('caitlyn-flirt-cd');
-      if (cFlirtEl) cFlirtEl.textContent = E.formatTime(cFlirtLeft);
-      if (caitlynFlirtWasCooling && cFlirtLeft <= 0) {
+      if (caitlynFlirtWasCooling && liveValues.caitlyn_flirt_cd <= 0) {
         caitlynFlirtWasCooling = false;
         caitlynReplyFeedback = null;
         if (activeTab === 'caitlyn') renderCaitlynTab(false);
       }
 
+      // 4. Live Rose button cooldowns
       const roseBtn = document.getElementById('btn-give-rose');
       if (roseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
@@ -2151,11 +2205,6 @@
         const left = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
         cRoseBtn.disabled = left > 0;
         cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
-      }
-      const gNext = document.getElementById('gertruda-next-cd');
-      if (gNext) {
-        const left = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000));
-        gNext.textContent = E.formatTime(left);
       }
     }, 1000);
 

@@ -173,6 +173,55 @@ window.DollRenderer = (function () {
       <filter id="garmentShadow" x="-14%" y="-10%" width="128%" height="124%">
         <feDropShadow dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
       </filter>
+      <!-- AI PAINTERLY BLONDE HAIR TEXTURE COMPOSITE (tex ON TOP of SourceGraphic -> 100% vibrant hair color + AI strands!) -->
+      <filter id="aiHairTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="100" y="0" width="200" height="400" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-hair-blonde.jpg?v=1.8.0" x="132" y="18" width="136" height="350" preserveAspectRatio="xMidYMid slice" result="hTex"/>
+        <feComponentTransfer in="hTex" result="hTexSoft">
+          <feFuncA type="linear" slope="0.62"/>
+        </feComponentTransfer>
+        <feBlend in="hTexSoft" in2="SourceGraphic" mode="soft-light" result="hSoft"/>
+        <feComponentTransfer in="hTex" result="hTexCrisp">
+          <feFuncA type="linear" slope="0.22"/>
+        </feComponentTransfer>
+        <feBlend in="hTexCrisp" in2="hSoft" mode="overlay" result="hMix"/>
+        <feComposite in="hMix" in2="SourceAlpha" operator="in" result="hClip"/>
+        <feDropShadow in="hClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#361c08" flood-opacity="0.28"/>
+      </filter>
+      <!-- AI LUXURY SILK SATIN FABRIC TEXTURE COMPOSITE (tex ON TOP -> preserves exact rich colors + silk folds!) -->
+      <filter id="aiSilkTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="35" y="110" width="330" height="485" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="55" y="120" width="290" height="460" preserveAspectRatio="xMidYMid slice" result="sTex"/>
+        <feComponentTransfer in="sTex" result="sTexSoft">
+          <feFuncA type="linear" slope="0.52"/>
+        </feComponentTransfer>
+        <feBlend in="sTexSoft" in2="SourceGraphic" mode="soft-light" result="sMix"/>
+        <feComposite in="sMix" in2="SourceAlpha" operator="in" result="sClip"/>
+        <feDropShadow in="sClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
+      </filter>
+      <!-- AI ROYAL BROCADE & COUTURE GOWN TEXTURE COMPOSITE (keeps vibrant dress colors + luminous damask shimmer!) -->
+      <filter id="aiBrocadeTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="30" y="110" width="340" height="490" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="50" y="120" width="300" height="470" preserveAspectRatio="xMidYMid slice" result="gSilk"/>
+        <feImage href="assets/tex-royal-brocade.jpg?v=1.8.0" x="85" y="140" width="230" height="440" preserveAspectRatio="xMidYMid slice" result="gBroc"/>
+        <feComponentTransfer in="gSilk" result="gSilkSoft">
+          <feFuncA type="linear" slope="0.48"/>
+        </feComponentTransfer>
+        <feBlend in="gSilkSoft" in2="SourceGraphic" mode="soft-light" result="gS1"/>
+        <feComponentTransfer in="gBroc" result="gBrocSoft">
+          <feFuncA type="linear" slope="0.34"/>
+        </feComponentTransfer>
+        <feBlend in="gBrocSoft" in2="gS1" mode="soft-light" result="gMix"/>
+        <feComposite in="gMix" in2="SourceAlpha" operator="in" result="gClip"/>
+        <feDropShadow in="gClip" dx="0" dy="3.4" stdDeviation="2.8" flood-color="#260c1f" flood-opacity="0.35"/>
+      </filter>
+      <!-- AI LUXURY VELVET & TAILORED COUTURE JACKET TEXTURE COMPOSITE (preserves vibrant cream/pink/ruby/noir!) -->
+      <filter id="aiVelvetTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="45" y="110" width="310" height="485" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-velvet.jpg?v=1.8.0" x="65" y="120" width="270" height="465" preserveAspectRatio="xMidYMid slice" result="vTex"/>
+        <feComponentTransfer in="vTex" result="vTexSoft">
+          <feFuncA type="linear" slope="0.46"/>
+        </feComponentTransfer>
+        <feBlend in="vTexSoft" in2="SourceGraphic" mode="soft-light" result="vMix"/>
+        <feComposite in="vMix" in2="SourceAlpha" operator="in" result="vClip"/>
+        <feDropShadow in="vClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
+      </filter>
       <filter id="hairShadow" x="-16%" y="-10%" width="132%" height="126%">
         <feDropShadow dx="0" dy="3.4" stdDeviation="2.8" flood-color="#361c08" flood-opacity="0.26"/>
       </filter>
@@ -202,25 +251,51 @@ window.DollRenderer = (function () {
     if (equipped.top && map[equipped.top] && map[equipped.top].style.type === 'halter') {
       svg += renderHalterNeckBack(map[equipped.top].style);
     }
-    if (equipped.hair && map[equipped.hair]) svg += renderHairBack(map[equipped.hair].style);
+    if (equipped.hair && map[equipped.hair]) {
+      svg += `<g filter="url(#aiHairTexture)">${renderHairBack(map[equipped.hair].style)}</g>`;
+    }
     return svg;
   }
 
   function renderFrontLayer(equipped) {
     const map = window.GameWardrobe.ITEM_MAP;
     let svg = '';
-    if (equipped.lingerie && map[equipped.lingerie]) svg += renderLingerie(map[equipped.lingerie].style);
+    if (equipped.lingerie && map[equipped.lingerie]) {
+      svg += `<g filter="url(#aiSilkTexture)">${renderLingerie(map[equipped.lingerie].style)}</g>`;
+    }
     if (equipped.shoes && map[equipped.shoes]) svg += renderShoes(map[equipped.shoes].style);
-    if (equipped.bottom && map[equipped.bottom]) svg += renderBottom(map[equipped.bottom].style);
-    if (equipped.dressBottom && map[equipped.dressBottom]) svg += renderDressBottom(map[equipped.dressBottom].style);
-    if (equipped.top && map[equipped.top]) svg += renderTop(map[equipped.top].style);
-    if (equipped.dressTop && map[equipped.dressTop]) svg += renderDressTop(map[equipped.dressTop].style);
-    if (equipped.fullDress && map[equipped.fullDress]) svg += renderFullDress(map[equipped.fullDress].style);
-    if (equipped.jacket && map[equipped.jacket]) svg += renderJacket(map[equipped.jacket].style);
-    if (equipped.handAcc && map[equipped.handAcc]) svg += renderHandAcc(map[equipped.handAcc].style);
+    // RĘKAWICZKI NA NIŻSZEJ WARSTWIE NIŻ RESZTA UBRAŃ (przed sukienkami, topami i kurtkami!)
+    const handItem = equipped.handAcc && map[equipped.handAcc] ? map[equipped.handAcc] : null;
+    if (handItem && handItem.style.type === 'operaGloves') {
+      svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(handItem.style)}</g>`;
+    }
+    if (equipped.bottom && map[equipped.bottom]) {
+      svg += `<g filter="url(#aiSilkTexture)">${renderBottom(map[equipped.bottom].style)}</g>`;
+    }
+    if (equipped.dressBottom && map[equipped.dressBottom]) {
+      svg += `<g filter="url(#aiBrocadeTexture)">${renderDressBottom(map[equipped.dressBottom].style)}</g>`;
+    }
+    if (equipped.top && map[equipped.top]) {
+      svg += `<g filter="url(#aiSilkTexture)">${renderTop(map[equipped.top].style)}</g>`;
+    }
+    if (equipped.dressTop && map[equipped.dressTop]) {
+      svg += `<g filter="url(#aiBrocadeTexture)">${renderDressTop(map[equipped.dressTop].style)}</g>`;
+    }
+    if (equipped.fullDress && map[equipped.fullDress]) {
+      svg += `<g filter="url(#aiBrocadeTexture)">${renderFullDress(map[equipped.fullDress].style)}</g>`;
+    }
+    if (equipped.jacket && map[equipped.jacket]) {
+      svg += `<g filter="url(#aiVelvetTexture)">${renderJacket(map[equipped.jacket].style)}</g>`;
+    }
+    // Torebki i bransoletki zostają na wierzchu, żeby nie chowały się za spódnicą/kurtką!
+    if (handItem && handItem.style.type !== 'operaGloves') {
+      svg += renderHandAcc(handItem.style);
+    }
     if (equipped.necklace && map[equipped.necklace]) svg += renderNecklace(map[equipped.necklace].style);
     if (equipped.earrings && map[equipped.earrings]) svg += renderEarrings(map[equipped.earrings].style);
-    if (equipped.hair && map[equipped.hair]) svg += renderHairFront(map[equipped.hair].style);
+    if (equipped.hair && map[equipped.hair]) {
+      svg += `<g filter="url(#aiHairTexture)">${renderHairFront(map[equipped.hair].style)}</g>`;
+    }
     if (equipped.glasses && map[equipped.glasses]) svg += renderGlasses(map[equipped.glasses].style);
     if (equipped.hairAcc && map[equipped.hairAcc]) svg += renderHairAcc(map[equipped.hairAcc].style);
     return svg;
@@ -626,17 +701,8 @@ window.DollRenderer = (function () {
         <path d="M181,166 L185,237 M219,166 L215,237 M200,169 L200,244" stroke="${trim}" stroke-width="1.05" opacity="0.72"/>
         <path d="M194,180 L206,188 M206,180 L194,188 M194,196 L206,204 M206,196 L194,204 M194,212 L206,220 M206,212 L194,220" stroke="${lighten(trim, 0.35)}" stroke-width="1.25" opacity="0.92"/>
         <path d="M157,252 Q200,266 243,252 L245,264 Q220,280 206,300 L194,300 Q180,280 155,264 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.25"/>
-        ${filigree('M157,253 Q200,267 243,253', trim, 1.15)}
-        <path d="M168,262 L166,348 M188,268 L186,348 M212,268 L214,348 M232,262 L234,348" stroke="${outC}" stroke-width="2.2" opacity="0.88"/>
-        <path d="M168,262 L166,348 M188,268 L186,348 M212,268 L214,348 M232,262 L234,348" stroke="${trim}" stroke-width="1" opacity="0.82"/>`;
-      if (s.stockings) {
-        out += `
-          <path d="M153,346 Q175,354 197,346 L192,546 L175,546 L160,440 Z" fill="${s.c2}" opacity="0.54"/>
-          <path d="M203,346 Q225,354 247,346 L240,440 L225,546 L208,546 Z" fill="${s.c2}" opacity="0.54"/>
-          <path d="M174,356 L178,538 M226,356 L222,538" stroke="#ffffff" stroke-width="4.2" opacity="0.18" filter="url(#airbrushGlow)"/>
-          ${filigree('M153,346 Q175,356 197,346 M203,346 Q225,356 247,346', trim, 2.2)}`;
-      }
-      if (s.sparkle) out += fairySparkles([[200, 174, 4.2], [200, 246, 3.6]], [[182, 168, 1.2], [218, 168, 1.2], [176, 349, 1.2], [224, 349, 1.2]]);
+        ${filigree('M157,253 Q200,267 243,253', trim, 1.15)}`;
+      if (s.sparkle) out += fairySparkles([[200, 174, 4.2], [200, 246, 3.6]], [[182, 168, 1.2], [218, 168, 1.2]]);
       return `<g filter="url(#garmentShadow)">${out}</g>`;
     }
 

@@ -59,6 +59,8 @@ window.GameEngine = (function () {
       paidOutfitKey: null,
       savedOutfits: [],
       instagramPosts: [],
+      usedIgCommentIds: [],
+      dialogueBags: { mommy: [], caitlyn: [], currentMommyId: null, currentCaitlynId: null, lastMommyId: null, lastCaitlynId: null },
       ownedPets: {},
       activePetId: null,
       activeMommyTask: null,
@@ -112,16 +114,23 @@ window.GameEngine = (function () {
         if (typeof t.accepted !== 'boolean') return { ...t, accepted: false, expiresAt: null };
         return t;
       };
+      const mRep = typeof parsed.mommyRep === 'number' ? parsed.mommyRep : def.mommyRep;
+      const cRep = typeof parsed.caitlynRep === 'number' ? parsed.caitlynRep : def.caitlynRep;
+      const loadedStory = normTask(parsed.activeMommyStory);
       return {
         ...def,
         ...parsed,
         activeMommyTask: normTask(parsed.activeMommyTask),
-        activeMommyStory: normTask(parsed.activeMommyStory),
+        activeMommyStory: (loadedStory && (loadedStory.accepted || mRep >= 20)) ? loadedStory : null,
         activeCaitlynTask: normTask(parsed.activeCaitlynTask),
+        pendingMommyDate: mRep >= 50 ? (parsed.pendingMommyDate || null) : null,
+        pendingCaitlynDate: cRep >= 50 ? (parsed.pendingCaitlynDate || null) : null,
         petInventory: inv,
         equipped: eq,
         ownedPets: { ...(parsed.ownedPets || {}) },
         instagramPosts: Array.isArray(parsed.instagramPosts) ? parsed.instagramPosts.slice(0, 20) : [],
+        usedIgCommentIds: Array.isArray(parsed.usedIgCommentIds) ? parsed.usedIgCommentIds : [],
+        dialogueBags: { ...def.dialogueBags, ...(parsed.dialogueBags || {}) },
         timers: { ...def.timers, ...(parsed.timers || {}) },
         stats: { ...def.stats, ...(parsed.stats || {}) },
         notifications: Array.isArray(parsed.notifications) ? parsed.notifications.slice(0, 40) : []
@@ -156,6 +165,67 @@ window.GameEngine = (function () {
     if (state.notifications.length > 40) state.notifications.length = 40;
     if (toastCallback) toastCallback(entry);
     notifyChange();
+  }
+
+  function clearNotifications() {
+    state.notifications = [];
+    notifyChange();
+  }
+
+  function cryptoRandomInt(max) {
+    if (max <= 1) return 0;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  function shuffleArrayCopy(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = cryptoRandomInt(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Non-repeating dialogue deck (shuffle-bag) for Mommy & Caitlyn!
+  function drawDialogueId(who) {
+    const pool = who === 'mommy' ? window.GameWorld.MOMMY_DIALOGUES : window.GameWorld.CAITLYN_FLIRTS;
+    const bagKey = who === 'mommy' ? 'mommy' : 'caitlyn';
+    const lastKey = who === 'mommy' ? 'lastMommyId' : 'lastCaitlynId';
+    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], currentMommyId: null, currentCaitlynId: null, lastMommyId: null, lastCaitlynId: null };
+    const validIds = new Set(pool.map(d => d.id));
+    let bag = Array.isArray(state.dialogueBags[bagKey]) ? state.dialogueBags[bagKey].filter(id => validIds.has(id)) : [];
+    if (bag.length === 0) {
+      bag = shuffleArrayCopy(pool.map(d => d.id));
+      // Avoid immediate back-to-back repeat across reshuffle boundary
+      if (bag.length > 1 && bag[0] === state.dialogueBags[lastKey]) {
+        const swapIdx = 1 + cryptoRandomInt(bag.length - 1);
+        [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
+      }
+    }
+    const nextId = bag.shift();
+    state.dialogueBags[bagKey] = bag;
+    state.dialogueBags[lastKey] = nextId;
+    return nextId;
+  }
+
+  function getCurrentDialogue(who) {
+    const pool = who === 'mommy' ? window.GameWorld.MOMMY_DIALOGUES : window.GameWorld.CAITLYN_FLIRTS;
+    const curKey = who === 'mommy' ? 'currentMommyId' : 'currentCaitlynId';
+    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], currentMommyId: null, currentCaitlynId: null, lastMommyId: null, lastCaitlynId: null };
+    let curId = state.dialogueBags[curKey];
+    let found = pool.find(d => d.id === curId);
+    if (!found) {
+      curId = drawDialogueId(who);
+      state.dialogueBags[curKey] = curId;
+      saveState();
+      found = pool.find(d => d.id === curId) || pool[0];
+    }
+    return found;
   }
 
   function shouldShowChangelog() {
@@ -343,62 +413,46 @@ window.GameEngine = (function () {
     notifyChange();
   }
 
-  // -------------------- INSTAGRAM (ROYALGRAM) --------------------
+  // -------------------- INSTAGRAM (50 UNIKALNYCH KOMENTARZY — LOSUJE SIĘ TYLKO JEDEN!) --------------------
   function publishInstagramPost(caption) {
     if (Object.keys(state.equipped).length === 0) {
       return { ok: false, msg: 'Najpierw ubierz lalkę, zanim opublikujesz zdjęcie!' };
     }
     const W = window.GameWorld;
     const postId = 'ig_' + Date.now();
+    const authorMeta = {
+      mommy: { name: 'Mamusia', avatar: 'assets/char-mommy.jpg' },
+      caitlyn: { name: 'Caitlyn', avatar: 'assets/char-caitlyn.jpg' },
+      gertruda: { name: 'Gertruda', avatar: 'assets/char-gertruda.jpg' }
+    };
+
+    const allComments = Array.isArray(W.IG_COMMENTS) ? W.IG_COMMENTS : [];
+    const eligible = allComments.filter(c => c.author !== 'caitlyn' || state.level >= 3);
+    if (!Array.isArray(state.usedIgCommentIds)) state.usedIgCommentIds = [];
+    let unused = eligible.filter(c => !state.usedIgCommentIds.includes(c.id));
+    if (unused.length === 0) {
+      state.usedIgCommentIds = [];
+      unused = eligible;
+    }
+
+    const picked = unused[cryptoRandomInt(unused.length)] || eligible[0];
     const comments = [];
-
-    // Mamusia zawsze komentuje i daje serduszko!
-    const mPool = W.IG_COMMENTS.mommy;
-    const mPick = mPool[Math.floor(Math.random() * mPool.length)];
-    comments.push({
-      id: 'c_mom_' + Date.now(),
-      author: 'mommy',
-      name: 'Mamusia',
-      avatar: 'assets/char-mommy.jpg',
-      text: mPick.text,
-      replies: mPick.replies,
-      likedByPlayer: false,
-      repliedText: null
-    });
-
-    // Caitlyn komentuje i daje serduszko, jeśli odblokowana (Poziom 3+)
-    if (state.level >= 3) {
-      const cPool = W.IG_COMMENTS.caitlyn;
-      const cPick = cPool[Math.floor(Math.random() * cPool.length)];
+    if (picked) {
+      state.usedIgCommentIds.push(picked.id);
+      const meta = authorMeta[picked.author] || authorMeta.mommy;
       comments.push({
-        id: 'c_cait_' + (Date.now() + 1),
-        author: 'caitlyn',
-        name: 'Caitlyn',
-        avatar: 'assets/char-caitlyn.jpg',
-        text: cPick.text,
-        replies: cPick.replies,
+        id: 'cm_' + Date.now() + '_' + picked.id,
+        author: picked.author,
+        name: meta.name,
+        avatar: meta.avatar,
+        text: picked.text,
+        replies: picked.replies,
         likedByPlayer: false,
         repliedText: null
       });
     }
 
-    // Gertruda czasem zostawia złośliwy komentarz!
-    if (Math.random() < 0.7) {
-      const gPool = W.IG_COMMENTS.gertruda;
-      const gPick = gPool[Math.floor(Math.random() * gPool.length)];
-      comments.push({
-        id: 'c_gert_' + (Date.now() + 2),
-        author: 'gertruda',
-        name: 'Gertruda',
-        avatar: 'assets/char-gertruda.jpg',
-        text: gPick.text,
-        replies: gPick.replies,
-        likedByPlayer: false,
-        repliedText: null
-      });
-    }
-
-    const fanLikes = 42 + state.level * 18 + Math.floor(Math.random() * 85);
+    const fanLikes = 42 + state.level * 18 + cryptoRandomInt(85);
     const likedByChars = ['Mamusia'];
     if (state.level >= 3) likedByChars.push('Caitlyn');
 
@@ -418,10 +472,11 @@ window.GameEngine = (function () {
     if (state.instagramPosts.length > 20) state.instagramPosts.length = 20;
     state.stats.igPosts += 1;
 
+    const cmName = comments[0] ? comments[0].name : 'Mamusia';
     pushNotification(
       'Nowy post na Instagramie! 📱❤️',
-      `${likedByChars.join(' i ')} polubiły Twoje zdjęcie i zostawiły komentarze! Odpowiedz im, aby zdobyć reputację.`,
-      'mommy'
+      `${cmName} skomentowała Twoje zdjęcie! Odpowiedz na komentarz, aby zdobyć nagrodę.`,
+      comments[0] && comments[0].author === 'caitlyn' ? 'caitlyn' : (comments[0] && comments[0].author === 'gertruda' ? 'gertruda' : 'mommy')
     );
     notifyChange();
     return { ok: true, post };
@@ -604,6 +659,8 @@ window.GameEngine = (function () {
     state.mommyRep += opt.rep;
     if (opt.tokens > 0) state.tokens += opt.tokens;
     state.timers.mommyDialogueCdUntil = Date.now() + 25 * 1000;
+    // Wylosuj kolejny unikalny dialog z talii bez powtórzeń!
+    state.dialogueBags.currentMommyId = drawDialogueId('mommy');
     if (opt.tokens > 0) pushNotification('Mamusia zachwycona! 🔥', `+${opt.rep} reputacji oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'mommy');
     else if (opt.rep < 0) pushNotification('Mamusia niezadowolona 😠', `${opt.rep} reputacji u Mamusi.`, 'danger');
     notifyChange();
@@ -618,8 +675,15 @@ window.GameEngine = (function () {
     state.caitlynRep += opt.rep;
     if (opt.tokens > 0) state.tokens += opt.tokens;
     state.timers.caitlynFlirtCdUntil = Date.now() + 25 * 1000;
-    if (opt.tokens > 0) pushNotification('Caitlyn zauroczona! 💙', `+${opt.rep} reputacji z Caitlyn oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'caitlyn');
-    checkMommyDiscovery('flircie z Caitlyn');
+    // Wylosuj kolejny unikalny dialog z talii bez powtórzeń!
+    state.dialogueBags.currentCaitlynId = drawDialogueId('caitlyn');
+    if (opt.safe) {
+      // Bezpieczna opcja: ZERO reakcji Mamusi i ZERO utraty reputacji!
+      pushNotification('Bezpieczna rozmowa z Caitlyn 🛡️', `+${opt.rep} reputacji z Caitlyn. Mamusia nic nie zauważyła!`, 'caitlyn');
+    } else {
+      if (opt.tokens > 0) pushNotification('Caitlyn zauroczona! 💙', `+${opt.rep} reputacji z Caitlyn oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'caitlyn');
+      checkMommyDiscovery('flircie z Caitlyn');
+    }
     notifyChange();
     return opt;
   }
@@ -924,6 +988,15 @@ window.GameEngine = (function () {
     notifyChange();
   }
 
+  function casinoStartHorseRace() {
+    if (state.tokens < 1) {
+      return { ok: false, msg: 'Potrzebujesz 1 biletu kasyna, aby wziąć udział w Wyścigach Konnych!' };
+    }
+    state.tokens -= 1;
+    notifyChange();
+    return { ok: true };
+  }
+
   function casinoApplyHorseRace(won) {
     // Wygrana w wyścigu konnym = +30 monet, przegrana = -30 monet!
     if (won) {
@@ -965,8 +1038,8 @@ window.GameEngine = (function () {
       changed = true;
     }
 
-    // 3. Spawn Mommy story quest every 1h (awaits player acceptance!)
-    if (!state.activeMommyStory && now >= state.timers.nextMommyStoryAt) {
+    // 3. Spawn Mommy story quest every 1h — ODBLOKOWYWANE DOPIERO PRZY 20 REPUTACJI!
+    if (state.mommyRep >= 20 && !state.activeMommyStory && now >= state.timers.nextMommyStoryAt) {
       const pool = window.GameWorld.MOMMY_STORY_QUESTS;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       state.activeMommyStory = { kind: 'mommy_story', id: pick.id, appearedAt: now, accepted: false };
@@ -979,8 +1052,8 @@ window.GameEngine = (function () {
       changed = true;
     }
 
-    // 4. AUTO-ROLLED MOMMY DATE INVITATION (co 30 min — sama się losuje + zaproszenie z przyciskiem Akceptuj!)
-    if (!state.pendingMommyDate && now >= state.timers.nextMommyDateAt) {
+    // 4. AUTO-ROLLED MOMMY DATE INVITATION — ODBLOKOWYWANE DOPIERO PRZY 50 REPUTACJI!
+    if (state.mommyRep >= 50 && !state.pendingMommyDate && now >= state.timers.nextMommyDateAt) {
       const locs = window.GameWorld.DATE_LOCATIONS;
       const picked = locs[Math.floor(Math.random() * locs.length)];
       state.pendingMommyDate = { locationId: picked.id, appearedAt: now };
@@ -1014,8 +1087,8 @@ window.GameEngine = (function () {
       changed = true;
     }
 
-    // 6. AUTO-ROLLED CAITLYN DATE INVITATION (takie same mechaniki jak u Mamusi!)
-    if (state.level >= 3 && !state.pendingCaitlynDate && now >= state.timers.nextCaitlynDateAt) {
+    // 6. AUTO-ROLLED CAITLYN DATE INVITATION — ODBLOKOWYWANE DOPIERO PRZY 50 REPUTACJI Z CAITLYN!
+    if (state.level >= 3 && state.caitlynRep >= 50 && !state.pendingCaitlynDate && now >= state.timers.nextCaitlynDateAt) {
       const locs = window.GameWorld.DATE_LOCATIONS;
       const picked = locs[Math.floor(Math.random() * locs.length)];
       state.pendingCaitlynDate = { locationId: picked.id, appearedAt: now };
@@ -1166,6 +1239,7 @@ window.GameEngine = (function () {
     completeTask,
     answerMommyDialogue,
     answerCaitlynFlirt,
+    getCurrentDialogue,
     giveRose,
     declinePendingDate,
     completeDateEvent,
@@ -1181,8 +1255,10 @@ window.GameEngine = (function () {
     casinoApplyBlackjackResult,
     casinoSpinWheel,
     casinoApplyWheelPrize,
+    casinoStartHorseRace,
     casinoApplyHorseRace,
     pushNotification,
+    clearNotifications,
     exportSaveJson,
     importSaveJson,
     resetGame,

@@ -6,9 +6,27 @@
 // Caitlyn: Piltover — Arcane (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '1.7.0';
+  const GAME_VERSION = '1.8.0';
 
   const CHANGELOG = [
+    {
+      version: '1.8.0',
+      date: '2026-12-03',
+      title: 'Jakość AI Ubrań i Włosów, 50 Komentarzy IG, Bezpieczna Caitlyn, Live Timery & Balans',
+      changes: [
+        'Ubrania i fryzury zostały wzbogacone o malarskie tekstury AI (jedwabne pasma blond włosów, świetlisty atłas, brokat królewski i wielowarstwowe cieniowanie tkanin).',
+        'Usunięto pończochy z gorsetów w kategorii Bielizna oraz przeniesiono rękawiczki operowe na niższą warstwę, aby leżały naturalnie pod resztą ubrań i kurtek.',
+        'Dodano nowe dialogi z Mamusią (łącznie 20) i Caitlyn (łącznie 18) oraz system talii bez powtórzeń, dzięki czemu rozmowy nie powtarzają się.',
+        'W każdej rozmowie z Caitlyn dodano bezpieczną opcję (🛡️), na którą Mamusia nie reaguje i która nigdy nie zabiera reputacji.',
+        'Rozbudowano Instagram o 50 zupełnie unikalnych komentarzy — przy każdym poście losuje się dokładnie jeden niepowtarzalny komentarz.',
+        'Wszystkie liczniki czasu w grze (zadania, dialogi, róże, randki, fabularne, Gertruda) odliczają teraz płynnie na żywo bez konieczności zmiany zakładki.',
+        'Zwiększono losowość i różnorodność wyborów Gertrudy w Kamień, Papier, Nożyce oraz uproszczono nagłówek jej wyzwania do samej nazwy wylosowanej gry.',
+        'Wyścigi konne w Kasynie kosztują teraz 1 bilet kasyna za start.',
+        'Dodano przycisk „Wyczyść” w Centrum Powiadomień.',
+        'Zadania fabularne odblokowują się teraz przy 20 reputacji, a zaproszenia na randki z Mamusią i Caitlyn przy 50 reputacji.',
+        'Usunięto animację przejścia teł za lalką — wybrane tło pojawia się od razu.'
+      ]
+    },
     {
       version: '1.7.0',
       date: '2026-12-03',
@@ -235,6 +253,69 @@ window.GameWorld = (function () {
         { text: 'Że mam po prostu wrodzone wyczucie mody.', rep: 4, tokens: 0, reply: 'Masz, kochanie — ale trochę zasługi chyba też mi się należy, prawda?' },
         { text: 'Nie odpowiadam dziennikarzom na prywatne pytania.', rep: -4, tokens: 0, reply: 'Tajemnicza... ale czasem lubię, gdy się mną chwalisz.' }
       ]
+    },
+    {
+      id: 'md14',
+      line: 'Zarezerwowałam cały butik na wyłączność tylko na godzinę przed zamknięciem. Chcesz przymierzać kreacje, czy najpierw zamkniemy przymierzalnię od środka?',
+      options: [
+        { text: 'Zamknijmy przymierzalnię — stylizacje mogą chwilę poczekać... 🔥💋', rep: 15, tokens: 2, reply: 'Mmm, uwielbiam Twoje priorytety, skarbie! Masz 2 bilety za tę odwagę.' },
+        { text: 'Najpierw wybierzmy dwie suknie, a potem zobaczymy.', rep: 5, tokens: 0, reply: 'Rozsądna kusicielka... dobrze, niech będzie po Twojemu.' },
+        { text: 'Wolę zrobić zakupy spokojnie bez zamieszania.', rep: -5, tokens: 0, reply: 'Aż tak grzeczna? Trochę za spokojnie jak na mój gust.' }
+      ]
+    },
+    {
+      id: 'md15',
+      line: 'Kiedy schodzisz po marmurowych schodach w tych szpilkach, cała rezydencja cichnie. Wiesz, jakie wrażenie na mnie robisz?',
+      options: [
+        { text: 'Widzę to w Twoim spojrzeniu... i chętnie podejdę jeszcze bliżej. ✨😘', rep: 14, tokens: 2, reply: 'Chodź tu natychmiast, moja gwiazdo! Łap 2 bilety do kasyna.' },
+        { text: 'Po prostu dobrze się czuję w tym komplecie.', rep: 4, tokens: 0, reply: 'I widać to na pierwszy rzut oka, kochanie.' },
+        { text: 'To tylko obcasy robią hałas na marmurze.', rep: -5, tokens: 0, reply: 'Oj, nie udawaj, że nie wiesz, o czym mówię...' }
+      ]
+    },
+    {
+      id: 'md16',
+      line: 'Dziś wieczorem na tarasie będzie chłodno, ale przy moim boku na pewno nie zmarzniesz. Jaką niespodziankę dla mnie szykujesz?',
+      options: [
+        { text: 'Coś koronkowego pod płaszczem — zobaczysz, jak tylko zostaniemy same. 🌙🔥', rep: 15, tokens: 2, reply: 'Już nie mogę wysiedzieć w miejscu! Bierz 2 bilety i szykuj się na nasz wieczór.' },
+        { text: 'Założę swój ulubiony żakiet i szampańskie perfumy.', rep: 5, tokens: 0, reply: 'Elegancko i z klasą — uwielbiam ten Twój styl.' },
+        { text: 'Zwykły spacer wystarczy, bez niespodzianek.', rep: -5, tokens: 0, reply: 'Trochę mało ognia jak na dzisiejszą noc, skarbie.' }
+      ]
+    },
+    {
+      id: 'md17',
+      line: 'Kazałam schłodzić różowego Dom Pérignona i przygotować truskawki w białej czekoladzie. Kogo jeszcze potrzebuję do szczęścia?',
+      options: [
+        { text: 'Tylko mnie na Twoich kolanach, Mamusiu... 🍓🥂', rep: 15, tokens: 2, reply: 'Trafiłaś prosto w dziesiątkę! Masz 2 bilety w nagrodę, moja słodka.' },
+        { text: 'Brzmi jak idealny deser po pokazie mody.', rep: 5, tokens: 0, reply: 'Z Tobą każdy deser smakuje wybornie.' },
+        { text: 'Jestem na diecie, odpuszczę dziś słodycze.', rep: -4, tokens: 0, reply: 'Oj, jedną truskawkę z mojej ręki chyba przyjmiesz?' }
+      ]
+    },
+    {
+      id: 'md18',
+      line: 'Twoje piwne oczy błyszczą za każdym razem, gdy wyjmuję czarną kartę VIP. Przyznaj się — bardziej kochasz zakupy czy mnie?',
+      options: [
+        { text: 'Zakupy są cudowne, ale to przy Tobie naprawdę bije mi serce... 💖💋', rep: 15, tokens: 2, reply: 'Ach, potrafisz mnie rozbroić jednym zdaniem! Łap 2 bilety, kochanie.' },
+        { text: 'Najlepiej smakują zakupy robione właśnie z Tobą!', rep: 6, tokens: 0, reply: 'Sprytna odpowiedź — i całkiem urocza.' },
+        { text: 'Nie każ mi wybierać, karta VIP to poważny konkurent.', rep: -6, tokens: 0, reply: 'Uważaj z takimi żartami, bo zaraz sprawdzimy, jak sobie poradzisz bez karty.' }
+      ]
+    },
+    {
+      id: 'md19',
+      line: 'Mój szofer czeka przed bramą z limuzyną, ale mam ochotę kazać mu zawrócić i zostać z Tobą w buduarze na cały wieczór...',
+      options: [
+        { text: 'Odwołaj limuzynę — dziś nigdzie nie musisz jechać, poza moim łóżkiem. 🔥😘', rep: 16, tokens: 2, reply: 'Już dzwonię do szofera, że ma wolne! Masz 2 bilety, kusicielko!' },
+        { text: 'Spokojny wieczór w buduarze też brzmi cudownie.', rep: 5, tokens: 0, reply: 'Czasem luksus to po prostu cisza tylko we dwie.' },
+        { text: 'Szkoda marnować rezerwację w mieście.', rep: -5, tokens: 0, reply: 'Naprawdę wolisz zatłoczony lokal niż czas tylko ze mną?' }
+      ]
+    },
+    {
+      id: 'md20',
+      line: 'Gdybym podarowała Ci dziś klucze do willi nad lazurowym wybrzeżem, co zrobiłybyśmy tam pierwszego wieczoru?',
+      options: [
+        { text: 'Nocna kąpiel przy świecach i całusy aż do wschodu słońca... 🌊💋', rep: 15, tokens: 2, reply: 'Pakuj walizki, złotko! A na dobry start łap 2 bilety do kasyna!' },
+        { text: 'Zrobiłybyśmy sesję zdjęciową na tarasie o zachodzie słońca.', rep: 5, tokens: 0, reply: 'Twoje zdjęcia na pewno rozbiłyby Instagrama!' },
+        { text: 'Najpierw sprawdziłabym, czy dobrze działa Wi-Fi.', rep: -5, tokens: 0, reply: 'Haha, no cóż... chyba muszę popracować nad Twoją romantyczną stroną.' }
+      ]
     }
   ];
 
@@ -436,7 +517,7 @@ window.GameWorld = (function () {
     }
   ];
 
-  // Caitlyn — takie same mechaniki jak u Mamusi (+2 bilety za świetną odpowiedź w dialogu, bogata pula rozmów!)
+  // Caitlyn — 18 unikalnych dialogów! Każdy zawiera BEZPIECZNĄ opcję (safe: true, 🛡️) bez reakcji Mamusi i bez utraty reputacji!
   const CAITLYN_FLIRTS = [
     {
       id: 'cf1',
@@ -444,6 +525,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Sekretne spotkania smakują najlepiej, Pani Komisarz... 💙', rep: 14, tokens: 2, reply: 'Caitlyn uśmiecha się delikatnie: „Jesteś niezwykle niebezpieczna dla mojej reputacji... Masz tu 2 bilety do kasyna, śliczna.”' },
         { text: 'Twoja obecność też działa na mnie rozpraszająco, Caitlyn.', rep: 8, tokens: 0, reply: '„Cieszę się, że nie jestem w tym sama. Jesteś dziś zachwycająca.”' },
+        { text: '🛡️ Miło Cię spotkać — porozmawiajmy spokojnie o dzisiejszym dniu w pałacu.', rep: 3, tokens: 0, safe: true, reply: '„Oczywiście, pełna dyskrecja. Zawsze chętnie z Tobą porozmawiam.”' },
         { text: 'Lepiej nie ryzykować, zostańmy ostrożne.', rep: -4, tokens: 0, reply: '„Rozsądnie... choć czasem chciałabym zapomnieć o całej ostrożności.”' }
       ]
     },
@@ -453,7 +535,8 @@ window.GameWorld = (function () {
       options: [
         { text: 'Więc rzuć obowiązki na godzinę i porwij mnie... ✨', rep: 15, tokens: 2, reply: 'Caitlyn całuje Cię w wierzch dłoni: „Z Tobą łamanie zasad przychodzi mi zbyt łatwo. Łap 2 bilety na nasze wspólne szaleństwo!”' },
         { text: 'Brzmi jak doskonały plan na nasz następny sekretny wieczór.', rep: 9, tokens: 0, reply: '„Trzymam Cię za słowo. Będę odliczać każdą minutę.”' },
-        { text: 'Jesteś urocza, kiedy tak mówisz.', rep: 3, tokens: 0, reply: '„Mówię zupełnie poważnie, kochanie.”' }
+        { text: '🛡️ Dziękuję za komplement, ale obowiązki są najważniejsze — powodzenia na służbie!', rep: 3, tokens: 0, safe: true, reply: '„Doceniam Twój takt. Do zobaczenia na oficjalnym przyjęciu.”' },
+        { text: 'Jesteś urocza, kiedy tak mówisz.', rep: 2, tokens: 0, reply: '„Mówię zupełnie poważnie, kochanie.”' }
       ]
     },
     {
@@ -462,6 +545,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Ciii... to pozostanie naszą słodką tajemnicą, Caitlyn. 🤫💙', rep: 16, tokens: 2, reply: '„Uwielbiam nasze tajemnice. Bierz te 2 bilety i obiecaj, że jeszcze dziś się zobaczymy.”' },
         { text: 'Nie kuś losu, bo jeszcze wykraczesz!', rep: 6, tokens: 0, reply: '„Spokojnie, zadbałam o dyskrecję... przynajmniej w większości.”' },
+        { text: '🛡️ Zmieńmy temat na modę i kolekcje z Piltover, dobrze?', rep: 3, tokens: 0, safe: true, reply: '„Dobry pomysł — ostatni pokaz w górnym mieście był naprawdę udany.”' },
         { text: 'Nie porównuj się z nią.', rep: -6, tokens: 0, reply: '„Masz rację, przepraszam. Nie powinnam była zaczynać tego tematu.”' }
       ]
     },
@@ -471,6 +555,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Zamknięte drzwi i Ty w granatowym mundurze? Nie odmówię... 💙🔥', rep: 15, tokens: 2, reply: 'Caitlyn rumieni się lekko: „Zawsze wiesz, jak mnie rozbroić. Masz 2 bilety, moja słodka pokuso.”' },
         { text: 'Chętnie napiję się herbaty w spokoju.', rep: 7, tokens: 0, reply: '„Wspaniale. Z dala od zgiełku możemy porozmawiać bez masek.”' },
+        { text: '🛡️ Wypijmy herbatę przy otwartych drzwiach — wtedy nikt nie będzie plotkował.', rep: 3, tokens: 0, safe: true, reply: '„Bardzo dyplomatyczne rozwiązanie. Podam Ci filiżankę.”' },
         { text: 'A co jeśli ktoś zapuka do gabinetu?', rep: -4, tokens: 0, reply: '„Nie martw się, kazałam nie przeszkadzać... choć rozumiem Twoje obawy.”' }
       ]
     },
@@ -480,6 +565,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Zostawiłam ją celowo — żebyś miała powód znów mnie wezwać. ✨💙', rep: 15, tokens: 2, reply: '„Sprytna jesteś... i skuteczna! Bierz 2 bilety, a wstążkę oddam Ci osobiście.”' },
         { text: 'Dobrze, że trafiła w Twoje ręce, a nie kogoś innego.', rep: 8, tokens: 0, reply: '„Pilnuję Twoich sekretów lepiej niż skarbca Piltover.”' },
+        { text: '🛡️ Dziękuję za znalezienie zguby! To bardzo uprzejme z Twojej strony.', rep: 3, tokens: 0, safe: true, reply: '„Cała przyjemność po mojej stronie — oto Twoja wstążka.”' },
         { text: 'Mogłaś ją po prostu odesłać przez posłańca.', rep: -5, tokens: 0, reply: '„Chciałam zobaczyć Cię osobiście... myślałam, że Ty mnie też.”' }
       ]
     },
@@ -489,6 +575,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Aresztuj mnie, Pani Komisarz — poddaję się bez walki... 😘💙', rep: 16, tokens: 2, reply: 'Caitlyn śmieje się cicho i przyciąga Cię za talię: „Dożywocie przy moim boku! Masz 2 bilety, skarbie.”' },
         { text: 'Niektóre zagadki lepiej po prostu przeżywać.', rep: 8, tokens: 0, reply: '„Mądre słowa. Z Tobą każda chwila jest bezcenna.”' },
+        { text: '🛡️ Trzymam kciuki za Twoje śledztwo — na pewno szybko je zamkniesz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję, wsparcie życzliwej przyjaciółki zawsze pomaga.”' },
         { text: 'Może powinnaś wrócić do swoich raportów.', rep: -6, tokens: 0, reply: '„Zimna jak zwykle... no dobrze, nie zatrzymuję Cię.”' }
       ]
     },
@@ -498,6 +585,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Podejdź bliżej, w półmroku zobaczysz jeszcze więcej detali... 🌙💙', rep: 14, tokens: 2, reply: '„Kusisz mnie niemożliwie... Masz tu 2 bilety, nie mogę oderwać od Ciebie wzroku.”' },
         { text: 'Cieszę się, że moja stylizacja Ci się podoba!', rep: 7, tokens: 0, reply: '„Zawsze masz nienaganny gust, bez wyjątku.”' },
+        { text: '🛡️ Masz rację, nocny widok z pałacowego tarasu jest dziś wyjątkowy.', rep: 3, tokens: 0, safe: true, reply: '„Prawda? Spokojna chwila na świeżym powietrzu dobrze nam zrobi.”' },
         { text: 'Trochę tu chłodno, wracajmy do środka.', rep: -3, tokens: 0, reply: '„Oczywiście, oddam Ci swój płaszcz, żebyś nie zmarzła.”' }
       ]
     },
@@ -507,6 +595,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Bo przy mnie serce zawsze zdradza Twoje karty, Caitlyn... 🃏💙', rep: 15, tokens: 2, reply: '„Trafiłaś w dziesiątkę, jak zwykle. Masz 2 bilety — zagraj dziś dla mnie!”' },
         { text: 'Następnym razem usiądę po Twojej stronie stołu.', rep: 8, tokens: 0, reply: '„Wtedy wygraną mamy w kieszeni.”' },
+        { text: '🛡️ Życzę szczęścia przy następnym rozdaniu, Pani Komisarz!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję — w kasynie chłodna głowa zawsze się przydaje.”' },
         { text: 'Musisz więcej ćwiczyć blefowanie.', rep: -4, tokens: 0, reply: '„Przy Tobie żaden trening nie pomaga...”' }
       ]
     },
@@ -516,6 +605,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'A ja znów przeszłabym obok Ciebie tylko po to, byś mnie zatrzymała. 💖💙', rep: 15, tokens: 2, reply: 'Caitlyn chwyta Twoją dłoń: „Wiesz, jak trafić prosto w serce. Łap 2 bilety, śliczna!”' },
         { text: 'To było naprawdę pamiętne spotkanie.', rep: 7, tokens: 0, reply: '„Pamiętam nawet kolor sukienki, którą miałaś wtedy na sobie.”' },
+        { text: '🛡️ Cieszę się, że dobrze się dogadujemy — zawsze miło Cię widzieć.', rep: 3, tokens: 0, safe: true, reply: '„Mnie również. Zawsze możesz na mnie liczyć.”' },
         { text: 'Nie bądź taka sentymentalna.', rep: -5, tokens: 0, reply: '„Tylko przy Tobie pozwalam sobie na odrobinę czułości...”' }
       ]
     },
@@ -525,6 +615,7 @@ window.GameWorld = (function () {
       options: [
         { text: 'Niech plotkują dalej — nasze noce należą tylko do nas. 🤫✨', rep: 16, tokens: 2, reply: '„Dokładnie tak! Masz 2 bilety do kasyna, moja mała wspólniczko.”' },
         { text: 'Dyskrecja to nasza najmocniejsza strona.', rep: 7, tokens: 0, reply: '„I dlatego tak idealnie do siebie pasujemy.”' },
+        { text: '🛡️ Plotki szybko przemijają — lepiej skupić się na jutrzejszym balu.', rep: 3, tokens: 0, safe: true, reply: '„Słuszna uwaga. Widzimy się na sali balowej.”' },
         { text: 'Uważaj, bo ściany mają uszy.', rep: -4, tokens: 0, reply: '„Sprawdziłam korytarz dwa razy — ale doceniam czujność.”' }
       ]
     },
@@ -534,7 +625,78 @@ window.GameWorld = (function () {
       options: [
         { text: 'Dla Ciebie wymknę się choćby o północy, Caitlyn... 🌌💙', rep: 15, tokens: 2, reply: '„Będę czekać przy szafirowej bramie! Weź te 2 bilety na dobry początek wieczoru.”' },
         { text: 'Brzmi spokojnie i elegancko — chętnie wpadnę.', rep: 8, tokens: 0, reply: '„Cudownie. Dopilnuję, by nikt nam nie przeszkadzał.”' },
+        { text: '🛡️ Ogrody zimowe są piękne w dzień — może obejrzymy je na otwartym spacerze?', rep: 3, tokens: 0, safe: true, reply: '„Bardzo rozsądna propozycja, chętnie się wybiorę w biały dzień.”' },
         { text: 'Zobaczę, czy znajdę wolną chwilę.', rep: -5, tokens: 0, reply: '„Rozumiem... daj znać, jeśli zmienisz zdanie.”' }
+      ]
+    },
+    {
+      id: 'cf12',
+      line: 'Ostatnio na oficjalnym bankiecie nie mogłam skupić się na przemówieniu rady, bo co chwilę poprawiałaś swoje złote loki...',
+      options: [
+        { text: 'Następnym razem usiądę jeszcze bliżej, żebyś całkiem straciła wątek... 😘💙', rep: 15, tokens: 2, reply: '„Jesteś niemożliwa! Ale i tak daję Ci 2 bilety, bo uwielbiam tę grę.”' },
+        { text: 'Dobrze, że chociaż ktoś potrafi rozjaśnić nudny bankiet!', rep: 8, tokens: 0, reply: '„Przy Tobie żaden bankiet nie jest nudny.”' },
+        { text: '🛡️ Przemówienia rady bywają długie — na szczęście już po wszystkim.', rep: 3, tokens: 0, safe: true, reply: '„Racja, w końcu możemy złapać chwilę oddechu.”' },
+        { text: 'Powinnaś była uważniej słuchać obrad.', rep: -4, tokens: 0, reply: '„Łatwo powiedzieć, gdy nie siedzisz naprzeciwko siebie...”' }
+      ]
+    },
+    {
+      id: 'cf13',
+      line: 'Zaprojektowano dla mnie nową wieczorową pelerynę w kolorze szafiru, ale szczerze mówiąc — wolałabym zobaczyć ją na Twoich ramionach.',
+      options: [
+        { text: 'Założę ją z przyjemnością... jeśli sama mi ją zapniesz. ✨💙', rep: 15, tokens: 2, reply: 'Caitlyn uśmiecha się ciepło: „Z największą przyjemnością! Masz 2 bilety, kochanie.”' },
+        { text: 'Szafir to nasz wspólny ulubiony kolor, prawda?', rep: 8, tokens: 0, reply: '„Zdecydowanie — pasuje do Ciebie idealnie.”' },
+        { text: '🛡️ Na pewno prezentujesz się w niej znakomicie — Piltover słynie z krawców!', rep: 3, tokens: 0, safe: true, reply: '„Dziękuję! Polecę Ci tę pracownię przy najbliższej okazji.”' },
+        { text: 'Wolę jednak własną garderobę.', rep: -4, tokens: 0, reply: '„Z Twoim stylem wcale się nie dziwię.”' }
+      ]
+    },
+    {
+      id: 'cf14',
+      line: 'Przyniosłam Ci drobny bukiet błękitnych hortensji — zostawiłam je w korytarzu bez bileciku, ale chciałam, żebyś wiedziała, od kogo są.',
+      options: [
+        { text: 'Wiedziałam od razu — i zasługujesz za to na tajny pocałunek... 💙💋', rep: 16, tokens: 2, reply: '„W takim razie będę przynosić je codziennie! Łap 2 bilety do kasyna.”' },
+        { text: 'Są przepiękne, od razu rozjaśniły cały pokój!', rep: 8, tokens: 0, reply: '„Tak jak Ty rozjaśniasz każdy mój dzień.”' },
+        { text: '🛡️ Śliczne kwiaty! Bardzo miły, przyjacielski gest, dziękuję.', rep: 3, tokens: 0, safe: true, reply: '„Cieszę się, że sprawiły Ci radość.”' },
+        { text: 'Lepiej nie zostawiać kwiatów w korytarzu, ktoś je zauważy.', rep: -5, tokens: 0, reply: '„Dlatego nie było na nich podpisu... ale rozumiem.”' }
+      ]
+    },
+    {
+      id: 'cf15',
+      line: 'Czasem marzę o tym, żebyśmy wsiadły w nocny pociąg za miasto i zniknęły przed wszystkimi na cały weekend...',
+      options: [
+        { text: 'Spakuj tylko paszport i szampana — jadę z Tobą choćby dziś! 🚂💙', rep: 15, tokens: 2, reply: '„Taka spontaniczność całkowicie mnie rozbraja! Bierz 2 bilety na szczęście.”' },
+        { text: 'Weekend z dala od pałacowych plotek brzmi cudownie.', rep: 8, tokens: 0, reply: '„Obiecuję, że kiedyś to zorganizuję.”' },
+        { text: '🛡️ Podróż za miasto to świetny sposób na odpoczynek po ciężkim tygodniu.', rep: 3, tokens: 0, safe: true, reply: '„Dokładnie — świeże powietrze każdemu dobrze robi.”' },
+        { text: 'Mam za dużo planów w pałacu, żeby wyjeżdżać.', rep: -4, tokens: 0, reply: '„Rozumiem, Twoja kariera w pałacu jest ważna.”' }
+      ]
+    },
+    {
+      id: 'cf16',
+      line: 'Właśnie przeglądałam listę gości na jutrzejszy bal dobroczynny. Przyznaj się — czy zarezerwujesz dla mnie choć jeden walc?',
+      options: [
+        { text: 'Jeden walc na sali, a potem drugi tylko we dwie na tarasie... 💃💙', rep: 15, tokens: 2, reply: '„To najlepsza propozycja tego wieczoru! Masz 2 bilety, moja tancerko.”' },
+        { text: 'Z przyjemnością zatańczę z Tobą, gdy orkiestra zagra wolniejszy utwór.', rep: 8, tokens: 0, reply: '„Będę wypatrywać Cię przy kryształowej kolumnie.”' },
+        { text: '🛡️ Oczywiście, zatańczę z Tobą z czystej uprzejmości na oficjalnym otwarciu!', rep: 3, tokens: 0, safe: true, reply: '„Wspaniale — pełna etykieta i zero podejrzeń.”' },
+        { text: 'Nie przepadam za tańcem na dużych balach.', rep: -4, tokens: 0, reply: '„Szkoda, ale uszanuję Twój wybór.”' }
+      ]
+    },
+    {
+      id: 'cf17',
+      line: 'Kiedy w pokoju zapada cisza, zawsze przypominam sobie Twój śmiech. Nie sądziłam, że ktoś potrafi tak na mnie działać.',
+      options: [
+        { text: 'Zostań ze mną trochę dłużej, a sprawię, że nie zapomnisz tej nocy... ✨🔥', rep: 16, tokens: 2, reply: '„Przy Tobie tracę całe opanowanie... Masz 2 bilety, śliczna.”' },
+        { text: 'Miło wiedzieć, że wywołuję na Twojej twarzy uśmiech.', rep: 8, tokens: 0, reply: '„Największy i najszczerszy.”' },
+        { text: '🛡️ Dobry humor to podstawa — cieszę się, że poprawiam Ci nastrój!', rep: 3, tokens: 0, safe: true, reply: '„Twoja pogoda ducha naprawdę potrafi rozjaśnić dzień.”' },
+        { text: 'Nie przesadzaj, dopiero się poznajemy.', rep: -5, tokens: 0, reply: '„Masz rację, poniosło mnie...”' }
+      ]
+    },
+    {
+      id: 'cf18',
+      line: 'Mój zegarek kieszonkowy stanął dokładnie o godzinie naszego pierwszego spotkania. Może to znak, że czas zatrzymuje się tylko przy Tobie?',
+      options: [
+        { text: 'Nie naprawiaj go — zatrzymajmy tę chwilę jeszcze raz, tu i teraz. ⏳💙', rep: 15, tokens: 2, reply: 'Caitlyn uśmiecha się czule: „Z Tobą każda sekunda to wieczność. Łap 2 bilety!”' },
+        { text: 'To naprawdę poetyckie, Caitlyn — nie znałam Cię z tej strony.', rep: 8, tokens: 0, reply: '„Tylko Ty wydobywasz ze mnie tę romantyczną naturę.”' },
+        { text: '🛡️ Znam świetnego zegarmistrza w mieście, chętnie dam Ci adres!', rep: 3, tokens: 0, safe: true, reply: '„Haha, praktyczne podejście! Chętnie skorzystam z polecenia.”' },
+        { text: 'Po prostu wyczerpała się sprężyna, nic magicznego.', rep: -4, tokens: 0, reply: '„No cóż, twardo stąpasz po ziemi...”' }
       ]
     }
   ];
@@ -591,64 +753,64 @@ window.GameWorld = (function () {
     { id: 'gourmet', name: 'Karma Królewska Gourmet', icon: '🥩', price: 18, hunger: 45, happiness: 12, desc: '+45 najedzenia, +12 zadowolenia' }
   ];
 
-  // -------------------- INSTAGRAM CHARACTER COMMENTS & INTERACTIONS --------------------
-  const IG_COMMENTS = {
-    mommy: [
-      {
-        text: 'Mój Boże, ten look rozgrzewa lepiej niż szampan... Zostaw ten strój na wieczór tylko dla mnie 💋🔥',
-        replies: [
-          { text: 'Wszystko dla Ciebie, Mamusiu... już się nie przebieram 😘', rep: 10 },
-          { text: 'Cieszę się, że Ci się podoba! ✨', rep: 5 }
-        ]
-      },
-      {
-        text: 'Wszyscy mogą tylko patrzeć i zazdrościć — moja najpiękniejsza blond księżniczka 👑💖',
-        replies: [
-          { text: 'Przy Tobie zawsze lśnię najmocniej 💕', rep: 9 },
-          { text: 'Dziękuję kochanie! 🥂', rep: 5 }
-        ]
-      },
-      {
-        text: 'Ta figura i te detale... chyba zaraz przeleję Ci premię na kolejne zakupy 💎✨',
-        replies: [
-          { text: 'Odwdzięczę Ci się po stokroć tej nocy 🔥', rep: 11 },
-          { text: 'Zawsze wiesz, jak poprawić mi humor 💖', rep: 6 }
-        ]
-      }
-    ],
-    caitlyn: [
-      {
-        text: 'Wyglądasz olśniewająco... Trudno oderwać wzrok od Twojego profilu 💙✨',
-        replies: [
-          { text: 'Na żywo wygląda jeszcze lepiej... napisz prywatnie 🤫💙', rep: 10, risky: true },
-          { text: 'Dziękuję, Pani Komisarz ✨', rep: 6, risky: false }
-        ]
-      },
-      {
-        text: 'Klasa, szyk i ten błysk w piwnych oczach. Zjawiskowa stylizacja 💙',
-        replies: [
-          { text: 'Specjalnie dla Ciebie dodałam ten detal... 🌙💙', rep: 11, risky: true },
-          { text: 'Miło to słyszeć od kogoś z takim gustem! 💫', rep: 6, risky: false }
-        ]
-      }
-    ],
-    gertruda: [
-      {
-        text: 'Pff, znowu te same złote włoski i pozowanie? Zobaczymy, czy w pojedynku będziesz równie pewna siebie 🖤',
-        replies: [
-          { text: 'Zazdrość źle wpływa na cerę, Gertrudo 💅✨', exp: 5 },
-          { text: 'Zawsze jestem gotowa Cię pokonać ⚔️', exp: 5 }
-        ]
-      },
-      {
-        text: 'Ładna sukienka, szkoda tylko, że i tak nigdy nie dorównasz prawdziwej klasie 🙄',
-        replies: [
-          { text: 'Liczba serduszek mówi co innego, kochanie 😘', exp: 5 },
-          { text: 'Dzięki za podbicie zasięgów! 📸', exp: 5 }
-        ]
-      }
-    ]
-  };
+  // -------------------- INSTAGRAM: 50 UNIKALNYCH KOMENTARZY (LOSUJE SIĘ TYLKO JEDEN NA POST!) --------------------
+  const IG_COMMENTS = [
+    // 22 UNIKALNE KOMENTARZE MAMUSI
+    { id: 'ig01', author: 'mommy', text: 'Mój Boże, ten look rozgrzewa lepiej niż szampan... Zostaw ten strój na wieczór tylko dla mnie 💋🔥', replies: [{ text: 'Wszystko dla Ciebie, Mamusiu... już się nie przebieram 😘', rep: 10 }, { text: 'Cieszę się, że Ci się podoba! ✨', rep: 5 }] },
+    { id: 'ig02', author: 'mommy', text: 'Wszyscy mogą tylko patrzeć i zazdrościć — moja najpiękniejsza blond księżniczka 👑💖', replies: [{ text: 'Przy Tobie zawsze lśnię najmocniej 💕', rep: 9 }, { text: 'Dziękuję kochanie! 🥂', rep: 5 }] },
+    { id: 'ig03', author: 'mommy', text: 'Ta figura i te detale... chyba zaraz przeleję Ci premię na kolejne zakupy 💎✨', replies: [{ text: 'Odwdzięczę Ci się po stokroć tej nocy 🔥', rep: 11 }, { text: 'Zawsze wiesz, jak poprawić mi humor 💖', rep: 6 }] },
+    { id: 'ig04', author: 'mommy', text: 'Zatrzymałam całe spotkanie zarządu, żeby popatrzeć na to zdjęcie. Niesamowicie kusząca! 😍', replies: [{ text: 'Uwielbiam być Twoim ulubionym rozproszeniem 💋', rep: 10 }, { text: 'Mam nadzieję, że nikt nie zauważył 😉', rep: 5 }] },
+    { id: 'ig05', author: 'mommy', text: 'Prawdziwy luksus ma Twoje imię, złotko. Każdy szczegół leży jak ulał! ✨🥂', replies: [{ text: 'Uczę się od najlepszej! 👑', rep: 9 }, { text: 'Dziękuję, Mamusiu 💖', rep: 5 }] },
+    { id: 'ig06', author: 'mommy', text: 'Gdybyś weszła tak do mojego biura, nie wyszłabyś stamtąd do rana... 🔥💋', replies: [{ text: 'W takim razie już zamawiam szofera 😘', rep: 11 }, { text: 'Oho, brzmi niebezpiecznie! ✨', rep: 6 }] },
+    { id: 'ig07', author: 'mommy', text: 'Twoje złote włosy i to światło w tle — czysta okładka Vogue’a, skarbie! 📸👑', replies: [{ text: 'Tylko dla Ciebie pozuję tak chętnie 💕', rep: 9 }, { text: 'Dziękuję za komplement! ✨', rep: 5 }] },
+    { id: 'ig08', author: 'mommy', text: 'Nie wiem, co błyszczy mocniej — biżuteria czy ten zadziorny błysk w Twoich oczach ✨💖', replies: [{ text: 'To efekt myślenia o naszym wieczorze 😘', rep: 10 }, { text: 'Dobry makijaż i świetny nastrój! 💎', rep: 5 }] },
+    { id: 'ig09', author: 'mommy', text: 'Zapisuję to zdjęcie w prywatnym folderze... i wcale się tego nie wstydzę 💋🔥', replies: [{ text: 'Mogę zrobić dla Ciebie jeszcze bardziej prywatną sesję 😉', rep: 11 }, { text: 'Haha, cieszę się że się podoba! 💖', rep: 5 }] },
+    { id: 'ig10', author: 'mommy', text: 'Najdroższa kreacja w całym mieście, ale to Ty nadajesz jej prawdziwą wartość 👑💎', replies: [{ text: 'Rozpieszczasz mnie słowami tak samo jak prezentami 💕', rep: 10 }, { text: 'To naprawdę kochane, dziękuję! ✨', rep: 5 }] },
+    { id: 'ig11', author: 'mommy', text: 'Szampan już się chłodzi, kochanie — w tym stroju wyglądasz jak milion dolarów 🥂💋', replies: [{ text: 'Już pędzę wznieść z Tobą toast! 🥂🔥', rep: 10 }, { text: 'Zawsze gotowa na lampkę szampana! ✨', rep: 5 }] },
+    { id: 'ig12', author: 'mommy', text: 'Królowa mojego serca i najpiękniejsza gwiazda tego portalu! 💖👑', replies: [{ text: 'Twoja i tylko Twoja, Mamusiu 😘', rep: 10 }, { text: 'Aww, dziękuję! 🌸', rep: 5 }] },
+    { id: 'ig13', author: 'mommy', text: 'Patrzę na tę stylizację już piąty raz i za każdym razem podoba mi się jeszcze bardziej 🔥✨', replies: [{ text: 'Na żywo robi jeszcze lepsze wrażenie... 💋', rep: 11 }, { text: 'To chyba najlepszy komplement! 💖', rep: 5 }] },
+    { id: 'ig14', author: 'mommy', text: 'Paryż, Mediolan, Monako — w każdym z tych miast skradłabyś dzisiaj całe show! 🌍👑', replies: [{ text: 'Zabierzesz mnie tam w weekend? ✈️😘', rep: 10 }, { text: 'Czas podbić wybiegi! ✨', rep: 5 }] },
+    { id: 'ig15', author: 'mommy', text: 'Te kolory do Twojej cery i blond loków to absolutny majstersztyk, złotko 🎨💖', replies: [{ text: 'Wiedziałam, że trafię w Twój gust! 💕', rep: 9 }, { text: 'Dziękuję kochanie! ✨', rep: 5 }] },
+    { id: 'ig16', author: 'mommy', text: 'Przyznaj się — ile serc dziś złamałaś samym tym jednym ujęciem? 😉🔥', replies: [{ text: 'Interesuje mnie wyłącznie jedno serce — Twoje 💋', rep: 11 }, { text: 'Kto by to liczył! 💅✨', rep: 6 }] },
+    { id: 'ig17', author: 'mommy', text: 'Klasa, gracja i ta nutka niegrzecznego blasku, za którą Cię uwielbiam 💋👑', replies: [{ text: 'Wiesz najlepiej, jak mnie rozgryźć 😘', rep: 10 }, { text: 'Taki już mój urok! ✨', rep: 5 }] },
+    { id: 'ig18', author: 'mommy', text: 'Kupiłabym cały ten buduar razem z fotografem, byle tylko oglądać takie kadry codziennie 🪞💎', replies: [{ text: 'Dla Ciebie mogę pozować choćby codziennie rano 💕', rep: 10 }, { text: 'Haha, uwielbiam Twój rozmach! 🥂', rep: 5 }] },
+    { id: 'ig19', author: 'mommy', text: 'Perfekcja w każdym calu — nawet gwiazdy na niebie mogą się dziś schować ⭐💖', replies: [{ text: 'Przy Tobie zawsze czuję się jak księżniczka 👑', rep: 9 }, { text: 'Dziękuję, Mamusiu! ✨', rep: 5 }] },
+    { id: 'ig20', author: 'mommy', text: 'Moja słodka pokusa znowu podnosi temperaturę na całym feedzie 🔥💋', replies: [{ text: 'To dopiero rozgrzewka przed wieczorem 😘', rep: 11 }, { text: 'Staram się! 💖', rep: 5 }] },
+    { id: 'ig21', author: 'mommy', text: 'Uwielbiam, kiedy błyszczysz tak pewnie siebie — zasługujesz na wszystkie diamenty świata 💎👑', replies: [{ text: 'Największym diamentem jesteś dla mnie Ty 💕', rep: 10 }, { text: 'Diamentów nigdy dość! ✨', rep: 6 }] },
+    { id: 'ig22', author: 'mommy', text: 'Wyłączam powiadomienia od wszystkich innych — teraz oglądam tylko Twój profil 😍✨', replies: [{ text: 'Tak właśnie powinno być, Mamusiu! 💋', rep: 10 }, { text: 'Czuję się wyróżniona! 💖', rep: 5 }] },
+
+    // 14 UNIKALNYCH KOMENTARZY CAITLYN (OD POZIOMU 3)
+    { id: 'ig23', author: 'caitlyn', text: 'Wyglądasz olśniewająco... Trudno oderwać wzrok od Twojego profilu 💙✨', replies: [{ text: 'Na żywo wygląda jeszcze lepiej... napisz prywatnie 🤫💙', rep: 10, risky: true }, { text: 'Dziękuję, Pani Komisarz ✨', rep: 6, risky: false }] },
+    { id: 'ig24', author: 'caitlyn', text: 'Klasa, szyk i ten błysk w piwnych oczach. Zjawiskowa stylizacja 💙', replies: [{ text: 'Specjalnie dla Ciebie dodałam ten detal... 🌙💙', rep: 11, risky: true }, { text: 'Miło to słyszeć od kogoś z takim gustem! 💫', rep: 6, risky: false }] },
+    { id: 'ig25', author: 'caitlyn', text: 'Nawet w całym Piltover nie widziałam dziś równie eleganckiej kreacji 🏛️💙', replies: [{ text: 'Kiedyś zaprezentuję ją w Twoim gabinecie... 🤫', rep: 10, risky: true }, { text: 'Ogromny komplement, dziękuję! ✨', rep: 6, risky: false }] },
+    { id: 'ig26', author: 'caitlyn', text: 'To zdjęcie powinno być objęte ochroną — stanowisz poważne zagrożenie dla mojego skupienia 💙', replies: [{ text: 'W takim razie oddaję się w Twoje ręce 😘💙', rep: 11, risky: true }, { text: 'Haha, dziękuję za miłe słowa! ✨', rep: 5, risky: false }] },
+    { id: 'ig27', author: 'caitlyn', text: 'Niesamowite wyczucie proporcji i koloru. Zawsze imponujesz mi stylem 💙✨', replies: [{ text: 'Z Tobą u boku wyglądałabym jeszcze lepiej 🌙', rep: 10, risky: true }, { text: 'Bardzo dziękuję, Caitlyn! 💫', rep: 6, risky: false }] },
+    { id: 'ig28', author: 'caitlyn', text: 'Taka gracja i spokój w kadrze — aż chciałoby się zaprosić Cię na wieczorną herbatę 🍵💙', replies: [{ text: 'Tylko we dwie, przy zamkniętych drzwiach? 🤫💙', rep: 11, risky: true }, { text: 'Chętnie, brzmi bardzo elegancko! ✨', rep: 6, risky: false }] },
+    { id: 'ig29', author: 'caitlyn', text: 'Złote włosy na tym tle wyglądają jak z królewskiego obrazu olejnego 🖼️💙', replies: [{ text: 'Możesz powiesić moje zdjęcie nad biurkiem 😉💙', rep: 10, risky: true }, { text: 'Dziękuję za tak piękny komplement! ✨', rep: 5, risky: false }] },
+    { id: 'ig30', author: 'caitlyn', text: 'Gdyby istniał ranking najbardziej stylowych dam w mieście, właśnie zajęłaś pierwsze miejsce 🏆💙', replies: [{ text: 'A co jest nagrodą od Pani Komisarz? 💋💙', rep: 11, risky: true }, { text: 'To zaszczyt, dziękuję! ✨', rep: 6, risky: false }] },
+    { id: 'ig31', author: 'caitlyn', text: 'Nie potrafię przejść obojętnie obok tego ujęcia — absolutnie urzekające 💙🌙', replies: [{ text: 'To nie przechodź — spotkajmy się po zmroku 🤫', rep: 11, risky: true }, { text: 'Bardzo mi miło, dziękuję! 💫', rep: 6, risky: false }] },
+    { id: 'ig32', author: 'caitlyn', text: 'Ten uśmiech i idealnie dobrane dodatki... masz w sobie prawdziwą magię ✨💙', replies: [{ text: 'Magię zachowuję na nasze sekretne wieczory 💙', rep: 10, risky: true }, { text: 'Dziękuję pięknie! 🌸', rep: 5, risky: false }] },
+    { id: 'ig33', author: 'caitlyn', text: 'Przerwa w pracy od razu stała się przyjemniejsza, kiedy zobaczyłam ten post ☕💙', replies: [{ text: 'Mogę wpadać na Twoje przerwy częściej... 😘', rep: 10, risky: true }, { text: 'Cieszę się, że poprawiłam Ci dzień! ✨', rep: 6, risky: false }] },
+    { id: 'ig34', author: 'caitlyn', text: 'Subtelny szyk i niezwykła pewność siebie — właśnie to w Tobie podziwiam 💙', replies: [{ text: 'Ciekawe, co jeszcze we mnie podziwiasz... 🤫💙', rep: 11, risky: true }, { text: 'Bardzo to doceniam, Caitlyn! ✨', rep: 6, risky: false }] },
+    { id: 'ig35', author: 'caitlyn', text: 'Każdy Twój kolejny post podnosi poprzeczkę jeszcze wyżej — zachwycająca! 💫💙', replies: [{ text: 'Staram się szczególnie wtedy, gdy wiem, że patrzysz 💙', rep: 10, risky: true }, { text: 'Dziękuję za wsparcie! ✨', rep: 5, risky: false }] },
+    { id: 'ig36', author: 'caitlyn', text: 'Prawdziwy klejnot pałacu... aż szkoda, że mogę tylko zostawić komentarz 💙✨', replies: [{ text: 'Nie musisz poprzestawać na komentarzu... 🌙💙', rep: 11, risky: true }, { text: 'Każde dobre słowo bardzo cieszy! 💫', rep: 6, risky: false }] },
+
+    // 14 UNIKALNYCH KOMENTARZY GERTRUDY
+    { id: 'ig37', author: 'gertruda', text: 'Pff, znowu te same złote włoski i pozowanie? Zobaczymy, czy w pojedynku będziesz równie pewna siebie 🖤', replies: [{ text: 'Zazdrość źle wpływa na cerę, Gertrudo 💅✨', exp: 5 }, { text: 'Zawsze jestem gotowa się obronić 🛡️', exp: 5 }] },
+    { id: 'ig38', author: 'gertruda', text: 'Ładna sukienka, szkoda tylko, że i tak nigdy nie dorównasz prawdziwej klasie 🙄', replies: [{ text: 'Liczba serduszek mówi co innego, kochanie 😘', exp: 5 }, { text: 'Dzięki za podbicie zasięgów! 📸', exp: 5 }] },
+    { id: 'ig39', author: 'gertruda', text: 'Serio? Tyle filtrów i nadal zero charakteru... ale czego się spodziewać po blond laleczce 🖤', replies: [{ text: 'Zero filtrów — czysta uroda, wiem że to boli 👑', exp: 5 }, { text: 'Mimo to oglądasz mój profil codziennie 😉', exp: 5 }] },
+    { id: 'ig40', author: 'gertruda', text: 'Tyle zachodu z garderobą, a ja i tak wyglądam groźniej w jednej czarnej pelerynie 🙄🖤', replies: [{ text: 'Groźniej na pewno, stylowiej — dyskusyjne 💅', exp: 5 }, { text: 'Każda z nas ma swój klimat! ✨', exp: 5 }] },
+    { id: 'ig41', author: 'gertruda', text: 'Ktoś tu chyba za bardzo lubi stać przed lustrem. Nie znudziło Ci się jeszcze to pozowanie? 😏', replies: [{ text: 'Przy takim wyglądzie lustro samo prosi o zdjęcie 📸', exp: 5 }, { text: 'Jak widać po lajkach — nikomu się nie nudzi! 💖', exp: 5 }] },
+    { id: 'ig42', author: 'gertruda', text: 'Całkiem nieźle, ale widziałam lepsze stylizacje w zeszłym stuleciu... 🖤🙄', replies: [{ text: 'Nic dziwnego, że pamiętasz zeszłe stulecie 😘', exp: 5 }, { text: 'Klasyka zawsze się broni! ✨', exp: 5 }] },
+    { id: 'ig43', author: 'gertruda', text: 'Mam nadzieję, że w Kółku i Krzyżyku myślisz szybciej niż przy wybieraniu tych dodatków ⚔️', replies: [{ text: 'Przekonamy się, jak w końcu się odważysz zaatakować 🛡️', exp: 5 }, { text: 'Moje dodatki są bezbłędne — tak jak moja strategia! 👑', exp: 5 }] },
+    { id: 'ig44', author: 'gertruda', text: 'Oho, znowu cała sala bije brawo, bo założyłaś coś błyszczącego... strasznie przewidywalne 🙄', replies: [{ text: 'Przewidywalnie olśniewające — dziękuję! ✨', exp: 5 }, { text: 'Błysk zawsze przyciąga spojrzenia 💎', exp: 5 }] },
+    { id: 'ig45', author: 'gertruda', text: 'Gdybym miała tyle wolnego czasu co Ty, też bym wrzucała zdjęcia co pięć minut 🖤', replies: [{ text: 'A jednak znalazłaś czas, żeby skomentować jako pierwsza 😉', exp: 5 }, { text: 'Dobra organizacja to podstawa! 💅', exp: 5 }] },
+    { id: 'ig46', author: 'gertruda', text: 'Słodko, aż za słodko... brakuje tu odrobiny prawdziwego dramatyzmu 🖤✨', replies: [{ text: 'Dramatyzm zostawiam Tobie, ja wolę luksus 👑', exp: 5 }, { text: 'Czasem słodycz wygrywa z mrokiem! 🌸', exp: 5 }] },
+    { id: 'ig47', author: 'gertruda', text: 'Ciekawe, ile monet wydałaś na ten strój — za chwilę i tak przegrasz je ze mną w pojedynku 😏', replies: [{ text: 'Nie licz na łatwe monety, Gertrudo 🛡️', exp: 5 }, { text: 'Stać mnie na jeszcze piękniejsze kreacje! 💎', exp: 5 }] },
+    { id: 'ig48', author: 'gertruda', text: 'To tło jest ładniejsze niż sama stylizacja — taka mała szczera opinia 🙄🖤', replies: [{ text: 'Dobrze dobrane tło to sztuka, polecam spróbować 📸', exp: 5 }, { text: 'Dzięki za komentarz, algorytm Cię kocha! 💖', exp: 5 }] },
+    { id: 'ig49', author: 'gertruda', text: 'Złote loki, brokat i uśmiech księżniczki... naprawdę myślisz, że to na mnie działa? 🖤', replies: [{ text: 'Skoro tu piszesz, to ewidentnie działa 😘', exp: 5 }, { text: 'Nie musi działać na Ciebie, wystarczy cały pałac! 👑', exp: 5 }] },
+    { id: 'ig50', author: 'gertruda', text: 'Naciesz się tymi serduszkami, póki możesz — niedługo znowu sprawdzę Twoją formę! ⚔️🖤', replies: [{ text: 'Czekam spokojnie, moja korona ani drgnie 👑', exp: 5 }, { text: 'Dzięki za zapowiedź, będę gotowa! 🛡️', exp: 5 }] }
+  ];
 
   // -------------------- CASINO: WHEEL + 5 HORSES (+30 COINS WIN!) --------------------
   const WHEEL_SLICES = [
