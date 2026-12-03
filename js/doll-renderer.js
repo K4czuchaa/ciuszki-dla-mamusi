@@ -1076,14 +1076,14 @@ window.DollRenderer = (function () {
     </defs>`;
 
     if (s.type === 'bolero') {
-      // Slim tailored cropped bolero (tightened 3-4px on shoulders/arms so it looks sleek & fitted!)
+      // Exact trapezius/shoulder-covering cropped bolero — covers measured doll ridge y=130..144 completely with ZERO shoulder skin peeking!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M185,137 C166,138 150,141 143,147 C139,172 137,200 132,231 L159,235 C163,210 164,195 166,187 L187,191 C189,172 189,153 185,137 Z"
+        <path d="M182,128 C164,129 149,134 141,143 C137,168 135,198 131,231 L159,235 C163,210 164,195 166,187 L187,191 C189,169 188,147 182,128 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M215,137 C234,138 250,141 257,147 C261,172 263,200 268,231 L241,235 C237,210 236,195 234,187 L213,191 C211,172 211,153 215,137 Z"
+        <path d="M218,128 C236,129 251,134 259,143 C263,168 265,198 269,231 L241,235 C237,210 236,195 234,187 L213,191 C211,169 212,147 218,128 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M150,152 C146,176 144,200 141,226 M250,152 C254,176 256,200 259,226" stroke="${pearl}" stroke-width="4.5" fill="none" filter="url(#airbrushGlow)" opacity="0.5"/>
-        <path d="M185,138 C189,154 189,174 187,191 L166,188 M215,138 C211,154 211,174 213,191 L234,188" fill="none" stroke="${s.trim}" stroke-width="4.6" stroke-linecap="round"/>
+        <path d="M150,148 C146,173 144,198 141,226 M250,148 C254,173 256,198 259,226" stroke="${pearl}" stroke-width="4.5" fill="none" filter="url(#airbrushGlow)" opacity="0.5"/>
+        <path d="M182,129 C188,148 189,170 187,191 L166,188 M218,129 C212,148 211,170 213,191 L234,188" fill="none" stroke="${s.trim}" stroke-width="4.4" stroke-linecap="round"/>
         <path d="M131,230 L160,234 M269,230 L240,234" stroke="${s.trim}" stroke-width="5.6" stroke-linecap="round"/>
         ${filigree('M186,154 Q200,162 214,154', '#ffe494', 1.35)}
         <circle cx="200" cy="158" r="3.2" fill="#fffef5" stroke="${darken(s.c2, 0.3)}" stroke-width="0.9"/>
@@ -1091,15 +1091,15 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'furCoat') {
-      // Slimmed glamorous champagne fur jacket (sleeker sleeves [120..139] + tailored hip curve [152..248]!)
+      // Slimmed glamorous fur jacket with full upper-shoulder ridge coverage (y=129..143)
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M184,136 C164,137 148,140 142,147 C138,171 137,196 134,220 C129,246 124,268 120,290 L140,293 C147,268 154,245 159,221 C162,203 163,191 164,184 L183,145 Z"
+        <path d="M182,129 C163,130 148,135 141,144 C138,169 137,195 134,220 C129,246 124,268 120,290 L140,293 C147,268 154,245 159,221 C162,203 163,191 164,184 L183,144 Z"
               fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M216,136 C236,137 252,140 258,147 C262,171 263,196 266,220 C271,246 276,268 280,290 L260,293 C253,268 246,245 241,221 C238,203 237,191 236,184 L217,145 Z"
+        <path d="M218,129 C237,130 252,135 259,144 C262,169 263,195 266,220 C271,246 276,268 280,290 L260,293 C253,268 246,245 241,221 C238,203 237,191 236,184 L217,144 Z"
               fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M184,136 L163,146 L164,186 C167,205 169,220 165,236 C160,248 155,256 152,264 Q172,268 193,264 L191,170 Z"
+        <path d="M182,129 L163,144 L164,186 C167,205 169,220 165,236 C160,248 155,256 152,264 Q172,268 193,264 L191,170 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M216,136 L237,146 L236,186 C233,205 231,220 235,236 C240,248 245,256 248,264 Q228,268 207,264 L209,170 Z"
+        <path d="M218,129 L237,144 L236,186 C233,205 231,220 235,236 C240,248 245,256 248,264 Q228,268 207,264 L209,170 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
         <g fill="none" stroke-linecap="round">
           <path d="M140,184 Q150,188 161,184 M134,224 Q146,229 158,224 M126,260 Q136,265 147,260" stroke="${outC}" stroke-width="1.8" opacity="0.26"/>
@@ -1108,26 +1108,26 @@ window.DollRenderer = (function () {
           <path d="M233,206 Q221,210 209,206 M238,238 Q224,243 208,238" stroke="${outC}" stroke-width="1.8" opacity="0.26"/>
           <path d="M150,154 C144,196 138,242 131,284 M250,154 C256,196 262,242 269,284" stroke="${pearl}" stroke-width="5.5" filter="url(#airbrushGlow)" opacity="0.56"/>
         </g>
-        <path d="M184,135 C164,141 154,158 177,183 L192,188 L187,139 Z" fill="${lighten(s.c1, 0.25)}" stroke="${outC}" stroke-width="1.25"/>
-        <path d="M216,135 C236,141 246,158 223,183 L208,188 L213,139 Z" fill="${lighten(s.c1, 0.25)}" stroke="${outC}" stroke-width="1.25"/>
+        <path d="M182,129 C163,136 154,156 177,183 L192,188 L187,138 Z" fill="${lighten(s.c1, 0.25)}" stroke="${outC}" stroke-width="1.25"/>
+        <path d="M218,129 C237,136 246,156 223,183 L208,188 L213,138 Z" fill="${lighten(s.c1, 0.25)}" stroke="${outC}" stroke-width="1.25"/>
         <path d="M120,287 L140,291 M280,287 L260,291" stroke="#fffdf7" stroke-width="6.5" stroke-linecap="round"/>
       </g>`;
     }
 
     if (s.type === 'moto') {
-      // Sleek, slim-fit biker leather moto jacket hugging exact shoulders/arms/waist!
+      // Sleek, slim-fit biker leather moto jacket with full upper-shoulder coverage
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M184,136 C165,137 150,140 144,147 C140,170 139,195 136,219 C131,245 126,267 122,289 L138,292 C145,267 153,245 158,221 C161,202 162,190 163,184 L183,145 Z"
+        <path d="M182,129 C164,130 149,135 143,144 C140,168 139,195 136,219 C131,245 126,267 122,289 L138,292 C145,267 153,245 158,221 C161,202 162,190 163,184 L183,144 Z"
               fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M216,136 C235,137 250,140 256,147 C260,170 261,195 264,219 C269,245 274,267 278,289 L262,292 C255,267 247,245 242,221 C239,202 238,190 237,184 L217,145 Z"
+        <path d="M218,129 C236,130 251,135 257,144 C260,168 261,195 264,219 C269,245 274,267 278,289 L262,292 C255,267 247,245 242,221 C239,202 238,190 237,184 L217,144 Z"
               fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M184,136 L163,146 L164,186 C168,205 170,220 167,234 C163,242 158,248 156,254 L193,254 L191,168 Z"
+        <path d="M182,129 L163,144 L164,186 C168,205 170,220 167,234 C163,242 158,248 156,254 L193,254 L191,168 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M216,136 L237,146 L236,186 C232,205 230,220 233,234 C237,242 242,248 244,254 L207,254 L209,168 Z"
+        <path d="M218,129 L237,144 L236,186 C232,205 230,220 233,234 C237,242 242,248 244,254 L207,254 L209,168 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
         <path d="M150,152 C145,192 139,238 131,282 M250,152 C255,192 261,238 269,282" stroke="#ffffff" stroke-width="3.6" fill="none" filter="url(#airbrushGlow)" opacity="0.28"/>
-        <path d="M184,137 L169,162 L178,166 L172,175 L190,191 L191,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
-        <path d="M216,137 L231,162 L222,166 L228,175 L210,191 L209,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
+        <path d="M182,130 L169,162 L178,166 L172,175 L190,191 L191,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
+        <path d="M218,130 L231,162 L222,166 L228,175 L210,191 L209,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
         ${filigree('M190,170 L188,252 M210,170 L212,252', s.trim, 1.3)}
         ${filigree('M168,226 L181,233 M232,226 L219,233', s.trim, 1.1)}
         ${filigree('M123,285 L138,288 M277,285 L262,288', s.trim, 1.4)}
@@ -1137,21 +1137,21 @@ window.DollRenderer = (function () {
       </g>`;
     }
 
-    // Slimmed Tailored Couture Blazer — sleek hourglass silhouette hugging shoulders [144..256], arms [122..138], waist [168..232] & hip [153..247]!
+    // Slimmed Tailored Couture Blazer with full upper-shoulder ridge coverage
     return `<g filter="url(#garmentShadow)">${defs}
-      <path d="M184,136 C165,137 150,140 144,147 C140,170 139,195 136,219 C131,245 126,267 122,289 L138,292 C145,267 153,245 158,221 C161,202 162,190 163,184 L183,145 Z"
+      <path d="M182,129 C164,130 149,135 143,144 C140,168 139,195 136,219 C131,245 126,267 122,289 L138,292 C145,267 153,245 158,221 C161,202 162,190 163,184 L183,144 Z"
             fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M216,136 C235,137 250,140 256,147 C260,170 261,195 264,219 C269,245 274,267 278,289 L262,292 C255,267 247,245 242,221 C239,202 238,190 237,184 L217,145 Z"
+      <path d="M218,129 C236,130 251,135 257,144 C260,168 261,195 264,219 C269,245 274,267 278,289 L262,292 C255,267 247,245 242,221 C239,202 238,190 237,184 L217,144 Z"
             fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M184,136 L163,146 L164,186 C168,206 170,221 166,236 C161,248 156,256 153,263 Q172,267 192,263 L191,166 Z"
+      <path d="M182,129 L163,144 L164,186 C168,206 170,221 166,236 C161,248 156,256 153,263 Q172,267 192,263 L191,166 Z"
             fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M216,136 L237,146 L236,186 C232,206 230,221 234,236 C239,248 244,256 247,263 Q228,267 208,263 L209,166 Z"
+      <path d="M218,129 L237,144 L236,186 C232,206 230,221 234,236 C239,248 244,256 247,263 Q228,267 208,263 L209,166 Z"
             fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
       <path d="M150,152 C145,194 138,240 131,283 M250,152 C255,194 262,240 269,283" stroke="${pearl}" stroke-width="4.4" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
       <path d="M176,174 C174,208 171,235 167,257 M224,174 C226,208 229,235 233,257" stroke="${pearl}" stroke-width="4.8" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
-      <path d="M184,137 L170,166 L188,196 L191,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
-      <path d="M216,137 L230,166 L212,196 L209,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
-      ${filigree('M184,137 L170,166 L188,196 M216,137 L230,166 L212,196', s.trim, 1.25)}
+      <path d="M182,130 L170,166 L188,196 L191,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
+      <path d="M218,130 L230,166 L212,196 L209,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
+      ${filigree('M182,130 L170,166 L188,196 M218,130 L230,166 L212,196', s.trim, 1.25)}
       ${filigree('M123,284 L138,287 M277,284 L262,287', s.trim, 1.5)}
       ${filigree('M162,242 L180,244 M238,242 L220,244', s.trim, 1.1)}
       <g>

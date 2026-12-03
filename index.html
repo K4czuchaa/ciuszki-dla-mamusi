@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=1.7.0" />
 </head>
 <body>
   <div id="ambient-sparkles" class="ambient-sparkles" aria-hidden="true"></div>
@@ -51,7 +51,7 @@
       <!-- UTILITY BUTTONS -->
       <div class="hud-actions">
         <button class="icon-btn music-btn" id="btn-music" title="Oprawa dźwiękowa — kliknij, aby wyciszyć lub włączyć">🎵 <span id="hud-music-label">Spokojna</span></button>
-        <button class="icon-btn" id="btn-changelog" title="Dziennik zmian">📜 <span id="hud-version">v1.5.0</span></button>
+        <button class="icon-btn" id="btn-changelog" title="Dziennik zmian">📜 <span id="hud-version">v1.7.0</span></button>
         <button class="icon-btn" id="btn-settings" title="Ustawienia">⚙️ Ustawienia</button>
         <button class="icon-btn" id="btn-notif-drawer" title="Powiadomienia">🔔 <span class="notif-count" id="notif-count">0</span></button>
       </div>
@@ -91,9 +91,10 @@
               <div class="stage-btns">
                 <button class="btn btn-gold" id="btn-buy-outfit" title="Zapłać za aktualnie założony strój">🛍️ Kup strój</button>
                 <button class="btn btn-rose btn-sm" id="btn-save-outfit" title="Zapisz stylizację w Lookbooku">💾 Zapisz strój</button>
-                <button class="btn btn-ghost btn-sm" id="btn-clear-outfit" title="Zdejmij ubrania">🗑️</button>
+                <button class="btn btn-ghost btn-sm" id="btn-clear-outfit" title="Zdejmij wszystkie ubrania">🗑️</button>
               </div>
             </div>
+            <div id="stage-equipped-list" class="stage-equipped-list"></div>
             <div id="stage-task-bar" class="stage-task-bar"></div>
           </div>
         </div>
@@ -121,11 +122,11 @@
     <div class="modal-box" id="modal-box"></div>
   </div>
 
-  <script src="js/data-wardrobe.js"></script>
-  <script src="js/data-world.js"></script>
-  <script src="js/doll-renderer.js"></script>
-  <script src="js/sound-engine.js"></script>
-  <script src="js/game-engine.js"></script>
-  <script src="js/ui-app.js"></script>
+  <script src="js/data-wardrobe.js?v=1.7.0"></script>
+  <script src="js/data-world.js?v=1.7.0"></script>
+  <script src="js/doll-renderer.js?v=1.7.0"></script>
+  <script src="js/sound-engine.js?v=1.7.0"></script>
+  <script src="js/game-engine.js?v=1.7.0"></script>
+  <script src="js/ui-app.js?v=1.7.0"></script>
 </body>
 </html>

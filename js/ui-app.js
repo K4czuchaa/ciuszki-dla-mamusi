@@ -30,15 +30,40 @@
     <path d="M17.5,6.5 L18.5,9 L21,9.3 L19,11 L19.6,13.5 L17.5,12.2 L15.4,13.5 L16,11 L14,9.3 L16.5,9 Z" fill="#fff7d4"/>
   </svg>`;
 
-  let activeTab = 'wardrobe';
-  let activeCategory = 'koszulki';
-  let activeCasinoTab = 'blackjack';
-  let currentMommyDialogueIdx = 0;
-  let mommyReplyFeedback = null;
-  let currentCaitlynFlirtIdx = 0;
-  let caitlynReplyFeedback = null;
+  function shuffledIndices(len, prevOrder) {
+    const arr = Array.from({ length: len }, (_, i) => i);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (!prevOrder || arr.some((v, idx) => v !== prevOrder[idx])) break;
+    }
+    return arr;
+  }
 
-  let bj = { active: false, dealing: false, holeRevealed: false, deck: [], player: [], dealer: [], msg: 'Kliknij „Rozdaj karty”, aby zagrać! Zwykła wygrana +30, Black Jack +50, przegrana -30.' };
+  function pickNextDialogueIdx(curr, len) {
+    if (len <= 1) return 0;
+    let next = curr;
+    for (let tries = 0; tries < 8 && next === curr; tries++) {
+      next = Math.floor(Math.random() * len);
+    }
+    return next === curr ? (curr + 1) % len : next;
+  }
+
+  let activeTab = 'wardrobe';
+  let activeCategory = 'cale_sukienki';
+  let activeCasinoTab = 'blackjack';
+  let currentMommyDialogueIdx = Math.floor(Math.random() * World.MOMMY_DIALOGUES.length);
+  let mommyOptOrder = shuffledIndices(3);
+  let mommyReplyFeedback = null;
+  let mommyDlgWasCooling = false;
+  let currentCaitlynFlirtIdx = Math.floor(Math.random() * World.CAITLYN_FLIRTS.length);
+  let caitlynOptOrder = shuffledIndices(3);
+  let caitlynReplyFeedback = null;
+  let caitlynFlirtWasCooling = false;
+
+  let bj = { active: false, dealing: false, holeRevealed: false, deck: [], player: [], dealer: [], msg: 'Koszt rozpoczęcia gry: 1 bilet kasyna. Wygrana +30, Black Jack +50, przegrana -30 monet.' };
   let bjCardSeq = 0;
   let wheelAngle = 0;
   let wheelSpinning = false;
@@ -118,6 +143,13 @@
           <button class="btn ${btnCls} btn-sm toast-accept-btn">${escapeHtml(entry.action.label)}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
+    } else if (entry.action && entry.action.type === 'accept_task') {
+      const btnCls = entry.action.kind === 'caitlyn' ? 'btn-sapphire' : (entry.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose');
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn ${btnCls} btn-sm toast-accept-task-btn">${escapeHtml(entry.action.label || '✅ Akceptuj zadanie')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
     } else if (entry.action && entry.action.type === 'goto_tab') {
       const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'));
       actionHtml = `
@@ -135,6 +167,16 @@
       if (acc) acc.onclick = () => {
         el.remove();
         openDateModal(entry.action.who, entry.action.locationId);
+      };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'accept_task') {
+      const accT = el.querySelector('.toast-accept-task-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (accT) accT.onclick = () => {
+        el.remove();
+        E.acceptTask(entry.action.kind);
+        if (Sfx) Sfx.playEquip();
+        renderAll();
       };
       if (dis) dis.onclick = () => el.remove();
     } else if (entry.action && entry.action.type === 'goto_tab') {
@@ -502,49 +544,102 @@
       buyBtn.innerHTML = isPaid ? '✅ Strój kupiony' : `🛍️ Kup strój`;
     }
 
+    // EQUIPPED ITEMS QUICK-REMOVE CHIPS (kliknięcie zdejmuje pojedynczy element!)
+    let eqListEl = document.getElementById('stage-equipped-list');
+    if (!eqListEl) {
+      const taskBarRef = document.getElementById('stage-task-bar');
+      if (taskBarRef && taskBarRef.parentNode) {
+        eqListEl = document.createElement('div');
+        eqListEl.id = 'stage-equipped-list';
+        eqListEl.className = 'stage-equipped-list';
+        taskBarRef.parentNode.insertBefore(eqListEl, taskBarRef);
+      }
+    }
+    if (eqListEl) {
+      const equippedItems = Object.values(s.equipped).map(id => W.ITEM_MAP[id]).filter(Boolean);
+      const catIconMap = {};
+      W.CATEGORIES.forEach(c => { catIconMap[c.id] = c.icon; });
+      if (equippedItems.length === 0) {
+        eqListEl.innerHTML = `<div class="stage-equipped-header"><span>Założone elementy (0)</span><span>Kliknij element, aby zdjąć</span></div><div class="small-note">Brak wybranych elementów — wybierz ubrania w Garderobie.</div>`;
+      } else {
+        eqListEl.innerHTML = `
+          <div class="stage-equipped-header">
+            <span>Założone elementy (${equippedItems.length})</span>
+            <span>Kliknij, aby zdjąć</span>
+          </div>
+          <div class="equipped-chips">
+            ${equippedItems.map(item => `
+              <button class="eq-chip" data-unequip-id="${item.id}" title="Kliknij, aby zdjąć: ${escapeHtml(item.name)}">
+                <span>${catIconMap[item.category] || '✨'}</span>
+                <span class="eq-chip-name">${escapeHtml(item.name)}</span>
+                <span class="eq-chip-x">✕</span>
+              </button>`).join('')}
+          </div>`;
+        eqListEl.querySelectorAll('.eq-chip').forEach(btn => {
+          btn.onclick = () => {
+            E.equipItem(btn.dataset.unequipId);
+            if (Sfx) Sfx.playEquip();
+            renderAll();
+          };
+        });
+      }
+    }
+
+    // LIVE IN-WARDROBE QUEST PREVIEW (widoczne wymagania bez wychodzenia z Garderoby + przycisk Akceptuj!)
     const bar = document.getElementById('stage-task-bar');
     const tasksSummary = [];
-    if (s.activeMommyTask) {
-      const ev = E.evaluateTask(s.activeMommyTask);
-      const left = Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - Date.now()) / 1000));
-      tasksSummary.push(`
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
-          <span>💋 <strong>${escapeHtml(ev.def.title)}</strong> — ${ev.checks.filter(c=>c.met).length}/${ev.checks.length}</span>
-          <span class="deadline-pill">⏱ ${E.formatTime(left)}</span>
-        </div>
-        ${ev.ready ? `<button class="btn btn-rose btn-sm" style="width:100%;margin-bottom:6px;" id="quick-submit-mommy">✅ Zapisz strój i oddaj zadanie Mamusi</button>` : ''}
-      `);
-    }
-    if (s.activeMommyStory) {
-      const ev = E.evaluateTask(s.activeMommyStory);
-      tasksSummary.push(`
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
-          <span>✨ <strong>${escapeHtml(ev.def.title)}</strong> — ${ev.checks.filter(c=>c.met).length}/${ev.checks.length}</span>
-        </div>
-        ${ev.ready ? `<button class="btn btn-gold btn-sm" style="width:100%;margin-bottom:6px;" id="quick-submit-story">✨ Zapisz strój i ruszaj na zadanie fabularne</button>` : ''}
-      `);
-    }
-    if (s.level >= 3 && s.activeCaitlynTask) {
-      const ev = E.evaluateTask(s.activeCaitlynTask);
-      const left = s.activeCaitlynTask.expiresAt ? Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - Date.now()) / 1000)) : 0;
-      tasksSummary.push(`
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
-          <span>💙 <strong>${escapeHtml(ev.def.title)}</strong> — ${ev.checks.filter(c=>c.met).length}/${ev.checks.length}</span>
-          ${left ? `<span class="deadline-pill">⏱ ${E.formatTime(left)}</span>` : ''}
-        </div>
-        ${ev.ready ? `<button class="btn btn-sapphire btn-sm" style="width:100%;" id="quick-submit-caitlyn">💙 Zapisz strój i oddaj zadanie Caitlyn</button>` : ''}
-      `);
+    const renderStageQuestCard = (ref, kind, icon, cardCls, acceptBtnCls, submitBtnCls, submitLabel) => {
+      if (!ref) return;
+      const ev = E.evaluateTask(ref);
+      if (!ev.def) return;
+      const metCount = ev.checks.filter(c => c.met).length;
+      if (!ref.accepted) {
+        tasksSummary.push(`
+          <div class="stage-quest-card ${cardCls} pending">
+            <div class="stage-quest-head">
+              <span class="stage-quest-title">${icon} ${escapeHtml(ev.def.title)}</span>
+              <span class="stage-quest-pending-pill">Do akceptacji</span>
+            </div>
+            <ul class="stage-req-list">
+              ${ev.checks.map(c => `<li class="stage-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+            </ul>
+            <button class="btn ${acceptBtnCls} btn-sm stage-accept-btn" data-kind="${kind}" style="width:100%;">✅ Akceptuj zadanie${kind !== 'mommy_story' ? ' — 10 min' : ''}</button>
+          </div>`);
+      } else {
+        const left = ref.expiresAt ? Math.max(0, Math.ceil((ref.expiresAt - Date.now()) / 1000)) : 0;
+        tasksSummary.push(`
+          <div class="stage-quest-card ${cardCls}">
+            <div class="stage-quest-head">
+              <span class="stage-quest-title">${icon} ${escapeHtml(ev.def.title)} (${metCount}/${ev.checks.length})</span>
+              ${ref.expiresAt ? `<span class="deadline-pill" data-task-timer="${kind}">⏱ ${E.formatTime(left)}</span>` : '<span class="stage-quest-pending-pill">Fabularne</span>'}
+            </div>
+            <ul class="stage-req-list">
+              ${ev.checks.map(c => `<li class="stage-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+            </ul>
+            ${ev.ready ? `<button class="btn ${submitBtnCls} btn-sm stage-submit-btn" data-kind="${kind}" style="width:100%;">${submitLabel}</button>` : ''}
+          </div>`);
+      }
+    };
+
+    renderStageQuestCard(s.activeMommyTask, 'mommy_regular', '💋', '', 'btn-rose', 'btn-rose', '✅ Oddaj zadanie Mamusi');
+    renderStageQuestCard(s.activeMommyStory, 'mommy_story', '✨', 'story', 'btn-gold', 'btn-gold', '✨ Oddaj zadanie fabularne');
+    if (s.level >= 3) {
+      renderStageQuestCard(s.activeCaitlynTask, 'caitlyn', '💙', 'caitlyn', 'btn-sapphire', 'btn-sapphire', '💙 Oddaj zadanie Caitlyn');
     }
 
-    bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Przymierzaj stylizacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
-    const qm = document.getElementById('quick-submit-mommy');
-    if (qm) qm.onclick = () => handleCompleteTask('mommy_regular');
-    const qs = document.getElementById('quick-submit-story');
-    if (qs) qs.onclick = () => handleCompleteTask('mommy_story');
-    const qc = document.getElementById('quick-submit-caitlyn');
-    if (qc) qc.onclick = () => handleCompleteTask('caitlyn');
+    bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
+    bar.querySelectorAll('.stage-accept-btn').forEach(btn => {
+      btn.onclick = () => {
+        E.acceptTask(btn.dataset.kind);
+        if (Sfx) Sfx.playEquip();
+        renderAll();
+      };
+    });
+    bar.querySelectorAll('.stage-submit-btn').forEach(btn => {
+      btn.onclick = () => handleCompleteTask(btn.dataset.kind);
+    });
 
-    // Notification Drawer (including clickable date invites & "Otwórz" / "Zobacz" tab jumps!)
+    // Notification Drawer (including clickable date invites, task accepts & "Otwórz" / "Broń się" tab jumps!)
     const dList = document.getElementById('notif-drawer-list');
     if (dList) {
       dList.innerHTML = s.notifications.length === 0
@@ -553,6 +648,12 @@
           let btnHtml = '';
           if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate))) {
             btnHtml = `<button class="btn ${n.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose'} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
+          } else if (n.action && n.action.type === 'accept_task') {
+            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : s.activeCaitlynTask);
+            if (ref && !ref.accepted) {
+              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose');
+              btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
+            }
           } else if (n.action && n.action.type === 'goto_tab') {
             const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'));
             btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
@@ -571,6 +672,14 @@
         b.onclick = () => {
           document.getElementById('notif-drawer').classList.add('hidden');
           openDateModal(b.dataset.who, b.dataset.loc);
+        };
+      });
+      dList.querySelectorAll('.drawer-accept-task').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          E.acceptTask(b.dataset.kind);
+          if (Sfx) Sfx.playEquip();
+          renderAll();
         };
       });
       dList.querySelectorAll('.drawer-goto-tab').forEach(b => {
@@ -592,63 +701,104 @@
     renderAll();
   }
 
-  // -------------------- TAB 1: WARDROBE --------------------
+  // -------------------- TAB 1: WARDROBE (PIONOWE, POGRUPOWANE KATEGORIE!) --------------------
+  const WARDROBE_GROUPS = [
+    {
+      title: '👗 Ubrania',
+      ids: ['cale_sukienki', 'gory_sukienek', 'doly_sukienek', 'koszulki', 'kurtki', 'spodnie', 'spodnice', 'bielizna']
+    },
+    {
+      title: '👱‍♀️ Wygląd i Buty',
+      ids: ['fryzury', 'buty', 'skrzydla']
+    },
+    {
+      title: '💎 Dodatki i Biżuteria',
+      ids: ['dodatki_wlosy', 'okulary', 'naszyjniki', 'kolczyki', 'dodatki_reka']
+    },
+    {
+      title: '✨ Kolekcje Specjalne',
+      ids: ['krolewska', 'premium']
+    }
+  ];
+
   function renderWardrobeTab(animate = false) {
     const s = E.getState();
-    const regularCats = W.CATEGORIES.filter(c => c.id !== 'krolewska' && c.id !== 'premium');
-    const royalCat = W.CATEGORIES.find(c => c.id === 'krolewska');
-    const premiumCat = W.CATEGORIES.find(c => c.id === 'premium');
+    const catMap = {};
+    W.CATEGORIES.forEach(c => { catMap[c.id] = c; });
+    const activeCatObj = catMap[activeCategory] || W.CATEGORIES[0];
     const items = W.ITEMS.filter(i => i.category === activeCategory);
     const showPremiumLock = activeCategory === 'premium' && !s.premiumUnlocked;
+
+    const equippedCatSet = new Set(
+      Object.values(s.equipped).map(id => W.ITEM_MAP[id] && W.ITEM_MAP[id].category).filter(Boolean)
+    );
 
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="panel-header">
           <h2>👗 Garderoba Królewska</h2>
-          <span class="small-note">Przymierzaj dowolnie — opłać strój przyciskiem „Kup strój”</span>
+          <span class="small-note">Przymierzaj dowolnie — wymagania questów widzisz cały czas po lewej!</span>
         </div>
 
-        <div class="cat-grid">
-          ${regularCats.map(c => `
-            <button class="cat-pill ${activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
-              <span>${c.icon}</span> ${escapeHtml(c.name)}
-            </button>`).join('')}
-
-          <div class="cat-special-stack">
-            <button class="cat-pill royal-pill ${activeCategory === 'krolewska' ? 'active' : ''}" data-cat="krolewska">
-              <span>🏰 <strong>${escapeHtml(royalCat.name)}</strong> — stroje księżniczek</span>
-              <span>✨ Królewska</span>
-            </button>
-            <button class="cat-pill premium-pill ${activeCategory === 'premium' ? 'active' : ''}" data-cat="premium">
-              <span>💠 <strong>${escapeHtml(premiumCat.name)}</strong> — kolekcja Haute Couture</span>
-              <span>${s.premiumUnlocked ? '🔓 Odblokowana' : '🔒 100 💎'}</span>
-            </button>
-          </div>
-        </div>
-
-        ${showPremiumLock ? `
-          <div class="premium-lock-banner">
-            <h3 style="color:#c2f0ff;margin-bottom:6px;">💠 Garderoba Premium jest zablokowana</h3>
-            <p class="muted" style="margin-bottom:12px;">Odblokuj dostęp do najbardziej luksusowych sukni, diamentowej biżuterii i imperialnych skrzydeł za 100 diamentów!</p>
-            <button class="btn btn-gold" id="btn-unlock-premium" ${s.diamonds < 100 ? 'disabled' : ''}>💎 Odblokuj za 100 diamentów</button>
-          </div>
-        ` : ''}
-
-        <div class="items-grid">
-          ${items.map(item => {
-            const isEq = s.equipped[item.slot] === item.id;
-            const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
-            return `
-              <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
-                ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
-                <div class="item-thumb-box">${Doll.renderThumbnail(item)}</div>
-                <div class="item-name">${escapeHtml(item.name)}</div>
-                <div class="item-price">
-                  ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}`}
+        <div class="wardrobe-layout">
+          <aside class="cat-sidebar">
+            ${WARDROBE_GROUPS.map(grp => `
+              <div class="cat-group">
+                <div class="cat-group-title">${grp.title}</div>
+                <div class="cat-list-vertical">
+                  ${grp.ids.map(cid => {
+                    const c = catMap[cid];
+                    if (!c) return '';
+                    const extraCls = cid === 'krolewska' ? 'royal-pill' : (cid === 'premium' ? 'premium-pill' : '');
+                    const hasEq = equippedCatSet.has(cid);
+                    let rightBadge = '';
+                    if (cid === 'premium') {
+                      rightBadge = `<span class="cat-badge-mini">${s.premiumUnlocked ? '🔓' : '🔒 100💎'}</span>`;
+                    } else if (hasEq) {
+                      rightBadge = `<span class="cat-eq-dot" title="Masz założony element z tej kategorii"></span>`;
+                    }
+                    return `
+                      <button class="cat-pill ${extraCls} ${activeCategory === cid ? 'active' : ''}" data-cat="${cid}">
+                        <span class="cat-pill-left"><span>${c.icon}</span><span>${escapeHtml(c.name)}</span></span>
+                        ${rightBadge}
+                      </button>`;
+                  }).join('')}
                 </div>
-              </div>`;
-          }).join('')}
+              </div>
+            `).join('')}
+          </aside>
+
+          <div class="wardrobe-items-wrap">
+            <div class="wardrobe-cat-heading">
+              <h3>${activeCatObj.icon} ${escapeHtml(activeCatObj.name)}</h3>
+              <span class="small-note">${items.length} elementów</span>
+            </div>
+
+            ${showPremiumLock ? `
+              <div class="premium-lock-banner">
+                <h3 style="color:#c2f0ff;margin-bottom:6px;">💠 Garderoba Premium jest zablokowana</h3>
+                <p class="muted" style="margin-bottom:12px;">Odblokuj dostęp do najbardziej luksusowych sukni, diamentowej biżuterii i imperialnych skrzydeł za 100 diamentów!</p>
+                <button class="btn btn-gold" id="btn-unlock-premium" ${s.diamonds < 100 ? 'disabled' : ''}>💎 Odblokuj za 100 diamentów</button>
+              </div>
+            ` : ''}
+
+            <div class="items-grid">
+              ${items.map(item => {
+                const isEq = s.equipped[item.slot] === item.id;
+                const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
+                return `
+                  <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
+                    ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
+                    <div class="item-thumb-box">${Doll.renderThumbnail(item)}</div>
+                    <div class="item-name">${escapeHtml(item.name)}</div>
+                    <div class="item-price">
+                      ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}`}
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -848,6 +998,15 @@
     const nextDateLeft = Math.max(0, Math.ceil((s.timers.nextMommyDateAt - now) / 1000));
 
     const dlg = World.MOMMY_DIALOGUES[currentMommyDialogueIdx % World.MOMMY_DIALOGUES.length];
+    if (dlgLeft <= 0) {
+      mommyReplyFeedback = null;
+      mommyDlgWasCooling = false;
+    } else {
+      mommyDlgWasCooling = true;
+    }
+    if (!mommyOptOrder || mommyOptOrder.length !== dlg.options.length) {
+      mommyOptOrder = shuffledIndices(dlg.options.length);
+    }
     const cost = E.getOutfitCost();
     const regRewardPreview = E.calculateTaskReward(cost, false);
     const storyRewardPreview = E.calculateTaskReward(cost, true);
@@ -860,7 +1019,7 @@
           <img src="assets/char-mommy.jpg" alt="Mamusia" class="char-portrait" />
           <div>
             <h2 style="color:var(--gold-light);">💋 Mamusia</h2>
-            <p class="muted">Twoja hojna, wymagająca i niezwykle namiętna opiekunka. Spełniaj jej modowe kaprysy na czas, odpowiadaj pikantnie i buduj reputację!</p>
+            <p class="muted">Twoja hojna, wymagająca i niezwykle namiętna opiekunka. Akceptuj jej modowe wyzwania, odpowiadaj pikantnie i buduj reputację!</p>
             <div class="rep-box">
               <div class="stat-chip">💖 Reputacja: <strong>${s.mommyRep}</strong></div>
               <div class="stat-chip">📈 Boost monet: <strong>+${boost}%</strong></div>
@@ -889,27 +1048,47 @@
           <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong>${E.formatTime(nextDateLeft)}</strong></div>
         `}
 
-        <!-- SPICY DIALOGUE -->
+        <!-- SPICY DIALOGUE (ODPOWIEDŹ ZNIKA PO POJAWIENIU NOWEGO DIALOGU + MIESZANA KOLEJNOŚĆ OPCJI +2 BILETY!) -->
         <div class="dialogue-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <strong style="color:var(--rose);">🔥 Pikantna rozmowa z Mamusią</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +5 ${TICKET_ICO}</span>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO}</span>
           </div>
-          ${mommyReplyFeedback ? `<div class="alert-inline">${escapeHtml(mommyReplyFeedback)}</div>` : ''}
           ${dlgLeft > 0 ? `
-            <p class="muted">Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za <strong>${E.formatTime(dlgLeft)}</strong>.</p>
+            ${mommyReplyFeedback ? `<div class="alert-inline">${escapeHtml(mommyReplyFeedback)}</div>` : ''}
+            <p class="muted">Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za <strong id="mommy-dlg-cd">${E.formatTime(dlgLeft)}</strong>.</p>
           ` : `
             <p class="dialogue-quote">„${escapeHtml(dlg.line)}”</p>
             <div class="dialogue-options">
-              ${dlg.options.map((opt, idx) => `<button class="dialogue-opt mommy-dlg-opt" data-idx="${idx}">${escapeHtml(opt.text)}</button>`).join('')}
+              ${mommyOptOrder.map(origIdx => {
+                const opt = dlg.options[origIdx];
+                return `<button class="dialogue-opt mommy-dlg-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+              }).join('')}
             </div>
           `}
         </div>
 
-        <!-- REGULAR TASK — BEZ KWADRATÓW, ZIELONE PODŚWIETLENIE TAK JAK W FABULARNYM! -->
+        <!-- REGULAR TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT + 1 RZECZ NA WYMAGANIE! -->
         <h3 style="color:var(--gold-light);margin:14px 0 8px;">📋 Zadanie od Mamusi</h3>
         ${s.activeMommyTask ? (() => {
           const ev = E.evaluateTask(s.activeMommyTask);
+          if (!s.activeMommyTask.accepted) {
+            return `
+              <div class="task-card" style="border-style:dashed;">
+                <div class="task-top">
+                  <div>
+                    <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                    <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                  </div>
+                  <span class="stage-quest-pending-pill">⏳ 10 min po akceptacji</span>
+                </div>
+                <ul class="story-req-list">
+                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+                </ul>
+                <div class="small-note" style="margin-bottom:10px;">Zadanie nie biegnie w tle — czas 10 minut zacznie się dopiero po kliknięciu „Akceptuj zadanie”.</div>
+                <button class="btn btn-rose" id="btn-accept-mommy-task">✅ Akceptuj zadanie</button>
+              </div>`;
+          }
           const left = Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000));
           return `
             <div class="task-card">
@@ -918,7 +1097,7 @@
                   <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
                   <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
                 </div>
-                <span class="deadline-pill">⏱ ${E.formatTime(left)}</span>
+                <span class="deadline-pill" data-task-timer="mommy_regular">⏱ ${E.formatTime(left)}</span>
               </div>
               <ul class="story-req-list">
                 ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
@@ -926,16 +1105,33 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${regRewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
               </div>
-              <button class="btn btn-rose" id="btn-submit-mommy-task" ${ev.ready ? '' : 'disabled'}>💋 Zapisz strój i oddaj zadanie</button>
+              <button class="btn btn-rose" id="btn-submit-mommy-task" ${ev.ready ? '' : 'disabled'}>💋 Oddaj zadanie Mamusi</button>
             </div>`;
         })() : `
           <div class="task-card"><p class="muted">Świetna robota! Kolejne zadanie od Mamusi pojawi się za <strong>${E.formatTime(nextTaskLeft)}</strong>.</p></div>
         `}
 
-        <!-- STORY QUEST -->
+        <!-- STORY QUEST — RÓWNIEŻ WYMAGA AKCEPTACJI! -->
         <h3 style="color:var(--gold-light);margin:14px 0 8px;">✨ Zadanie Fabularne</h3>
         ${s.activeMommyStory ? (() => {
           const ev = E.evaluateTask(s.activeMommyStory);
+          if (!s.activeMommyStory.accepted) {
+            return `
+              <div class="task-card story-card" style="border-style:dashed;">
+                <div class="task-top">
+                  <div>
+                    <strong style="font-size:1.05rem;color:var(--gold-light);">🌟 ${escapeHtml(ev.def.title)}</strong>
+                    <div class="small-note">📍 ${escapeHtml(ev.def.location)}</div>
+                  </div>
+                  <span class="stage-quest-pending-pill">Do akceptacji</span>
+                </div>
+                <p class="dialogue-quote" style="font-size:0.92rem;margin:8px 0;">${escapeHtml(ev.def.intro)}</p>
+                <ul class="story-req-list">
+                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+                </ul>
+                <button class="btn btn-gold" id="btn-accept-mommy-story">✅ Akceptuj zadanie fabularne</button>
+              </div>`;
+          }
           return `
             <div class="task-card story-card">
               <div class="task-top">
@@ -952,7 +1148,7 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda fabularna: <strong>+${storyRewardPreview.total}</strong> ${COIN_ICO} • 50% szans na ${TICKET_ICO}
               </div>
-              <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Zapisz strój i idź z Mamusią</button>
+              <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Ruszaj z Mamusią</button>
             </div>`;
         })() : `
           <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong>${E.formatTime(nextStoryLeft)}</strong>.</p></div>
@@ -972,11 +1168,18 @@
         const res = E.answerMommyDialogue(dlg.id, Number(btn.dataset.idx));
         if (res) {
           mommyReplyFeedback = `Mamusia: „${res.reply}”`;
-          currentMommyDialogueIdx = (currentMommyDialogueIdx + 1) % World.MOMMY_DIALOGUES.length;
+          mommyDlgWasCooling = true;
+          currentMommyDialogueIdx = pickNextDialogueIdx(currentMommyDialogueIdx, World.MOMMY_DIALOGUES.length);
+          const nextDlg = World.MOMMY_DIALOGUES[currentMommyDialogueIdx];
+          mommyOptOrder = shuffledIndices(nextDlg.options.length, mommyOptOrder);
         }
         renderAll();
       };
     });
+    const amt = document.getElementById('btn-accept-mommy-task');
+    if (amt) amt.onclick = () => { E.acceptTask('mommy_regular'); if (Sfx) Sfx.playEquip(); renderAll(); };
+    const ams = document.getElementById('btn-accept-mommy-story');
+    if (ams) ams.onclick = () => { E.acceptTask('mommy_story'); if (Sfx) Sfx.playEquip(); renderAll(); };
     const smt = document.getElementById('btn-submit-mommy-task');
     if (smt) smt.onclick = () => handleCompleteTask('mommy_regular');
     const sms = document.getElementById('btn-submit-mommy-story');
@@ -1004,6 +1207,15 @@
     const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000));
     const nextDateLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynDateAt - now) / 1000));
     const fl = World.CAITLYN_FLIRTS[currentCaitlynFlirtIdx % World.CAITLYN_FLIRTS.length];
+    if (flirtLeft <= 0) {
+      caitlynReplyFeedback = null;
+      caitlynFlirtWasCooling = false;
+    } else {
+      caitlynFlirtWasCooling = true;
+    }
+    if (!caitlynOptOrder || caitlynOptOrder.length !== fl.options.length) {
+      caitlynOptOrder = shuffledIndices(fl.options.length);
+    }
     const cost = E.getOutfitCost();
     const rewardPreview = E.calculateTaskReward(cost, false);
     const pendingLoc = s.pendingCaitlynDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingCaitlynDate.locationId) : null;
@@ -1047,27 +1259,47 @@
           <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong>${E.formatTime(nextDateLeft)}</strong></div>
         `}
 
-        <!-- SPICY FLIRT (+5 BILETÓW ZA ŚWIETNĄ ODPOWIEDŹ!) -->
+        <!-- SPICY FLIRT (+2 BILETY, MIESZANA KOLEJNOŚĆ OPCJI, ODPOWIEDŹ ZNIKA PRZY NOWYM DIALOGU!) -->
         <div class="dialogue-box caitlyn-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <strong style="color:#99ccff;">💙 Sekretny Podryw z Caitlyn</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +5 ${TICKET_ICO}</span>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO}</span>
           </div>
-          ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
           ${flirtLeft > 0 ? `
-            <p class="muted">Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za <strong>${E.formatTime(flirtLeft)}</strong>.</p>
+            ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
+            <p class="muted">Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za <strong id="caitlyn-flirt-cd">${E.formatTime(flirtLeft)}</strong>.</p>
           ` : `
             <p class="dialogue-quote">„${escapeHtml(fl.line)}”</p>
             <div class="dialogue-options">
-              ${fl.options.map((opt, idx) => `<button class="dialogue-opt cait-opt" data-idx="${idx}">${escapeHtml(opt.text)}</button>`).join('')}
+              ${caitlynOptOrder.map(origIdx => {
+                const opt = fl.options[origIdx];
+                return `<button class="dialogue-opt cait-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+              }).join('')}
             </div>
           `}
         </div>
 
-        <!-- CAITLYN TASK — BEZ KWADRATÓW, ZIELONE PODŚWIETLENIE TAK JAK U MAMUSI! -->
+        <!-- CAITLYN TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT! -->
         <h3 style="color:#99ccff;margin:14px 0 8px;">📋 Zadanie od Caitlyn</h3>
         ${s.activeCaitlynTask ? (() => {
           const ev = E.evaluateTask(s.activeCaitlynTask);
+          if (!s.activeCaitlynTask.accepted) {
+            return `
+              <div class="task-card caitlyn-task" style="border-style:dashed;">
+                <div class="task-top">
+                  <div>
+                    <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                    <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                  </div>
+                  <span class="stage-quest-pending-pill">⏳ 10 min po akceptacji</span>
+                </div>
+                <ul class="story-req-list">
+                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+                </ul>
+                <div class="small-note" style="margin-bottom:10px;">Zadanie nie biegnie w tle — czas 10 minut zacznie się dopiero po kliknięciu „Akceptuj zadanie”.</div>
+                <button class="btn btn-sapphire" id="btn-accept-cait-task">✅ Akceptuj zadanie</button>
+              </div>`;
+          }
           const left = s.activeCaitlynTask.expiresAt ? Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)) : 0;
           return `
             <div class="task-card caitlyn-task">
@@ -1076,7 +1308,7 @@
                   <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
                   <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
                 </div>
-                ${left ? `<span class="deadline-pill">⏱ ${E.formatTime(left)}</span>` : ''}
+                ${left ? `<span class="deadline-pill" data-task-timer="caitlyn">⏱ ${E.formatTime(left)}</span>` : ''}
               </div>
               <ul class="story-req-list">
                 ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
@@ -1084,7 +1316,7 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${rewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
               </div>
-              <button class="btn btn-sapphire" id="btn-submit-cait-task" ${ev.ready ? '' : 'disabled'}>💙 Zapisz strój i spotkaj się z Caitlyn</button>
+              <button class="btn btn-sapphire" id="btn-submit-cait-task" ${ev.ready ? '' : 'disabled'}>💙 Spotkaj się z Caitlyn</button>
             </div>`;
         })() : `
           <div class="task-card caitlyn-task"><p class="muted">Kolejne zadanie od Caitlyn pojawi się za <strong>${E.formatTime(nextTaskLeft)}</strong>.</p></div>
@@ -1104,11 +1336,16 @@
         const res = E.answerCaitlynFlirt(fl.id, Number(btn.dataset.idx));
         if (res) {
           caitlynReplyFeedback = res.reply;
-          currentCaitlynFlirtIdx = (currentCaitlynFlirtIdx + 1) % World.CAITLYN_FLIRTS.length;
+          caitlynFlirtWasCooling = true;
+          currentCaitlynFlirtIdx = pickNextDialogueIdx(currentCaitlynFlirtIdx, World.CAITLYN_FLIRTS.length);
+          const nextFl = World.CAITLYN_FLIRTS[currentCaitlynFlirtIdx];
+          caitlynOptOrder = shuffledIndices(nextFl.options.length, caitlynOptOrder);
         }
         renderAll();
       };
     });
+    const act = document.getElementById('btn-accept-cait-task');
+    if (act) act.onclick = () => { E.acceptTask('caitlyn'); if (Sfx) Sfx.playEquip(); renderAll(); };
     const sct = document.getElementById('btn-submit-cait-task');
     if (sct) sct.onclick = () => handleCompleteTask('caitlyn');
   }
@@ -1129,7 +1366,6 @@
   function renderGertrudaTab(animate = false) {
     const s = E.getState();
     const nextLeft = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - Date.now()) / 1000));
-    const playerCdLeft = E.getPlayerGertrudaCooldownLeft();
     const ch = s.gertrudaChallenge;
 
     let duelHtml = '';
@@ -1137,16 +1373,13 @@
       duelHtml = `
         <div class="task-card" style="text-align:center;">
           ${lastDuelOutcome ? `<div class="alert-inline">${escapeHtml(lastDuelOutcome)}</div>` : ''}
-          <p class="muted" style="margin-bottom:8px;">Gertruda przygotowuje kolejne wyzwanie... Pojawi się za <strong id="gertruda-next-cd">${E.formatTime(nextLeft)}</strong>.</p>
-          <p class="small-note" style="margin-bottom:12px;">🎲 Szanse losowania gry są podzielone równo <strong>50/50</strong>: Kółko i Krzyżyk albo Kamień, Papier, Nożyce.</p>
-          <button class="btn btn-danger" id="btn-provoke-gertruda" ${playerCdLeft > 0 ? 'disabled' : ''}>
-            ${playerCdLeft > 0 ? `⏳ Możesz wyzwać Gertrudę za ${E.formatTime(playerCdLeft)}` : '⚔️ Wyzwij Gertrudę na pojedynek (raz na 30 min)'}
-          </button>
+          <p class="muted" style="margin-bottom:8px;">🛡️ Gertruda szykuje kolejną zasadzkę... Kolejny atak nastąpi za <strong id="gertruda-next-cd">${E.formatTime(nextLeft)}</strong>.</p>
+          <p class="small-note">Tylko Gertruda może wyzwać Cię na pojedynek — Twoim zadaniem jest obrona w wylosowanej grze 50/50: Kółko i Krzyżyk albo Kamień, Papier, Nożyce.</p>
         </div>`;
     } else if (ch.mode === 'ttt') {
       duelHtml = `
         <div class="task-card" style="text-align:center;border-color:var(--crimson);">
-          <h3 style="color:#ff8fa3;">⚔️ Pojedynek 50/50: Kółko i Krzyżyk!</h3>
+          <h3 style="color:#ff8fa3;">🛡️ Obrona 50/50: Kółko i Krzyżyk!</h3>
           <p class="small-note">Ty grasz <strong>X</strong>, Gertruda gra <strong>O</strong>.</p>
           ${duelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(duelMsg)}</div>` : ''}
           <div class="ttt-board">
@@ -1156,8 +1389,8 @@
     } else {
       duelHtml = `
         <div class="task-card" style="text-align:center;border-color:var(--crimson);">
-          <h3 style="color:#ff8fa3;">⚔️ Pojedynek 50/50: Kamień, Papier, Nożyce!</h3>
-          <p class="small-note">Wybierz swój ruch i pokonaj rywalkę.</p>
+          <h3 style="color:#ff8fa3;">🛡️ Obrona 50/50: Kamień, Papier, Nożyce!</h3>
+          <p class="small-note">Wybierz swój ruch i odeprzyj atak rywalki.</p>
           ${duelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(duelMsg)}</div>` : ''}
           <div class="rps-choices">
             <button class="rps-btn" data-move="kamien">🪨 Kamień</button>
@@ -1174,9 +1407,9 @@
           <img src="assets/char-gertruda.jpg" alt="Gertruda" class="char-portrait gertruda" />
           <div>
             <h2 style="color:#ff8fa3;">⚔️ Gertruda</h2>
-            <p class="muted">Twoja bezwzględna rywalka zazdrosna o Twoje złote włosy i pałacowy sukces! Wyzywa Cię na losowy pojedynek (50% Kółko i Krzyżyk / 50% Kamień, Papier, Nożyce) bez możliwości wyboru gry.</p>
+            <p class="muted">Twoja bezwzględna rywalka zazdrosna o Twoje złote włosy i pałacowy sukces! To wyłącznie ona wyzywa Cię z zaskoczenia na pojedynek 50/50, a Ty musisz się obronić.</p>
             <div class="rep-box">
-              <div class="stat-chip">🏆 Wygrana: <strong>+20</strong> ${COIN_ICO} lub <strong>+10 💎</strong> oraz <strong>+25 EXP</strong></div>
+              <div class="stat-chip">🏆 Obrona wygrana: <strong>+20</strong> ${COIN_ICO} lub <strong>+10 💎</strong> oraz <strong>+25 EXP</strong></div>
               <div class="stat-chip">💀 Przegrana: <strong>-30</strong> ${COIN_ICO}</div>
             </div>
           </div>
@@ -1185,18 +1418,6 @@
       </div>
     `;
 
-    const prov = document.getElementById('btn-provoke-gertruda');
-    if (prov) prov.onclick = () => {
-      const r = E.triggerGertrudaNow(true);
-      if (!r.ok) {
-        E.pushNotification('Pojedynek z Gertrudą', r.msg, 'info');
-      } else {
-        tttBoard = Array(9).fill('');
-        duelMsg = '';
-        lastDuelOutcome = null;
-      }
-      renderAll();
-    };
     panel.querySelectorAll('.ttt-cell').forEach(btn => {
       btn.onclick = () => {
         const i = Number(btn.dataset.i);
@@ -1299,11 +1520,11 @@
           <div class="cards-row">${playerHtml}</div>
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
             ${!bj.active
-              ? `<button class="btn btn-gold" id="bj-deal" ${bj.dealing ? 'disabled' : ''}>🃏 Rozdaj karty</button>`
+              ? `<button class="btn btn-gold" id="bj-deal" ${bj.dealing || s.tokens < 1 ? 'disabled' : ''}>${TICKET_ICO} Rozdaj karty — 1 bilet</button>`
               : `<button class="btn btn-emerald" id="bj-hit" ${bj.dealing ? 'disabled' : ''}>➕ Dobierz</button><button class="btn btn-rose" id="bj-stand" ${bj.dealing ? 'disabled' : ''}>✋ Pas</button>`}
           </div>
           <div class="small-note" style="margin-top:10px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;">
-            Wygrana <strong>+30</strong> ${COIN_ICO} • Black Jack <strong>+50</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO}
+            Wejście: <strong>1 bilet</strong> ${TICKET_ICO} • Wygrana <strong>+30</strong> ${COIN_ICO} • Black Jack <strong>+50</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO}
           </div>
         </div>`;
     } else if (activeCasinoTab === 'wheel') {
@@ -1368,13 +1589,21 @@
     const dealBtn = document.getElementById('bj-deal');
     if (dealBtn) dealBtn.onclick = () => {
       if (bj.dealing) return;
+      // Pobranie 1 biletu kasyna za rozpoczęcie gry w Black Jacka!
+      bj.dealing = true;
+      const startRes = E.casinoStartBlackjack();
+      if (!startRes.ok) {
+        bj.dealing = false;
+        bj.msg = startRes.msg;
+        renderCasinoTab(false);
+        return;
+      }
       bj.deck = makeDeck();
       bj.player = [];
       bj.dealer = [];
       bj.active = true;
-      bj.dealing = true;
       bj.holeRevealed = false;
-      bj.msg = 'Krupier rozdaje karty... 🃏';
+      bj.msg = 'Pobrano 1 bilet — krupier rozdaje karty... 🃏';
       renderCasinoTab(false);
 
       const seq = [
@@ -1878,27 +2107,39 @@
     setInterval(() => {
       const s = E.getState();
       const now = Date.now();
-      // Update stage deadline pill smoothly if present
-      const stagePills = document.querySelectorAll('#stage-task-bar .deadline-pill');
-      if (stagePills.length > 0) {
-        let idx = 0;
-        if (s.activeMommyTask && stagePills[idx]) {
-          stagePills[idx].textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
-          idx++;
+
+      // Update ALL accepted task countdown pills cleanly (both in Garderoba stage preview & Mommy/Caitlyn tab!)
+      document.querySelectorAll('[data-task-timer="mommy_regular"]').forEach(el => {
+        if (s.activeMommyTask && s.activeMommyTask.accepted && s.activeMommyTask.expiresAt) {
+          el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
         }
-        if (s.level >= 3 && s.activeCaitlynTask && s.activeCaitlynTask.expiresAt && stagePills[idx]) {
-          stagePills[idx].textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
+      });
+      document.querySelectorAll('[data-task-timer="caitlyn"]').forEach(el => {
+        if (s.activeCaitlynTask && s.activeCaitlynTask.accepted && s.activeCaitlynTask.expiresAt) {
+          el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
         }
+      });
+
+      // Mommy dialogue cooldown: keep her reply visible until new dialogue arrives, then auto-clear & show new shuffled dialogue!
+      const mDlgLeft = Math.max(0, Math.ceil((s.timers.mommyDialogueCdUntil - now) / 1000));
+      const mDlgEl = document.getElementById('mommy-dlg-cd');
+      if (mDlgEl) mDlgEl.textContent = E.formatTime(mDlgLeft);
+      if (mommyDlgWasCooling && mDlgLeft <= 0) {
+        mommyDlgWasCooling = false;
+        mommyReplyFeedback = null;
+        if (activeTab === 'mommy') renderMommyTab(false);
       }
-      // Update active panel deadline pill & rose button cooldowns smoothly without wiping invite cards!
-      const panelPill = document.querySelector('#content-panel .deadline-pill');
-      if (panelPill) {
-        if (activeTab === 'mommy' && s.activeMommyTask) {
-          panelPill.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
-        } else if (activeTab === 'caitlyn' && s.activeCaitlynTask && s.activeCaitlynTask.expiresAt) {
-          panelPill.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
-        }
+
+      // Caitlyn flirt cooldown: same auto-clear behavior!
+      const cFlirtLeft = Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000));
+      const cFlirtEl = document.getElementById('caitlyn-flirt-cd');
+      if (cFlirtEl) cFlirtEl.textContent = E.formatTime(cFlirtLeft);
+      if (caitlynFlirtWasCooling && cFlirtLeft <= 0) {
+        caitlynFlirtWasCooling = false;
+        caitlynReplyFeedback = null;
+        if (activeTab === 'caitlyn') renderCaitlynTab(false);
       }
+
       const roseBtn = document.getElementById('btn-give-rose');
       if (roseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
@@ -1915,12 +2156,6 @@
       if (gNext) {
         const left = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000));
         gNext.textContent = E.formatTime(left);
-      }
-      const provBtn = document.getElementById('btn-provoke-gertruda');
-      if (provBtn) {
-        const pLeft = E.getPlayerGertrudaCooldownLeft();
-        provBtn.disabled = pLeft > 0;
-        provBtn.textContent = pLeft > 0 ? `⏳ Możesz wyzwać Gertrudę za ${E.formatTime(pLeft)}` : '⚔️ Wyzwij Gertrudę na pojedynek (raz na 30 min)';
       }
     }, 1000);
 

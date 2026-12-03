@@ -383,7 +383,12 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   background: rgba(20, 9, 25, 0.92);
   border-top: 1px solid var(--border-soft);
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 184, 92, 0.4) transparent;
 }
+.backdrop-bar::-webkit-scrollbar { height: 5px; }
+.backdrop-bar::-webkit-scrollbar-track { background: transparent; }
+.backdrop-bar::-webkit-scrollbar-thumb { background: rgba(230, 184, 92, 0.38); border-radius: 99px; }
 .bg-chip {
   flex: 0 0 auto;
   padding: 5px 9px;
@@ -413,11 +418,137 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 .cost-label { font-size: 0.74rem; color: var(--text-muted); }
 .cost-value { font-size: 1.02rem; color: var(--gold-light); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
 .stage-btns { display: flex; gap: 6px; }
+
+/* EQUIPPED ITEM QUICK-REMOVE CHIPS */
+.stage-equipped-list {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-soft);
+}
+.stage-equipped-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.equipped-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 112px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.eq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 143, 184, 0.35);
+  background: rgba(255, 143, 184, 0.11);
+  color: #fff0f7;
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  max-width: 100%;
+}
+.eq-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 155px;
+}
+.eq-chip-x {
+  color: #ffb8d0;
+  font-weight: 700;
+  font-size: 0.72rem;
+  margin-left: 1px;
+}
+.eq-chip:hover {
+  background: rgba(255, 84, 112, 0.28);
+  border-color: rgba(255, 107, 134, 0.75);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.eq-chip:hover .eq-chip-x { color: #ff9eb0; }
+
+/* IN-WARDROBE LIVE QUEST PREVIEW BAR */
 .stage-task-bar {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-soft);
   font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stage-quest-card {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(230, 184, 92, 0.34);
+  border-radius: 12px;
+  padding: 9px 10px;
+}
+.stage-quest-card.story {
+  border-color: rgba(255, 215, 115, 0.55);
+  background: linear-gradient(145deg, rgba(230, 184, 92, 0.14), rgba(84, 24, 78, 0.45));
+}
+.stage-quest-card.caitlyn {
+  border-color: rgba(94, 166, 255, 0.48);
+  background: linear-gradient(145deg, rgba(94, 166, 255, 0.12), rgba(22, 28, 56, 0.5));
+}
+.stage-quest-card.pending {
+  border-style: dashed;
+}
+.stage-quest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.stage-quest-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+}
+.stage-req-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.stage-req-item {
+  font-size: 0.74rem;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid rgba(255, 143, 184, 0.55);
+  color: var(--text-muted);
+  line-height: 1.28;
+  transition: all 0.2s ease;
+}
+.stage-req-item.met {
+  background: rgba(68, 207, 139, 0.18);
+  border-left-color: var(--emerald);
+  color: #d6ffea;
+  font-weight: 600;
+}
+.stage-quest-pending-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(230, 184, 92, 0.22);
+  border: 1px solid rgba(230, 184, 92, 0.45);
+  color: var(--gold-light);
+  white-space: nowrap;
 }
 
 /* ==================== BUTTONS WITH LUXURY SHIMMER ==================== */
@@ -507,59 +638,128 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 }
 .panel-header h2 { font-size: 1.35rem; color: var(--gold-light); }
 
-/* ==================== WARDROBE ==================== */
-.cat-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.cat-pill {
-  padding: 7px 11px;
-  border-radius: 11px;
+/* ==================== WARDROBE (VERTICAL GROUPED SIDEBAR!) ==================== */
+.wardrobe-layout {
+  display: grid;
+  grid-template-columns: 222px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .wardrobe-layout { grid-template-columns: 1fr; }
+}
+.cat-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(20, 9, 28, 0.52);
   border: 1px solid var(--border-soft);
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  padding: 11px;
+}
+.cat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cat-group + .cat-group {
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 215, 165, 0.14);
+}
+.cat-group-title {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+  opacity: 0.88;
+  padding: 0 4px 3px;
+}
+.cat-list-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cat-pill {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
-  font-size: 0.79rem;
+  font-size: 0.81rem;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+}
+.cat-pill-left {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
+  min-width: 0;
 }
-.cat-pill:hover { color: #fff; border-color: var(--border-gold); transform: translateY(-1px); }
+.cat-eq-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 7px var(--rose);
+  flex-shrink: 0;
+}
+.cat-pill:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--border-gold);
+  transform: translateX(2px);
+}
 .cat-pill.active {
-  background: linear-gradient(135deg, rgba(255, 143, 184, 0.32), rgba(230, 184, 92, 0.3));
+  background: linear-gradient(135deg, rgba(255, 143, 184, 0.34), rgba(230, 184, 92, 0.28));
   color: var(--gold-light);
   border-color: var(--gold);
+  box-shadow: 0 4px 14px rgba(209, 71, 125, 0.22);
 }
 .cat-pill.royal-pill {
-  border-color: rgba(255, 215, 110, 0.55);
-  background: linear-gradient(135deg, rgba(230, 184, 92, 0.2), rgba(145, 58, 173, 0.24));
+  border-color: rgba(255, 215, 110, 0.48);
+  background: linear-gradient(135deg, rgba(230, 184, 92, 0.18), rgba(145, 58, 173, 0.22));
   color: #ffe9a8;
 }
 .cat-pill.premium-pill {
-  border-color: rgba(110, 215, 255, 0.55);
-  background: linear-gradient(135deg, rgba(66, 179, 255, 0.2), rgba(214, 77, 152, 0.24));
+  border-color: rgba(110, 215, 255, 0.48);
+  background: linear-gradient(135deg, rgba(66, 179, 255, 0.18), rgba(214, 77, 152, 0.22));
   color: #c2f0ff;
 }
-.cat-special-stack {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border-soft);
+.cat-badge-mini {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.92;
+  white-space: nowrap;
 }
-.cat-special-stack .cat-pill {
-  width: 100%;
+.wardrobe-items-wrap {
+  min-width: 0;
+}
+.wardrobe-cat-heading {
+  display: flex;
   justify-content: space-between;
-  padding: 9px 14px;
-  font-size: 0.86rem;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.wardrobe-cat-heading h3 {
+  font-size: 1.05rem;
+  color: var(--gold-light);
 }
 
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 11px;
 }
 .item-card {
   position: relative;

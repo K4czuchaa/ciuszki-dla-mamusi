@@ -14,16 +14,15 @@ window.GameEngine = (function () {
   const VERSION_KEY = 'royal_atelier_changelog_seen';
 
   const INTERVALS = {
-    MOMMY_TASK: 2 * 60 * 1000,         // Co 2 minuty
-    MOMMY_TASK_DEADLINE: 5 * 60 * 1000,// 5 minut na wykonanie
-    MOMMY_STORY: 60 * 60 * 1000,       // Co 1 godzinę
-    MOMMY_DATE: 30 * 60 * 1000,        // Co 30 minut (automatyczne zaproszenie)
-    ROSE_CD: 5 * 60 * 1000,            // Cooldown 5 minut na dawanie róż
-    CAITLYN_TASK: 30 * 60 * 1000,      // Co 30 minut
-    CAITLYN_TASK_DEADLINE: 5 * 60 * 1000,
-    CAITLYN_DATE: 30 * 60 * 1000,      // Co 30 minut (automatyczne zaproszenie)
+    MOMMY_TASK: 10 * 60 * 1000,         // Co 10 minut
+    MOMMY_TASK_DEADLINE: 10 * 60 * 1000,// 10 minut na wykonanie po akceptacji
+    MOMMY_STORY: 60 * 60 * 1000,        // Co 1 godzinę
+    MOMMY_DATE: 30 * 60 * 1000,         // Co 30 minut (automatyczne zaproszenie)
+    ROSE_CD: 5 * 60 * 1000,             // Cooldown 5 minut na dawanie róż
+    CAITLYN_TASK: 30 * 60 * 1000,       // Co 30 minut
+    CAITLYN_TASK_DEADLINE: 10 * 60 * 1000, // 10 minut na wykonanie po akceptacji
+    CAITLYN_DATE: 30 * 60 * 1000,       // Co 30 minut (automatyczne zaproszenie)
     GERTRUDA_DUEL: 3 * 60 * 1000,
-    PLAYER_CHALLENGE_GERTRUDA: 30 * 60 * 1000, // Gracz może wyzwać Gertrudę raz na 30 minut
     PET_DECAY_TICK: 35 * 1000
   };
 
@@ -108,9 +107,17 @@ window.GameEngine = (function () {
       }
       const eq = { ...(parsed.equipped || def.equipped) };
       if (eq.hair === 'hair_high_ponytail') eq.hair = 'hair_hollywood_waves';
+      const normTask = (t) => {
+        if (!t) return null;
+        if (typeof t.accepted !== 'boolean') return { ...t, accepted: false, expiresAt: null };
+        return t;
+      };
       return {
         ...def,
         ...parsed,
+        activeMommyTask: normTask(parsed.activeMommyTask),
+        activeMommyStory: normTask(parsed.activeMommyStory),
+        activeCaitlynTask: normTask(parsed.activeCaitlynTask),
         petInventory: inv,
         equipped: eq,
         ownedPets: { ...(parsed.ownedPets || {}) },
@@ -490,6 +497,31 @@ window.GameEngine = (function () {
     return { base, total };
   }
 
+  function acceptTask(kind) {
+    let ref = null;
+    if (kind === 'mommy_regular') ref = state.activeMommyTask;
+    else if (kind === 'mommy_story') ref = state.activeMommyStory;
+    else if (kind === 'caitlyn') ref = state.activeCaitlynTask;
+    if (!ref) return { ok: false, msg: 'To zadanie nie jest już dostępne.' };
+    if (ref.accepted) return { ok: true, already: true };
+
+    const now = Date.now();
+    ref.accepted = true;
+    ref.acceptedAt = now;
+    const def = getTaskObj(ref);
+    if (kind === 'mommy_regular') {
+      ref.expiresAt = now + INTERVALS.MOMMY_TASK_DEADLINE;
+      pushNotification('Zaakceptowano zadanie od Mamusi! 💋', `„${def ? def.title : ''}” — odliczanie 10 minut właśnie ruszyło!`, 'mommy');
+    } else if (kind === 'mommy_story') {
+      pushNotification('Zaakceptowano Zadanie Fabularne! ✨', `„${def ? def.title : ''}” — ubierz się w Garderobie i ruszaj z Mamusią!`, 'mommy');
+    } else if (kind === 'caitlyn') {
+      ref.expiresAt = now + INTERVALS.CAITLYN_TASK_DEADLINE;
+      pushNotification('Zaakceptowano zadanie od Caitlyn! 💙', `„${def ? def.title : ''}” — masz 10 minut na przygotowanie stylizacji!`, 'caitlyn');
+    }
+    notifyChange();
+    return { ok: true };
+  }
+
   function completeTask(kind) {
     let ref = null;
     if (kind === 'mommy_regular') ref = state.activeMommyTask;
@@ -497,6 +529,7 @@ window.GameEngine = (function () {
     else if (kind === 'caitlyn') ref = state.activeCaitlynTask;
 
     if (!ref) return { ok: false, msg: 'Brak aktywnego zadania.' };
+    if (!ref.accepted) return { ok: false, msg: 'Najpierw kliknij „Akceptuj zadanie”, aby je rozpocząć!' };
     const evalRes = evaluateTask(ref);
     if (!evalRes.ready) return { ok: false, msg: 'Twoja stylizacja nie spełnia jeszcze wszystkich wymagań zadania!' };
 
@@ -571,7 +604,7 @@ window.GameEngine = (function () {
     state.mommyRep += opt.rep;
     if (opt.tokens > 0) state.tokens += opt.tokens;
     state.timers.mommyDialogueCdUntil = Date.now() + 25 * 1000;
-    if (opt.tokens > 0) pushNotification('Mamusia zachwycona! 🔥', `+${opt.rep} reputacji oraz +${opt.tokens} biletów do kasyna!`, 'mommy');
+    if (opt.tokens > 0) pushNotification('Mamusia zachwycona! 🔥', `+${opt.rep} reputacji oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'mommy');
     else if (opt.rep < 0) pushNotification('Mamusia niezadowolona 😠', `${opt.rep} reputacji u Mamusi.`, 'danger');
     notifyChange();
     return opt;
@@ -585,7 +618,7 @@ window.GameEngine = (function () {
     state.caitlynRep += opt.rep;
     if (opt.tokens > 0) state.tokens += opt.tokens;
     state.timers.caitlynFlirtCdUntil = Date.now() + 25 * 1000;
-    if (opt.tokens > 0) pushNotification('Caitlyn zauroczona! 💙', `+${opt.rep} reputacji z Caitlyn oraz +${opt.tokens} biletów do kasyna!`, 'caitlyn');
+    if (opt.tokens > 0) pushNotification('Caitlyn zauroczona! 💙', `+${opt.rep} reputacji z Caitlyn oraz +${opt.tokens} ${opt.tokens === 1 ? 'bilet' : (opt.tokens >= 2 && opt.tokens <= 4 ? 'bilety' : 'biletów')} do kasyna!`, 'caitlyn');
     checkMommyDiscovery('flircie z Caitlyn');
     notifyChange();
     return opt;
@@ -678,29 +711,18 @@ window.GameEngine = (function () {
     }
   }
 
-  function getPlayerGertrudaCooldownLeft() {
-    return Math.max(0, Math.ceil(((state.timers.playerGertrudaCdUntil || 0) - Date.now()) / 1000));
-  }
-
-  function triggerGertrudaNow(isPlayerInitiated = false) {
+  function triggerGertrudaNow() {
     if (state.gertrudaChallenge) return { ok: true, challenge: state.gertrudaChallenge };
     const now = Date.now();
-    if (isPlayerInitiated) {
-      const left = getPlayerGertrudaCooldownLeft();
-      if (left > 0) {
-        return { ok: false, msg: `Możesz wyzwać Gertrudę raz na 30 minut! Kolejne wyzwanie za ${formatTime(left)}.` };
-      }
-      state.timers.playerGertrudaCdUntil = now + INTERVALS.PLAYER_CHALLENGE_GERTRUDA;
-    }
-    // Równe 50/50 między Kółko i Krzyżyk (ttt) a Kamień, Papier, Nożyce (rps)
+    // Tylko Gertruda może wyzywać gracza — równe 50/50 między Kółko i Krzyżyk (ttt) a Kamień, Papier, Nożyce (rps)
     const mode = Math.random() < 0.5 ? 'ttt' : 'rps';
-    state.gertrudaChallenge = { mode, appearedAt: now, initiatedBy: isPlayerInitiated ? 'player' : 'gertruda' };
+    state.gertrudaChallenge = { mode, appearedAt: now, initiatedBy: 'gertruda' };
     const gameLabel = mode === 'ttt' ? 'Kółko i Krzyżyk' : 'Kamień, Papier, Nożyce';
     pushNotification(
-      isPlayerInitiated ? 'Wyzwano Gertrudę na pojedynek! ⚔️' : 'Gertruda wyzywa Cię na pojedynek! ⚔️',
-      `Wylosowana gra (50/50): ${gameLabel}!`,
+      'Gertruda wyzywa Cię na pojedynek! ⚔️',
+      `Musisz się obronić! Wylosowana gra: ${gameLabel}.`,
       'gertruda',
-      { type: 'goto_tab', tab: 'gertruda', label: '⚔️ Zobacz' }
+      { type: 'goto_tab', tab: 'gertruda', label: '🛡️ Broń się' }
     );
     notifyChange();
     return { ok: true, challenge: state.gertrudaChallenge };
@@ -838,7 +860,16 @@ window.GameEngine = (function () {
     return { ok: false };
   }
 
-  // -------------------- CASINO HOOKS (HORSE RACE WIN = +30 MONET!) --------------------
+  // -------------------- CASINO HOOKS (BLACKJACK = 1 BILET WEJŚCIA, HORSE RACE WIN = +30 MONET!) --------------------
+  function casinoStartBlackjack() {
+    if (state.tokens < 1) {
+      return { ok: false, msg: 'Potrzebujesz 1 biletu kasyna, aby rozpocząć grę w Black Jacka!' };
+    }
+    state.tokens -= 1;
+    notifyChange();
+    return { ok: true };
+  }
+
   function casinoApplyBlackjackResult(result) {
     if (result === 'blackjack') {
       state.coins += 50;
@@ -911,39 +942,39 @@ window.GameEngine = (function () {
     const now = Date.now();
     let changed = false;
 
-    // 1. Mommy task 5-min deadline
-    if (state.activeMommyTask && now >= state.activeMommyTask.expiresAt) {
+    // 1. Mommy task 10-min deadline (ONLY after player accepts the quest!)
+    if (state.activeMommyTask && state.activeMommyTask.accepted && state.activeMommyTask.expiresAt && now >= state.activeMommyTask.expiresAt) {
       state.mommyRep -= 10;
       state.activeMommyTask = null;
       state.timers.nextMommyTaskAt = now + INTERVALS.MOMMY_TASK;
-      pushNotification('Mamusia się na Ciebie zezłościła! 😡', 'Nie wykonałaś jej zadania w ciągu 5 minut! Tracisz -10 reputacji.', 'danger');
+      pushNotification('Mamusia się na Ciebie zezłościła! 😡', 'Nie wykonałaś jej zadania w ciągu 10 minut! Tracisz -10 reputacji.', 'danger');
       changed = true;
     }
 
-    // 2. Spawn Mommy regular task every 2 min
+    // 2. Spawn Mommy regular task every 10 min (awaits player acceptance — does NOT start in background!)
     if (!state.activeMommyTask && now >= state.timers.nextMommyTaskAt) {
       const pool = window.GameWorld.MOMMY_TASKS;
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      state.activeMommyTask = { kind: 'mommy_regular', id: pick.id, appearedAt: now, expiresAt: now + INTERVALS.MOMMY_TASK_DEADLINE };
+      state.activeMommyTask = { kind: 'mommy_regular', id: pick.id, appearedAt: now, accepted: false, expiresAt: null };
       pushNotification(
         'Nowe zadanie od Mamusi! 💋',
-        `„${pick.title}” — masz 5 minut na jego wykonanie!`,
+        `„${pick.title}” — zaakceptuj zadanie, aby rozpocząć 10-minutowe odliczanie!`,
         'mommy',
-        { type: 'goto_tab', tab: 'mommy', label: '💋 Otwórz' }
+        { type: 'accept_task', kind: 'mommy_regular', label: '✅ Akceptuj zadanie' }
       );
       changed = true;
     }
 
-    // 3. Spawn Mommy story quest every 1h
+    // 3. Spawn Mommy story quest every 1h (awaits player acceptance!)
     if (!state.activeMommyStory && now >= state.timers.nextMommyStoryAt) {
       const pool = window.GameWorld.MOMMY_STORY_QUESTS;
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      state.activeMommyStory = { kind: 'mommy_story', id: pick.id, appearedAt: now };
+      state.activeMommyStory = { kind: 'mommy_story', id: pick.id, appearedAt: now, accepted: false };
       pushNotification(
         'Nowe Zadanie Fabularne od Mamusi! ✨',
-        `${pick.title} — czeka w zakładce Mamusia!`,
+        `„${pick.title}” — czeka na Twoją akceptację!`,
         'mommy',
-        { type: 'goto_tab', tab: 'mommy', label: '✨ Otwórz' }
+        { type: 'accept_task', kind: 'mommy_story', label: '✅ Akceptuj zadanie' }
       );
       changed = true;
     }
@@ -962,23 +993,23 @@ window.GameEngine = (function () {
       changed = true;
     }
 
-    // 5. Caitlyn task 5-min deadline & spawn (co 30 min, od poziomu 3)
-    if (state.level >= 3 && state.activeCaitlynTask && state.activeCaitlynTask.expiresAt && now >= state.activeCaitlynTask.expiresAt) {
+    // 5. Caitlyn task 10-min deadline (ONLY after player accepts!) & spawn (co 30 min, od poziomu 3)
+    if (state.level >= 3 && state.activeCaitlynTask && state.activeCaitlynTask.accepted && state.activeCaitlynTask.expiresAt && now >= state.activeCaitlynTask.expiresAt) {
       state.caitlynRep -= 8;
       state.activeCaitlynTask = null;
       state.timers.nextCaitlynTaskAt = now + INTERVALS.CAITLYN_TASK;
-      pushNotification('Caitlyn jest rozczarowana 💔', 'Nie zdążyłaś na spotkanie w ciągu 5 minut! Tracisz -8 reputacji z Caitlyn.', 'danger');
+      pushNotification('Caitlyn jest rozczarowana 💔', 'Nie zdążyłaś na spotkanie w ciągu 10 minut! Tracisz -8 reputacji z Caitlyn.', 'danger');
       changed = true;
     }
     if (state.level >= 3 && !state.activeCaitlynTask && now >= state.timers.nextCaitlynTaskAt) {
       const pool = window.GameWorld.CAITLYN_TASKS;
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      state.activeCaitlynTask = { kind: 'caitlyn', id: pick.id, appearedAt: now, expiresAt: now + INTERVALS.CAITLYN_TASK_DEADLINE };
+      state.activeCaitlynTask = { kind: 'caitlyn', id: pick.id, appearedAt: now, accepted: false, expiresAt: null };
       pushNotification(
         'Nowe zadanie od Caitlyn! 💙',
-        `„${pick.title}” — masz 5 minut na przygotowanie stylizacji!`,
+        `„${pick.title}” — zaakceptuj zadanie, aby rozpocząć 10-minutowe odliczanie!`,
         'caitlyn',
-        { type: 'goto_tab', tab: 'caitlyn', label: '💙 Otwórz' }
+        { type: 'accept_task', kind: 'caitlyn', label: '✅ Akceptuj zadanie' }
       );
       changed = true;
     }
@@ -1061,10 +1092,18 @@ window.GameEngine = (function () {
       const inv = { ...def.petInventory, ...(incoming.petInventory || {}) };
       const eq = { ...(incoming.equipped || def.equipped) };
       if (eq.hair === 'hair_high_ponytail') eq.hair = 'hair_hollywood_waves';
+      const normTask = (t) => {
+        if (!t) return null;
+        if (typeof t.accepted !== 'boolean') return { ...t, accepted: false, expiresAt: null };
+        return t;
+      };
 
       state = {
         ...def,
         ...incoming,
+        activeMommyTask: normTask(incoming.activeMommyTask),
+        activeMommyStory: normTask(incoming.activeMommyStory),
+        activeCaitlynTask: normTask(incoming.activeCaitlynTask),
         petInventory: inv,
         equipped: eq,
         ownedPets: { ...(incoming.ownedPets || {}) },
@@ -1123,6 +1162,7 @@ window.GameEngine = (function () {
     deleteInstagramPost,
     evaluateTask,
     calculateTaskReward,
+    acceptTask,
     completeTask,
     answerMommyDialogue,
     answerCaitlynFlirt,
@@ -1131,13 +1171,13 @@ window.GameEngine = (function () {
     completeDateEvent,
     resolveGertrudaDuel,
     triggerGertrudaNow,
-    getPlayerGertrudaCooldownLeft,
     buyPet,
     setActivePet,
     buyPetFood,
     buyMedicine,
     buySnack,
     careForPet,
+    casinoStartBlackjack,
     casinoApplyBlackjackResult,
     casinoSpinWheel,
     casinoApplyWheelPrize,
