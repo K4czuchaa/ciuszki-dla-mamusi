@@ -6,12 +6,22 @@
 // Caitlyn: Piltover — Arcane (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '1.9.0';
+  const GAME_VERSION = '1.9.1';
 
   const CHANGELOG = [
     {
+      version: '1.9.1',
+      date: '2026-12-03, 19:55',
+      title: 'Idealne Dopasowanie Ubrań do Sylwetki, Spójny Warkocz & Ulepszony Dziennik Zmian',
+      changes: [
+        'Precyzyjnie dopasowano kroje wszystkich ubrań (topów, gorsetów, spodni skinny/palazzo/dzwonów, spódnic mini i ołówkowych, sukni syrenek, koktajlowych, kreacji Agrabahu oraz żakietów i ramonesek) do dokładnej klepsydrowej sylwetki lalki.',
+        'Połączono ciasno wszystkie sploty warkocza („Królewski Warkocz z Kwiatami” oraz „Dwa Delikatne Warkoczyki Wróżki”), dodając ciągły rdzeń i mocniejsze zazębienie pasm bez żadnych przerw.',
+        'Dwie najnowsze aktualizacje w Dzienniku Zmian podświetlają się teraz na zielono, a przy każdej dacie wyświetla się również dokładna godzina wydania.'
+      ]
+    },
+    {
       version: '1.9.0',
-      date: '2026-12-03',
+      date: '2026-12-03, 19:48',
       title: 'Prawdziwe Warkocze, Naturalne Loki, Torebki z Rękawiczkami, Wymagania Kolorystyczne & IG',
       changes: [
         'Przeprojektowano warkocze („Królewski Warkocz z Kwiatami” i „Dwa Delikatne Warkoczyki Wróżki”) — wyglądają teraz jak prawdziwe zaplecione pasma zamiast nakładających się owali.',
@@ -26,14 +36,14 @@ window.GameWorld = (function () {
     },
     {
       version: '1.8.0',
-      date: '2026-12-03',
+      date: '2026-12-03, 17:01',
       title: 'Jakość AI Ubrań i Włosów, 50 Komentarzy IG, Bezpieczna Caitlyn, Live Timery & Balans',
       changes: [
         'Ubrania i fryzury zostały wzbogacone o malarskie tekstury AI (jedwabne pasma blond włosów, świetlisty atłas, brokat królewski i wielowarstwowe cieniowanie tkanin).',
         'Usunięto pończochy z gorsetów w kategorii Bielizna oraz przeniesiono rękawiczki operowe na niższą warstwę, aby leżały naturalnie pod resztą ubrań i kurtek.',
         'Dodano nowe dialogi z Mamusią (łącznie 20) i Caitlyn (łącznie 18) oraz system talii bez powtórzeń, dzięki czemu rozmowy nie powtarzają się.',
-        'W każdej rozmowie z Caitlyn dodano bezpieczną opcję (🛡️), na którą Mamusia nie reaguje i która nigdy nie zabiera reputacji.',
-        'Rozbudowano Instagram o 50 zupełnie unikalnych komentarzy — przy każdym poście losuje się dokładnie jeden niepowtarzalny komentarz.',
+        'W każdej rozmowie z Caitlyn dodano bezpieczną opcję, na którą Mamusia nie reaguje i która nigdy nie zabiera reputacji.',
+        'Rozbudowano Instagram o 50 zupełnie unikalnych komentarzy.',
         'Wszystkie liczniki czasu w grze (zadania, dialogi, róże, randki, fabularne, Gertruda) odliczają teraz płynnie na żywo bez konieczności zmiany zakładki.',
         'Zwiększono losowość i różnorodność wyborów Gertrudy w Kamień, Papier, Nożyce oraz uproszczono nagłówek jej wyzwania do samej nazwy wylosowanej gry.',
         'Wyścigi konne w Kasynie kosztują teraz 1 bilet kasyna za start.',
@@ -44,7 +54,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.7.0',
-      date: '2026-12-03',
+      date: '2026-12-03, 16:19',
       title: 'Akceptacja Questów, Pionowa Garderoba, Zdejmowanie Elementów, Więcej Dialogów & Balans Kasyna',
       changes: [
         'Questy od Mamusi i Caitlyn nie zaczynają się już w tle — najpierw klikasz „Akceptuj zadanie”, a dopiero potem rusza odliczanie.',
@@ -61,7 +71,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.6.1',
-      date: '2026-12-03',
+      date: '2026-12-03, 14:45',
       title: 'Eksport i Import Zapisu Gry',
       changes: [
         'Dodano w ⚙️ Ustawieniach Gry pełny Eksport i Import zapisu (pobieranie/wczytywanie pliku .json oraz kopiowanie i wklejanie kodu zapisu), dzięki czemu łatwo przeniesiesz swój postęp na hosting lub inne urządzenie.'
@@ -69,7 +79,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.6.0',
-      date: '2026-12-03',
+      date: '2026-12-03, 14:10',
       title: 'Tła AI Ultra HD, +90 Nowych Ubrań, Animacje Kasyna, Koronkowe Rękawiczki & Naturalne Loki',
       changes: [
         'Wygenerowano 6 zupełnie nowych, ultra-szczegółowych teł AI (Buduar, Ogród Wróżek, Sala Balowa, Taras Nocą, Penthouse i Kasyno).',
@@ -83,7 +93,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.5.0',
-      date: '2026-12-03',
+      date: '2026-12-03, 12:30',
       title: 'Oprawa Dźwiękowa, Naturalne Włosy & Loki, Realistyczne Szpilki, Kup Strój i Nowe Tła',
       changes: [
         'Dodano dynamiczną oprawę dźwiękową: romantyczna muzyka u Mamusi, romantyczna z nutą presji u Caitlyn, epicka muzyka walki z bossem u Gertrudy i spokojna muzyka w pozostałych zakładkach (z regulacją głośności i wyciszeniem).',
@@ -97,7 +107,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.4.0',
-      date: '2026-12-02',
+      date: '2026-12-02, 23:25',
       title: 'Malarskie Tła HD, Perłowa Jakość Ubrań i Włosów & Idealne Kurtki',
       changes: [
         'Wygenerowano 6 nowych, pełnych detali i świetlistego bokeh teł portretu w wysokiej rozdzielczości PNG.',
@@ -108,7 +118,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.3.0',
-      date: '2026-12-02',
+      date: '2026-12-02, 22:30',
       title: 'Nowe Portrety AI, Zwierzaki, Skrzydła, Realistyczne Włosy & Fizyka Koła Fortuny',
       changes: [
         'Wygenerowano nowe portrety AI dla Caitlyn i Gertrudy w identycznym luksusowym stylu co portret Mamusi.',
@@ -120,7 +130,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.2.0',
-      date: '2026-12-02',
+      date: '2026-12-02, 20:15',
       title: 'Ciuszki dla mamusi — Instagram, Ekwipunek Pupila, 5 Koni & Większa Garderoba',
       changes: [
         'Zmieniono nazwę gry na „Ciuszki dla mamusi”.',
@@ -134,7 +144,7 @@ window.GameWorld = (function () {
     },
     {
       version: '1.1.0',
-      date: '2026-12-02',
+      date: '2026-12-02, 18:00',
       title: 'Aktualizacja Graficzna, Tła, Lookbook & Ustawienia',
       changes: [
         'Usunięto bazowy koczek lalki, poprawiono okulary i suknie wieczorowe, dodano 6 teł portretu, osobną zakładkę Lookbook, złote monetki, bilety kasyna oraz Ustawienia z God Mode.'

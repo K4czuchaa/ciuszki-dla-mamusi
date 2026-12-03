@@ -235,16 +235,22 @@
   function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
 
   function openChangelogModal() {
-    const entries = World.CHANGELOG.map(c => `
-      <div style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <strong style="color:var(--gold-light);font-size:1.05rem;">Wersja ${c.version} — ${escapeHtml(c.title)}</strong>
-          <span class="small-note">${c.date}</span>
+    const entries = World.CHANGELOG.map((c, idx) => {
+      const isRecent = idx < 2;
+      return `
+      <div class="changelog-entry ${isRecent ? 'recent' : ''}">
+        <div class="changelog-entry-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${isRecent ? '<span class="changelog-new-badge">✨ Najnowsza</span>' : ''}
+            <strong style="color:${isRecent ? '#9effcc' : 'var(--gold-light)'};font-size:1.02rem;">Wersja ${c.version} — ${escapeHtml(c.title)}</strong>
+          </div>
+          <span class="changelog-date-pill ${isRecent ? 'recent' : ''}">🕒 ${escapeHtml(c.date)}</span>
         </div>
-        <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.86rem;color:var(--text-muted);line-height:1.45;">
+        <ul class="changelog-list">
           ${c.changes.map(ch => `<li>${escapeHtml(ch)}</li>`).join('')}
         </ul>
-      </div>`).join('');
+      </div>`;
+    }).join('');
 
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">

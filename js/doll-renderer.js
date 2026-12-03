@@ -106,42 +106,54 @@ window.DollRenderer = (function () {
       </g>`;
   }
 
-  // Authentic interlocking 3-strand woven braid (NO stacked ovals/eggs — real diagonal overlapping plait ribbons!)
+  // Authentic SEAMLESS interlocking 3-strand woven braid (continuous braided core + tightly overlapping diagonal plaits — ZERO gaps!)
   function drawWovenBraid(startX, startY, links, stepY, baseW, driftX, gradId, deepId, outline, rootDark, shine) {
     let out = '';
+    // 1. Continuous tapered solid braided spine underneath so links ALWAYS connect 100% seamlessly with zero gaps!
+    const leftPts = [];
+    const rightPts = [];
+    for (let i = 0; i <= links; i++) {
+      const t = i / Math.max(1, links);
+      const w = baseW * (1 - t * 0.44) * 0.88;
+      const cx = startX + driftX * i + Math.sin(i * 0.55) * 1.2;
+      const y = startY + i * stepY + (i === links ? stepY * 0.55 : 0);
+      leftPts.push(`${(cx - w).toFixed(1)},${y.toFixed(1)}`);
+      rightPts.unshift(`${(cx + w).toFixed(1)},${y.toFixed(1)}`);
+    }
+    out += `<path d="M${leftPts.join(' L')} L${rightPts.join(' L')} Z" fill="url(#${deepId})" stroke="${outline}" stroke-width="0.6" stroke-linejoin="round"/>`;
+
+    // 2. Tightly overlapping, deeply interlocking diagonal chevron plait ribbons
     for (let i = 0; i < links; i++) {
       const t = i / Math.max(1, links - 1);
-      const w = baseW * (1 - t * 0.44);
-      const h = stepY * 1.18;
-      const cx = startX + driftX * i + Math.sin(i * 0.55) * 1.4;
-      const y0 = startY + i * stepY;
+      const w = baseW * (1 - t * 0.42);
+      const h = stepY * 1.48;
+      const cx = startX + driftX * i + Math.sin(i * 0.55) * 1.2;
+      const y0 = startY + i * stepY - stepY * 0.14;
 
-      // Left-over-right diagonal woven plait strand (tapered organic ribbon curving into the center V-crease)
-      const lx0 = cx - w, lx1 = cx + w * 0.16;
+      // Left-over-right lush overlapping diagonal plait strand
+      const lx0 = cx - w * 1.04, lx1 = cx + w * 0.24;
       const ly0 = y0, ly1 = y0 + h * 0.92;
       out += `
-        <path d="M${(lx0 + w * 0.14).toFixed(1)},${(ly0 - h * 0.08).toFixed(1)}
-                 C${(lx0 - w * 0.22).toFixed(1)},${(ly0 + h * 0.25).toFixed(1)} ${(lx0 + w * 0.08).toFixed(1)},${(ly0 + h * 0.72).toFixed(1)} ${lx1.toFixed(1)},${ly1.toFixed(1)}
-                 C${(cx + w * 0.26).toFixed(1)},${(ly0 + h * 0.52).toFixed(1)} ${(cx - w * 0.16).toFixed(1)},${(ly0 + h * 0.08).toFixed(1)} ${(lx0 + w * 0.14).toFixed(1)},${(ly0 - h * 0.08).toFixed(1)} Z"
-              fill="url(#${gradId})" stroke="${outline}" stroke-width="0.65" stroke-linejoin="round"/>
-        <!-- Shadow crease where strand tucks under opposite plait -->
-        <path d="M${(cx - w * 0.08).toFixed(1)},${(ly0 + h * 0.45).toFixed(1)} L${lx1.toFixed(1)},${ly1.toFixed(1)}" stroke="${rootDark}" stroke-width="1.15" opacity="0.52" stroke-linecap="round"/>
-        <!-- Fine diagonal hair-grain & glossy highlight along left strand -->
-        <path d="M${(lx0 + w * 0.16).toFixed(1)},${(ly0 + h * 0.18).toFixed(1)} Q${(cx - w * 0.35).toFixed(1)},${(ly0 + h * 0.42).toFixed(1)} ${(cx + w * 0.02).toFixed(1)},${(ly0 + h * 0.72).toFixed(1)}" fill="none" stroke="#fffef5" stroke-width="${(1.15 * (1 - t * 0.3)).toFixed(2)}" opacity="0.76" stroke-linecap="round"/>
-        <path d="M${(lx0 + w * 0.08).toFixed(1)},${(ly0 + h * 0.36).toFixed(1)} Q${(cx - w * 0.38).toFixed(1)},${(ly0 + h * 0.58).toFixed(1)} ${(cx - w * 0.02).toFixed(1)},${(ly0 + h * 0.84).toFixed(1)}" fill="none" stroke="${rootDark}" stroke-width="0.6" opacity="0.45" stroke-linecap="round"/>`;
+        <path d="M${(lx0 + w * 0.22).toFixed(1)},${ly0.toFixed(1)}
+                 C${(lx0 - w * 0.22).toFixed(1)},${(ly0 + h * 0.28).toFixed(1)} ${(lx0 + w * 0.04).toFixed(1)},${(ly0 + h * 0.78).toFixed(1)} ${lx1.toFixed(1)},${ly1.toFixed(1)}
+                 C${(cx + w * 0.42).toFixed(1)},${(ly0 + h * 0.52).toFixed(1)} ${(cx + w * 0.04).toFixed(1)},${(ly0 + h * 0.08).toFixed(1)} ${(lx0 + w * 0.22).toFixed(1)},${ly0.toFixed(1)} Z"
+              fill="url(#${gradId})" stroke="${outline}" stroke-width="0.6" stroke-linejoin="round"/>
+        <path d="M${(cx - w * 0.06).toFixed(1)},${(ly0 + h * 0.48).toFixed(1)} Q${(cx + w * 0.1).toFixed(1)},${(ly0 + h * 0.7).toFixed(1)} ${lx1.toFixed(1)},${ly1.toFixed(1)}" stroke="${rootDark}" stroke-width="1.15" opacity="0.54" fill="none" stroke-linecap="round"/>
+        <path d="M${(lx0 + w * 0.22).toFixed(1)},${(ly0 + h * 0.22).toFixed(1)} Q${(cx - w * 0.28).toFixed(1)},${(ly0 + h * 0.46).toFixed(1)} ${(cx + w * 0.08).toFixed(1)},${(ly0 + h * 0.74).toFixed(1)}" fill="none" stroke="#fffef5" stroke-width="${(1.2 * (1 - t * 0.28)).toFixed(2)}" opacity="0.78" stroke-linecap="round"/>
+        <path d="M${(lx0 + w * 0.1).toFixed(1)},${(ly0 + h * 0.38).toFixed(1)} Q${(cx - w * 0.32).toFixed(1)},${(ly0 + h * 0.62).toFixed(1)} ${(cx + w * 0.02).toFixed(1)},${(ly0 + h * 0.86).toFixed(1)}" fill="none" stroke="${rootDark}" stroke-width="0.6" opacity="0.45" stroke-linecap="round"/>`;
 
-      // Right-over-left diagonal woven plait strand (interlocking half-step down!)
-      const ry0 = y0 + stepY * 0.48;
+      // Right-over-left lush overlapping diagonal plait strand (interlocked half-step down!)
+      const ry0 = y0 + stepY * 0.50;
       const ry1 = ry0 + h * 0.92;
-      const rx0 = cx + w, rx1 = cx - w * 0.16;
+      const rx0 = cx + w * 1.04, rx1 = cx - w * 0.24;
       out += `
-        <path d="M${(rx0 - w * 0.14).toFixed(1)},${(ry0 - h * 0.08).toFixed(1)}
-                 C${(rx0 + w * 0.22).toFixed(1)},${(ry0 + h * 0.25).toFixed(1)} ${(rx0 - w * 0.08).toFixed(1)},${(ry0 + h * 0.72).toFixed(1)} ${rx1.toFixed(1)},${ry1.toFixed(1)}
-                 C${(cx - w * 0.26).toFixed(1)},${(ry0 + h * 0.52).toFixed(1)} ${(cx + w * 0.16).toFixed(1)},${(ry0 + h * 0.08).toFixed(1)} ${(rx0 - w * 0.14).toFixed(1)},${(ry0 - h * 0.08).toFixed(1)} Z"
-              fill="url(#${gradId})" stroke="${outline}" stroke-width="0.65" stroke-linejoin="round"/>
-        <path d="M${(cx + w * 0.08).toFixed(1)},${(ry0 + h * 0.45).toFixed(1)} L${rx1.toFixed(1)},${ry1.toFixed(1)}" stroke="${rootDark}" stroke-width="1.15" opacity="0.52" stroke-linecap="round"/>
-        <path d="M${(rx0 - w * 0.16).toFixed(1)},${(ry0 + h * 0.18).toFixed(1)} Q${(cx + w * 0.35).toFixed(1)},${(ry0 + h * 0.42).toFixed(1)} ${(cx - w * 0.02).toFixed(1)},${(ry0 + h * 0.72).toFixed(1)}" fill="none" stroke="#fffef5" stroke-width="${(1.15 * (1 - t * 0.3)).toFixed(2)}" opacity="0.76" stroke-linecap="round"/>
-        <path d="M${(rx0 - w * 0.08).toFixed(1)},${(ry0 + h * 0.36).toFixed(1)} Q${(cx + w * 0.38).toFixed(1)},${(ry0 + h * 0.58).toFixed(1)} ${(cx + w * 0.02).toFixed(1)},${(ry0 + h * 0.84).toFixed(1)}" fill="none" stroke="${rootDark}" stroke-width="0.6" opacity="0.45" stroke-linecap="round"/>`;
+        <path d="M${(rx0 - w * 0.22).toFixed(1)},${ry0.toFixed(1)}
+                 C${(rx0 + w * 0.22).toFixed(1)},${(ry0 + h * 0.28).toFixed(1)} ${(rx0 - w * 0.04).toFixed(1)},${(ry0 + h * 0.78).toFixed(1)} ${rx1.toFixed(1)},${ry1.toFixed(1)}
+                 C${(cx - w * 0.42).toFixed(1)},${(ry0 + h * 0.52).toFixed(1)} ${(cx - w * 0.04).toFixed(1)},${(ry0 + h * 0.08).toFixed(1)} ${(rx0 - w * 0.22).toFixed(1)},${ry0.toFixed(1)} Z"
+              fill="url(#${gradId})" stroke="${outline}" stroke-width="0.6" stroke-linejoin="round"/>
+        <path d="M${(cx + w * 0.06).toFixed(1)},${(ry0 + h * 0.48).toFixed(1)} Q${(cx - w * 0.1).toFixed(1)},${(ry0 + h * 0.7).toFixed(1)} ${rx1.toFixed(1)},${ry1.toFixed(1)}" stroke="${rootDark}" stroke-width="1.15" opacity="0.54" fill="none" stroke-linecap="round"/>
+        <path d="M${(rx0 - w * 0.22).toFixed(1)},${(ry0 + h * 0.22).toFixed(1)} Q${(cx + w * 0.28).toFixed(1)},${(ry0 + h * 0.46).toFixed(1)} ${(cx - w * 0.08).toFixed(1)},${(ry0 + h * 0.74).toFixed(1)}" fill="none" stroke="#fffef5" stroke-width="${(1.2 * (1 - t * 0.28)).toFixed(2)}" opacity="0.78" stroke-linecap="round"/>
+        <path d="M${(rx0 - w * 0.1).toFixed(1)},${(ry0 + h * 0.38).toFixed(1)} Q${(cx + w * 0.32).toFixed(1)},${(ry0 + h * 0.62).toFixed(1)} ${(cx - w * 0.02).toFixed(1)},${(ry0 + h * 0.86).toFixed(1)}" fill="none" stroke="${rootDark}" stroke-width="0.6" opacity="0.45" stroke-linecap="round"/>`;
     }
     return out;
   }
@@ -778,60 +790,56 @@ window.DollRenderer = (function () {
 
     if (s.type === 'puffTop') {
       return `<g filter="url(#garmentShadow)">${defs}
-        <ellipse cx="153" cy="164" rx="20" ry="22" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <ellipse cx="247" cy="164" rx="20" ry="22" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
-        <ellipse cx="150" cy="157" rx="8" ry="10" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <ellipse cx="250" cy="157" rx="8" ry="10" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <path d="M162,157 Q200,174 238,157 L230,229 Q200,238 170,229 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
+        <ellipse cx="153" cy="162" rx="18" ry="20" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <ellipse cx="247" cy="162" rx="18" ry="20" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <ellipse cx="150" cy="156" rx="7" ry="9" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
+        <ellipse cx="250" cy="156" rx="7" ry="9" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
+        <path d="M164,158 Q200,174 236,158 C236,184 233,206 228.5,229 Q200,237 171.5,229 C167,206 164,184 164,158 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
         ${bustGloss}
-        ${filigree('M163,157 Q200,174 237,157', s.trim, 1.35)}
-        ${filigree('M171,229 Q200,238 229,229', s.trim, 1.2)}
+        ${filigree('M165,158 Q200,174 235,158', s.trim, 1.35)}
+        ${filigree('M172,229 Q200,237 228,229', s.trim, 1.2)}
         <path d="M192,167 Q200,175 208,167" fill="none" stroke="${lighten(s.trim, 0.3)}" stroke-width="1.8"/>
         <circle cx="200" cy="171" r="3" fill="${lighten(s.trim, 0.45)}" stroke="${outC}" stroke-width="0.7"/>
       </g>`;
     }
     if (s.type === 'halter') {
-      // REAL SILK HALTER WITH CONTINUOUS NECK-WRAP STRAPS GOING AROUND THE BACK OF THE NECK!
+      // REAL SILK HALTER SCULPTED TO EXACT HOURGLASS WAIST [171..229] & HIP [165..235]!
       return `<g filter="url(#garmentShadow)">${defs}
-        <!-- Left & Right sculpted silk straps curving smoothly up the sides of her neck and wrapping around the back! -->
         <path d="M185,123 C186,130 189,136 194,142 L187,145 C182,138 182,130 185,123 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.15"/>
         <path d="M215,123 C214,130 211,136 206,142 L213,145 C218,138 218,130 215,123 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.15"/>
-        <!-- Front draped silk halter collar hugging the base of the neck -->
         <path d="M185,128 Q200,136 215,128 L214,137 Q200,145 186,137 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.2"/>
-        <!-- Main draped halter bodice -->
-        <path d="M188,138 L162,172 L170,236 Q200,247 230,236 L238,172 L212,138 Q200,148 188,138 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
+        <path d="M188,138 L164,172 C164,192 169,212 171,226 C170,232 167,237 166,241 Q200,249 234,241 C233,237 230,232 229,226 C231,212 236,192 236,172 L212,138 Q200,148 188,138 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
         ${bustGloss}
-        <!-- Subtle silk gather folds radiating from the neck tie -->
         <path d="M195,144 L182,188 M200,146 L200,192 M205,144 L218,188" stroke="${outC}" stroke-width="1.1" opacity="0.32" fill="none"/>
         ${filigree('M186,129 Q200,137 214,129', s.trim, 1.35)}
-        ${filigree('M188,139 L163,172 M212,139 L237,172', s.trim, 1.3)}
+        ${filigree('M188,139 L165,172 M212,139 L235,172', s.trim, 1.3)}
         <polygon points="200,136 204.5,142 200,148 195.5,142" fill="${lighten(s.trim, 0.5)}" stroke="${outC}" stroke-width="0.9"/>
       </g>`;
     }
     if (s.type === 'offShoulder') {
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M141,161 Q172,175 200,172 Q228,175 259,161 L254,191 Q232,198 231,195 L229,235 Q200,245 171,235 L169,195 Q168,198 146,191 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
+        <path d="M142,162 Q172,175 200,172 Q228,175 258,162 L254,189 Q234,195 233,193 C231,208 230,218 228.5,227 C230,233 232,237 233,240 Q200,247 167,240 C168,237 170,233 171.5,227 C170,218 169,208 167,193 Q166,195 146,189 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
         <path d="M146,166 Q172,178 200,175 Q228,178 254,166" fill="none" stroke="${pearl}" stroke-width="5" filter="url(#airbrushGlow)" opacity="0.58"/>
         ${bustGloss}
-        ${filigree('M141,161 Q172,175 200,172 Q228,175 259,161', s.trim, 1.35)}
-        <path d="M154,166 L151,191 M172,172 L170,194 M228,172 L230,194 M246,166 L249,191" stroke="${outC}" stroke-width="1.1" opacity="0.4"/>
+        ${filigree('M143,162 Q172,175 200,172 Q228,175 257,162', s.trim, 1.35)}
+        <path d="M154,166 L151,189 M172,172 L170,192 M228,172 L230,192 M246,166 L249,189" stroke="${outC}" stroke-width="1.1" opacity="0.4"/>
       </g>`;
     }
     if (s.type === 'vneckTop') {
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M174,140 L160,168 L170,238 Q200,249 230,238 L240,168 L226,140 L200,188 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
+        <path d="M174,140 L163,170 C165,192 169,212 171,226 C170,233 167,238 166,241 Q200,250 234,241 C233,238 230,233 229,226 C231,212 235,192 237,170 L226,140 L200,187 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
         ${bustGloss}
-        ${filigree('M176,144 L200,188 L224,144', s.trim, 1.45)}
-        ${filigree('M170,237 Q200,248 230,237', s.trim, 1.15)}
+        ${filigree('M176,144 L200,187 L224,144', s.trim, 1.45)}
+        ${filigree('M167,240 Q200,249 233,240', s.trim, 1.15)}
         <path d="M180,192 Q200,204 220,192" fill="none" stroke="${pearl}" stroke-width="1.2" opacity="0.35"/>
       </g>`;
     }
     return `<g filter="url(#garmentShadow)">${defs}
       <path d="M174,141 L169,166 M226,141 L231,166" stroke="${outC}" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M174,141 L169,166 M226,141 L231,166" stroke="${s.trim}" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M163,164 Q200,179 237,164 L229,238 Q200,247 171,238 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+      <path d="M164,165 Q200,179 236,165 C235,190 231,210 229,226 C230,233 232,237 234,240 Q200,248 166,240 C168,237 170,233 171,226 C169,210 165,190 164,165 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
       ${bustGloss}
-      ${filigree('M164,165 Q200,179 236,165', s.trim, 1.3)}
+      ${filigree('M165,166 Q200,179 235,166', s.trim, 1.3)}
     </g>`;
   }
 
@@ -863,7 +871,7 @@ window.DollRenderer = (function () {
     return `<g filter="url(#garmentShadow)">
       <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
       ${extra}
-      <path d="M162,163 Q182,149 200,167 Q218,149 238,163 L230,231 Q200,252 170,231 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.5"/>
+      <path d="M163,164 Q182,150 200,167 Q218,150 237,164 C236,188 232,208 228.5,230 Q200,250 171.5,230 C168,208 164,188 163,164 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
       <ellipse cx="182" cy="171" rx="11.5" ry="7.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
       <ellipse cx="218" cy="171" rx="11.5" ry="7.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
       <path d="M200,174 L200,236" stroke="${pearl}" stroke-width="6.5" filter="url(#airbrushGlow)" opacity="0.42"/>
@@ -887,83 +895,84 @@ window.DollRenderer = (function () {
     const defs = `<defs>${satinGradDef(g, s.c1, s.c2)}</defs>`;
 
     if (s.type === 'palazzo') {
-      // Lowered natural hip waistband (y=240..244 curving gently over hips [163..237] -> full hip/leg coverage!)
+      // Tailored hip-hugging palazzo trousers fitted to measured hips [164..236] -> [149..251] & sleek fluid drape!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M163,240 Q200,246 237,240 C252,262 259,286 257,322 L255,558 L204,558 L200,304 L196,558 L145,558 L143,322 C141,286 148,262 163,240 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <path d="M174,258 C170,348 168,454 166,554 M226,258 C230,348 232,454 234,554" stroke="${pearl}" stroke-width="7.5" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
-        <path d="M188,262 L186,554 M212,262 L214,554" stroke="${outC}" stroke-width="3.2" fill="none" filter="url(#softCrease)" opacity="0.32"/>
-        <path d="M176,254 L170,554 M224,254 L230,554" stroke="#ffffff" stroke-width="1.2" opacity="0.45"/>
-        <!-- Curved hip-hugging belt + buckle -->
-        <path d="M163,239 Q200,245 237,239 L239,248 Q200,254 161,248 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
+        <path d="M164,240 Q200,246 236,240 C248,262 252,286 251,322 L245,556 L203.5,556 L200,302 L196.5,556 L155,556 L149,322 C148,286 152,262 164,240 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <path d="M174,258 C171,348 171,454 171,552 M226,258 C229,348 229,454 229,552" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
+        <path d="M188,262 L187,552 M212,262 L213,552" stroke="${outC}" stroke-width="3.0" fill="none" filter="url(#softCrease)" opacity="0.32"/>
+        <path d="M176,254 L173,552 M224,254 L227,552" stroke="#ffffff" stroke-width="1.15" opacity="0.45"/>
+        <path d="M164,239 Q200,245 236,239 L238,248 Q200,254 162,248 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
         <rect x="193" y="241" width="14" height="10" rx="3" fill="${lighten(s.trim, 0.45)}" stroke="${darken(s.trim, 0.48)}" stroke-width="1.1"/>
         <circle cx="200" cy="246" r="2.5" fill="#ffffff"/>
       </g>`;
     }
 
     if (s.type === 'flared') {
-      // Lowered natural hip waistband (y=240..245) + sculpted thigh + dramatic flare!
+      // Sculpted hourglass thigh & knee [164..236] -> elegant Couture bootcut flare [150..250]!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M163,240 Q200,246 237,240
-                 C251,264 257,288 254,318
-                 C249,356 243,392 241,422
-                 C247,464 261,516 267,558
-                 L204,558 L202,424 L200,302 L198,424 L196,558
-                 L133,558 C139,516 153,464 159,422
-                 C157,392 151,356 146,318
-                 C143,288 149,264 163,240 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <path d="M174,264 C173,320 176,374 178,420 C172,468 162,516 156,552" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
-        <path d="M226,264 C227,320 224,374 222,420 C228,468 238,516 244,552" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
-        <path d="M188,430 L184,554 M212,430 L216,554" stroke="${outC}" stroke-width="3" fill="none" filter="url(#softCrease)" opacity="0.34"/>
-        ${filigree('M135,552 L195,552 M205,552 L265,552', s.trim, 1.3)}
-        <path d="M163,239 Q200,245 237,239 L239,248 Q200,254 161,248 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
+        <path d="M164,240 Q200,246 236,240
+                 C248,262 252,286 250,316
+                 C246,352 240,386 236.5,416
+                 C243,458 249,510 253,556
+                 L204,556 L202,420 L200,300 L198,420 L196,556
+                 L147,556 C151,510 157,458 163.5,416
+                 C160,386 154,352 150,316
+                 C148,286 152,262 164,240 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <path d="M174,264 C174,318 176,370 177,416 C173,466 167,514 162,550" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
+        <path d="M226,264 C226,318 224,370 223,416 C227,466 233,514 238,550" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
+        <path d="M188,426 L185,552 M212,426 L215,552" stroke="${outC}" stroke-width="2.8" fill="none" filter="url(#softCrease)" opacity="0.34"/>
+        ${filigree('M149,550 L195,550 M205,550 L251,550', s.trim, 1.3)}
+        <path d="M164,239 Q200,245 236,239 L238,248 Q200,254 162,248 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
         <polygon points="200,240 206,246 200,252 194,246" fill="#ffffff" stroke="${darken(s.trim, 0.45)}" stroke-width="1"/>
-        ${fairySparkles([[164, 520, 3], [236, 520, 3]], [[174, 294, 1.1], [226, 294, 1.1]])}
+        ${fairySparkles([[168, 520, 3], [232, 520, 3]], [[174, 294, 1.1], [226, 294, 1.1]])}
       </g>`;
     }
 
     if (s.type === 'skinny') {
-      // Lowered hip-hugging skinny trousers (y=240..245) — flattering hips + zero doll skin peeking!
+      // Precision anatomical skinny trousers hugging measured hips [149.5..250.5], knees [164..236], calves [161.5..238.5] & ankles [175.5..224.5]!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M163,240 Q200,246 237,240
-                 C251,264 257,288 254,318
-                 C250,356 245,394 240,422
-                 C243,456 243,488 235,518
-                 L229,544 L205,544
-                 C204,504 203,460 204,422
-                 L202,302 L198,302 L196,422
-                 C197,460 196,504 195,544
-                 L171,544 L165,518
-                 C157,488 157,456 160,422
-                 C155,394 150,356 146,318
-                 C143,288 149,264 163,240 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <path d="M174,266 C173,324 175,382 178,424 C177,468 179,508 182,538" stroke="${pearl}" stroke-width="5.5" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
-        <path d="M226,266 C227,324 225,382 222,424 C223,468 221,508 218,538" stroke="${pearl}" stroke-width="5.5" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
-        <path d="M163,239 Q200,245 237,239 L239,247.5 Q200,253.5 161,247.5 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
+        <path d="M164,240 Q200,246 236,240
+                 C248,262 252,286 250,316
+                 C246,352 240,384 235.5,412
+                 C239.5,442 238,472 230.5,504
+                 L224.5,542 L205,542
+                 C204,502 204,458 205.5,416
+                 L201.5,300 L198.5,300 L194.5,416
+                 C196,458 196,502 195,542
+                 L175.5,542 L169.5,504
+                 C162,472 160.5,442 164.5,412
+                 C160,384 154,352 150,316
+                 C148,286 152,262 164,240 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
+        <path d="M174,266 C174,322 176,380 178,420 C177,464 179,506 182,536" stroke="${pearl}" stroke-width="5" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
+        <path d="M226,266 C226,322 224,380 222,420 C223,464 221,506 218,536" stroke="${pearl}" stroke-width="5" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
+        <path d="M164,239 Q200,245 236,239 L238,247.5 Q200,253.5 162,247.5 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
         <rect x="195" y="241" width="10" height="10" rx="2.5" fill="${lighten(s.trim, 0.5)}" stroke="${darken(s.trim, 0.48)}" stroke-width="1"/>
       </g>`;
     }
 
     if (s.type === 'mini') {
+      // Tailored curve-hugging mini skirt fitted cleanly to waist [169..231] & hips [149..251]!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M167,232 Q200,237 233,232 C249,260 257,288 259,333 L213,333 L206,305 L198,333 L141,333 C143,288 151,260 167,232 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <path d="M174,248 C168,276 166,304 166,328 M226,248 C232,276 234,304 234,328" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
-        ${filigree('M142,331 L198,331 L206,305 L213,331 L258,331', s.trim, 1.3)}
-        <path d="M167,230 Q200,235 233,230 L235,238 Q200,243 165,238 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
+        <path d="M169,232 Q200,237 231,232 C245,258 251,286 251,330 L212,330 L205.5,304 L198,330 L149,330 C149,286 155,258 169,232 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <path d="M175,248 C170,276 168,302 168,326 M225,248 C230,276 232,302 232,326" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
+        ${filigree('M150,328 L198,328 L205.5,304 L212,328 L250,328', s.trim, 1.3)}
+        <path d="M169,230 Q200,235 231,230 L233,238 Q200,243 167,238 Z" fill="${s.trim}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.1"/>
         <polygon points="200,231 205,236 200,241 195,236" fill="#ffffff" stroke="${darken(s.trim, 0.45)}" stroke-width="0.9"/>
       </g>`;
     }
 
     if (s.type === 'pencil') {
+      // Sculpted haute-couture pencil skirt hugging waist [169..231], hips [149..251] & knees [163.5..236.5]!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M167,230 Q200,235 233,230 C250,258 256,292 249,356 L239,425 L161,425 L151,356 C144,292 150,258 167,230 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <path d="M180,248 C178,300 179,360 182,418 M220,248 C222,300 221,360 218,418" stroke="${pearl}" stroke-width="7" fill="none" filter="url(#airbrushGlow)" opacity="0.45"/>
-        <path d="M169,233 Q200,238 231,233" stroke="#fffdf8" stroke-width="4.4" stroke-dasharray="0.5 6" stroke-linecap="round"/>
-        ${filigree('M162,422 L238,422', s.trim, 1.15)}
+        <path d="M169,230 Q200,235 231,230 C246,258 251,288 245.5,352 L236.5,420 L163.5,420 L154.5,352 C149,288 154,258 169,230 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <path d="M180,248 C178,298 179,356 182,414 M220,248 C222,298 221,356 218,414" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.45"/>
+        <path d="M170,233 Q200,238 230,233" stroke="#fffdf8" stroke-width="4.2" stroke-dasharray="0.5 6" stroke-linecap="round"/>
+        ${filigree('M164.5,417 L235.5,417', s.trim, 1.15)}
       </g>`;
     }
 
@@ -1029,17 +1038,17 @@ window.DollRenderer = (function () {
         <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
         <path d="M174,142 L170,164 M226,142 L230,164" stroke="${darken(s.trim, 0.4)}" stroke-width="3.2" stroke-linecap="round"/>
         <path d="M174,142 L170,164 M226,142 L230,164" stroke="${lighten(s.trim, 0.4)}" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M161,165 Q180,151 200,169 Q220,151 239,165 L230,228 C255,264 267,305 269,356 Q234,370 200,362 Q166,370 131,356 C133,305 145,264 170,228 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.5"/>
+        <path d="M163,165 Q180,152 200,169 Q220,152 237,165 C235,188 232,208 228.5,228 C249,262 256,302 256,352 Q228,365 200,358 Q172,365 144,352 C144,302 151,262 171.5,228 C168,208 165,188 163,165 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
         <ellipse cx="182" cy="173" rx="11" ry="7" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
         <ellipse cx="218" cy="173" rx="11" ry="7" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
-        <path d="M180,242 L162,356 M200,240 L200,358 M220,242 L238,356" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.48"/>
-        <path d="M174,244 L148,356 M226,244 L252,356" stroke="${outC}" stroke-width="3" fill="none" filter="url(#softCrease)" opacity="0.34"/>
-        ${filigree('M162,165 Q180,152 200,169 Q220,152 238,165', s.trim, 1.35)}
-        ${filigree('M170,228 Q200,240 230,228', s.trim, 2.0)}
-        ${filigree('M133,352 Q166,365 200,358 Q234,365 267,352', s.trim, 1.3)}
+        <path d="M180,242 L166,352 M200,240 L200,355 M220,242 L234,352" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.48"/>
+        <path d="M175,244 L156,352 M225,244 L244,352" stroke="${outC}" stroke-width="2.8" fill="none" filter="url(#softCrease)" opacity="0.34"/>
+        ${filigree('M164,165 Q180,153 200,169 Q220,153 236,165', s.trim, 1.35)}
+        ${filigree('M171.5,228 Q200,239 228.5,228', s.trim, 2.0)}
+        ${filigree('M146,348 Q172,360 200,354 Q228,360 254,348', s.trim, 1.3)}
         <polygon points="200,225 205,233 200,241 195,233" fill="#ffffff" stroke="${darken(s.trim, 0.45)}" stroke-width="1"/>
-        ${fairySparkles([[164, 294, 4], [238, 306, 4], [198, 336, 3.6]], [[182, 276, 1.3], [218, 286, 1.3], [154, 334, 1.2], [246, 338, 1.2]])}
+        ${fairySparkles([[168, 294, 4], [232, 306, 4], [198, 336, 3.6]], [[182, 276, 1.3], [218, 286, 1.3], [160, 334, 1.2], [240, 338, 1.2]])}
       </g>`;
     }
 
@@ -1074,43 +1083,44 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'mermaidGown') {
+      // Hourglass-tailored couture mermaid gown hugging real bust [163..237], waist [171..229], hips [149.5..250.5] & knees [163.5..236.5]!
       const g = uid('mg');
       return `<g filter="url(#garmentShadow)">
         <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
         <path d="M174,142 L170,164 M226,142 L230,164" stroke="${darken(s.trim, 0.4)}" stroke-width="3.2" stroke-linecap="round"/>
         <path d="M174,142 L170,164 M226,142 L230,164" stroke="${lighten(s.trim, 0.45)}" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M160,166 Q180,151 200,170 Q220,151 240,166 C240,184 237,204 230,228 C250,256 256,288 249,334 L239,424 C258,474 282,530 296,566 Q262,580 230,569 L218,358 L204,569 Q156,582 106,566 C120,530 144,474 161,424 L151,334 C144,288 150,256 170,228 C163,204 160,184 160,166 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.55"/>
+        <path d="M163,166 Q180,152 200,170 Q220,152 237,166 C236,184 233,204 228.5,228 C246,256 251,286 245.5,332 L236.5,420 C252,470 270,528 282,566 Q254,578 228,568 L217,356 L204,568 Q160,580 118,566 C130,528 148,470 163.5,420 L154.5,332 C149,286 154,256 171.5,228 C167,204 164,184 163,166 Z"
+              fill="url(#${g})" stroke="${outC}" stroke-width="1.5"/>
         <ellipse cx="181" cy="173" rx="11" ry="7.5" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
         <ellipse cx="219" cy="173" rx="11" ry="7.5" fill="${pearl}" opacity="0.46" filter="url(#airbrushGlow)"/>
-        <path d="M176,246 C172,298 176,360 176,426 C168,476 156,522 146,562" stroke="${pearl}" stroke-width="8" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
-        <path d="M226,246 C230,286 226,326 222,356" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.38"/>
-        <path d="M242,458 C254,496 268,532 278,562" stroke="${pearl}" stroke-width="6" fill="none" filter="url(#airbrushGlow)" opacity="0.35"/>
-        ${filigree('M161,166 Q180,152 200,170 Q220,152 239,166', s.trim, 1.45)}
-        ${filigree('M171,229 Q200,242 229,229', s.trim, 2.1)}
-        ${filigree('M218,358 L230,566', s.trim, 1.45)}
-        ${filigree('M108,562 Q156,576 203,564 M231,565 Q262,574 294,562', s.trim, 1.35)}
+        <path d="M176,246 C173,298 176,360 176,422 C170,472 160,520 151,562" stroke="${pearl}" stroke-width="7.5" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
+        <path d="M225,246 C228,286 225,326 221,354" stroke="${pearl}" stroke-width="5.5" fill="none" filter="url(#airbrushGlow)" opacity="0.38"/>
+        <path d="M239,458 C249,496 260,532 269,562" stroke="${pearl}" stroke-width="5.5" fill="none" filter="url(#airbrushGlow)" opacity="0.35"/>
+        ${filigree('M164,166 Q180,153 200,170 Q220,153 236,166', s.trim, 1.45)}
+        ${filigree('M172,229 Q200,241 228,229', s.trim, 2.1)}
+        ${filigree('M217,356 L228,566', s.trim, 1.45)}
+        ${filigree('M120,562 Q160,574 203,564 M229,564 Q254,572 280,562', s.trim, 1.35)}
         <polygon points="200,225 206,233 200,241 194,233" fill="${lighten(s.trim, 0.4)}" stroke="${darken(s.trim, 0.48)}" stroke-width="1"/>
-        ${s.sparkle ? fairySparkles([[200, 232, 4.4], [166, 360, 4], [220, 392, 3.6]], [[180, 174, 1.2], [220, 174, 1.2]]) : fairySparkles([[200, 232, 3.6]], [[222, 386, 1.2]])}
+        ${s.sparkle ? fairySparkles([[200, 232, 4.4], [168, 360, 4], [219, 392, 3.6]], [[180, 174, 1.2], [220, 174, 1.2]]) : fairySparkles([[200, 232, 3.6]], [[221, 386, 1.2]])}
       </g>`;
     }
 
     if (s.type === 'jasmineSet') {
-      // Wysmuklone, elegancko drapowane jedwabne spodnie Księżniczki Agrabahu (bez efektu balona!)
+      // Precision-tailored silky draped pants hugging hips [156..244], thighs [149..251] & tapering smoothly to real ankles [174..226]!
       const g = uid('js');
       return `<g filter="url(#garmentShadow)">
         <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-        <path d="M140,165 Q161,154 172,167 Q200,156 228,167 Q239,154 260,165 L252,188 L234,200 Q200,189 166,200 L148,188 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.5"/>
+        <path d="M142,165 Q162,154 173,167 Q200,156 227,167 Q238,154 258,165 L251,187 L233,199 Q200,189 167,199 L149,187 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
         <ellipse cx="182" cy="176" rx="11" ry="6.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
         <ellipse cx="218" cy="176" rx="11" ry="6.5" fill="${pearl}" opacity="0.52" filter="url(#airbrushGlow)"/>
-        ${filigree('M141,165 Q161,155 172,167 Q200,157 228,167 Q239,155 259,165', s.trim, 1.45)}
+        ${filigree('M143,165 Q162,155 173,167 Q200,157 227,167 Q238,155 257,165', s.trim, 1.45)}
         <circle cx="200" cy="177" r="6" fill="${lighten(s.trim, 0.2)}" stroke="${darken(s.trim, 0.45)}" stroke-width="1.2"/>
-        <path d="M161,246 Q200,260 239,246 C253,294 252,412 232,544 L205,544 C203,460 201,380 200,304 C199,380 197,460 195,544 L168,544 C148,412 147,294 161,246 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <path d="M174,274 C166,352 169,448 179,536 M226,274 C234,352 231,448 221,536" stroke="${pearl}" stroke-width="7" fill="none" filter="url(#airbrushGlow)" opacity="0.46"/>
-        <path d="M188,286 L186,538 M212,286 L214,538" stroke="${outC}" stroke-width="2.4" fill="none" filter="url(#softCrease)" opacity="0.28"/>
-        ${filigree('M161,250 Q200,265 239,250', s.trim, 2.6)}
-        ${filigree('M168,542 L195,542 M205,542 L232,542', s.trim, 1.5)}
-        ${fairySparkles([[200, 177, 4], [172, 382, 3.4], [228, 396, 3.4]], [[200, 260, 1.4]])}
+        <path d="M162,244 Q200,257 238,244 C250,284 251,364 240,444 C235,486 230,520 225,542 L205,542 C203,460 201,380 200,302 C199,380 197,460 195,542 L175,542 C170,520 165,486 160,444 C149,364 150,284 162,244 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1.4"/>
+        <path d="M174,274 C168,350 171,446 181,536 M226,274 C232,350 229,446 219,536" stroke="${pearl}" stroke-width="6.5" fill="none" filter="url(#airbrushGlow)" opacity="0.46"/>
+        <path d="M188,286 L186,536 M212,286 L214,536" stroke="${outC}" stroke-width="2.2" fill="none" filter="url(#softCrease)" opacity="0.26"/>
+        ${filigree('M162,248 Q200,262 238,248', s.trim, 2.5)}
+        ${filigree('M175,540 L195,540 M205,540 L225,540', s.trim, 1.5)}
+        ${fairySparkles([[200, 177, 4], [173, 382, 3.2], [227, 396, 3.2]], [[200, 257, 1.4]])}
       </g>`;
     }
 
@@ -1212,45 +1222,45 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'moto') {
-      // Sleek, slim-fit biker leather moto jacket with full upper-shoulder coverage
+      // Precision-tailored slim biker moto jacket hugging measured arms [122.5..137.5] & cinched waist [170..230]!
       return `<g filter="url(#garmentShadow)">${defs}
-        <path d="M182,129 C164,130 149,135 143,144 C140,168 139,195 136,219 C131,245 126,267 122,289 L138,292 C145,267 153,245 158,221 C161,202 162,190 163,184 L183,144 Z"
+        <path d="M182,129 C164,130 149,135 143,144 C140.5,168 139,195 136,219 C131,245 126.5,267 122.5,289 L137.5,291 C144.5,266 151.5,244 156.5,220 C159.5,202 161.5,190 163,184 L183,144 Z"
               fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M218,129 C236,130 251,135 257,144 C260,168 261,195 264,219 C269,245 274,267 278,289 L262,292 C255,267 247,245 242,221 C239,202 238,190 237,184 L217,144 Z"
+        <path d="M218,129 C236,130 251,135 257,144 C259.5,168 261,195 264,219 C269,245 273.5,267 277.5,289 L262.5,291 C255.5,266 248.5,244 243.5,220 C240.5,202 238.5,190 237,184 L217,144 Z"
               fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M182,129 L163,144 L164,186 C168,205 170,220 167,234 C163,242 158,248 156,254 L193,254 L191,168 Z"
+        <path d="M182,129 L163,144 L164,186 C168,205 170.5,220 169,233 C166,242 161,248 159,254 L193,254 L191,168 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M218,129 L237,144 L236,186 C232,205 230,220 233,234 C237,242 242,248 244,254 L207,254 L209,168 Z"
+        <path d="M218,129 L237,144 L236,186 C232,205 229.5,220 231,233 C234,242 239,248 241,254 L207,254 L209,168 Z"
               fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-        <path d="M150,152 C145,192 139,238 131,282 M250,152 C255,192 261,238 269,282" stroke="#ffffff" stroke-width="3.6" fill="none" filter="url(#airbrushGlow)" opacity="0.28"/>
+        <path d="M150,152 C145,192 139,238 131,282 M250,152 C255,192 261,238 269,282" stroke="#ffffff" stroke-width="3.4" fill="none" filter="url(#airbrushGlow)" opacity="0.28"/>
         <path d="M182,130 L169,162 L178,166 L172,175 L190,191 L191,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
         <path d="M218,130 L231,162 L222,166 L228,175 L210,191 L209,164 Z" fill="${lighten(s.c1, 0.14)}" stroke="${outC}" stroke-width="1.15"/>
         ${filigree('M190,170 L188,252 M210,170 L212,252', s.trim, 1.3)}
-        ${filigree('M168,226 L181,233 M232,226 L219,233', s.trim, 1.1)}
-        ${filigree('M123,285 L138,288 M277,285 L262,288', s.trim, 1.4)}
+        ${filigree('M170,226 L181,233 M230,226 L219,233', s.trim, 1.1)}
+        ${filigree('M123.5,285 L137.5,288 M276.5,285 L262.5,288', s.trim, 1.4)}
         <circle cx="174" cy="162" r="2" fill="${lighten(s.trim, 0.35)}" stroke="${darken(s.trim, 0.45)}" stroke-width="0.7"/>
         <circle cx="226" cy="162" r="2" fill="${lighten(s.trim, 0.35)}" stroke="${darken(s.trim, 0.45)}" stroke-width="0.7"/>
-        <path d="M156,249 L193,249 L193,255 L155,255 Z M207,249 L244,249 L245,255 L207,255 Z" fill="${darken(s.c2, 0.2)}" stroke="${s.trim}" stroke-width="0.95"/>
+        <path d="M159,249 L193,249 L193,255 L158,255 Z M207,249 L241,249 L242,255 L207,255 Z" fill="${darken(s.c2, 0.2)}" stroke="${s.trim}" stroke-width="0.95"/>
       </g>`;
     }
 
-    // Slimmed Tailored Couture Blazer with full upper-shoulder ridge coverage
+    // Precision-tailored Couture Blazer hugging real arms [122.5..137.5], cinched waist [170..230] & hips [155..245]!
     return `<g filter="url(#garmentShadow)">${defs}
-      <path d="M182,129 C164,130 149,135 143,144 C140,168 139,195 136,219 C131,245 126,267 122,289 L138,292 C145,267 153,245 158,221 C161,202 162,190 163,184 L183,144 Z"
+      <path d="M182,129 C164,130 149,135 143,144 C140.5,168 139,195 136,219 C131,245 126.5,267 122.5,289 L137.5,291 C144.5,266 151.5,244 156.5,220 C159.5,202 161.5,190 163,184 L183,144 Z"
             fill="url(#${gSlvL})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M218,129 C236,130 251,135 257,144 C260,168 261,195 264,219 C269,245 274,267 278,289 L262,292 C255,267 247,245 242,221 C239,202 238,190 237,184 L217,144 Z"
+      <path d="M218,129 C236,130 251,135 257,144 C259.5,168 261,195 264,219 C269,245 273.5,267 277.5,289 L262.5,291 C255.5,266 248.5,244 243.5,220 C240.5,202 238.5,190 237,184 L217,144 Z"
             fill="url(#${gSlvR})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M182,129 L163,144 L164,186 C168,206 170,221 166,236 C161,248 156,256 153,263 Q172,267 192,263 L191,166 Z"
+      <path d="M182,129 L163,144 L164,186 C168,205 170.5,220 168.5,235 C163,247 158,255 155,262 Q173,266 192,262 L191,166 Z"
             fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M218,129 L237,144 L236,186 C232,206 230,221 234,236 C239,248 244,256 247,263 Q228,267 208,263 L209,166 Z"
+      <path d="M218,129 L237,144 L236,186 C232,205 229.5,220 231.5,235 C237,247 242,255 245,262 Q227,266 208,262 L209,166 Z"
             fill="url(#${g})" stroke="${outC}" stroke-width="1.35"/>
-      <path d="M150,152 C145,194 138,240 131,283 M250,152 C255,194 262,240 269,283" stroke="${pearl}" stroke-width="4.4" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
-      <path d="M176,174 C174,208 171,235 167,257 M224,174 C226,208 229,235 233,257" stroke="${pearl}" stroke-width="4.8" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
+      <path d="M150,152 C145,194 138,240 131,283 M250,152 C255,194 262,240 269,283" stroke="${pearl}" stroke-width="4.2" fill="none" filter="url(#airbrushGlow)" opacity="0.44"/>
+      <path d="M176,174 C174,208 172,235 168,256 M224,174 C226,208 228,235 232,256" stroke="${pearl}" stroke-width="4.6" fill="none" filter="url(#airbrushGlow)" opacity="0.42"/>
       <path d="M182,130 L170,166 L188,196 L191,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
       <path d="M218,130 L230,166 L212,196 L209,166 Z" fill="${lighten(s.c1, 0.16)}" stroke="${outC}" stroke-width="1.15"/>
       ${filigree('M182,130 L170,166 L188,196 M218,130 L230,166 L212,196', s.trim, 1.25)}
-      ${filigree('M123,284 L138,287 M277,284 L262,287', s.trim, 1.5)}
-      ${filigree('M162,242 L180,244 M238,242 L220,244', s.trim, 1.1)}
+      ${filigree('M123.5,284 L137.5,287 M276.5,284 L262.5,287', s.trim, 1.5)}
+      ${filigree('M163,242 L180,244 M237,242 L220,244', s.trim, 1.1)}
       <g>
         <circle cx="183" cy="212" r="2.8" fill="${lighten(s.trim, 0.25)}" stroke="${darken(s.trim, 0.48)}" stroke-width="0.85"/><circle cx="182" cy="211" r="0.85" fill="#fff"/>
         <circle cx="183" cy="232" r="2.8" fill="${lighten(s.trim, 0.25)}" stroke="${darken(s.trim, 0.48)}" stroke-width="0.85"/><circle cx="182" cy="231" r="0.85" fill="#fff"/>

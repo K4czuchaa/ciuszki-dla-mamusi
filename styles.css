@@ -932,6 +932,60 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 .dialogue-opt:hover { background: rgba(255, 143, 184, 0.22); border-color: var(--rose); transform: translateX(4px); }
 .drawer-header-actions { display: flex; align-items: center; gap: 8px; }
 
+/* CHANGELOG ENTRIES (2 NEWEST HIGHLIGHTED GREEN!) */
+.changelog-entry {
+  margin-bottom: 13px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-soft);
+}
+.changelog-entry.recent {
+  background: linear-gradient(145deg, rgba(68, 207, 139, 0.16), rgba(22, 68, 48, 0.34));
+  border-color: rgba(68, 207, 139, 0.58);
+  box-shadow: 0 4px 18px rgba(68, 207, 139, 0.14);
+}
+.changelog-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.changelog-new-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(68, 207, 139, 0.25);
+  border: 1px solid rgba(110, 238, 174, 0.65);
+  color: #c8ffe3;
+}
+.changelog-date-pill {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.changelog-date-pill.recent {
+  color: #b8ffda;
+  font-weight: 600;
+}
+.changelog-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.changelog-entry.recent .changelog-list {
+  color: #e4fff0;
+}
+
 /* TASK & STORY REQUIREMENT LISTS */
 .task-card {
   background: rgba(255, 255, 255, 0.045);
