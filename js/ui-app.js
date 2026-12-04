@@ -103,6 +103,10 @@
   let tttBoard = Array(9).fill('');
   let duelMsg = '';
   let lastDuelOutcome = null;
+  let violetTttBoard = Array(9).fill('');
+  let violetDuelMsg = '';
+  let lastVioletDuelOutcome = null;
+  let activePhoneTab = 'messages';
 
   function escapeHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -174,17 +178,23 @@
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
     } else if (entry.action && entry.action.type === 'accept_task') {
-      const btnCls = entry.action.kind === 'caitlyn' ? 'btn-sapphire' : (entry.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose');
+      const btnCls = entry.action.kind === 'caitlyn' ? 'btn-sapphire' : (entry.action.kind === 'violet' ? 'btn-violet' : (entry.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose'));
       actionHtml = `
         <div style="display:flex;gap:6px;margin-top:9px;">
           <button class="btn ${btnCls} btn-sm toast-accept-task-btn">${escapeHtml(entry.action.label || '✅ Akceptuj zadanie')}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
     } else if (entry.action && entry.action.type === 'goto_tab') {
-      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'joe' ? 'btn-joe' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')));
+      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'violet' ? 'btn-violet' : (entry.action.tab === 'joe' ? 'btn-joe' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'))));
       actionHtml = `
         <div style="display:flex;gap:6px;margin-top:9px;">
           <button class="btn ${btnCls} btn-sm toast-goto-btn">${escapeHtml(entry.action.label || 'Otwórz')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Zamknij</button>
+        </div>`;
+    } else if (entry.action && entry.action.type === 'open_phone') {
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn btn-gold btn-sm toast-phone-btn">${escapeHtml(entry.action.label || '📱 Otwórz Telefon')}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Zamknij</button>
         </div>`;
     }
@@ -215,6 +225,14 @@
       if (go) go.onclick = () => {
         el.remove();
         switchTab(entry.action.tab);
+      };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'open_phone') {
+      const ph = el.querySelector('.toast-phone-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (ph) ph.onclick = () => {
+        el.remove();
+        openPhoneDrawer(entry.action.subtab || 'messages');
       };
       if (dis) dis.onclick = () => el.remove();
     }
@@ -526,6 +544,12 @@
     document.getElementById('hud-tokens').textContent = s.tokens;
     document.getElementById('hud-version').textContent = 'v' + World.GAME_VERSION;
     document.getElementById('notif-count').textContent = s.notifications.length;
+    const phoneBadge = document.getElementById('phone-unread-count');
+    if (phoneBadge) {
+      const unread = s.phoneUnread || 0;
+      phoneBadge.textContent = unread;
+      phoneBadge.classList.toggle('has-unread', unread > 0);
+    }
 
     const totalBoost = E.getMommyCoinBoostPercent() + E.getActivePetModifierPercent();
     const boostEl = document.getElementById('hud-boost');
@@ -539,6 +563,15 @@
     document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
     const dotJoe = document.getElementById('dot-joe');
     if (dotJoe) dotJoe.classList.toggle('show', Boolean(s.pendingJoeSighting));
+
+    // TAJNA POSTAĆ VIOLET — zakładka całkowicie ukryta aż do 100 reputacji z Caitlyn!
+    const violetTab = document.getElementById('nav-violet');
+    if (violetTab) {
+      const vUnlocked = E.isVioletUnlocked();
+      violetTab.classList.toggle('hidden', !vUnlocked);
+      const dotViolet = document.getElementById('dot-violet');
+      if (dotViolet) dotViolet.classList.toggle('show', vUnlocked && Boolean(s.violetChallenge || s.activeVioletTask));
+    }
 
     const bgObj = World.BACKDROPS.find(b => b.id === s.backdropId) || World.BACKDROPS[0];
     document.getElementById('stage-backdrop').style.backgroundImage = `url('${bgObj.img}')`;
@@ -687,6 +720,9 @@
     if (s.level >= 3) {
       renderStageQuestCard(s.activeCaitlynTask, 'caitlyn', '💙', 'caitlyn', 'btn-sapphire', 'btn-sapphire', '💙 Oddaj zadanie Caitlyn');
     }
+    if (E.isVioletUnlocked()) {
+      renderStageQuestCard(s.activeVioletTask, 'violet', '🥊', 'violet', 'btn-violet', 'btn-violet', '🥊 Oddaj zlecenie Violet (💎+🪙)');
+    }
 
     bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
     bar.querySelectorAll('.stage-accept-btn').forEach(btn => {
@@ -712,14 +748,16 @@
           if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate))) {
             btnHtml = `<button class="btn ${n.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose'} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
           } else if (n.action && n.action.type === 'accept_task') {
-            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : s.activeCaitlynTask);
+            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'violet' ? s.activeVioletTask : s.activeCaitlynTask));
             if (ref && !ref.accepted) {
-              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose');
+              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'violet' ? 'btn-violet' : (n.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose'));
               btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
             }
           } else if (n.action && n.action.type === 'goto_tab') {
-            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')));
+            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'violet' ? 'btn-violet' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'))));
             btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
+          } else if (n.action && n.action.type === 'open_phone') {
+            btnHtml = `<button class="btn btn-gold btn-sm drawer-open-phone" data-subtab="${n.action.subtab || 'messages'}" style="margin-top:8px;">${escapeHtml(n.action.label || '📱 Otwórz Telefon')}</button>`;
           }
           return `
             <div class="toast ${n.type}" style="animation:none;width:100%;">
@@ -751,6 +789,95 @@
           switchTab(b.dataset.tab);
         };
       });
+      dList.querySelectorAll('.drawer-open-phone').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          openPhoneDrawer(b.dataset.subtab || 'messages');
+        };
+      });
+    }
+    renderPhoneDrawer();
+  }
+
+  // -------------------- SMARTPHONE DRAWER (WIADOMOŚCI & PLOTKARA PAŁACOWA) --------------------
+  function openPhoneDrawer(subtab = null) {
+    const drawer = document.getElementById('phone-drawer');
+    if (!drawer) return;
+    if (subtab) activePhoneTab = subtab;
+    drawer.classList.remove('hidden');
+    E.markPhoneRead();
+    renderPhoneDrawer();
+  }
+
+  function renderPhoneDrawer() {
+    const drawer = document.getElementById('phone-drawer');
+    const body = document.getElementById('phone-body');
+    if (!drawer || !body) return;
+    const clockEl = document.getElementById('phone-clock');
+    if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
+    drawer.querySelectorAll('.phone-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.ptab === activePhoneTab);
+    });
+
+    const s = E.getState();
+    if (activePhoneTab === 'messages') {
+      const msgs = s.phoneMessages || [];
+      if (msgs.length === 0) {
+        body.innerHTML = `<div class="phone-empty">💬 Brak wiadomości — wkrótce ktoś z pałacu do Ciebie napisze!</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="phone-feed">
+          ${msgs.map(m => `
+            <div class="sms-card sender-${m.sender}">
+              <div class="sms-top">
+                <img src="${m.avatar}" alt="${escapeHtml(m.name)}" class="sms-avatar" />
+                <div style="flex:1;min-width:0;">
+                  <div class="sms-head">
+                    <strong>${escapeHtml(m.name)}</strong>
+                    <span class="small-note">${m.time}</span>
+                  </div>
+                  <p class="sms-text">${escapeHtml(m.text)}</p>
+                </div>
+              </div>
+              ${m.replied ? `
+                <div class="sms-replied">✓ Ty: ${escapeHtml(m.reaction)}</div>
+              ` : `
+                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${m.entryId}">💬 Odpowiedz (+3 EXP): ${escapeHtml(m.reaction)}</button>
+              `}
+            </div>`).join('')}
+        </div>`;
+      body.querySelectorAll('.sms-reply-btn').forEach(btn => {
+        btn.onclick = () => {
+          E.reactPhoneMessage(btn.dataset.entry);
+          if (Sfx) Sfx.playEquip();
+          renderPhoneDrawer();
+        };
+      });
+    } else {
+      const arts = s.gossipArticles || [];
+      if (arts.length === 0) {
+        body.innerHTML = `<div class="phone-empty">📰 Redakcja Plotkary Pałacowej właśnie zbiera najświeższe sensacje!</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="gossip-banner">
+          <strong>📰 PLOTKARA PAŁACOWA</strong>
+          <span>Najświeższe skandale, sekrety i doniesienia z dworu — na żywo!</span>
+        </div>
+        <div class="phone-feed">
+          ${arts.map(a => `
+            <article class="gossip-card">
+              <div class="gossip-meta">
+                <span class="gossip-tag">${escapeHtml(a.tag)}</span>
+                <span class="small-note">${a.time}</span>
+              </div>
+              <h4 class="gossip-headline">${escapeHtml(a.headline)}</h4>
+              <p class="gossip-body">${escapeHtml(a.body)}</p>
+              <div class="gossip-hot">🔥 ${escapeHtml(a.hot || 'Gorąca plotka!')}</div>
+            </article>`).join('')}
+        </div>`;
     }
   }
 
@@ -1036,7 +1163,7 @@
                             <img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" />
                             <div style="flex:1;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : 'var(--rose)'))};">${escapeHtml(cm.name)}</strong>
+                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : (cm.author === 'violet' ? '#ff70c8' : 'var(--rose)')))};">${escapeHtml(cm.name)}</strong>
                                 <button class="btn btn-sm ${cm.likedByPlayer ? 'btn-rose' : 'btn-ghost'} ig-like-cm" data-post="${post.id}" data-cm="${cm.id}" ${cm.likedByPlayer ? 'disabled' : ''}>
                                   ${cm.likedByPlayer ? '❤️ Polubiono' : '🤍 Polub'}
                                 </button>
@@ -1085,11 +1212,41 @@
     });
   }
 
-  // -------------------- TAB 4: SUGAR MOMMY (AUTO DATE INVITE + GREEN HIGHLIGHT REQ BARS!) --------------------
+  // -------------------- POMOCNIK: PASEK ETAPÓW ZWIĄZKU (0 -> 50 -> 75 -> 100) --------------------
+  function renderRelationshipRoadmap(who, rep) {
+    const st = E.getRelationshipStage(who);
+    const pct = Math.max(0, Math.min(100, rep));
+    const isCait = who === 'caitlyn';
+    const steps = [
+      { min: 0, label: '0 • Start', desc: 'Poznanie' },
+      { min: 50, label: '50 • Randki', desc: '1. Randka' },
+      { min: 75, label: '75 • Bliskość', desc: isCait ? 'Głębsza więź' : 'Fabularne' },
+      { min: 100, label: '100 • VIP', desc: 'Pełnia uczuć' }
+    ];
+    return `
+      <div class="rel-roadmap ${isCait ? 'caitlyn-rel' : ''}">
+        <div class="rel-head">
+          <strong style="color:${isCait ? '#b0d8ff' : '#ffd0e6'};">${st.icon} Etap ${st.stage}/4: ${escapeHtml(st.name)}</strong>
+          <span class="small-note">${rep} / 100 rep</span>
+        </div>
+        <div class="rel-bar-track"><div class="rel-bar-fill ${isCait ? 'caitlyn-fill' : ''}" style="width:${pct}%;"></div></div>
+        <div class="rel-milestones">
+          ${steps.map(ms => `
+            <div class="rel-step ${rep >= ms.min ? 'reached' : ''}">
+              <span>${ms.label}</span>
+              <small>${ms.desc}</small>
+            </div>`).join('')}
+        </div>
+        <div class="small-note" style="margin-top:6px;">${escapeHtml(st.desc)}</div>
+      </div>`;
+  }
+
+  // -------------------- TAB 4: SUGAR MOMMY (ETAPY ZWIĄZKU 50/75/100 + AUTO DATE + GREEN REQ BARS!) --------------------
   function renderMommyTab(animate = false) {
     const s = E.getState();
     const now = Date.now();
     const boost = E.getMommyCoinBoostPercent();
+    const stage = E.getRelationshipStage('mommy');
     const roseLeft = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
     const dlgLeft = Math.max(0, Math.ceil((s.timers.mommyDialogueCdUntil - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextMommyTaskAt - now) / 1000));
@@ -1111,6 +1268,7 @@
     const regRewardPreview = E.calculateTaskReward(cost, false);
     const storyRewardPreview = E.calculateTaskReward(cost, true);
     const pendingLoc = s.pendingMommyDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingMommyDate.locationId) : null;
+    const dlgTitle = stage.stage === 1 ? '💬 Poznawcza rozmowa z Mamusią' : (stage.stage === 2 ? '✨ Ciepła rozmowa z Mamusią' : (stage.stage === 3 ? '🌹 Namiętna rozmowa z Mamusią' : '🔥 Pikantna rozmowa VIP z Mamusią'));
 
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
@@ -1119,18 +1277,21 @@
           <img src="assets/char-mommy.jpg" alt="Mamusia" class="char-portrait" />
           <div>
             <h2 style="color:var(--gold-light);">💋 Mamusia</h2>
-            <p class="muted">Twoja hojna, wymagająca i niezwykle namiętna opiekunka. Akceptuj jej modowe wyzwania, odpowiadaj pikantnie i buduj reputację!</p>
+            <p class="muted">Twoja hojna, wymagająca opiekunka. Buduj z nią reputację krok po kroku, aby odblokować pierwsze randki (50), głębszą relację i questy fabularne (75) aż po pełną namiętność VIP (100)!</p>
             <div class="rep-box">
               <div class="stat-chip">💖 Reputacja: <strong>${s.mommyRep}</strong></div>
+              <div class="stat-chip">${stage.icon} <strong>${escapeHtml(stage.name)}</strong></div>
               <div class="stat-chip">📈 Boost monet: <strong>+${boost}%</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
               <button class="btn btn-rose btn-sm" id="btn-give-rose" ${roseLeft > 0 ? 'disabled' : ''}>
-                🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+                🌹 Podaruj różę (+${stage.roseRep} rep) ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
               </button>
             </div>
           </div>
         </div>
+
+        ${renderRelationshipRoadmap('mommy', s.mommyRep)}
 
         <!-- AUTO DATE INVITATION BANNER (OD 50 REPUTACJI!) -->
         ${pendingLoc ? `
@@ -1145,16 +1306,16 @@
             </div>
           </div>
         ` : (s.mommyRep < 50 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Zaproszenia na randki od Mamusi odblokują się przy <strong>50 reputacji</strong> (obecnie: <strong>${s.mommyRep} / 50</strong>).</div>
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>50 reputacji</strong> (obecnie: <strong>${s.mommyRep} / 50</strong>).</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong data-live-timer="mommy_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
 
-        <!-- SPICY DIALOGUE (BEZ POWTÓRZEŃ + LIVE TIMER + MIESZANE OPCJE +2 BILETY!) -->
+        <!-- DIALOGUE (ROZWIJA SIĘ ETAPAMI 1->4 + LIVE TIMER + MIESZANE OPCJE!) -->
         <div class="dialogue-box" style="margin-top:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="color:var(--rose);">🔥 Pikantna rozmowa z Mamusią</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <strong style="color:var(--rose);">${dlgTitle}</strong>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${escapeHtml(stage.rewardLabel)}</span>
           </div>
           ${dlgLeft > 0 ? `
             ${mommyReplyFeedback ? `<div class="alert-inline">${escapeHtml(mommyReplyFeedback)}</div>` : ''}
@@ -1247,8 +1408,8 @@
               </div>
               <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Ruszaj z Mamusią</button>
             </div>`;
-        })() : (s.mommyRep < 20 ? `
-          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>20 reputacji u Mamusi</strong> (obecnie: <strong>${s.mommyRep} / 20</strong>).</p></div>
+        })() : (s.mommyRep < 75 ? `
+          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>75 reputacji u Mamusi</strong> — Etap 3: Bliska Relacja (obecnie: <strong>${s.mommyRep} / 75</strong>).</p></div>
         ` : `
           <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong data-live-timer="mommy_next_story">${E.formatTime(nextStoryLeft)}</strong>.</p></div>
         `)}
@@ -1299,6 +1460,7 @@
     }
 
     const now = Date.now();
+    const stage = E.getRelationshipStage('caitlyn');
     const roseLeft = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
     const flirtLeft = Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000));
@@ -1317,6 +1479,7 @@
     const cost = E.getOutfitCost();
     const rewardPreview = E.calculateTaskReward(cost, false);
     const pendingLoc = s.pendingCaitlynDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingCaitlynDate.locationId) : null;
+    const flirtTitle = stage.stage === 1 ? '💬 Ostrożna rozmowa z Caitlyn' : (stage.stage === 2 ? '💫 Dyskretny flirt z Caitlyn' : (stage.stage === 3 ? '🌹 Bliski sekret z Caitlyn' : '💙 Sekretny Podryw VIP z Caitlyn'));
 
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
@@ -1328,18 +1491,21 @@
           <img src="assets/char-caitlyn.jpg" alt="Caitlyn" class="char-portrait caitlyn" />
           <div>
             <h2 style="color:#99ccff;">💙 Caitlyn</h2>
-            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Daje zadania modowe, uwielbia flirtować i zaprasza Cię na sekretne randki.</p>
+            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Zdobywaj jej zaufanie krok po kroku — od 50 rep zaprasza na pierwsze tajne randki, przy 75 rep relacja nabiera głębi, a przy 100 rep osiąga pełnię!</p>
             <div class="rep-box">
               <div class="stat-chip">💙 Reputacja z Caitlyn: <strong>${s.caitlynRep}</strong></div>
+              <div class="stat-chip">${stage.icon} <strong>${escapeHtml(stage.name)}</strong></div>
               <div class="stat-chip">⚠️ Ryzyko wpadki: <strong>10%–15%</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
               <button class="btn btn-sapphire btn-sm" id="btn-give-cait-rose" ${roseLeft > 0 ? 'disabled' : ''}>
-                🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+                🌹 Podaruj różę (+${stage.roseRep} rep) ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
               </button>
             </div>
           </div>
         </div>
+
+        ${renderRelationshipRoadmap('caitlyn', s.caitlynRep)}
 
         <!-- AUTO DATE INVITATION BANNER (OD 50 REPUTACJI Z CAITLYN!) -->
         ${pendingLoc ? `
@@ -1354,16 +1520,16 @@
             </div>
           </div>
         ` : (s.caitlynRep < 50 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Tajne zaproszenia na randki od Caitlyn odblokują się przy <strong>50 reputacji z Caitlyn</strong> (obecnie: <strong>${s.caitlynRep} / 50</strong>).</div>
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>50 reputacji z Caitlyn</strong> (obecnie: <strong>${s.caitlynRep} / 50</strong>).</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong data-live-timer="caitlyn_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
 
-        <!-- SPICY FLIRT (+2 BILETY, BEZ POWTÓRZEŃ, UKRYTA BEZPIECZNA OPCJA, LIVE TIMER!) -->
+        <!-- SPICY FLIRT (ETAPY 1->4, BEZ POWTÓRZEŃ, UKRYTA BEZPIECZNA OPCJA, LIVE TIMER!) -->
         <div class="dialogue-box caitlyn-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-            <strong style="color:#99ccff;">💙 Sekretny Podryw z Caitlyn</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">Świetna odpowiedź = +2 ${TICKET_ICO}</span>
+            <strong style="color:#99ccff;">${flirtTitle}</strong>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${escapeHtml(stage.rewardLabel)}</span>
           </div>
           ${flirtLeft > 0 ? `
             ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
@@ -1688,6 +1854,162 @@
           joeReplyFeedback = `Joe: ${res.reply}`;
           joeDlgWasCooling = true;
           lastJoeDlgId = null;
+        }
+        renderAll();
+      };
+    });
+  }
+
+  // -------------------- TAB 6C: TAJNA POSTAĆ VIOLET (ARCANE — ZAZDROSNA O CAITLYN, POJEDYNKI CO 1H, ZLECENIA ZA 💎+🪙!) --------------------
+  function renderVioletTab(animate = false) {
+    const s = E.getState();
+    const panel = document.getElementById('content-panel');
+    if (!E.isVioletUnlocked()) {
+      switchTab('wardrobe');
+      return;
+    }
+
+    const now = Date.now();
+    const nextDuelLeft = Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000));
+    const nextTaskLeft = Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000));
+    const ch = s.violetChallenge;
+    const taunt = E.getVioletTaunt();
+    const cost = E.getOutfitCost();
+
+    let duelHtml = '';
+    if (!ch) {
+      duelHtml = `
+        <div class="task-card violet-card" style="text-align:center;">
+          ${lastVioletDuelOutcome ? `<div class="alert-inline">${escapeHtml(lastVioletDuelOutcome)}</div>` : ''}
+          <p class="muted" style="margin-bottom:6px;">🥊 Violet zaciska pięści w cieniu... Kolejne wyzwanie rzuci Ci za <strong data-live-timer="violet_next_duel">${E.formatTime(nextDuelLeft)}</strong>.</p>
+          <p class="small-note">Violet wyzywa Cię na pojedynek raz na godzinę — tylko obrona, bez taryfy ulgowej!</p>
+        </div>`;
+    } else if (ch.mode === 'ttt') {
+      duelHtml = `
+        <div class="task-card violet-card" style="text-align:center;border-color:#ff4fa6;">
+          <h3 style="color:#ff84c8;">Kółko i Krzyżyk</h3>
+          <p class="small-note">Ty grasz <strong>X</strong>, Violet gra <strong>O</strong>.</p>
+          ${violetDuelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(violetDuelMsg)}</div>` : ''}
+          <div class="ttt-board">
+            ${violetTttBoard.map((cell, i) => `<button class="ttt-cell v-ttt-cell ${cell === 'O' ? 'o-mark' : ''}" data-i="${i}" ${cell ? 'disabled' : ''}>${cell}</button>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      duelHtml = `
+        <div class="task-card violet-card" style="text-align:center;border-color:#ff4fa6;">
+          <h3 style="color:#ff84c8;">Kamień, Papier, Nożyce</h3>
+          <p class="small-note">Wybierz swój ruch i utrzyj nosa zazdrosnej Violet.</p>
+          ${violetDuelMsg ? `<div class="alert-inline" style="margin-top:8px;">${escapeHtml(violetDuelMsg)}</div>` : ''}
+          <div class="rps-choices">
+            <button class="rps-btn v-rps-btn" data-move="kamien">🪨 Kamień</button>
+            <button class="rps-btn v-rps-btn" data-move="papier">📄 Papier</button>
+            <button class="rps-btn v-rps-btn" data-move="nozyce">✂️ Nożyce</button>
+          </div>
+        </div>`;
+    }
+
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="char-hero">
+          <img src="assets/char-violet.svg" alt="Violet" class="char-portrait violet" />
+          <div>
+            <h2 style="color:#ff80c8;">🥊 Violet</h2>
+            <p class="muted">Zazdrosna o Caitlyn buntowniczka z Zaun. Rzuca kąśliwe uwagi, raz na godzinę wyzywa Cię na pojedynek i zleca modowe wyzwania — <strong>bez żadnej reputacji</strong>, płacąc wyłącznie w <strong>diamentach i monetach</strong>!</p>
+            <div class="rep-box">
+              <div class="stat-chip">⚡ Relacja: <strong>Zazdrosna Rywalka (brak reputacji)</strong></div>
+              <div class="stat-chip">🏆 Wygrany pojedynek: <strong>+12 💎</strong> lub <strong>+35</strong> ${COIN_ICO}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ZŁOŚLIWY KOMENTARZ VIOLET -->
+        <div class="dialogue-box violet-box" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="color:#ff84c8;">🔥 Zazdrosna docinka Violet</strong>
+            <button class="btn btn-ghost btn-sm" id="btn-violet-next-taunt">💬 Następna uwaga</button>
+          </div>
+          <p class="dialogue-quote">„${escapeHtml(taunt)}”</p>
+        </div>
+
+        <!-- POJEDYNEK RAZ NA GODZINĘ -->
+        <h3 style="color:#ff84c8;margin:14px 0 8px;">🥊 Pojedynek z Violet (raz na godzinę)</h3>
+        ${duelHtml}
+
+        <!-- ZLECENIE VIOLET (WYŁĄCZNIE DIAMENTY I MONETY — ZERO REPUTACJI!) -->
+        <h3 style="color:#ff84c8;margin:14px 0 8px;">💎 Zlecenie od Violet (tylko Diamenty i Monety)</h3>
+        ${s.activeVioletTask ? (() => {
+          const ev = E.evaluateTask(s.activeVioletTask);
+          if (!s.activeVioletTask.accepted) {
+            return `
+              <div class="task-card violet-card" style="border-style:dashed;">
+                <div class="task-top">
+                  <div>
+                    <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                    <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                  </div>
+                  <span class="stage-quest-pending-pill">Do akceptacji</span>
+                </div>
+                <div class="small-note" style="margin-bottom:8px;">💎 Nagroda: <strong>+${ev.def.diamonds} diamentów</strong> i <strong>+${ev.def.coins} monet</strong> zysku (bez reputacji).</div>
+                <div class="small-note" style="margin-bottom:10px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po kliknięciu „Akceptuj zadanie”.</div>
+                <button class="btn btn-violet" id="btn-accept-violet-task">✅ Akceptuj zadanie</button>
+              </div>`;
+          }
+          const left = s.activeVioletTask.expiresAt ? Math.max(0, Math.ceil((s.activeVioletTask.expiresAt - now) / 1000)) : 0;
+          return `
+            <div class="task-card violet-card">
+              <div class="task-top">
+                <div>
+                  <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                  <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                </div>
+                ${left ? `<span class="deadline-pill" data-task-timer="violet">⏱ ${E.formatTime(left)}</span>` : ''}
+              </div>
+              <ul class="story-req-list">
+                ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+              </ul>
+              <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
+                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Zwrot + zysk: <strong>+${cost + ev.def.coins}</strong> ${COIN_ICO} oraz <strong>+${ev.def.diamonds} 💎</strong> • ZERO reputacji
+              </div>
+              <button class="btn btn-violet" id="btn-submit-violet-task" ${ev.ready ? '' : 'disabled'}>🥊 Oddaj zlecenie Violet</button>
+            </div>`;
+        })() : `
+          <div class="task-card violet-card"><p class="muted">Violet szykuje kolejne zlecenie za diamenty i monety za <strong data-live-timer="violet_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
+        `}
+      </div>
+    `;
+
+    const nextTauntBtn = document.getElementById('btn-violet-next-taunt');
+    if (nextTauntBtn) nextTauntBtn.onclick = () => { E.nextVioletTaunt(); renderVioletTab(false); };
+    const avt = document.getElementById('btn-accept-violet-task');
+    if (avt) avt.onclick = () => { E.acceptTask('violet'); if (Sfx) Sfx.playEquip(); renderAll(); };
+    const svt = document.getElementById('btn-submit-violet-task');
+    if (svt) svt.onclick = () => handleCompleteTask('violet');
+
+    panel.querySelectorAll('.v-ttt-cell').forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.i);
+        if (violetTttBoard[i]) return;
+        violetTttBoard[i] = 'X';
+        let w = checkTttWinner(violetTttBoard);
+        if (!w) { const ai = gertrudaAiMove(violetTttBoard); if (ai !== undefined) violetTttBoard[ai] = 'O'; w = checkTttWinner(violetTttBoard); }
+        if (w === 'X') { const res = E.resolveVioletDuel(true); lastVioletDuelOutcome = `Pokonałaś Violet! ${res.rewardText}`; violetTttBoard = Array(9).fill(''); violetDuelMsg = ''; if (Sfx) Sfx.playWin(); }
+        else if (w === 'O') { const res = E.resolveVioletDuel(false); lastVioletDuelOutcome = `Violet wygrała! ${res.rewardText}`; violetTttBoard = Array(9).fill(''); violetDuelMsg = ''; if (Sfx) Sfx.playLose(); }
+        else if (w === 'DRAW') { violetDuelMsg = 'Remis! Violet zaciska zęby — graj jeszcze raz!'; violetTttBoard = Array(9).fill(''); }
+        renderAll();
+      };
+    });
+    panel.querySelectorAll('.v-rps-btn').forEach(btn => {
+      btn.onclick = () => {
+        const playerMove = btn.dataset.move;
+        const labels = { kamien: '🪨 Kamień', papier: '📄 Papier', nozyce: '✂️ Nożyce' };
+        const aiMove = pickGertrudaRpsMove();
+        if (playerMove === aiMove) violetDuelMsg = `Obie wybrałyście ${labels[playerMove]}! Remis — spróbuj ponownie!`;
+        else {
+          const win = (playerMove === 'kamien' && aiMove === 'nozyce') || (playerMove === 'papier' && aiMove === 'kamien') || (playerMove === 'nozyce' && aiMove === 'papier');
+          const res = E.resolveVioletDuel(win);
+          if (Sfx) (win ? Sfx.playWin() : Sfx.playLose());
+          lastVioletDuelOutcome = `Ty: ${labels[playerMove]} vs Violet: ${labels[aiMove]} → ${res.rewardText}`;
+          violetDuelMsg = '';
         }
         renderAll();
       };
@@ -2227,6 +2549,7 @@
     else if (activeTab === 'caitlyn') renderCaitlynTab(animate);
     else if (activeTab === 'gertruda') renderGertrudaTab(animate);
     else if (activeTab === 'joe') renderJoeTab(animate);
+    else if (activeTab === 'violet') renderVioletTab(animate);
     else if (activeTab === 'casino') renderCasinoTab(animate);
     else if (activeTab === 'pets') renderPetsTab(animate);
   }
@@ -2304,6 +2627,23 @@
 
     document.getElementById('btn-changelog').onclick = openChangelogModal;
     document.getElementById('btn-settings').onclick = openSettingsModal;
+    const phoneBtn = document.getElementById('btn-phone');
+    if (phoneBtn) phoneBtn.onclick = () => {
+      const pd = document.getElementById('phone-drawer');
+      if (pd && pd.classList.contains('hidden')) openPhoneDrawer();
+      else if (pd) pd.classList.add('hidden');
+    };
+    const closePhoneBtn = document.getElementById('close-phone-drawer');
+    if (closePhoneBtn) closePhoneBtn.onclick = () => {
+      const pd = document.getElementById('phone-drawer');
+      if (pd) pd.classList.add('hidden');
+    };
+    document.querySelectorAll('.phone-tab').forEach(tb => {
+      tb.onclick = () => {
+        activePhoneTab = tb.dataset.ptab;
+        renderPhoneDrawer();
+      };
+    });
     document.getElementById('btn-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.toggle('hidden'); };
     document.getElementById('close-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.add('hidden'); };
     const clearNotifsBtn = document.getElementById('btn-clear-notifs');
@@ -2329,8 +2669,13 @@
           el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
         }
       });
+      document.querySelectorAll('[data-task-timer="violet"]').forEach(el => {
+        if (s.activeVioletTask && s.activeVioletTask.accepted && s.activeVioletTask.expiresAt) {
+          el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeVioletTask.expiresAt - now) / 1000)));
+        }
+      });
 
-      // 2. ALL waiting/cooldown timers across Mamusia, Caitlyn, Gertruda (live every second!)
+      // 2. ALL waiting/cooldown timers across Mamusia, Caitlyn, Gertruda, Joe & Violet (live every second!)
       const liveValues = {
         mommy_next_task: Math.max(0, Math.ceil((s.timers.nextMommyTaskAt - now) / 1000)),
         mommy_next_story: Math.max(0, Math.ceil((s.timers.nextMommyStoryAt - now) / 1000)),
@@ -2341,8 +2686,12 @@
         caitlyn_flirt_cd: Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000)),
         joe_dlg_cd: Math.max(0, Math.ceil(((s.timers.joeDialogueCdUntil || 0) - now) / 1000)),
         joe_next_sighting: Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000)),
-        gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000))
+        gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000)),
+        violet_next_duel: Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000)),
+        violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000))
       };
+      const phoneClock = document.getElementById('phone-clock');
+      if (phoneClock) phoneClock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
       document.querySelectorAll('[data-live-timer]').forEach(el => {
         const key = el.dataset.liveTimer;
         if (Object.prototype.hasOwnProperty.call(liveValues, key)) {
@@ -2371,14 +2720,16 @@
       const roseBtn = document.getElementById('btn-give-rose');
       if (roseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
+        const stM = E.getRelationshipStage('mommy');
         roseBtn.disabled = left > 0;
-        roseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
+        roseBtn.textContent = left > 0 ? `🌹 Podaruj różę (+${stM.roseRep} rep) — ${E.formatTime(left)}` : `🌹 Podaruj różę (+${stM.roseRep} rep)`;
       }
       const cRoseBtn = document.getElementById('btn-give-cait-rose');
       if (cRoseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
+        const stC = E.getRelationshipStage('caitlyn');
         cRoseBtn.disabled = left > 0;
-        cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
+        cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę (+${stC.roseRep} rep) — ${E.formatTime(left)}` : `🌹 Podaruj różę (+${stC.roseRep} rep)`;
       }
     }, 1000);
 

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Moody Zaun/Piltover dusk bokeh background matching char-mommy / char-caitlyn / char-joe -->
+    <radialGradient id="bgGrad" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#4d243b"/>
+      <stop offset="48%" stop-color="#221329"/>
+      <stop offset="100%" stop-color="#0d0914"/>
+    </radialGradient>
+    <radialGradient id="bokehGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffcf78" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#e87a4a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#e87a4a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bokehPink" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5e9c" stop-opacity="0.72"/>
+      <stop offset="60%" stop-color="#b81d5e" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#b81d5e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bokehBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#66ccff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#1e4e8c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skinGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffe1cf"/>
+      <stop offset="48%" stop-color="#f2bfa5"/>
+      <stop offset="85%" stop-color="#d49178"/>
+      <stop offset="100%" stop-color="#ab6954"/>
+    </linearGradient>
+    <linearGradient id="neckShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9e5c4a"/>
+      <stop offset="45%" stop-color="#d99a82"/>
+      <stop offset="100%" stop-color="#ebb49b"/>
+    </linearGradient>
+    <linearGradient id="hairMain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6ea8"/>
+      <stop offset="32%" stop-color="#e02f75"/>
+      <stop offset="70%" stop-color="#9c144a"/>
+      <stop offset="100%" stop-color="#4d0826"/>
+    </linearGradient>
+    <linearGradient id="hairHi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffc2dc"/>
+      <stop offset="50%" stop-color="#ff5e9e"/>
+      <stop offset="100%" stop-color="#ad1854"/>
+    </linearGradient>
+    <linearGradient id="undercut" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5c1736"/>
+      <stop offset="100%" stop-color="#210917"/>
+    </linearGradient>
+    <linearGradient id="jacketRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bd2042"/>
+      <stop offset="42%" stop-color="#87112b"/>
+      <stop offset="82%" stop-color="#4a0818"/>
+      <stop offset="100%" stop-color="#24040c"/>
+    </linearGradient>
+    <linearGradient id="shirtDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#352f3d"/>
+      <stop offset="100%" stop-color="#17131c"/>
+    </linearGradient>
+    <linearGradient id="eyeIris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#305d80"/>
+      <stop offset="45%" stop-color="#74b9de"/>
+      <stop offset="85%" stop-color="#a6e2ff"/>
+      <stop offset="100%" stop-color="#2a4c6b"/>
+    </linearGradient>
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="medBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5"/>
+    </filter>
+    <filter id="rimGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0d040c" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Background & moody bokeh lights -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <g filter="url(#softBlur)" opacity="0.85">
+    <circle cx="84" cy="112" r="54" fill="url(#bokehGold)"/>
+    <circle cx="436" cy="96" r="64" fill="url(#bokehPink)"/>
+    <circle cx="412" cy="238" r="46" fill="url(#bokehGold)"/>
+    <circle cx="96" cy="264" r="48" fill="url(#bokehBlue)"/>
+    <circle cx="256" cy="180" r="135" fill="url(#bokehPink)" opacity="0.45"/>
+    <circle cx="152" cy="76" r="24" fill="#ffe1a6" opacity="0.5"/>
+    <circle cx="364" cy="148" r="20" fill="#ff9cc4" opacity="0.5"/>
+    <circle cx="458" cy="312" r="32" fill="url(#bokehBlue)"/>
+  </g>
+
+  <!-- Back hair volume -->
+  <path d="M138,164 C112,216 116,294 146,348 C176,368 336,368 368,342 C398,284 398,200 368,148 C340,94 294,68 242,74 C188,80 156,118 138,164 Z"
+        fill="url(#undercut)" stroke="#1e0614" stroke-width="3"/>
+
+  <!-- Shoulders & Rugged Crimson Arcane Leather Jacket -->
+  <g filter="url(#rimGlow)">
+    <!-- Dark inner undershirt / tank -->
+    <path d="M178,358 L334,358 L368,512 L144,512 Z" fill="url(#shirtDark)" stroke="#120c18" stroke-width="3"/>
+    <!-- Neck bandage/collar wrap hint -->
+    <path d="M196,386 Q256,416 316,386 L310,418 Q256,442 202,418 Z" fill="#2b2433" stroke="#120c18" stroke-width="2.5"/>
+    <!-- Left & Right Crimson Jacket Shoulders + Tall Dramatic Collar -->
+    <path d="M44,512 C56,432 82,388 134,368 L174,344 L196,396 L220,512 Z" fill="url(#jacketRed)" stroke="#1a040c" stroke-width="3.2"/>
+    <path d="M468,512 C456,432 430,388 378,368 L338,344 L316,396 L292,512 Z" fill="url(#jacketRed)" stroke="#1a040c" stroke-width="3.2"/>
+    <!-- Tall popped collar lapels -->
+    <path d="M156,356 L180,316 L208,358 L204,424 L162,398 Z" fill="#a81b3b" stroke="#1a040c" stroke-width="2.8"/>
+    <path d="M356,356 L332,316 L304,358 L308,424 L350,398 Z" fill="#a81b3b" stroke="#1a040c" stroke-width="2.8"/>
+    <!-- Leather highlights, stitching & metal shoulder studs -->
+    <path d="M74,492 C92,430 112,396 154,378 M438,492 C420,430 400,396 358,378" fill="none" stroke="#ff6e8e" stroke-width="3" opacity="0.45" stroke-linecap="round"/>
+    <path d="M168,362 L188,332 M344,362 L324,332" fill="none" stroke="#ff96ad" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
+    <circle cx="122" cy="404" r="6" fill="#d4b483" stroke="#3d2712" stroke-width="2"/>
+    <circle cx="390" cy="404" r="6" fill="#d4b483" stroke="#3d2712" stroke-width="2"/>
+    <path d="M180,438 L208,498 M332,438 L304,498" fill="none" stroke="#e6c48c" stroke-width="3.2" stroke-dasharray="6 5" opacity="0.72"/>
+  </g>
+
+  <!-- Neck & Collarbones -->
+  <path d="M214,296 L214,366 Q256,392 298,366 L298,296 Z" fill="url(#neckShade)" stroke="#4f251e" stroke-width="2.6"/>
+  <path d="M216,326 Q256,348 296,326" fill="none" stroke="#7d3e30" stroke-width="6" filter="url(#medBlur)" opacity="0.45"/>
+
+  <!-- Ears with silver rings -->
+  <ellipse cx="164" cy="236" rx="14" ry="26" fill="#e6ac93" stroke="#4f251e" stroke-width="2.4"/>
+  <ellipse cx="348" cy="236" rx="14" ry="26" fill="#e6ac93" stroke="#4f251e" stroke-width="2.4"/>
+  <circle cx="158" cy="256" r="6" fill="none" stroke="#e0e8f5" stroke-width="2.6"/>
+  <circle cx="354" cy="256" r="6" fill="none" stroke="#e0e8f5" stroke-width="2.6"/>
+  <circle cx="354" cy="242" r="4" fill="none" stroke="#e0e8f5" stroke-width="2.2"/>
+
+  <!-- Sculpted Strong Arcane Face -->
+  <path d="M168,176 C168,118 206,92 256,92 C306,92 344,118 344,176 C344,236 336,274 304,306 C284,326 270,334 256,334 C242,334 228,326 208,306 C176,274 168,236 168,176 Z"
+        fill="url(#skinGrad)" stroke="#4a221c" stroke-width="2.8"/>
+
+  <!-- Subtle cheekbone contour & rosy warm blush -->
+  <ellipse cx="204" cy="256" rx="22" ry="12" fill="#e06b72" opacity="0.22" filter="url(#medBlur)"/>
+  <ellipse cx="308" cy="256" rx="22" ry="12" fill="#e06b72" opacity="0.22" filter="url(#medBlur)"/>
+  <!-- Signature VI cheek tattoo -->
+  <text x="192" y="264" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="18" fill="#2b1724" opacity="0.82" transform="rotate(-8 192 264)">VI</text>
+
+  <!-- Fierce Blue-Grey Eyes with dark smoky eyeliner -->
+  <g>
+    <!-- Left Eye -->
+    <path d="M192,216 Q214,200 238,214 Q216,232 192,216 Z" fill="#fffaf7" stroke="#21101c" stroke-width="2.2"/>
+    <circle cx="216" cy="215" r="10.5" fill="url(#eyeIris)" stroke="#1b2c3d" stroke-width="1.4"/>
+    <circle cx="216" cy="215" r="4.8" fill="#0d131a"/>
+    <circle cx="212" cy="211" r="2.8" fill="#ffffff"/>
+    <circle cx="220" cy="219" r="1.4" fill="#d9f4ff"/>
+    <path d="M186,213 Q214,195 241,214" fill="none" stroke="#170a14" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M194,224 Q216,233 236,222" fill="none" stroke="#421d30" stroke-width="2.2" opacity="0.7" stroke-linecap="round"/>
+
+    <!-- Right Eye -->
+    <path d="M320,216 Q298,200 274,214 Q296,232 320,216 Z" fill="#fffaf7" stroke="#21101c" stroke-width="2.2"/>
+    <circle cx="296" cy="215" r="10.5" fill="url(#eyeIris)" stroke="#1b2c3d" stroke-width="1.4"/>
+    <circle cx="296" cy="215" r="4.8" fill="#0d131a"/>
+    <circle cx="292" cy="211" r="2.8" fill="#ffffff"/>
+    <circle cx="300" cy="219" r="1.4" fill="#d9f4ff"/>
+    <path d="M326,213 Q298,195 271,214" fill="none" stroke="#170a14" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M318,224 Q296,233 276,222" fill="none" stroke="#421d30" stroke-width="2.2" opacity="0.7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sharp expressive eyebrows (with characteristic subtle eyebrow slit!) -->
+  <path d="M186,194 Q214,183 242,197" fill="none" stroke="#5c1330" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M270,197 Q298,182 326,192" fill="none" stroke="#5c1330" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="309" y1="183" x2="314" y2="195" stroke="#f0bda3" stroke-width="2.6"/>
+
+  <!-- Nose with subtle nose bridge highlight -->
+  <path d="M256,216 L252,250 Q256,256 263,252" fill="none" stroke="#8f4c3a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M254,224 L254,244" stroke="#fff2eb" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
+
+  <!-- Confident jealous half-smirk + tiny lip scar -->
+  <path d="M226,284 Q256,277 288,280 Q274,296 256,297 Q238,296 226,284 Z" fill="#c76670" stroke="#5c212b" stroke-width="2"/>
+  <path d="M224,284 Q256,288 290,279" fill="none" stroke="#4d1822" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M244,291 Q258,294 270,290" fill="none" stroke="#ffd4dc" stroke-width="2.2" opacity="0.6" stroke-linecap="round"/>
+  <line x1="274" y1="276" x2="279" y2="294" stroke="#9e5348" stroke-width="1.6" opacity="0.65"/>
+
+  <!-- Signature Arcane Vi Swept Neon-Rose/Magenta Undercut Hair! -->
+  <g filter="url(#rimGlow)">
+    <!-- Shaved undercut side on viewer's right -->
+    <path d="M328,128 C354,154 358,198 346,232 C340,206 336,178 320,152 Z" fill="url(#undercut)" stroke="#1c0512" stroke-width="2"/>
+    <!-- Sweeping dramatic magenta-pink top swoop & messy layered bangs across left side -->
+    <path d="M164,198 C144,150 156,92 214,68 C272,44 336,68 362,118 C346,110 330,114 316,126 C300,104 268,98 232,114 C202,128 184,158 176,196 Z"
+          fill="url(#hairMain)" stroke="#240514" stroke-width="3"/>
+    <!-- Heavy swept side fringe cascading over her right temple/eye edge -->
+    <path d="M276,82 C226,86 178,126 154,186 C138,226 132,272 146,316 C158,292 162,262 174,232 C188,196 210,162 248,140 C274,124 294,118 318,124 C308,100 296,86 276,82 Z"
+          fill="url(#hairMain)" stroke="#240514" stroke-width="2.8"/>
+    <!-- Layered spiky magenta locks & neon highlights -->
+    <path d="M220,80 C184,108 164,154 148,214 C164,186 184,150 220,124 C252,102 282,98 308,108 C286,82 252,72 220,80 Z"
+          fill="url(#hairHi)" opacity="0.88"/>
+    <path d="M254,116 C224,136 202,164 186,204 C208,182 232,158 264,142 C288,130 306,128 324,136 C304,112 278,106 254,116 Z"
+          fill="#ff4590" stroke="#36081d" stroke-width="1.8" opacity="0.92"/>
+    <path d="M168,138 C144,174 134,224 136,274 M186,122 C164,162 152,208 156,258 M242,88 C212,108 190,140 176,182"
+          fill="none" stroke="#ffd1e5" stroke-width="3.2" stroke-linecap="round" opacity="0.62"/>
+    <path d="M204,96 C176,126 158,170 150,226 M288,92 C252,98 220,120 198,154"
+          fill="none" stroke="#59092b" stroke-width="2.4" stroke-linecap="round" opacity="0.58"/>
+  </g>
+
+  <!-- Subtle warm cinematic rim lighting -->
+  <path d="M148,184 C144,134 178,86 238,68" fill="none" stroke="#ffdfba" stroke-width="3.5" opacity="0.52" stroke-linecap="round"/>
+  <path d="M358,368 C394,386 420,418 438,468" fill="none" stroke="#ff9cc4" stroke-width="3" opacity="0.45" stroke-linecap="round"/>
+</svg>

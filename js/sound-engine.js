@@ -328,6 +328,45 @@ window.SoundEngine = (function () {
           playTone(midiToFreq(m), t, 0.64, { type: 'sine', gain: 0.068, attack: 0.03, release: 0.5, filterFreq: 2000 });
         }
       }
+    },
+
+    // 6. VIOLET — Buntowniczy rytm Zaun (C#m - A - B - G#7, mocny bas + synthy)
+    violet: {
+      label: 'Rytm Zaun',
+      icon: '🥊',
+      stepMs: 225,
+      chords: [
+        [49, 52, 56, 61], // C#m
+        [45, 49, 52, 57], // A
+        [47, 51, 54, 59], // B
+        [44, 48, 51, 56]  // G#7
+      ],
+      melody: [73, 0, 76, 75, 73, 0, 71, 68,  69, 0, 73, 71, 69, 68, 64, 0,
+               71, 0, 75, 73, 71, 0, 68, 0,   75, 0, 76, 75, 73, 71, 68, 0],
+      playStep(t, step) {
+        const bar = Math.floor(step / 8) % this.chords.length;
+        const beat = step % 8;
+        const chord = this.chords[bar];
+        if (beat === 0 || beat === 3 || beat === 4) {
+          playDrum(t, { pitch: 108, endPitch: 34, dur: 0.14, gain: 0.22 });
+        }
+        if (beat === 2 || beat === 6) {
+          playTick(t, 0.055, 860);
+        }
+        // Gritty bass pulse
+        if (beat % 2 === 0) {
+          playTone(midiToFreq(chord[0] - 12), t, 0.2, { type: 'sawtooth', gain: 0.062, attack: 0.008, release: 0.1, filterFreq: 780 });
+        }
+        if (beat === 0) {
+          chord.forEach((n, i) => {
+            playTone(midiToFreq(n), t, 0.8, { type: 'sawtooth', gain: 0.028, attack: 0.015, release: 0.25, detune: (i % 2 ? 8 : -8), filterFreq: 1350 });
+          });
+        }
+        const m = this.melody[step % this.melody.length];
+        if (m) {
+          playTone(midiToFreq(m), t, 0.3, { type: 'sawtooth', gain: 0.052, attack: 0.01, release: 0.16, filterFreq: 2100 });
+        }
+      }
     }
   };
 
@@ -364,6 +403,7 @@ window.SoundEngine = (function () {
     else if (tab === 'caitlyn') setMood('caitlyn');
     else if (tab === 'gertruda') setMood('gertruda');
     else if (tab === 'joe') setMood('joe');
+    else if (tab === 'violet') setMood('violet');
     else setMood('neutral');
   }
 
