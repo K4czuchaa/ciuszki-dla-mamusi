@@ -91,6 +91,10 @@
   let joeOptOrder = [];
   let joeReplyFeedback = null;
   let joeDlgWasCooling = false;
+  let lastVioletTauntId = null;
+  let violetOptOrder = [];
+  let violetReplyFeedback = null;
+  let violetTauntWasCooling = false;
   let igReactToCaption = true;
 
   let bj = { active: false, dealing: false, holeRevealed: false, deck: [], player: [], dealer: [], msg: 'Koszt rozpoczęcia gry: 1 bilet kasyna. Wygrana +30, Black Jack +50, przegrana -30 monet.' };
@@ -721,7 +725,8 @@
       renderStageQuestCard(s.activeCaitlynTask, 'caitlyn', '💙', 'caitlyn', 'btn-sapphire', 'btn-sapphire', '💙 Oddaj zadanie Caitlyn');
     }
     if (E.isVioletUnlocked()) {
-      renderStageQuestCard(s.activeVioletTask, 'violet', '🥊', 'violet', 'btn-violet', 'btn-violet', '🥊 Oddaj zlecenie Violet (💎+🪙)');
+      // Nagroda za zlecenie Violet: wyłącznie diamenty i monety, bez reputacji
+      renderStageQuestCard(s.activeVioletTask, 'violet', '🥊', 'violet', 'btn-violet', 'btn-violet', '🥊 Oddaj zlecenie Violet');
     }
 
     bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
@@ -844,7 +849,8 @@
               ${m.replied ? `
                 <div class="sms-replied">✓ Ty: ${escapeHtml(m.reaction)}</div>
               ` : `
-                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${m.entryId}">💬 Odpowiedz (+3 EXP): ${escapeHtml(m.reaction)}</button>
+                <!-- Cichy bonus +3 EXP za odpowiedź bez wyświetlania liczby EXP -->
+                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${m.entryId}">💬 Odpowiedz: ${escapeHtml(m.reaction)}</button>
               `}
             </div>`).join('')}
         </div>`;
@@ -1277,15 +1283,17 @@
           <img src="assets/char-mommy.jpg" alt="Mamusia" class="char-portrait" />
           <div>
             <h2 style="color:var(--gold-light);">💋 Mamusia</h2>
-            <p class="muted">Twoja hojna, wymagająca opiekunka. Buduj z nią reputację krok po kroku, aby odblokować pierwsze randki (50), głębszą relację i questy fabularne (75) aż po pełną namiętność VIP (100)!</p>
+            <!-- Progi relacji: 50 randki, 75 zadania fabularne i głębsza więź, 100 pełny poziom VIP -->
+            <p class="muted">Twoja hojna, wymagająca opiekunka. Buduj z nią reputację krok po kroku, aby odblokować pierwsze randki, głębszą relację, zadania fabularne i pełną namiętność VIP!</p>
             <div class="rep-box">
               <div class="stat-chip">💖 Reputacja: <strong>${s.mommyRep}</strong></div>
               <div class="stat-chip">${stage.icon} <strong>${escapeHtml(stage.name)}</strong></div>
               <div class="stat-chip">📈 Boost monet: <strong>+${boost}%</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <!-- Róża daje +${stage.roseRep} reputacji w obecnym etapie -->
               <button class="btn btn-rose btn-sm" id="btn-give-rose" ${roseLeft > 0 ? 'disabled' : ''}>
-                🌹 Podaruj różę (+${stage.roseRep} rep) ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+                🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
               </button>
             </div>
           </div>
@@ -1306,7 +1314,7 @@
             </div>
           </div>
         ` : (s.mommyRep < 50 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>50 reputacji</strong> (obecnie: <strong>${s.mommyRep} / 50</strong>).</div>
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>50 reputacji</strong> — obecnie masz <strong>${s.mommyRep} / 50</strong>.</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong data-live-timer="mommy_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
@@ -1409,7 +1417,7 @@
               <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Ruszaj z Mamusią</button>
             </div>`;
         })() : (s.mommyRep < 75 ? `
-          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>75 reputacji u Mamusi</strong> — Etap 3: Bliska Relacja (obecnie: <strong>${s.mommyRep} / 75</strong>).</p></div>
+          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>75 reputacji u Mamusi</strong> — obecnie masz <strong>${s.mommyRep} / 75</strong>.</p></div>
         ` : `
           <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong data-live-timer="mommy_next_story">${E.formatTime(nextStoryLeft)}</strong>.</p></div>
         `)}
@@ -1498,8 +1506,9 @@
               <div class="stat-chip">⚠️ Ryzyko wpadki: <strong>10%–15%</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <!-- Róża dla Caitlyn daje +${stage.roseRep} reputacji -->
               <button class="btn btn-sapphire btn-sm" id="btn-give-cait-rose" ${roseLeft > 0 ? 'disabled' : ''}>
-                🌹 Podaruj różę (+${stage.roseRep} rep) ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+                🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
               </button>
             </div>
           </div>
@@ -1520,7 +1529,7 @@
             </div>
           </div>
         ` : (s.caitlynRep < 50 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>50 reputacji z Caitlyn</strong> (obecnie: <strong>${s.caitlynRep} / 50</strong>).</div>
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>50 reputacji z Caitlyn</strong> — obecnie masz <strong>${s.caitlynRep} / 50</strong>.</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong data-live-timer="caitlyn_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
@@ -1860,7 +1869,7 @@
     });
   }
 
-  // -------------------- TAB 6C: TAJNA POSTAĆ VIOLET (ARCANE — ZAZDROSNA O CAITLYN, POJEDYNKI CO 1H, ZLECENIA ZA 💎+🪙!) --------------------
+  // -------------------- TAB 6C: TAJNA POSTAĆ VIOLET (ARCANE — POJEDYNKI CO 1H, UWAGI CO 5 MIN Z ODPOWIEDZIĄ, ZLECENIA ZA 💎+🪙!) --------------------
   function renderVioletTab(animate = false) {
     const s = E.getState();
     const panel = document.getElementById('content-panel');
@@ -1872,9 +1881,21 @@
     const now = Date.now();
     const nextDuelLeft = Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000));
+    const tauntLeft = Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000));
     const ch = s.violetChallenge;
-    const taunt = E.getVioletTaunt();
     const cost = E.getOutfitCost();
+
+    const tauntObj = E.getCurrentDialogue('violet');
+    if (tauntLeft <= 0) {
+      violetReplyFeedback = null;
+      violetTauntWasCooling = false;
+    } else {
+      violetTauntWasCooling = true;
+    }
+    if (tauntObj && tauntObj.options && (lastVioletTauntId !== tauntObj.id || violetOptOrder.length !== tauntObj.options.length)) {
+      violetOptOrder = shuffledIndices(tauntObj.options.length, violetOptOrder);
+      lastVioletTauntId = tauntObj.id;
+    }
 
     let duelHtml = '';
     if (!ch) {
@@ -1911,32 +1932,44 @@
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="char-hero">
-          <img src="assets/char-violet.svg" alt="Violet" class="char-portrait violet" />
+          <img src="assets/char-violet.jpg?v=2.2.0" alt="Violet" class="char-portrait violet" />
           <div>
             <h2 style="color:#ff80c8;">🥊 Violet</h2>
-            <p class="muted">Zazdrosna o Caitlyn buntowniczka z Zaun. Rzuca kąśliwe uwagi, raz na godzinę wyzywa Cię na pojedynek i zleca modowe wyzwania — <strong>bez żadnej reputacji</strong>, płacąc wyłącznie w <strong>diamentach i monetach</strong>!</p>
+            <!-- Brak reputacji u Violet: płaci wyłącznie diamentami i monetami -->
+            <p class="muted">Zazdrosna o Caitlyn buntowniczka z Zaun. Rzuca kąśliwe uwagi, raz na godzinę wyzywa Cię na pojedynek i zleca modowe wyzwania za <strong>diamenty i monety</strong>!</p>
             <div class="rep-box">
-              <div class="stat-chip">⚡ Relacja: <strong>Zazdrosna Rywalka (brak reputacji)</strong></div>
+              <div class="stat-chip">⚡ Relacja: <strong>Zazdrosna Rywalka</strong></div>
               <div class="stat-chip">🏆 Wygrany pojedynek: <strong>+12 💎</strong> lub <strong>+35</strong> ${COIN_ICO}</div>
             </div>
           </div>
         </div>
 
-        <!-- ZŁOŚLIWY KOMENTARZ VIOLET -->
+        <!-- ZŁOŚLIWY KOMENTARZ VIOLET CO 5 MINUT Z MOŻLIWOŚCIĄ ODPOWIEDZI! -->
         <div class="dialogue-box violet-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <strong style="color:#ff84c8;">🔥 Zazdrosna docinka Violet</strong>
-            <button class="btn btn-ghost btn-sm" id="btn-violet-next-taunt">💬 Następna uwaga</button>
+            <span class="small-note">Odpowiedz cięto, aby zgarnąć monety</span>
           </div>
-          <p class="dialogue-quote">„${escapeHtml(taunt)}”</p>
+          ${tauntLeft > 0 ? `
+            ${violetReplyFeedback ? `<div class="alert-inline">${escapeHtml(violetReplyFeedback)}</div>` : ''}
+            <p class="muted">Violet kręci głową i wraca w cień korytarza... Kolejna docinka za <strong data-live-timer="violet_taunt_cd">${E.formatTime(tauntLeft)}</strong>.</p>
+          ` : `
+            <p class="dialogue-quote">„${escapeHtml(tauntObj ? tauntObj.line : '')}”</p>
+            <div class="dialogue-options">
+              ${(tauntObj && tauntObj.options ? violetOptOrder : []).map(origIdx => {
+                const opt = tauntObj.options[origIdx];
+                return `<button class="dialogue-opt violet-taunt-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+              }).join('')}
+            </div>
+          `}
         </div>
 
         <!-- POJEDYNEK RAZ NA GODZINĘ -->
-        <h3 style="color:#ff84c8;margin:14px 0 8px;">🥊 Pojedynek z Violet (raz na godzinę)</h3>
+        <h3 style="color:#ff84c8;margin:14px 0 8px;">🥊 Pojedynek z Violet</h3>
         ${duelHtml}
 
-        <!-- ZLECENIE VIOLET (WYŁĄCZNIE DIAMENTY I MONETY — ZERO REPUTACJI!) -->
-        <h3 style="color:#ff84c8;margin:14px 0 8px;">💎 Zlecenie od Violet (tylko Diamenty i Monety)</h3>
+        <!-- ZLECENIE VIOLET: WYŁĄCZNIE DIAMENTY I MONETY — ZERO REPUTACJI -->
+        <h3 style="color:#ff84c8;margin:14px 0 8px;">💎 Zlecenie od Violet</h3>
         ${s.activeVioletTask ? (() => {
           const ev = E.evaluateTask(s.activeVioletTask);
           if (!s.activeVioletTask.accepted) {
@@ -1949,7 +1982,7 @@
                   </div>
                   <span class="stage-quest-pending-pill">Do akceptacji</span>
                 </div>
-                <div class="small-note" style="margin-bottom:8px;">💎 Nagroda: <strong>+${ev.def.diamonds} diamentów</strong> i <strong>+${ev.def.coins} monet</strong> zysku (bez reputacji).</div>
+                <div class="small-note" style="margin-bottom:8px;">💎 Nagroda: <strong>+${ev.def.diamonds} diamentów</strong> i <strong>+${ev.def.coins} monet</strong> zysku.</div>
                 <div class="small-note" style="margin-bottom:10px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po kliknięciu „Akceptuj zadanie”.</div>
                 <button class="btn btn-violet" id="btn-accept-violet-task">✅ Akceptuj zadanie</button>
               </div>`;
@@ -1968,7 +2001,7 @@
                 ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
               </ul>
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
-                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Zwrot + zysk: <strong>+${cost + ev.def.coins}</strong> ${COIN_ICO} oraz <strong>+${ev.def.diamonds} 💎</strong> • ZERO reputacji
+                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Zwrot + zysk: <strong>+${cost + ev.def.coins}</strong> ${COIN_ICO} oraz <strong>+${ev.def.diamonds} 💎</strong>
               </div>
               <button class="btn btn-violet" id="btn-submit-violet-task" ${ev.ready ? '' : 'disabled'}>🥊 Oddaj zlecenie Violet</button>
             </div>`;
@@ -1978,8 +2011,18 @@
       </div>
     `;
 
-    const nextTauntBtn = document.getElementById('btn-violet-next-taunt');
-    if (nextTauntBtn) nextTauntBtn.onclick = () => { E.nextVioletTaunt(); renderVioletTab(false); };
+    panel.querySelectorAll('.violet-taunt-opt').forEach(btn => {
+      btn.onclick = () => {
+        if (!tauntObj) return;
+        const res = E.answerVioletTaunt(tauntObj.id, Number(btn.dataset.idx));
+        if (res) {
+          violetReplyFeedback = res.reply;
+          violetTauntWasCooling = true;
+          lastVioletTauntId = null;
+        }
+        renderAll();
+      };
+    });
     const avt = document.getElementById('btn-accept-violet-task');
     if (avt) avt.onclick = () => { E.acceptTask('violet'); if (Sfx) Sfx.playEquip(); renderAll(); };
     const svt = document.getElementById('btn-submit-violet-task');
@@ -2688,6 +2731,7 @@
         joe_next_sighting: Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000)),
         gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000)),
         violet_next_duel: Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000)),
+        violet_taunt_cd: Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000)),
         violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000))
       };
       const phoneClock = document.getElementById('phone-clock');
@@ -2699,7 +2743,7 @@
         }
       });
 
-      // 3. Auto-clear Mommy / Caitlyn / Joe previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
+      // 3. Auto-clear Mommy / Caitlyn / Joe / Violet previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
       if (mommyDlgWasCooling && liveValues.mommy_dlg_cd <= 0) {
         mommyDlgWasCooling = false;
         mommyReplyFeedback = null;
@@ -2715,21 +2759,24 @@
         joeReplyFeedback = null;
         if (activeTab === 'joe') renderJoeTab(false);
       }
+      if (violetTauntWasCooling && liveValues.violet_taunt_cd <= 0) {
+        violetTauntWasCooling = false;
+        violetReplyFeedback = null;
+        if (activeTab === 'violet') renderVioletTab(false);
+      }
 
-      // 4. Live Rose button cooldowns
+      // 4. Live Rose button cooldowns (bez uwag w nawiasach)
       const roseBtn = document.getElementById('btn-give-rose');
       if (roseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
-        const stM = E.getRelationshipStage('mommy');
         roseBtn.disabled = left > 0;
-        roseBtn.textContent = left > 0 ? `🌹 Podaruj różę (+${stM.roseRep} rep) — ${E.formatTime(left)}` : `🌹 Podaruj różę (+${stM.roseRep} rep)`;
+        roseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
       }
       const cRoseBtn = document.getElementById('btn-give-cait-rose');
       if (cRoseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
-        const stC = E.getRelationshipStage('caitlyn');
         cRoseBtn.disabled = left > 0;
-        cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę (+${stC.roseRep} rep) — ${E.formatTime(left)}` : `🌹 Podaruj różę (+${stC.roseRep} rep)`;
+        cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
       }
     }, 1000);
 

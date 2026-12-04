@@ -266,9 +266,9 @@ window.DollRenderer = (function () {
       <filter id="garmentShadow" x="-14%" y="-10%" width="128%" height="124%">
         <feDropShadow dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
       </filter>
-      <!-- AI PAINTERLY BLONDE HAIR TEXTURE COMPOSITE (tex ON TOP of SourceGraphic -> 100% vibrant hair color + AI strands!) -->
-      <filter id="aiHairTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="100" y="0" width="200" height="400" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-hair-blonde.jpg?v=1.8.0" x="132" y="18" width="136" height="350" preserveAspectRatio="xMidYMid slice" result="hTex"/>
+      <!-- AI PAINTERLY BLONDE HAIR TEXTURE COMPOSITE (full 0..400 x 0..600 bounds -> never clips!) -->
+      <filter id="aiHairTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-hair-blonde.jpg?v=1.8.0" x="120" y="0" width="160" height="420" preserveAspectRatio="xMidYMid slice" result="hTex"/>
         <feComponentTransfer in="hTex" result="hTexSoft">
           <feFuncA type="linear" slope="0.62"/>
         </feComponentTransfer>
@@ -280,40 +280,40 @@ window.DollRenderer = (function () {
         <feComposite in="hMix" in2="SourceAlpha" operator="in" result="hClip"/>
         <feDropShadow in="hClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#361c08" flood-opacity="0.28"/>
       </filter>
-      <!-- AI LUXURY SILK SATIN FABRIC TEXTURE COMPOSITE (tex ON TOP -> preserves exact rich colors + silk folds!) -->
-      <filter id="aiSilkTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="35" y="110" width="330" height="485" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="55" y="120" width="290" height="460" preserveAspectRatio="xMidYMid slice" result="sTex"/>
+      <!-- AI LUXURY SILK SATIN FABRIC TEXTURE COMPOSITE (full 0..400 x 0..600 -> covers glasses, crowns, earrings, shoes & gloves!) -->
+      <filter id="aiSilkTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="sTex"/>
         <feComponentTransfer in="sTex" result="sTexSoft">
-          <feFuncA type="linear" slope="0.52"/>
+          <feFuncA type="linear" slope="0.46"/>
         </feComponentTransfer>
         <feBlend in="sTexSoft" in2="SourceGraphic" mode="soft-light" result="sMix"/>
         <feComposite in="sMix" in2="SourceAlpha" operator="in" result="sClip"/>
-        <feDropShadow in="sClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
+        <feDropShadow in="sClip" dx="0" dy="2.8" stdDeviation="2.2" flood-color="#260c1f" flood-opacity="0.32"/>
       </filter>
-      <!-- AI ROYAL BROCADE & COUTURE GOWN TEXTURE COMPOSITE (keeps vibrant dress colors + luminous damask shimmer!) -->
-      <filter id="aiBrocadeTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="30" y="110" width="340" height="490" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="50" y="120" width="300" height="470" preserveAspectRatio="xMidYMid slice" result="gSilk"/>
-        <feImage href="assets/tex-royal-brocade.jpg?v=1.8.0" x="85" y="140" width="230" height="440" preserveAspectRatio="xMidYMid slice" result="gBroc"/>
+      <!-- AI ROYAL BROCADE & JEWELRY COUTURE TEXTURE COMPOSITE (full 0..400 x 0..600 -> covers crowns, hairAcc, earrings & necklaces!) -->
+      <filter id="aiBrocadeTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="gSilk"/>
+        <feImage href="assets/tex-royal-brocade.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="gBroc"/>
         <feComponentTransfer in="gSilk" result="gSilkSoft">
-          <feFuncA type="linear" slope="0.48"/>
+          <feFuncA type="linear" slope="0.42"/>
         </feComponentTransfer>
         <feBlend in="gSilkSoft" in2="SourceGraphic" mode="soft-light" result="gS1"/>
         <feComponentTransfer in="gBroc" result="gBrocSoft">
-          <feFuncA type="linear" slope="0.34"/>
+          <feFuncA type="linear" slope="0.30"/>
         </feComponentTransfer>
         <feBlend in="gBrocSoft" in2="gS1" mode="soft-light" result="gMix"/>
         <feComposite in="gMix" in2="SourceAlpha" operator="in" result="gClip"/>
-        <feDropShadow in="gClip" dx="0" dy="3.4" stdDeviation="2.8" flood-color="#260c1f" flood-opacity="0.35"/>
+        <feDropShadow in="gClip" dx="0" dy="2.8" stdDeviation="2.2" flood-color="#260c1f" flood-opacity="0.34"/>
       </filter>
-      <!-- AI LUXURY VELVET & TAILORED COUTURE JACKET TEXTURE COMPOSITE (preserves vibrant cream/pink/ruby/noir!) -->
-      <filter id="aiVelvetTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="45" y="110" width="310" height="485" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-velvet.jpg?v=1.8.0" x="65" y="120" width="270" height="465" preserveAspectRatio="xMidYMid slice" result="vTex"/>
+      <!-- AI LUXURY VELVET & TAILORED COUTURE TEXTURE COMPOSITE (full 0..400 x 0..600 bounds!) -->
+      <filter id="aiVelvetTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
+        <feImage href="assets/tex-velvet.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="vTex"/>
         <feComponentTransfer in="vTex" result="vTexSoft">
-          <feFuncA type="linear" slope="0.46"/>
+          <feFuncA type="linear" slope="0.44"/>
         </feComponentTransfer>
         <feBlend in="vTexSoft" in2="SourceGraphic" mode="soft-light" result="vMix"/>
         <feComposite in="vMix" in2="SourceAlpha" operator="in" result="vClip"/>
-        <feDropShadow in="vClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
+        <feDropShadow in="vClip" dx="0" dy="2.8" stdDeviation="2.2" flood-color="#260c1f" flood-opacity="0.32"/>
       </filter>
       <filter id="hairShadow" x="-16%" y="-10%" width="132%" height="126%">
         <feDropShadow dx="0" dy="3.4" stdDeviation="2.8" flood-color="#361c08" flood-opacity="0.26"/>
@@ -806,14 +806,14 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
-  // -------------------- AI HAUTE COUTURE LINGERIE (NO STOCKINGS!) --------------------
+  // -------------------- AI HAUTE COUTURE LINGERIE (NO STOCKINGS, ANATOMICAL NATURAL BRIEFS!) --------------------
   function renderLingerie(s) {
-    const sp = s.sparkle ? { stars: [[200, 174, 4.2], [200, 246, 3.6]], dots: [[182, 168, 1.2], [218, 168, 1.2]] } : null;
+    const sp = s.sparkle ? { stars: [[200, 174, 4.2], [200, 260, 3.4]], dots: [[182, 168, 1.2], [218, 168, 1.2]] } : null;
     if (s.type === 'sexyCorset') {
-      return renderAiGarmentOverlay('assets/ai-lingerie-corset.png?v=2.1.0', s.c1, s.c2, { sparkleCoords: sp });
+      return renderAiGarmentOverlay('assets/ai-lingerie-corset.png?v=2.2.0', s.c1, s.c2, { sparkleCoords: sp });
     }
-    const pearlLine = s.pearls ? `<path d="M159,257 Q200,273 241,257" stroke="#fffdf8" stroke-width="2.6" stroke-dasharray="0.5 5.5" stroke-linecap="round" fill="none"/>` : '';
-    return renderAiGarmentOverlay('assets/ai-lingerie-lace.png?v=2.1.0', s.c1, s.c2, { sparkleCoords: sp }) + pearlLine;
+    const pearlLine = s.pearls ? `<path d="M162,258 Q200,268 238,258" stroke="#fffdf8" stroke-width="2.2" stroke-dasharray="0.5 5.2" stroke-linecap="round" fill="none"/>` : '';
+    return renderAiGarmentOverlay('assets/ai-lingerie-lace.png?v=2.2.0', s.c1, s.c2, { sparkleCoords: sp }) + pearlLine;
   }
 
   // -------------------- PAINTERLY SATIN TOPS (WITH REAL HALTER NECK-TIE WRAP!) --------------------
@@ -1035,58 +1035,92 @@ window.DollRenderer = (function () {
         C273,272 269.5,252 265.5,232
         C262,222 260.5,215 259.5,208 Z`;
 
+      const gL = uid('glvL'), gR = uid('glvR');
+      const hiCol = lighten(s.c1, 0.52);
+      const midCol = s.c1;
+      const shCol = darken(s.c2 || s.c1, 0.24);
+      const deepCol = darken(s.c2 || s.c1, 0.44);
+      const armCylDefs = `
+        <linearGradient id="${gL}" x1="0" y1="0.1" x2="1" y2="0.25">
+          <stop offset="0%" stop-color="${deepCol}"/>
+          <stop offset="22%" stop-color="${shCol}"/>
+          <stop offset="48%" stop-color="${hiCol}"/>
+          <stop offset="72%" stop-color="${midCol}"/>
+          <stop offset="100%" stop-color="${deepCol}"/>
+        </linearGradient>
+        <linearGradient id="${gR}" x1="1" y1="0.1" x2="0" y2="0.25">
+          <stop offset="0%" stop-color="${deepCol}"/>
+          <stop offset="22%" stop-color="${shCol}"/>
+          <stop offset="48%" stop-color="${hiCol}"/>
+          <stop offset="72%" stop-color="${midCol}"/>
+          <stop offset="100%" stop-color="${deepCol}"/>
+        </linearGradient>`;
+
       if (s.lace) {
-        // GENUINE INTRICATE FLORAL-MESH LACE OPERA GLOVES!
-        const laceStroke = lighten(s.c1, 0.25);
-        const meshStroke = darken(s.c2, 0.2);
+        // HAUTE COUTURE CHANTILLY FLORAL-VINE LACE OPERA GLOVES!
+        const laceStroke = lighten(s.c1, 0.34);
+        const meshStroke = darken(s.c2 || s.c1, 0.18);
         return `<g filter="url(#garmentShadow)">
           <defs>
-            ${satinGradDef(g, s.c1, s.c2)}
-            <!-- Delicate geometric + floral diamond lace mesh pattern -->
-            <pattern id="${patId}" width="7" height="7" patternUnits="userSpaceOnUse">
-              <path d="M0,3.5 L3.5,0 L7,3.5 L3.5,7 Z" fill="none" stroke="${meshStroke}" stroke-width="0.65" opacity="0.88"/>
-              <path d="M0,0 L7,7 M7,0 L0,7" fill="none" stroke="${laceStroke}" stroke-width="0.35" opacity="0.55"/>
-              <circle cx="3.5" cy="3.5" r="1.25" fill="none" stroke="${laceStroke}" stroke-width="0.55" opacity="0.85"/>
-              <circle cx="3.5" cy="3.5" r="0.45" fill="${laceStroke}" opacity="0.9"/>
-              <circle cx="0" cy="0" r="0.6" fill="${meshStroke}" opacity="0.85"/>
+            ${armCylDefs}
+            <pattern id="${patId}" width="6.5" height="6.5" patternUnits="userSpaceOnUse">
+              <path d="M0,3.25 Q1.6,1.2 3.25,0 Q4.9,1.2 6.5,3.25 Q4.9,5.3 3.25,6.5 Q1.6,5.3 0,3.25 Z" fill="none" stroke="${meshStroke}" stroke-width="0.58" opacity="0.88"/>
+              <path d="M0,0 L6.5,6.5 M6.5,0 L0,6.5" fill="none" stroke="${laceStroke}" stroke-width="0.28" opacity="0.48"/>
+              <circle cx="3.25" cy="3.25" r="1.15" fill="none" stroke="${laceStroke}" stroke-width="0.52" opacity="0.9"/>
+              <circle cx="3.25" cy="3.25" r="0.42" fill="#ffffff" opacity="0.72"/>
+              <circle cx="0" cy="0" r="0.52" fill="${meshStroke}" opacity="0.82"/>
             </pattern>
           </defs>
-          <!-- Sheer skin-revealing tulle base -->
-          <path d="${leftGlovePath}" fill="url(#${g})" fill-opacity="0.44"/>
-          <path d="${rightGlovePath}" fill="url(#${g})" fill-opacity="0.44"/>
-          <!-- Authentic lace pattern fill overlaid cleanly inside exact glove silhouette -->
-          <path d="${leftGlovePath}" fill="url(#${patId})" stroke="${outC}" stroke-width="1.15"/>
-          <path d="${rightGlovePath}" fill="url(#${patId})" stroke="${outC}" stroke-width="1.15"/>
-          <!-- Finger division lines & delicate knuckle contours -->
-          <path d="M121.5,314 L121,334 M124.5,312 L124,335 M118,316 L117.8,332" stroke="${outC}" stroke-width="0.65" opacity="0.65"/>
-          <path d="M278.5,314 L279,334 M275.5,312 L276,335 M282,316 L282.2,332" stroke="${outC}" stroke-width="0.65" opacity="0.65"/>
-          <!-- Scalloped lace top cuffs with dainty satin bow & pearl accent -->
-          <path d="M140.5,208 Q144,203 147.5,208 Q151,203 154.5,208 Q157.5,203 160.5,208" fill="none" stroke="${outC}" stroke-width="1.8"/>
-          <path d="M140.5,208 Q144,203 147.5,208 Q151,203 154.5,208 Q157.5,203 160.5,208" fill="none" stroke="${s.trim || laceStroke}" stroke-width="1"/>
-          <path d="M259.5,208 Q256,203 252.5,208 Q249,203 245.5,208 Q242.5,203 239.5,208" fill="none" stroke="${outC}" stroke-width="1.8"/>
-          <path d="M259.5,208 Q256,203 252.5,208 Q249,203 245.5,208 Q242.5,203 239.5,208" fill="none" stroke="${s.trim || laceStroke}" stroke-width="1"/>
-          <circle cx="150.5" cy="211" r="2.2" fill="${s.trim || '#ffe8a8'}" stroke="${outC}" stroke-width="0.6"/>
-          <circle cx="249.5" cy="211" r="2.2" fill="${s.trim || '#ffe8a8'}" stroke="${outC}" stroke-width="0.6"/>
+          <!-- Sheer skin-kissed silk tulle base with 3D arm shading -->
+          <path d="${leftGlovePath}" fill="url(#${gL})" fill-opacity="0.48"/>
+          <path d="${rightGlovePath}" fill="url(#${gR})" fill-opacity="0.48"/>
+          <!-- Intricate Chantilly floral lace mesh overlaid cleanly inside arm contour -->
+          <path d="${leftGlovePath}" fill="url(#${patId})" stroke="${outC}" stroke-width="0.95" stroke-opacity="0.85"/>
+          <path d="${rightGlovePath}" fill="url(#${patId})" stroke="${outC}" stroke-width="0.95" stroke-opacity="0.85"/>
+          <!-- Soft vertical sheen & anatomical finger gussets -->
+          <path d="M149,215 C144,244 136,274 128,298" stroke="#ffffff" stroke-width="2.2" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
+          <path d="M251,215 C256,244 264,274 272,298" stroke="#ffffff" stroke-width="2.2" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
+          <path d="M121.5,314 L121,334 M124.5,312 L124,335 M118,316 L117.8,332" stroke="${outC}" stroke-width="0.6" opacity="0.62"/>
+          <path d="M278.5,314 L279,334 M275.5,312 L276,335 M282,316 L282.2,332" stroke="${outC}" stroke-width="0.6" opacity="0.62"/>
+          <!-- Delicate scalloped couture lace top cuffs with twin pearl rosettes -->
+          <path d="M140.5,208 Q143.8,202.8 147.2,208 Q150.5,202.8 153.8,208 Q157.2,202.8 160.5,208" fill="none" stroke="${outC}" stroke-width="1.6"/>
+          <path d="M140.5,208 Q143.8,202.8 147.2,208 Q150.5,202.8 153.8,208 Q157.2,202.8 160.5,208" fill="none" stroke="${s.trim || laceStroke}" stroke-width="0.95"/>
+          <path d="M259.5,208 Q256.2,202.8 252.8,208 Q249.5,202.8 246.2,208 Q242.8,202.8 239.5,208" fill="none" stroke="${outC}" stroke-width="1.6"/>
+          <path d="M259.5,208 Q256.2,202.8 252.8,208 Q249.5,202.8 246.2,208 Q242.8,202.8 239.5,208" fill="none" stroke="${s.trim || laceStroke}" stroke-width="0.95"/>
+          <circle cx="150.5" cy="211" r="2.1" fill="#fffdf8" stroke="${outC}" stroke-width="0.65"/>
+          <circle cx="249.5" cy="211" r="2.1" fill="#fffdf8" stroke="${outC}" stroke-width="0.65"/>
+          <circle cx="149.8" cy="210.3" r="0.7" fill="#ffffff"/>
+          <circle cx="248.8" cy="210.3" r="0.7" fill="#ffffff"/>
         </g>`;
       }
 
-      // LUXURY SATIN OPERA GLOVES — anatomically fitted arms, wrists, thumbs & fingers with ruched satin folds!
+      // HAUTE COUTURE DUCHESS SATIN OPERA GLOVES — 3D cylindrical silk shading, ruched wrist drapery & couture pearl buttons!
       return `<g filter="url(#garmentShadow)">
-        <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-        <path d="${leftGlovePath}" fill="url(#${g})" stroke="${outC}" stroke-width="1.15"/>
-        <path d="${rightGlovePath}" fill="url(#${g})" stroke="${outC}" stroke-width="1.15"/>
-        <!-- Glossy silky vertical highlight down each opera glove -->
-        <path d="M149,214 C144,244 136,274 128,298" stroke="${pearl}" stroke-width="3.6" fill="none" filter="url(#airbrushGlow)" opacity="0.65"/>
-        <path d="M251,214 C256,244 264,274 272,298" stroke="${pearl}" stroke-width="3.6" fill="none" filter="url(#airbrushGlow)" opacity="0.65"/>
-        <!-- Delicate satin ruched folds near wrists & anatomically sculpted finger creases -->
-        <path d="M126,276 Q133,280 139,277 M124,284 Q130,288 136,285 M121.5,314 L121,334 M124.5,312 L124,335" stroke="${outC}" stroke-width="0.7" fill="none" opacity="0.45"/>
-        <path d="M274,276 Q267,280 261,277 M276,284 Q270,288 264,285 M278.5,314 L279,334 M275.5,312 L276,335" stroke="${outC}" stroke-width="0.7" fill="none" opacity="0.45"/>
-        <!-- Gilded couture cuff trim & 3 pearl opera buttons at wrist -->
-        ${filigree('M140.5,208 Q150.5,212 160.5,208 M259.5,208 Q249.5,212 239.5,208', s.trim || '#ffe8a8', 1.25)}
-        <circle cx="137" cy="276" r="1.4" fill="#fffdf8" stroke="${outC}" stroke-width="0.5"/>
-        <circle cx="135" cy="282" r="1.4" fill="#fffdf8" stroke="${outC}" stroke-width="0.5"/>
-        <circle cx="263" cy="276" r="1.4" fill="#fffdf8" stroke="${outC}" stroke-width="0.5"/>
-        <circle cx="265" cy="282" r="1.4" fill="#fffdf8" stroke="${outC}" stroke-width="0.5"/>
+        <defs>${armCylDefs}</defs>
+        <path d="${leftGlovePath}" fill="url(#${gL})" stroke="${outC}" stroke-width="1.0"/>
+        <path d="${rightGlovePath}" fill="url(#${gR})" stroke="${outC}" stroke-width="1.0"/>
+        <!-- Luminous liquid-silk specular ribbon down outer forearm & knuckles -->
+        <path d="M148.5,213 C143.5,244 135.5,274 127.5,300 C125.5,308 124,318 122.5,328" stroke="#ffffff" stroke-width="3.2" fill="none" filter="url(#airbrushGlow)" opacity="0.54" stroke-linecap="round"/>
+        <path d="M251.5,213 C256.5,244 264.5,274 272.5,300 C274.5,308 276,318 277.5,328" stroke="#ffffff" stroke-width="3.2" fill="none" filter="url(#airbrushGlow)" opacity="0.54" stroke-linecap="round"/>
+        <!-- Inner arm ambient shadow contour -->
+        <path d="M157,216 C155,238 148,266 137,286" stroke="${deepCol}" stroke-width="2.1" fill="none" filter="url(#softCrease)" opacity="0.45"/>
+        <path d="M243,216 C245,238 252,266 263,286" stroke="${deepCol}" stroke-width="2.1" fill="none" filter="url(#softCrease)" opacity="0.45"/>
+        <!-- Delicate satin ruched wrist folds, couture back-of-hand pintuck seams & sculpted fingers -->
+        <path d="M132,262 Q139,266 146,263 M128,274 Q134,278 140,275 M125,283 Q131,287 136,284" stroke="${deepCol}" stroke-width="0.72" fill="none" opacity="0.48"/>
+        <path d="M133,261 Q139,264.5 145,262 M129,273 Q134,276.5 139,274" stroke="${hiCol}" stroke-width="0.55" fill="none" opacity="0.62"/>
+        <path d="M268,262 Q261,266 254,263 M272,274 Q266,278 260,275 M275,283 Q269,287 264,284" stroke="${deepCol}" stroke-width="0.72" fill="none" opacity="0.48"/>
+        <path d="M267,261 Q261,264.5 255,262 M271,273 Q266,276.5 261,274" stroke="${hiCol}" stroke-width="0.55" fill="none" opacity="0.62"/>
+        <path d="M121.5,313 L121,334 M124.5,311 L124,335 M118,315 L117.8,332" stroke="${deepCol}" stroke-width="0.62" fill="none" opacity="0.55"/>
+        <path d="M278.5,313 L279,334 M275.5,311 L276,335 M282,315 L282.2,332" stroke="${deepCol}" stroke-width="0.62" fill="none" opacity="0.55"/>
+        <!-- Double-piped gilded couture cuff & 3 lustrous mother-of-pearl opera buttons -->
+        ${filigree('M140.5,208 Q150.5,212.2 160.5,208 M259.5,208 Q249.5,212.2 239.5,208', s.trim || '#ffe8a8', 1.35)}
+        ${filigree('M140.5,211.5 Q150.5,215 160.5,211.5 M259.5,211.5 Q249.5,215 239.5,211.5', hiCol, 0.65)}
+        <circle cx="137.5" cy="272" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
+        <circle cx="136.2" cy="278" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
+        <circle cx="135" cy="284" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
+        <circle cx="262.5" cy="272" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
+        <circle cx="263.8" cy="278" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
+        <circle cx="265" cy="284" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
       </g>`;
     }
 
@@ -1129,62 +1163,102 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
-  // -------------------- REALISTIC DESIGNER HIGH HEELS & STRAPPY SANDALS --------------------
+  // -------------------- HAUTE COUTURE ARCHITECTURAL STILETTOS & JEWELED STRAPPY SANDALS --------------------
   function renderShoes(s) {
-    const g = uid('sh');
-    const outC = darken(s.c2 || s.c1, 0.48);
-    const heelC = darken(s.c2 || s.c1, 0.56);
-    const pearl = lighten(s.c1, 0.65);
+    const g = uid('sh'), gSole = uid('shS');
+    const outC = darken(s.c2 || s.c1, 0.50);
+    const heelC = darken(s.c2 || s.c1, 0.62);
+    const hiC = lighten(s.c1, 0.72);
     const trim = s.trim || '#ffe8a8';
-    const sp = s.sparkle ? fairySparkles([[184, 571, 3.8], [216, 571, 3.8]], [[179, 578, 1.1], [221, 578, 1.1], [185, 540, 1], [215, 540, 1]]) : '';
+    const sp = s.sparkle ? fairySparkles([[184, 571, 3.8], [216, 571, 3.8]], [[179, 579, 1.1], [221, 579, 1.1], [185, 539, 1], [215, 539, 1]]) : '';
+
+    const shoeDefs = `
+      <linearGradient id="${g}" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="${hiC}"/>
+        <stop offset="28%" stop-color="${s.c1}"/>
+        <stop offset="72%" stop-color="${s.c2 || darken(s.c1, 0.2)}"/>
+        <stop offset="100%" stop-color="${outC}"/>
+      </linearGradient>
+      <linearGradient id="${gSole}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${heelC}"/>
+        <stop offset="65%" stop-color="#2a0a14"/>
+        <stop offset="100%" stop-color="#9e1b38"/>
+      </linearGradient>`;
 
     if (s.type === 'strappy') {
       return `<g filter="url(#garmentShadow)">
-        <defs>${satinGradDef(g, s.c1, s.c2 || darken(s.c1, 0.25))}</defs>
-        <path d="M189,544 L193,572 L189.5,573 L186.5,546 Z" fill="${heelC}" stroke="${outC}" stroke-width="0.8"/>
-        <path d="M211,544 L207,572 L210.5,573 L213.5,546 Z" fill="${heelC}" stroke="${outC}" stroke-width="0.8"/>
-        <path d="M172.5,574 C172,580 177,584.5 184,585 C191,584.5 196,580 195.5,574 Q184,578.5 172.5,574 Z" fill="${heelC}" stroke="${outC}" stroke-width="1"/>
-        <path d="M227.5,574 C228,580 223,584.5 216,585 C209,584.5 204,580 204.5,574 Q216,578.5 227.5,574 Z" fill="${heelC}" stroke="${outC}" stroke-width="1"/>
-        <path d="M175.5,537 Q184.5,541 193.5,537 L193.5,542 Q184.5,546 175.5,542 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.9"/>
-        <path d="M224.5,537 Q215.5,541 206.5,537 L206.5,542 Q215.5,546 224.5,542 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.9"/>
-        <rect x="173.5" y="537" width="3.5" height="4.8" rx="1" fill="${trim}" stroke="${darken(trim, 0.45)}" stroke-width="0.7"/>
-        <rect x="223" y="537" width="3.5" height="4.8" rx="1" fill="${trim}" stroke="${darken(trim, 0.45)}" stroke-width="0.7"/>
-        ${filigree('M176,542 C182,550 189,556 194.5,565 M193,542 C187,550 180,556 173.5,565', s.c1, 2.0)}
-        ${filigree('M224,542 C218,550 211,556 205.5,565 M207,542 C213,550 220,556 226.5,565', s.c1, 2.0)}
-        ${filigree('M176,542 C182,550 189,556 194.5,565 M193,542 C187,550 180,556 173.5,565', trim, 0.9)}
-        ${filigree('M224,542 C218,550 211,556 205.5,565 M207,542 C213,550 220,556 226.5,565', trim, 0.9)}
-        <path d="M172,566 Q184,560 196,566 L195.5,573 Q184,568 172.5,573 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1"/>
-        <path d="M228,566 Q216,560 204,566 L204.5,573 Q216,568 227.5,573 Z" fill="url(#${g})" stroke="${outC}" stroke-width="1"/>
-        ${filigree('M173,566.5 Q184,561 195,566.5 M227,566.5 Q216,561 205,566.5', trim, 1.0)}
+        <defs>${shoeDefs}</defs>
+        <!-- Slender architectural stiletto heels with metallic heel-tips -->
+        <path d="M189.2,543 L192.6,571.5 L189.6,572.6 L186.8,545 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.7"/>
+        <path d="M210.8,543 L207.4,571.5 L210.4,572.6 L213.2,545 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.7"/>
+        <rect x="189.4" y="570.5" width="3.2" height="2.2" rx="0.6" fill="${trim}"/>
+        <rect x="207.4" y="570.5" width="3.2" height="2.2" rx="0.6" fill="${trim}"/>
+        <!-- Sculpted couture footbed & beveled lacquer sole -->
+        <path d="M172.5,573.5 C172,580.5 177.2,585.5 184,586.2 C190.8,585.5 196,580.5 195.5,573.5 Q184,578.5 172.5,573.5 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.95"/>
+        <path d="M227.5,573.5 C228,580.5 222.8,585.5 216,586.2 C209.2,585.5 204,580.5 204.5,573.5 Q216,578.5 227.5,573.5 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.95"/>
+        <path d="M174,577.5 Q184,582.5 194,577.5 M226,577.5 Q216,582.5 206,577.5" fill="none" stroke="${trim}" stroke-width="0.7" opacity="0.75"/>
+        <!-- Contoured satin ankle cuff + micro-jeweled side buckle -->
+        <path d="M175.2,536.5 Q184.5,541.2 193.8,536.5 L193.6,541.8 Q184.5,546.2 175.4,541.8 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.85"/>
+        <path d="M224.8,536.5 Q215.5,541.2 206.2,536.5 L206.4,541.8 Q215.5,546.2 224.6,541.8 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.85"/>
+        <rect x="173.2" y="536.5" width="3.8" height="5.2" rx="1.2" fill="${trim}" stroke="${darken(trim, 0.48)}" stroke-width="0.68"/>
+        <rect x="223" y="536.5" width="3.8" height="5.2" rx="1.2" fill="${trim}" stroke="${darken(trim, 0.48)}" stroke-width="0.68"/>
+        <circle cx="175.1" cy="539.1" r="0.9" fill="#ffffff"/>
+        <circle cx="224.9" cy="539.1" r="0.9" fill="#ffffff"/>
+        <!-- Crisscross crystal-edged couture instep ribbons -->
+        <path d="M176,541.5 C182,550 189,556 194.5,565.5 M193,541.5 C187,550 180,556 173.5,565.5" fill="none" stroke="${outC}" stroke-width="3.0" stroke-linecap="round"/>
+        <path d="M224,541.5 C218,550 211,556 205.5,565.5 M207,541.5 C213,550 220,556 226.5,565.5" fill="none" stroke="${outC}" stroke-width="3.0" stroke-linecap="round"/>
+        ${filigree('M176,541.5 C182,550 189,556 194.5,565.5 M193,541.5 C187,550 180,556 173.5,565.5', s.c1, 1.85)}
+        ${filigree('M224,541.5 C218,550 211,556 205.5,565.5 M207,541.5 C213,550 220,556 226.5,565.5', s.c1, 1.85)}
+        ${filigree('M176,541.5 C182,550 189,556 194.5,565.5 M193,541.5 C187,550 180,556 173.5,565.5', trim, 0.72)}
+        ${filigree('M224,541.5 C218,550 211,556 205.5,565.5 M207,541.5 C213,550 220,556 226.5,565.5', trim, 0.72)}
+        <!-- Sculpted glossy forefoot strap with central diamond pavé clasp -->
+        <path d="M172,565.5 Q184,559.2 196,565.5 L195.4,573.2 Q184,568 172.6,573.2 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.95"/>
+        <path d="M228,565.5 Q216,559.2 204,565.5 L204.6,573.2 Q216,568 227.4,573.2 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.95"/>
+        <path d="M174.5,566.5 Q184,562.2 193.5,566.5 M225.5,566.5 Q216,562.2 206.5,566.5" fill="none" stroke="#ffffff" stroke-width="1.15" opacity="0.72" stroke-linecap="round"/>
+        <polygon points="184,562.5 186.8,566 184,569.5 181.2,566" fill="#fffdf8" stroke="${outC}" stroke-width="0.65"/>
+        <polygon points="216,562.5 218.8,566 216,569.5 213.2,566" fill="#fffdf8" stroke="${outC}" stroke-width="0.65"/>
         ${sp}
       </g>`;
     }
 
+    // ARCHITECTURAL DESIGNER D'ORSAY STILETTO PUMPS — glossy patent/satin highlight, red-lacquer sole lip & crystal brooch!
     return `<g filter="url(#garmentShadow)">
-      <defs>${satinGradDef(g, s.c1, s.c2, true)}</defs>
-      <path d="M189.5,545 L193.5,572 L190,573.5 L187,547 Z" fill="${heelC}" stroke="${outC}" stroke-width="0.8"/>
-      <path d="M210.5,545 L206.5,572 L210,573.5 L213,547 Z" fill="${heelC}" stroke="${outC}" stroke-width="0.8"/>
-      <path d="M176,539 Q184.5,543 193,539" fill="none" stroke="${outC}" stroke-width="2.9" stroke-linecap="round"/>
-      <path d="M176,539 Q184.5,543 193,539" fill="none" stroke="${s.c1}" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M224,539 Q215.5,543 207,539" fill="none" stroke="${outC}" stroke-width="2.9" stroke-linecap="round"/>
-      <path d="M224,539 Q215.5,543 207,539" fill="none" stroke="${s.c1}" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="175.5" cy="539.5" r="1.7" fill="#ffe899" stroke="${outC}" stroke-width="0.6"/>
-      <circle cx="224.5" cy="539.5" r="1.7" fill="#ffe899" stroke="${outC}" stroke-width="0.6"/>
-      <path d="M174,552 C175.5,561 178.5,569 184,571 C189.5,569 192.5,561 194,552
-               C196,561 196.5,571 193.5,578 C191,583.5 187.5,586.5 184,587
-               C180.5,586.5 177,583.5 174.5,578 C171.5,571 172,561 174,552 Z"
-            fill="url(#${g})" stroke="${outC}" stroke-width="1.25"/>
-      <path d="M226,552 C224.5,561 221.5,569 216,571 C210.5,569 207.5,561 206,552
-               C204,561 203.5,571 206.5,578 C209,583.5 212.5,586.5 216,587
-               C219.5,586.5 223,583.5 225.5,578 C228.5,571 228,561 226,552 Z"
-            fill="url(#${g})" stroke="${outC}" stroke-width="1.25"/>
-      <path d="M174.5,578.5 C177,584 180.5,587 184,587.5 C187.5,587 191,584 193.5,578.5" fill="none" stroke="${heelC}" stroke-width="1.7" stroke-linecap="round"/>
-      <path d="M225.5,578.5 C223,584 219.5,587 216,587.5 C212.5,587 209,584 206.5,578.5" fill="none" stroke="${heelC}" stroke-width="1.7" stroke-linecap="round"/>
-      <ellipse cx="182" cy="577.5" rx="4.2" ry="5.2" fill="${pearl}" opacity="0.62" filter="url(#airbrushGlow)"/>
-      <ellipse cx="218" cy="577.5" rx="4.2" ry="5.2" fill="${pearl}" opacity="0.62" filter="url(#airbrushGlow)"/>
-      <path d="M176,568 Q184,574 192,568 M224,568 Q216,574 208,568" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.82"/>
-      <polygon points="184,568 187.5,572 184,576 180.5,572" fill="#fffdf5" stroke="${outC}" stroke-width="0.8"/>
-      <polygon points="216,568 219.5,572 216,576 212.5,572" fill="#fffdf5" stroke="${outC}" stroke-width="0.8"/>
+      <defs>${shoeDefs}</defs>
+      <!-- Sculpted tapered stiletto heels with metallic tips -->
+      <path d="M189.4,544 L193,571.5 L189.8,573 L187,546 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.75"/>
+      <path d="M210.6,544 L207,571.5 L210.2,573 L213,546 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.75"/>
+      <rect x="189.6" y="570.6" width="3.1" height="2.2" rx="0.5" fill="${trim}"/>
+      <rect x="207.3" y="570.6" width="3.1" height="2.2" rx="0.5" fill="${trim}"/>
+      <!-- Slender ankle strap with metallic jeweled clasp -->
+      <path d="M175.8,538.5 Q184.5,543 193.2,538.5" fill="none" stroke="${outC}" stroke-width="3.0" stroke-linecap="round"/>
+      <path d="M175.8,538.5 Q184.5,543 193.2,538.5" fill="none" stroke="${s.c1}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M176.8,538.4 Q184.5,542.2 192.2,538.4" fill="none" stroke="#ffffff" stroke-width="0.55" opacity="0.65" stroke-linecap="round"/>
+      <path d="M224.2,538.5 Q215.5,543 206.8,538.5" fill="none" stroke="${outC}" stroke-width="3.0" stroke-linecap="round"/>
+      <path d="M224.2,538.5 Q215.5,543 206.8,538.5" fill="none" stroke="${s.c1}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M223.2,538.4 Q215.5,542.2 207.8,538.4" fill="none" stroke="#ffffff" stroke-width="0.55" opacity="0.65" stroke-linecap="round"/>
+      <circle cx="175.3" cy="539" r="1.8" fill="${trim}" stroke="${outC}" stroke-width="0.55"/>
+      <circle cx="224.7" cy="539" r="1.8" fill="${trim}" stroke="${outC}" stroke-width="0.55"/>
+      <!-- Sculpted pointed-almond couture pump body -->
+      <path d="M173.8,551.5 C175.2,561 178.4,569.5 184,571.5 C189.6,569.5 192.8,561 194.2,551.5
+               C196.2,561 196.6,571.5 193.6,578.8 C191,584.2 187.4,587.2 184,587.8
+               C180.6,587.2 177,584.2 174.4,578.8 C171.4,571.5 171.8,561 173.8,551.5 Z"
+            fill="url(#${g})" stroke="${outC}" stroke-width="1.1"/>
+      <path d="M226.2,551.5 C224.8,561 221.6,569.5 216,571.5 C210.4,569.5 207.2,561 205.8,551.5
+               C203.8,561 203.4,571.5 206.4,578.8 C209,584.2 212.6,587.2 216,587.8
+               C219.4,587.2 223,584.2 225.6,578.8 C228.6,571.5 228.2,561 226.2,551.5 Z"
+            fill="url(#${g})" stroke="${outC}" stroke-width="1.1"/>
+      <!-- Inner footbed shadow & designer sole lip -->
+      <path d="M174.5,579 C177.2,584.5 180.6,587.6 184,588.2 C187.4,587.6 190.8,584.5 193.5,579" fill="none" stroke="#8a1834" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M225.5,579 C222.8,584.5 219.4,587.6 216,588.2 C212.6,587.6 209.2,584.5 206.5,579" fill="none" stroke="#8a1834" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- Liquid-gloss patent specular reflection across toe box -->
+      <ellipse cx="181.5" cy="577.5" rx="3.8" ry="5.5" transform="rotate(-12 181.5 577.5)" fill="#ffffff" opacity="0.46" filter="url(#airbrushGlow)"/>
+      <ellipse cx="218.5" cy="577.5" rx="3.8" ry="5.5" transform="rotate(12 218.5 577.5)" fill="#ffffff" opacity="0.46" filter="url(#airbrushGlow)"/>
+      <path d="M176.2,568.5 Q184,574.5 191.8,568.5 M223.8,568.5 Q216,574.5 208.2,568.5" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.82" stroke-linecap="round"/>
+      <!-- Faceted couture crystal brooch at vamp -->
+      <polygon points="184,567.5 187.8,572 184,576.5 180.2,572" fill="#fffdf8" stroke="${outC}" stroke-width="0.75"/>
+      <polygon points="184,569.2 186.2,572 184,574.8 181.8,572" fill="${hiC}" opacity="0.85"/>
+      <polygon points="216,567.5 219.8,572 216,576.5 212.2,572" fill="#fffdf8" stroke="${outC}" stroke-width="0.75"/>
+      <polygon points="216,569.2 218.2,572 216,574.8 213.8,572" fill="${hiC}" opacity="0.85"/>
       ${sp}
     </g>`;
   }
@@ -1278,16 +1352,20 @@ window.DollRenderer = (function () {
 
   function renderHairAcc(s) {
     if (s.type === 'tiara' || s.type === 'royalCrown') {
-      const h = s.type === 'royalCrown' ? 23 : 17;
+      const h = s.type === 'royalCrown' ? 24 : 18;
       const g = uid('crn');
+      const rim = darken(s.c2, 0.52);
       return `<g filter="url(#garmentShadow)">
         <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-        <path d="M173,47 L179,${47 - h + 6} L190,42 L200,${47 - h} L210,42 L221,${47 - h + 6} L227,47 Q200,53 173,47 Z" fill="url(#${g})" stroke="${darken(s.c2, 0.45)}" stroke-width="1.5"/>
-        ${filigree(`M175,46 Q200,51 225,46`, s.c1, 1.3)}
-        <polygon points="200,${47 - h + 3} 204.5,${47 - h + 8.5} 200,${47 - h + 14} 195.5,${47 - h + 8.5}" fill="${s.gem}" stroke="#fff" stroke-width="0.9"/>
-        <circle cx="184" cy="43" r="2.6" fill="${s.gem}" stroke="#fff" stroke-width="0.7"/>
-        <circle cx="216" cy="43" r="2.6" fill="${s.gem}" stroke="#fff" stroke-width="0.7"/>
-        ${fairySparkles([[200, 47 - h + 2, 4.2], [182, 40, 2.8], [218, 40, 2.8]], [])}
+        <path d="M172,47.5 L178.5,${47 - h + 6} L189.5,41.5 L200,${47 - h} L210.5,41.5 L221.5,${47 - h + 6} L228,47.5 Q200,53.5 172,47.5 Z" fill="url(#${g})" stroke="${rim}" stroke-width="1.6"/>
+        <circle cx="200" cy="${47 - h}" r="2.2" fill="#fffdf8" stroke="${rim}" stroke-width="0.7"/>
+        <circle cx="178.5" cy="${47 - h + 6}" r="1.8" fill="#fffdf8" stroke="${rim}" stroke-width="0.65"/>
+        <circle cx="221.5" cy="${47 - h + 6}" r="1.8" fill="#fffdf8" stroke="${rim}" stroke-width="0.65"/>
+        ${filigree(`M174.5,46.5 Q200,51.5 225.5,46.5`, lighten(s.c1, 0.35), 1.4)}
+        <polygon points="200,${47 - h + 3.5} 204.8,${47 - h + 9} 200,${47 - h + 14.5} 195.2,${47 - h + 9}" fill="${s.gem}" stroke="#fff" stroke-width="0.9"/>
+        <circle cx="184" cy="43.5" r="2.6" fill="${s.gem}" stroke="#fff" stroke-width="0.75"/>
+        <circle cx="216" cy="43.5" r="2.6" fill="${s.gem}" stroke="#fff" stroke-width="0.75"/>
+        ${fairySparkles([[200, 47 - h + 1, 4.4], [182, 39.5, 2.8], [218, 39.5, 2.8]], [])}
       </g>`;
     }
     if (s.type === 'bow') {

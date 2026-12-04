@@ -8,9 +8,22 @@
 // Violet: Vi z serialu „Arcane” — tajna postać odblokowywana przy 100 reputacji z Caitlyn (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.1.0';
+  const GAME_VERSION = '2.2.0';
 
   const CHANGELOG = [
+    {
+      version: '2.2.0',
+      date: '2026-12-04, 14:05',
+      title: 'Naprawa Dodatków i Koron, Jakość Bielizny/Butów/Rękawiczek, Rozbudowany Telefon & Ulepszona Tajemnicza Postać',
+      changes: [
+        'Naprawiono błąd z filtrem SVG, przez który dodatki do włosów, okulary, kolczyki oraz korony w Królewskiej Garderobie i Garderobie Premium nie wyświetlały się w podglądzie ani na lalce — teraz wszystkie lśnią w pełnej jakości AI.',
+        'Przeprojektowano majtki od bielizny, aby leżały całkowicie naturalnie i idealnie dopasowywały się do anatomii modelu lalki (z dopasowaną koronką i kokardką).',
+        'Znacząco podniesiono jakość butów (architektoniczne szpilki z połyskiem lakieru, zdobione klamry i kryształowe broszki) oraz rękawiczek operowych (trójwymiarowe cieniowanie jedwabiu, delikatne marszczenia przy nadgarstku i misterna koronka Chantilly).',
+        'Ulepszono portret tajemniczej postaci do jakości AI oraz rozbudowano jej uszczypliwe komentarze o możliwość odpowiadania (nowe uwagi pojawiają się co 5 minut).',
+        'Usprawniono Telefon: wiadomości i plotki napływają teraz rzadziej, usunięto wyświetlanie ilości EXP przy odpowiedziach na wiadomości, a w Plotkarze Pałacowej pojawiło się 10 nowych artykułów o barwnych, fikcyjnych osobistościach ze świata pałacu!',
+        'Usunięto zbędne uwagi techniczne w nawiasach z interfejsu gry.'
+      ]
+    },
     {
       version: '2.1.0',
       date: '2026-12-04, 13:20',
@@ -1516,20 +1529,98 @@ window.GameWorld = (function () {
   ];
 
   // -------------------- TAJNA POSTAĆ: VIOLET (ARCANE) — ODBLOKOWYWANA PRZY 100 REPUTACJI Z CAITLYN! --------------------
-  // Zazdrosna o Caitlyn: rzuca niemiłe komentarze, wyzywa na pojedynek raz na 1h, daje zadania TYLKO za diamenty + monety (ZERO reputacji!)
+  // Zazdrosna o Caitlyn: rzuca niemiłe komentarze co 5 minut z możliwością odpowiedzi (ZERO reputacji!), wyzywa na pojedynek raz na 1h, daje zadania TYLKO za diamenty + monety!
   const VIOLET_TAUNTS = [
-    'Caitlyn naprawdę myśli, że blond loki i tiulowe kiecki wystarczą? Zobaczymy, ile w Tobie prawdziwego charakteru, księżniczko.',
-    'Nie przyzwyczajaj się tak do Pani Komisarz. W Zaun takich pałacowych laleczek nawet nie bierzemy na poważnie.',
-    'Oho, znowu pachniesz drogimi perfumami z górnego miasta... Caitlyn zasługuje na kogoś, kto nie boi się pobrudzić rąk.',
-    'Widziałam, jak na siebie patrzycie na balu. Trochę to żałosne, wiesz? Złote pantofelki nie kupią Ci jej lojalności.',
-    'Serio, kolejna sukienka za fortunę? Założę się, że w zwykłym pojedynku pękasz szybciej niż ten Twój kryształowy pantofelek.',
-    'Trzymaj ręce z daleka od Caitlyn, złotko. Znam ją dłużej, niż Ty umiesz chodzić na tych swoich wysokich szpilkach.',
-    'Ładna buzia i pełna szafa — to cały Twój plan na życie? Dobrze, że w Zaun nie liczą się cekiny.',
-    'Jeśli myślisz, że mnie lubisz albo że zdobędziesz u mnie jakąś „reputację”, to zapomnij. Jesteśmy tu tylko dla konkretów i diamentów.',
-    'Caitlyn zawsze miała słabość do porządku, a Ty robisz jej tylko zamieszanie w głowie. Uważaj na siebie, księżniczko.',
-    'Masz szczęście, że w tym pałacu rozwiązujemy spory grami zamiast rękawicami z Zaun — inaczej już byś zbierała koronę z podłogi.',
-    'Znowu pozujesz przed lustrem? Ciekawe, czy kiedykolwiek zrobiłaś coś, co wymaga odwagi zamiast czarnej karty VIP.',
-    'Nie patrz tak na mnie tymi piwnymi oczkami. Na Caitlyn to może działa, ale na mnie ani trochę.'
+    {
+      id: 'vt1',
+      line: 'Caitlyn naprawdę myśli, że blond loki i tiulowe kiecki wystarczą? Zobaczymy, ile w Tobie prawdziwego charakteru, księżniczko.',
+      options: [
+        { text: 'Więcej charakteru niż myślisz — i w przeciwieństwie do Ciebie mam styl 💅', exp: 7, coins: 12, reply: 'Violet parska śmiechem i poprawia skórzaną kurtkę: „Mocne słowa jak na kogoś w szpilkach. Zobaczymy przy następnym starciu.”' },
+        { text: 'Caitlyn najwyraźniej bardzo dobrze wie, czego chce 💙', exp: 6, coins: 8, reply: 'Twarz Violet na moment ciemnieje: „Nie przyzwyczajaj się tak szybko, złotko.”' },
+        { text: 'Nie szukam z Tobą kłótni, Violet.', exp: 5, coins: 5, reply: '„Mądra decyzja. Chociaż trochę nudna.”' }
+      ]
+    },
+    {
+      id: 'vt2',
+      line: 'Nie przyzwyczajaj się tak do Pani Komisarz. W Zaun takich pałacowych laleczek nawet nie bierzemy na poważnie.',
+      options: [
+        { text: 'Na szczęście nie jesteśmy w Zaun, tylko w moim pałacu 👑', exp: 7, coins: 12, reply: '„Oho, ma pazurki! Szkoda, że w pojedynku korona Ci nie pomoże.”' },
+        { text: 'Zazdrość strasznie rzuca Ci się na humor, zauważyłaś? 😉', exp: 7, coins: 10, reply: 'Violet zaciska pięść: „Ja i zazdrość? Śmieszne. Po prostu nie znoszę pozerów z górnego miasta.”' },
+        { text: 'Szanuję Zaun, ale nie pozwolę się obrażać.', exp: 6, coins: 8, reply: '„No proszę... przynajmniej nie uciekasz z płaczem. Mały plus.”' }
+      ]
+    },
+    {
+      id: 'vt3',
+      line: 'Oho, znowu pachniesz drogimi perfumami z górnego miasta... Caitlyn zasługuje na kogoś, kto nie boi się pobrudzić rąk.',
+      options: [
+        { text: 'Kto powiedział, że nie potrafię grać ostro, kiedy trzeba? 🔥', exp: 7, coins: 12, reply: '„Udowodnij to, jak znowu staniemy naprzeciwko siebie. Wtedy pogadamy.”' },
+        { text: 'Najwyraźniej Caitlyn woli zapach luksusu niż dym z Dolnego Miasta ✨', exp: 6, coins: 10, reply: 'Violet mruży oczy: „Uważaj na język, księżniczko. Łatwo przesadzić.”' },
+        { text: 'Każda z nas ma swoje mocne strony.', exp: 5, coins: 6, reply: '„Pff, dyplomatka. Zupełnie jak z Piltover.”' }
+      ]
+    },
+    {
+      id: 'vt4',
+      line: 'Widziałam, jak na siebie patrzycie na balu. Trochę to żałosne, wiesz? Złote pantofelki nie kupią Ci jej lojalności.',
+      options: [
+        { text: 'Nie muszę niczego kupować — sama przyszła do mnie 💙', exp: 8, coins: 14, reply: 'Violet odwraca wzrok i kopie kamyk pod ścianą: „Zobaczymy, na jak długo.”' },
+        { text: 'A co Ty właściwie robiłaś pod salą balową, podglądałaś nas? 😏', exp: 7, coins: 12, reply: '„Przechodziłam obok! Nie dorabiaj sobie historii, laleczko.”' },
+        { text: 'Zajmij się swoimi sprawami, Violet.', exp: 5, coins: 6, reply: '„Kiedy chodzi o Caitlyn, to SĄ moje sprawy.”' }
+      ]
+    },
+    {
+      id: 'vt5',
+      line: 'Serio, kolejna sukienka za fortunę? Założę się, że w zwykłym pojedynku pękasz szybciej niż ten Twój kryształowy pantofelek.',
+      options: [
+        { text: 'Przyjmę ten zakład — tylko przygotuj dla mnie więcej diamentów! 💎', exp: 8, coins: 14, reply: '„Ha! Pewność siebie aż kipi. Dobrze, nie będę się hamować.”' },
+        { text: 'Przynajmniej wygrywam i przegrywam w absolutnie boskim stylu 👗', exp: 6, coins: 10, reply: '„Typowe górne miasto... wszystko musi błyszczeć.”' },
+        { text: 'Przekonamy się, jak minie godzina.', exp: 5, coins: 8, reply: '„Odliczam każdą minutę, księżniczko.”' }
+      ]
+    },
+    {
+      id: 'vt6',
+      line: 'Trzymaj ręce z daleka od Caitlyn, złotko. Znam ją dłużej, niż Ty umiesz chodzić na tych swoich wysokich szpilkach.',
+      options: [
+        { text: 'Nie jestem niczyją własnością — a Caitlyn sama wybiera swoje towarzystwo 💙', exp: 7, coins: 12, reply: '„Szkoda tylko, że wybrała sobie chodzący katalog mody...”' },
+        { text: 'Chodzę na szpilkach bezbłędnie — tak samo dobrze radzę sobie z Tobą 👠', exp: 7, coins: 12, reply: 'Violet prycha pod nosem: „Jeszcze zobaczymy, kto tu stoi pewniej na nogach.”' },
+        { text: 'Nie musisz jej przede mną bronić, nie robię jej krzywdy.', exp: 6, coins: 8, reply: '„Lepiej żeby tak zostało. Mam na Ciebie oko.”' }
+      ]
+    },
+    {
+      id: 'vt7',
+      line: 'Ładna buzia i pełna szafa — to cały Twój plan na życie? Dobrze, że w Zaun nie liczą się cekiny.',
+      options: [
+        { text: 'Mój plan świetnie działa — diamenty i monety płyną szerokim strumieniem 💎', exp: 7, coins: 12, reply: '„Tylko dlatego, że w tym pałacu lubią ładne obrazki.”' },
+        { text: 'Może kiedyś pożyczę Ci coś z szafy, od razu złagodniejesz 😉', exp: 7, coins: 12, reply: '„Po moim trupie! Zostawiam falbanki Tobie.”' },
+        { text: 'Każdy walczy o swoje na swój sposób.', exp: 6, coins: 8, reply: '„Hm. To akurat brzmi rozsądniej niż zwykle.”' }
+      ]
+    },
+    {
+      id: 'vt8',
+      line: 'Jeśli myślisz, że zdobędziesz u mnie jakąś sympatię albo przyjaźń, to zapomnij. Jesteśmy tu tylko dla konkretów i diamentów.',
+      options: [
+        { text: 'Idealnie — Twoje diamenty interesują mnie o wiele bardziej niż Twoja sympatia 💎', exp: 8, coins: 14, reply: 'Violet unosi brew z cieniem szacunku: „Przynajmniej nie udajesz świętej. To mi pasuje.”' },
+        { text: 'Układ jasny: ja daję pokaz stylu, Ty płacisz diamentami 👑', exp: 7, coins: 10, reply: '„Dokładnie tak. Bez czułości, czysty interes.”' },
+        { text: 'Szkoda, bo mogłybyśmy się całkiem nieźle dogadać.', exp: 5, coins: 6, reply: '„Nie liczyłabym na to, księżniczko.”' }
+      ]
+    },
+    {
+      id: 'vt9',
+      line: 'Caitlyn zawsze miała słabość do porządku, a Ty robisz jej tylko zamieszanie w głowie. Uważaj na siebie, księżniczko.',
+      options: [
+        { text: 'Czasem odrobina słodkiego zamieszania to dokładnie to, czego potrzebuje 😉💙', exp: 7, coins: 12, reply: '„Mówisz jak ktoś, kto nigdy nie poniósł konsekwencji swoich gierek.”' },
+        { text: 'Zawsze na siebie uważam — nawet przed zazdrosną rywalką 🛡️', exp: 7, coins: 10, reply: '„I bardzo dobrze. Przyda Ci się ta czujność.”' },
+        { text: 'Nie mam złych zamiarów wobec Caitlyn.', exp: 5, coins: 8, reply: '„Słowa są tanie. Patrzę tylko na czyny.”' }
+      ]
+    },
+    {
+      id: 'vt10',
+      line: 'Masz szczęście, że w tym pałacu rozwiązujemy spory grami zamiast walką na pięści — inaczej już byś zbierała koronę z podłogi.',
+      options: [
+        { text: 'Głowa wygrywa z pięściami, Violet — dlatego moja korona wciąż lśni 👑', exp: 8, coins: 14, reply: '„Zobaczymy, czy Twoja głowa nadąży za mną w kolejnym pojedynku!”' },
+        { text: 'Nie byłabym taka pewna, kto by tu pierwszy stracił równowagę 🥊', exp: 7, coins: 12, reply: 'Violet uśmiecha się drapieżnie: „Oho, zadziorna! Coraz mniej się nudzę.”' },
+        { text: 'Wolę eleganckie rozstrzygnięcia niż bójki.', exp: 5, coins: 6, reply: '„Wiadomo, szkoda byłoby pobrudzić jedwab.”' }
+      ]
+    }
   ];
 
   // Zadania Violet: ZERO reputacji — dają WYŁĄCZNIE Diamenty i Monety!
@@ -1612,14 +1703,15 @@ window.GameWorld = (function () {
     { id: 'pm10', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Nie myśl sobie, że te Twoje nowe sukienki robią na kimś wrażenie. Następny pojedynek będzie należał do mnie! 🖤', reaction: 'Zobaczymy na arenie, Gertrudo! 💅' },
     { id: 'pm11', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Podobno przesiadujesz w kasynie przy Kole Fortuny. Zaoszczędź sobie trudu — i tak zabiorę Ci te monety! 😏', reaction: 'Najpierw musiałabyś mnie pokonać! 👑' },
     { id: 'pm12', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Kto w ogóle nosi tyle brokatu przed południem? Cały pałac musi zakładać okulary przeciwsłoneczne! 🙄', reaction: 'Po prostu nie potrafisz znieść mojego blasku! ✨' },
-    { id: 'pm13', sender: 'joe', name: 'Nieznany Numer (Joe) 🧢', avatar: 'assets/char-joe.jpg', text: 'Cześć, Ty... Zostawiłaś dziś zapalone światło w garderobie przez dwanaście minut dłużej niż zwykle. Nowa sukienka? 📖', reaction: 'Skąd masz mój numer, Joe?! 👀' },
-    { id: 'pm14', sender: 'joe', name: 'Nieznany Numer (Joe) 🧢', avatar: 'assets/char-joe.jpg', text: 'Widziałem, jak uśmiechałaś się do telefonu w kawiarni. Mam nadzieję, że ten uśmiech był przynajmniej trochę dla mnie. ☕', reaction: 'Przestań mnie obserwować... 🧢' },
-    { id: 'pm15', sender: 'joe', name: 'Nieznany Numer (Joe) 🧢', avatar: 'assets/char-joe.jpg', text: 'Odłożyłem na górnej półce księgarni tomik poezji, który pachnie dokładnie jak ten deszczowy wieczór. Drzwi są otwarte. 🕯️', reaction: 'Może kiedyś zajrzę po książkę...' },
-    { id: 'pm16', sender: 'joe', name: 'Nieznany Numer (Joe) 🧢', avatar: 'assets/char-joe.jpg', text: 'Ktoś dziś krzywo na Ciebie spojrzał na deptaku. Nie przejmuj się — już więcej nie pojawi się w Twojej dzielnicy. 🖤', reaction: 'Joe, nie rób nic szalonego!' },
+    // Nadawca: Joe (uwaga wewnętrzna: stalker z księgarni)
+    { id: 'pm13', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Cześć, Ty... Zostawiłaś dziś zapalone światło w garderobie przez dwanaście minut dłużej niż zwykle. Nowa sukienka? 📖', reaction: 'Skąd masz mój numer, Joe?! 👀' },
+    { id: 'pm14', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Widziałem, jak uśmiechałaś się do telefonu w kawiarni. Mam nadzieję, że ten uśmiech był przynajmniej trochę dla mnie. ☕', reaction: 'Przestań mnie obserwować... 🧢' },
+    { id: 'pm15', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Odłożyłem na górnej półce księgarni tomik poezji, który pachnie dokładnie jak ten deszczowy wieczór. Drzwi są otwarte. 🕯️', reaction: 'Może kiedyś zajrzę po książkę...' },
+    { id: 'pm16', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Ktoś dziś krzywo na Ciebie spojrzał na deptaku. Nie przejmuj się — już więcej nie pojawi się w Twojej dzielnicy. 🖤', reaction: 'Joe, nie rób nic szalonego!' },
     // Wiadomości Violet — trafiają na telefon TYLKO po odblokowaniu Violet (100 rep u Caitlyn)!
-    { id: 'pm17', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.svg', requiresViolet: true, text: 'Hej, księżniczko. Słyszałam, że kręcisz się coraz bliżej Caitlyn. Lepiej pilnuj tej swojej korony, bo zaraz sprawdzę, ile jesteś warta.', reaction: 'Nie boję się Ciebie, Violet! 🥊' },
-    { id: 'pm18', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.svg', requiresViolet: true, text: 'Nie pisz do mnie jak do przyjaciółki. Jeśli chcesz zarobić diamenty i monety, zrób moje zlecenie — i trzymaj dystans od Cait.', reaction: 'Diamenty chętnie zgarnę, a reszta to moja sprawa! 💎' },
-    { id: 'pm19', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.svg', requiresViolet: true, text: 'Za godzinę znowu wpadnę rozbić Ci ten idealny makijaż w pojedynku. Ćwicz refleks, laleczko z górnego miasta.', reaction: 'Będę gotowa na pojedynek! ⚔️' }
+    { id: 'pm17', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Hej, księżniczko. Słyszałam, że kręcisz się coraz bliżej Caitlyn. Lepiej pilnuj tej swojej korony, bo zaraz sprawdzę, ile jesteś warta.', reaction: 'Nie boję się Ciebie, Violet! 🥊' },
+    { id: 'pm18', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Nie pisz do mnie jak do przyjaciółki. Jeśli chcesz zarobić diamenty i monety, zrób moje zlecenie — i trzymaj dystans od Cait.', reaction: 'Diamenty chętnie zgarnę, a reszta to moja sprawa! 💎' },
+    { id: 'pm19', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Za godzinę znowu wpadnę rozbić Ci ten idealny makijaż w pojedynku. Ćwicz refleks, laleczko z górnego miasta.', reaction: 'Będę gotowa na pojedynek! ⚔️' }
   ];
 
   const GOSSIP_ARTICLES = [
@@ -1691,7 +1783,7 @@ window.GameWorld = (function () {
       id: 'gs10',
       tag: '💎 Z ŻYCIA WYŻSZYCH SFER',
       headline: 'Związek na poziomie VIP? Eksperci zdradzają, kiedy w pałacu padają pierwsze zaproszenia na randki!',
-      body: 'Czasy łatwych zdobyczy minęły! Dziś prawdziwe uczucie wymaga zaufania — dopiero po zdobyciu solidnej reputacji (50, 75, a w końcu 100 punktów!) pałacowe sławy otwierają swoje serca i zapraszają na najbardziej ekskluzywne wieczory.',
+      body: 'Czasy łatwych zdobyczy minęły! Dziś prawdziwe uczucie wymaga zaufania — dopiero po zdobyciu solidnej reputacji pałacowe sławy otwierają swoje serca i zapraszają na najbardziej ekskluzywne wieczory.',
       hot: 'Poradnik Plotkary!'
     },
     {
@@ -1732,6 +1824,77 @@ window.GameWorld = (function () {
       headline: 'Caitlyn między dwiema silnymi kobietami! Czy Violet odpuści pałacowej księżniczce?',
       body: 'Na korytarzach mówi się tylko o jednym: ognista zazdrość Violet nie słabnie ani na sekundę, a jej uszczypliwe komentarze na Instagramie stają się legendą. Jedno jest pewne — nuda już tu nie grozi!',
       hot: '2.4 tys. udostępnień!'
+    },
+    // ZMYŚLONE OSOBISTOŚCI Z ELITY PAŁACU (jeszcze nieobecne w grze — ożywiają portal plotkarski!)
+    {
+      id: 'gs16',
+      tag: '💎 ZAGINIONY KLEJNOT',
+      headline: 'Księżna Aurelia von Berg zgubiła brylantową kolię na balu w Wenecji — czyżby to sprawka tajemniczego złodzieja?',
+      body: 'Cała śmietanka towarzyska wstrzymała oddech, gdy podczas fajerwerków z szyi księżnej Aurelii zniknął naszyjnik wart pół miliona monet. Podobno ktoś widział w ogrodzie eleganckiego nieznajomego w białej masce!',
+      hot: 'Sensacja salonów!'
+    },
+    {
+      id: 'gs17',
+      tag: '🖤 POKAZ SEZONU',
+      headline: 'Ekscentryczna projektantka Vivienne Noir szykuje tajną kolekcję wyłącznie z czarnego aksamitu i diamentowego pyłu!',
+      body: 'Nikt nie wie, kiedy dokładnie otworzy swoje atelier w stolicy, ale na liście zaproszonych ma się podobno znaleźć tylko dziesięć najbardziej stylowych kobiet świata. Czy dostaniesz złote zaproszenie?',
+      hot: 'Modowy hit tygodnia!'
+    },
+    {
+      id: 'gs18',
+      tag: '🃏 FORTUNA W JEDNĄ NOC',
+      headline: 'Baron Maksymilian Złoty przegrał wczoraj swój prywatny jacht przy stoliku Black Jacka!',
+      body: 'Stały bywalec wyższych sfer miał dobrać kartę przy dziewiętnastu punktach i... zaliczyć spektakularną furę! „Nigdy więcej nie gram po trzecim kieliszku szampana” — żalił się fotografom pod wyjściem z kasyna.',
+      hot: 'Śmiech w całym mieście!'
+    },
+    {
+      id: 'gs19',
+      tag: '🎭 SKANDAL W OPERZE',
+      headline: 'Słynna diwa Klara Bellini odrzuciła oświadczyny księcia z Północy prosto ze sceny Wielkiej Opery!',
+      body: 'Gdy książę wniósł na scenę bukiet ze stu róż i pierścionek wielkości orzecha, Klara uśmiechnęła się chłodno i zaśpiewała bis o wolności. Publiczność nagrodziła ją dziesięciominutową owacją na stojąco!',
+      hot: '1.8 tys. komentarzy!'
+    },
+    {
+      id: 'gs20',
+      tag: '👯‍♀️ WOJNA NA DYWANIE',
+      headline: 'Bliźniaczki de la Rose przyszły na galę w IDENTYCZNYCH sukniach — Celina wylała na Lidię szampana!',
+      body: 'Siostry Celina i Lidia od miesięcy rywalizują o miano królowej czerwonego dywanu. Tym razem obydwie zamówiły tę samą szmaragdową syrenkę u dwóch różnych krawców. Flesze nie gasły przez godzinę!',
+      hot: 'Dramat roku!'
+    },
+    {
+      id: 'gs21',
+      tag: '🌹 TAJEMNICZY ARYSTOKRATA',
+      headline: 'Kim jest przystojny Lord Julian z Północy widywany codziennie w kawiarni z bukietem białych orchidei?',
+      body: 'Elegancki nieznajomy w długim kaszmirowym płaszczu właśnie kupił starą posiadłość nad jeziorem. Plotki głoszą, że szuka w stolicy pewnej wyjątkowej damy o złotych włosach...',
+      hot: 'Czytelniczki wzdychają!'
+    },
+    {
+      id: 'gs22',
+      tag: '🎭 BAL DEKADY',
+      headline: 'Hrabia Sebastian d’Or sprowadza do pałacu kryształowe żyrandole i orkiestrę z Wiednia!',
+      body: 'Zaproszenia na jego przyszłomiesięczny bal maskowy osiągają zawrotne ceny na czarnym rynku. Hrabia obiecuje nagrodę dla kobiety, która oczaruje wszystkich najpiękniejszą kreacją wieczoru.',
+      hot: 'Wszyscy szyją suknie!'
+    },
+    {
+      id: 'gs23',
+      tag: '📸 OKŁADKA ROKU',
+      headline: 'Słynna fotografka mody Sofia Lumière przyleciała z Paryża w poszukiwaniu nowej muzy do „Royal Vogue”!',
+      body: 'Sofia znana jest z bezlitosnego oka do detali — odrzuciła już czterdzieści kandydatek. Podobno zwróciła uwagę na pewne zdjęcia z Instagrama, które ostatnio podbijają pałacowe statystyki...',
+      hot: 'Trzymamy kciuki!'
+    },
+    {
+      id: 'gs24',
+      tag: '🐩 LUKSUS BEZ GRANIC',
+      headline: 'Markiza Izabela de Valois kupiła swojemu pudlowi diamentową obrożę i osobistego szofera!',
+      body: 'Królewski pudel „Monsieur Pompon” podróżuje po deptaku wyłącznie różową limuzyną i jada wyłącznie ręcznie wybierane przysmaki gourmet. Pałacowy weterynarz załamuje ręce nad jego dietą!',
+      hot: '99% uroczej przesady!'
+    },
+    {
+      id: 'gs25',
+      tag: '✈️ GOŚĆ Z MEDIOLANU',
+      headline: 'Tajemniczy Kolekcjoner z Mediolanu wykupił cały pierwszy rząd na pokazie mody dla jednej osoby!',
+      body: 'Organizatorzy potwierdzają: wszystkie dwanaście foteli VIP pozostało pustych poza jednym, na którym leżała pojedyncza złota róża. Kogo czeka tak ekstrawaganckie zaproszenie?',
+      hot: 'Tajemnica miesiąca!'
     }
   ];
 
