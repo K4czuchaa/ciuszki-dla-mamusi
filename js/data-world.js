@@ -359,7 +359,7 @@ window.GameWorld = (function () {
     },
     leon: {
       title: '🕶️ Oficjalne Wyznanie Leona',
-      portrait: 'assets/char-leon.jpg?v=2.4.2',
+      portrait: 'assets/char-leon.jpg?v=2.4.3',
       name: 'Leon',
       scene: 'Deszcz cicho stuka o okna oranżerii, gdy Leon zatrzymuje się naprzeciwko Ciebie. Jego głos jest spokojny, szczery i niezwykle ciepły: „Przeżyłem w życiu wiele trudnych nocy i rzadko pozwalałem komukolwiek zbliżyć się do mojego serca. Ale przy Tobie znów pamiętam, jak to jest mieć dla kogo wracać do domu. Chcę zapytać wprost, z pełnym szacunkiem — czy zechcesz zostać moją dziewczyną?”',
       acceptText: '💍 Tak, Leonie — chcę zostać Twoją dziewczyną! 🕶️💖',
@@ -2567,9 +2567,9 @@ window.GameWorld = (function () {
     { id: 'pm08', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Dzień dobry! W Piltover właśnie trwa sezon wystaw mody — Twoje stylizacje z pałacu świetnie wpisałyby się w ten klimat. 🏛️', reaction: 'Bardzo dziękuję za miłe słowo! ✨' },
     { id: 'pm09b', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Krótka przerwa na herbatę Earl Grey między raportami. Mam nadzieję, że Twój dzień w pałacu mija spokojnie! 🍵', reaction: 'Dziękuję, spokojnego dyżuru! 💙' },
     // WIADOMOŚCI LEONA (od Poziomu 5!)
-    { id: 'pm_leon1', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg?v=2.4.2', minLevel: 5, minRep: 0, text: 'Dobry wieczór. Na zewnątrz zapowiadają ulewę — gdybyś wracała późno z kasyna lub balu, daj znać, odprowadzę Cię pod same drzwi. ☔', reaction: 'Dziękuję, Leon — to bardzo miłe! 🕶️' },
-    { id: 'pm_leon2', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg?v=2.4.2', minLevel: 5, minRep: 0, text: 'Właśnie skończyłem poranny raport i piję czarną kawę. Życzę Ci spokojnego i udanego dnia w pałacu. ☕', reaction: 'Wzajemnie, spokojnego dnia! ✨' },
-    { id: 'pm_leon3', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg?v=2.4.2', minLevel: 5, minRep: 150, flirty: true, text: 'Cały wieczór pada deszcz, a ja nie mogę przestać myśleć o naszym ostatnim spotkaniu... Zarezerwowałem cichy stolik tylko dla nas dwojga. 🖤🌙', reaction: 'Już się szykuję, Leon! ✨🖤' },
+    { id: 'pm_leon1', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg?v=2.4.3', minLevel: 5, minRep: 0, text: 'Dobry wieczór. Na zewnątrz zapowiadają ulewę — gdybyś wracała późno z kasyna lub balu, daj znać, odprowadzę Cię pod same drzwi. ☔', reaction: 'Dziękuję, Leon — to bardzo miłe! 🕶️' },
+    { id: 'pm_leon2', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg?v=2.4.3', minLevel: 5, minRep: 0, text: 'Właśnie skończyłem poranny raport i piję czarną kawę. Życzę Ci spokojnego i udanego dnia w pałacu. ☕', reaction: 'Wzajemnie, spokojnego dnia! ✨' },
+    { id: 'pm_leon3', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg?v=2.4.3', minLevel: 5, minRep: 150, flirty: true, text: 'Cały wieczór pada deszcz, a ja nie mogę przestać myśleć o naszym ostatnim spotkaniu... Zarezerwowałem cichy stolik tylko dla nas dwojga. 🖤🌙', reaction: 'Już się szykuję, Leon! ✨🖤' },
     // FLIRTUJĄCE WIADOMOŚCI (ODBLOKOWANE DOPIERO OD 150 REPUTACJI — POZIOM BLISKOŚCI!)
     { id: 'pm01', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 150, flirty: true, text: 'Skarbie, właśnie zamówiłam dostawę szampana do penthouse’u. Wpadnij dziś wieczorem w czymś naprawdę kuszącym... 🥂🔥', reaction: 'Już wybieram najpiękniejszą kreację! 💋' },
     { id: 'pm01b', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 150, flirty: true, text: 'Cały dzień nie mogę przestać myśleć o Twoim spojrzeniu i naszych wieczorach sam na sam... tęsknię za Tobą, złotko. 😘💖', reaction: 'Ja za Tobą jeszcze bardziej, Mamusiu! 🔥' },
@@ -2789,54 +2789,54 @@ window.GameWorld = (function () {
       id: 'bird', name: 'Błękitny Ptaszek', species: 'Ptaszek', unlockLevel: 1, price: 60,
       img: 'assets/pet-bird.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #5fd3ff 0%, #1d579e 70%, #0f254f 100%)',
-      effectType: 'coins', maxBonus: 15,
-      effectShort: '+15% monet z zadań i nagród',
-      effectDesc: 'Śpiew Ptaszka przynosi szczęście finansowe: zwiększa zdobywane monety z zadań modowych, wyzwań i Instagrama (do +15% przy pełnym najedzeniu).',
+      effectType: 'coins', maxBonus: 8,
+      effectShort: '+8% monet z zadań i nagród',
+      effectDesc: 'Śpiew Ptaszka przynosi szczęście finansowe: zwiększa zdobywane monety z zadań modowych, wyzwań i Instagrama (do +8% przy pełnym najedzeniu).',
       stagePos: { right: '10px', bottom: '14px', size: '104px', anim: 'pet-float' }
     },
     {
       id: 'chameleon', name: 'Kameleon Pascalito', species: 'Kameleon', unlockLevel: 3, price: 120,
       img: 'assets/pet-chameleon.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #84f59f 0%, #1d7548 70%, #0c3322 100%)',
-      effectType: 'exp', maxBonus: 20,
-      effectShort: '+20% EXP za wszystkie akcje',
-      effectDesc: 'Sprytny Kameleon uczy się błyskawicznie: zwiększa zdobywane doświadczenie (EXP) ze wszystkich aktywności i przyspiesza wbijanie poziomów (do +20%).',
+      effectType: 'exp', maxBonus: 10,
+      effectShort: '+10% EXP za wszystkie akcje',
+      effectDesc: 'Sprytny Kameleon uczy się błyskawicznie: zwiększa zdobywane doświadczenie (EXP) ze wszystkich aktywności i przyspiesza wbijanie poziomów (do +10%).',
       stagePos: { right: '10px', bottom: '12px', size: '106px', anim: 'pet-bob' }
     },
     {
       id: 'puppy', name: 'Królewski Szczeniaczek', species: 'Szczeniaczek', unlockLevel: 5, price: 200,
       img: 'assets/pet-puppy.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffe6b3 0%, #9c5b34 70%, #3d1d14 100%)',
-      effectType: 'rep', maxBonus: 20,
-      effectShort: '+20% reputacji u postaci',
-      effectDesc: 'Urok Szczeniaczka roztapia serca: zwiększa zdobywaną reputację u Mamusi, Caitlyn i Leona podczas rozmów, zadań i randek (do +20%).',
+      effectType: 'rep', maxBonus: 10,
+      effectShort: '+10% reputacji u postaci',
+      effectDesc: 'Urok Szczeniaczka roztapia serca: zwiększa zdobywaną reputację u Mamusi, Caitlyn i Leona podczas rozmów, zadań i randek (do +10%).',
       stagePos: { right: '8px', bottom: '10px', size: '112px', anim: 'pet-bob' }
     },
     {
       id: 'kitten', name: 'Biały Kotek Królewski', species: 'Kotek', unlockLevel: 7, price: 290,
       img: 'assets/pet-kitten.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffd6ec 0%, #8f4779 70%, #361333 100%)',
-      effectType: 'ig', maxBonus: 35,
-      effectShort: '+35% popularności i obserwujących IG',
-      effectDesc: 'Fotogeniczny Kotek podbija algorytmy: każde zdjęcie na Instagramie zdobywa do +35% więcej popularności, serduszek i nowych obserwujących!',
+      effectType: 'ig', maxBonus: 18,
+      effectShort: '+18% popularności i obserwujących IG',
+      effectDesc: 'Fotogeniczny Kotek podbija algorytmy: każde zdjęcie na Instagramie zdobywa do +18% więcej popularności, serduszek i nowych obserwujących!',
       stagePos: { right: '10px', bottom: '10px', size: '104px', anim: 'pet-bob' }
     },
     {
       id: 'fawn', name: 'Leśny Jelonek', species: 'Jelonek', unlockLevel: 9, price: 380,
       img: 'assets/pet-fawn.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffdfb3 0%, #637a3a 70%, #1f331c 100%)',
-      effectType: 'casino', maxBonus: 25,
-      effectShort: '+25% wygranych w Kasynie',
-      effectDesc: 'Leśna aura szczęścia: zwiększa wygrane w Black Jacku i Wyścigach Konnych oraz daje szansę na bonusowy bilet przy kręceniu Kołem Fortuny (do +25%).',
+      effectType: 'casino', maxBonus: 12,
+      effectShort: '+12% wygranych w Kasynie',
+      effectDesc: 'Leśna aura szczęścia: zwiększa wygrane w Black Jacku i Wyścigach Konnych oraz daje szansę na bonusowy bilet przy kręceniu Kołem Fortuny (do +12%).',
       stagePos: { right: '6px', bottom: '10px', size: '116px', anim: 'pet-bob' }
     },
     {
       id: 'tiger', name: 'Tygrysek Rajś', species: 'Tygrys', unlockLevel: 11, price: 520,
       img: 'assets/pet-tiger.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffd280 0%, #9e4314 70%, #3b130c 100%)',
-      effectType: 'diamonds', maxBonus: 3,
-      effectShort: '+3 💎 bonusu za każde zadanie',
-      effectDesc: 'Królewski strażnik skarbca: każde ukończone zadanie modowe, fabularne lub VIP przynosi dodatkowe diamenty (do +3 💎 przy pełnym najedzeniu)!',
+      effectType: 'diamonds', maxBonus: 2,
+      effectShort: '+2 💎 bonusu za każde zadanie',
+      effectDesc: 'Królewski strażnik skarbca: każde ukończone zadanie modowe, fabularne lub VIP przynosi dodatkowe diamenty (do +2 💎 przy pełnym najedzeniu)!',
       stagePos: { right: '6px', bottom: '10px', size: '118px', anim: 'pet-bob' }
     }
   ];

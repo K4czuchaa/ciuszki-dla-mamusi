@@ -793,7 +793,7 @@ window.GameEngine = (function () {
     else if (avg >= 55) ratio = 0.5;
     else if (avg >= 35) ratio = 0.25;
     const value = pet.effectType === 'diamonds'
-      ? Math.max(ratio > 0 ? 1 : 0, Math.round(pet.maxBonus * ratio))
+      ? Math.floor(pet.maxBonus * ratio)
       : Math.round(pet.maxBonus * ratio);
     let activeLabel = '';
     if (pet.effectType === 'coins') activeLabel = `+${value}% monet`;
@@ -973,7 +973,7 @@ window.GameEngine = (function () {
     const authorMeta = {
       mommy: { name: 'Mamusia', avatar: 'assets/char-mommy.jpg' },
       caitlyn: { name: 'Caitlyn', avatar: 'assets/char-caitlyn.jpg' },
-      leon: { name: 'Leon', avatar: 'assets/char-leon.jpg?v=2.4.2' },
+      leon: { name: 'Leon', avatar: 'assets/char-leon.jpg?v=2.4.3' },
       gertruda: { name: 'Gertruda', avatar: 'assets/char-gertruda.jpg' },
       joe: { name: 'Joe', avatar: 'assets/char-joe.jpg' },
       violet: { name: 'Violet', avatar: 'assets/char-violet.jpg' }
