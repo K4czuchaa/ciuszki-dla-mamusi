@@ -2383,3 +2383,65 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   border-color: #ff8fb8;
   background: linear-gradient(135deg, rgba(196, 59, 140, 0.32), rgba(230, 184, 92, 0.25));
 }
+
+
+/* ==================== v2.4.1 PRIORYTET SERCA (MAMUSIA JAKO GŁÓWNY PRIORYTET + FAWORYZOWANIE INNYCH) ==================== */
+.curr-pill.priority-pill {
+  cursor: pointer;
+  border: 1.5px solid rgba(255, 210, 118, 0.72);
+  background: linear-gradient(135deg, rgba(255, 198, 92, 0.24), rgba(214, 92, 160, 0.28));
+  color: #fff2c6;
+  font-family: inherit;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.curr-pill.priority-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(255, 200, 102, 0.45);
+}
+.curr-pill.priority-pill.caitlyn-prio {
+  border-color: rgba(126, 188, 255, 0.75);
+  background: linear-gradient(135deg, rgba(94, 166, 255, 0.28), rgba(40, 62, 130, 0.42));
+  color: #d6ecff;
+}
+.curr-pill.priority-pill.leon-prio {
+  border-color: rgba(166, 204, 240, 0.75);
+  background: linear-gradient(135deg, rgba(100, 140, 184, 0.34), rgba(30, 44, 68, 0.54));
+  color: #e2f1ff;
+}
+.nav-tab.is-priority {
+  border-color: rgba(255, 212, 112, 0.85) !important;
+  box-shadow: 0 0 14px rgba(255, 198, 92, 0.32), inset 0 0 10px rgba(255, 210, 110, 0.14);
+}
+.priority-crown {
+  font-size: 0.78rem;
+  margin-left: 2px;
+  filter: drop-shadow(0 0 4px rgba(255, 214, 110, 0.75));
+}
+.priority-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  margin: 10px 0 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 198, 92, 0.2), rgba(214, 92, 160, 0.2));
+  border: 1.5px solid rgba(255, 210, 118, 0.65);
+}
+.priority-banner.secondary {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.priority-banner.caitlyn-prio {
+  background: linear-gradient(135deg, rgba(94, 166, 255, 0.24), rgba(40, 62, 130, 0.38));
+  border-color: rgba(126, 188, 255, 0.7);
+}
+.priority-banner.leon-prio {
+  background: linear-gradient(135deg, rgba(100, 140, 184, 0.28), rgba(28, 42, 64, 0.55));
+  border-color: rgba(166, 204, 240, 0.7);
+}
+.priority-banner.wounded {
+  background: linear-gradient(135deg, rgba(214, 64, 112, 0.2), rgba(46, 14, 34, 0.6));
+  border-color: rgba(255, 128, 168, 0.55);
+}

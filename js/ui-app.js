@@ -927,11 +927,27 @@
     boostEl.textContent = (totalBoost >= 0 ? '+' : '') + totalBoost + '%';
     boostPill.classList.toggle('neg', totalBoost < 0);
 
+    const prio = E.getPriorityChar();
+    const prioPill = document.getElementById('hud-priority-pill');
+    const prioLbl = document.getElementById('hud-priority-label');
+    if (prioPill && prioLbl) {
+      const pName = prio === 'caitlyn' ? 'Caitlyn' : (prio === 'leon' ? 'Leon' : 'Mamusia');
+      prioLbl.textContent = `Priorytet: ${pName}`;
+      prioPill.classList.toggle('caitlyn-prio', prio === 'caitlyn');
+      prioPill.classList.toggle('leon-prio', prio === 'leon');
+      prioPill.onclick = () => switchTab(prio);
+    }
+
     const prop = s.pendingProposal || {};
     // Tajne spotkanie w ciemno NIE zapala kropki w żadnej zakładce postaci — jest tylko w powiadomieniach!
+    const mommyTab = document.getElementById('nav-mommy');
+    if (mommyTab) {
+      mommyTab.classList.toggle('is-priority', prio === 'mommy');
+      mommyTab.innerHTML = `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`;
+    }
     const caitTab = document.getElementById('nav-caitlyn');
-    caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
-    document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy')));
+    caitTab.classList.toggle('is-priority', s.level >= 3 && prio === 'caitlyn');
+    caitTab.innerHTML = (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
     document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
 
     // LEON S. KENNEDY — całkowicie ukryty w menu aż do Poziomu 5!
@@ -939,8 +955,8 @@
     if (leonTab) {
       const lOpen = E.isLeonUnlocked();
       leonTab.classList.toggle('hidden', !lOpen);
-      const dotLeon = document.getElementById('dot-leon');
-      if (dotLeon) dotLeon.classList.toggle('show', lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon')));
+      leonTab.classList.toggle('is-priority', lOpen && prio === 'leon');
+      leonTab.innerHTML = `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`;
     }
 
     // JOE — zablokowany dopóki gracz nie osiągnie 30 Popularności na IG LUB 4. Poziomu!
@@ -1706,6 +1722,82 @@
       </div>`;
   }
 
+  // -------------------- POMOCNIK: BANER PRIORYTETU SERCA (MAMUSIA DOMYŚLNYM PRIORYTETEM + FAWORYZOWANIE INNYCH!) --------------------
+  function renderPriorityBanner(who, rep) {
+    const prio = E.getPriorityChar();
+    const isMe = prio === who;
+    const prioLabel = prio === 'caitlyn' ? 'Caitlyn' : (prio === 'leon' ? 'Leona' : 'Mamusię');
+    if (who === 'mommy') {
+      if (isMe) {
+        return `
+          <div class="priority-banner">
+            <div>
+              <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Główny Priorytet Serca: Mamusia (+15% reputacji)</strong>
+              <div class="small-note" style="color:#ffe8f2;margin-top:2px;">Mamusia jest najważniejszą osobą w Twoim pałacowym życiu. Jeśli jednak bardzo się postarasz u innej postaci (150+ rep), możesz zdecydować się faworyzować właśnie ją!</div>
+            </div>
+            <span class="stat-chip" style="border-color:var(--gold);color:var(--gold-light);">👑 Priorytet #1</span>
+          </div>`;
+      }
+      return `
+        <div class="priority-banner wounded">
+          <div>
+            <strong style="color:#ffb8d0;font-size:0.95rem;">💔 Faworyzujesz obecnie ${prioLabel} — Mamusia czuje, że zeszła na drugi plan!</strong>
+            <div class="small-note" style="color:#ffdce8;margin-top:2px;">Mamusia wciąż jest sercem pałacu — w każdej chwili możesz przywrócić ją jako swój Główny Priorytet (+15% reputacji).</div>
+          </div>
+          <button class="btn btn-rose btn-sm" id="btn-set-prio-mommy">👑 Przywróć Mamusię</button>
+        </div>`;
+    }
+
+    const whoName = who === 'caitlyn' ? 'Caitlyn' : 'Leon';
+    const whoAcc = who === 'caitlyn' ? 'Caitlyn' : 'Leona';
+    const btnCls = who === 'caitlyn' ? 'btn-sapphire' : 'btn-leon';
+    const prioCls = who === 'caitlyn' ? 'caitlyn-prio' : 'leon-prio';
+    if (isMe) {
+      return `
+        <div class="priority-banner ${prioCls}">
+          <div>
+            <strong style="color:#fff;font-size:0.95rem;">👑 Faworyzujesz teraz: ${whoName} (+15% reputacji)</strong>
+            <div class="small-note" style="color:#d6ecff;margin-top:2px;">Twoje zaangażowanie się opłaciło! ${whoName} jest teraz Twoim wybranym Priorytetem Serca zamiast Mamusi.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-restore-mommy-prio">💋 Wróć do Mamusi</button>
+        </div>`;
+    }
+    const canSwitch = E.canSetPriorityChar(who).ok;
+    if (canSwitch) {
+      return `
+        <div class="priority-banner secondary">
+          <div>
+            <strong style="color:var(--gold-light);font-size:0.92rem;">⭐ Możesz teraz faworyzować ${whoAcc}!</strong>
+            <div class="small-note" style="margin-top:2px;">Domyślnym głównym priorytetem jest Mamusia, ale osiągnęłaś już 150 reputacji — możesz przełączyć Priorytet Serca na ${whoAcc} (+15% reputacji).</div>
+          </div>
+          <button class="btn ${btnCls} btn-sm" id="btn-set-prio-${who}">⭐ Faworyzuj ${whoAcc}</button>
+        </div>`;
+    }
+    return `
+      <div class="priority-banner secondary">
+        <div>
+          <strong style="color:#e5d8f0;font-size:0.9rem;">👑 Obecny Priorytet Serca: ${prio === 'mommy' ? 'Mamusia (Główny Priorytet)' : prioLabel}</strong>
+          <div class="small-note" style="margin-top:2px;">Mamusia jest Twoim priorytetem — ale jeśli się postarasz i zdobędziesz <strong>150 reputacji</strong> z ${who === 'caitlyn' ? 'Caitlyn' : 'Leonem'} (obecnie <strong>${rep} / 150</strong>), będziesz mogła faworyzować właśnie ${who === 'caitlyn' ? 'ją' : 'jego'}!</div>
+        </div>
+      </div>`;
+  }
+
+  function bindPriorityBannerHandlers(who) {
+    const setBtn = document.getElementById(`btn-set-prio-${who}`);
+    if (setBtn) setBtn.onclick = () => {
+      const r = E.setPriorityChar(who);
+      if (!r.ok) E.pushNotification('Priorytet Serca', r.msg, 'info');
+      else if (Sfx) Sfx.playWin();
+      renderAll();
+    };
+    const restBtn = document.getElementById('btn-restore-mommy-prio');
+    if (restBtn) restBtn.onclick = () => {
+      E.setPriorityChar('mommy');
+      if (Sfx) Sfx.playEquip();
+      renderAll();
+    };
+  }
+
   // -------------------- POMOCNIK: BANER OFICJALNEJ PROPOZYCJI PARY (PRZY 250 REP) --------------------
   function renderProposalBanner(who) {
     const s = E.getState();
@@ -1807,6 +1899,7 @@
   }
 
   function bindVipRelationshipHandlers(who) {
+    bindPriorityBannerHandlers(who);
     const propBtn = document.getElementById(`btn-open-proposal-${who}`);
     if (propBtn) propBtn.onclick = () => openProposalModal(who);
     const gestBtn = document.getElementById(`btn-vip-gesture-${who}`);
@@ -1877,6 +1970,7 @@
           </div>
         </div>
 
+        ${renderPriorityBanner('mommy', s.mommyRep)}
         ${renderProposalBanner('mommy')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Mamusia zachowuje chłodny dystans (${s.mommyRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wrócisz do <strong>0 reputacji</strong>, każda pozytywna akcja przynosi bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej i okazuj skruchę, aby roztopić lód!</div>` : ''}
         ${renderRelationshipRoadmap('mommy', s.mommyRep)}
@@ -1891,7 +1985,7 @@
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-rose btn-sm" id="btn-accept-mommy-date">💕 Zaakceptuj</button>
-              <button class="btn btn-ghost btn-sm" id="btn-decline-mommy-date">Odrzuć</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-mommy-date">Odrzuć (-5 rep)</button>
             </div>
           </div>
         ` : (s.mommyRep < 100 ? `
@@ -2102,6 +2196,7 @@
           </div>
         </div>
 
+        ${renderPriorityBanner('caitlyn', s.caitlynRep)}
         ${renderProposalBanner('caitlyn')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Caitlyn trzyma służbowy dystans (${s.caitlynRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wyjdziesz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
         ${renderRelationshipRoadmap('caitlyn', s.caitlynRep)}
@@ -2116,7 +2211,7 @@
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-sapphire btn-sm" id="btn-accept-cait-date">💙 Zaakceptuj</button>
-              <button class="btn btn-ghost btn-sm" id="btn-decline-cait-date">Odrzuć</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-cait-date">Odrzuć (-5 rep)</button>
             </div>
           </div>
         ` : (s.caitlynRep < 100 ? `
@@ -2270,6 +2365,7 @@
           </div>
         </div>
 
+        ${renderPriorityBanner('leon', rep)}
         ${renderProposalBanner('leon')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Leon zachowuje chłodny, uprzejmy dystans (${rep} rep).</strong> Odrzuciłaś jego wyznanie — dopóki nie wrócisz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj go w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
         ${renderRelationshipRoadmap('leon', rep)}
@@ -2284,7 +2380,7 @@
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-leon btn-sm" id="btn-accept-leon-date">🕶️ Zaakceptuj</button>
-              <button class="btn btn-ghost btn-sm" id="btn-decline-leon-date">Odrzuć</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-leon-date">Odrzuć (-5 rep)</button>
             </div>
           </div>
         ` : (rep < 100 ? `

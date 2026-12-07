@@ -9,15 +9,24 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.4.0';
+  const GAME_VERSION = '2.4.1';
 
   const CHANGELOG = [
     {
+      version: '2.4.1',
+      date: '2026-12-07, 15:50',
+      title: 'Priorytet Serca & Konsekwencje Odmowy Randek',
+      changes: [
+        'Dodano system Priorytetu Serca: Mamusia jest wyraźnie wyróżniona jako Twój domyślny główny priorytet w pałacu (w górnym pasku, menu i jej zakładce), ale jeśli się postarasz i zdobędziesz 150 reputacji u innej postaci, możesz zdecydować się faworyzować właśnie ją (+15% dodatkowej reputacji u wybranego priorytetu)!',
+        'Odrzucenie zaproszenia na randkę niesie teraz konsekwencję — zapraszająca postać jest zawiedziona, a Ty tracisz -5 reputacji.'
+      ]
+    },
+    {
       version: '2.4.0',
       date: '2026-12-07, 14:25',
-      title: 'Leon S. Kennedy (Poz. 5), Event Zostania Parą, Popularność IG & NPC, Efekty Pupili, Pauza, Koło 10x & Szlif Garderoby',
+      title: 'Nowa Postać w Pałacu, Event Zostania Parą, Popularność IG & NPC, Efekty Pupili, Pauza, Koło 10x & Szlif Garderoby',
       changes: [
-        'Dodano nową postać — Leona S. Kennedy’ego z Resident Evil Requiem (odblokowuje się na 5. poziomie ogólnym i pojawia w menu): dżentelmen ze stonowanymi, ciepłymi rozmowami, własnymi zadaniami, randkami, komentarzami na IG i wiadomościami!',
+        'Do pałacu przybyła kolejna postać — poznaj ją w trakcie swojej przygody!',
         'Dodano oficjalny event z prośbą o zostanie parą przy progu Pełni Uczuć VIP (250 rep): możesz zaakceptować i odblokować związek VIP albo odmówić — wtedy reputacja spada na -100, postać staje się chłodna, a powrót powyżej zera wymaga cierpliwego przepraszania i zaczepiania!',
         'Podniesiono progi reputacji (1. randka: 100, Poziom Bliskości i fabularne: 150, Pełnia Uczuć VIP: 250) oraz zwiększono trudność wbijania poziomów doświadczenia.',
         'Dodano Popularność oraz liczbę Obserwujących na Instagramie, a zdjęcia mogą teraz komentować również barwne postacie NPC z pałacu! Joe zaczyna Cię zaczepiać dopiero po osiągnięciu 30 Popularności na IG lub 4. poziomu.',

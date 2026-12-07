@@ -105,6 +105,7 @@ window.GameEngine = (function () {
       relationshipMilestones: { mommy: 1, caitlyn: 1, leon: 1 },
       coupleStatus: { mommy: 'none', caitlyn: 'none', leon: 'none' },
       pendingProposal: { mommy: false, caitlyn: false, leon: false },
+      priorityChar: 'mommy',
       igProfile: { username: 'blond_ksiezniczka', avatarType: 'preset', avatarPreset: 'crown', avatarDataUrl: null },
       igPopularity: 0,
       igFollowers: 120,
@@ -240,6 +241,7 @@ window.GameEngine = (function () {
         leonRep: lRep,
         coupleStatus: loadedCouple,
         pendingProposal: loadedProp,
+        priorityChar: (parsed.priorityChar === 'caitlyn' || parsed.priorityChar === 'leon') ? parsed.priorityChar : 'mommy',
         igPopularity: typeof parsed.igPopularity === 'number' ? parsed.igPopularity : ((Array.isArray(parsed.instagramPosts) ? parsed.instagramPosts.length : 0) * 6),
         igFollowers: typeof parsed.igFollowers === 'number' ? parsed.igFollowers : (120 + (Array.isArray(parsed.instagramPosts) ? parsed.instagramPosts.length : 0) * 32),
         isPaused: Boolean(parsed.isPaused),
@@ -394,6 +396,38 @@ window.GameEngine = (function () {
   function isVipUnlocked(who) {
     return getCharRep(who) >= 250 && Boolean(state.coupleStatus && state.coupleStatus[who] === 'vip');
   }
+  function getPriorityChar() {
+    return (state.priorityChar === 'caitlyn' || state.priorityChar === 'leon') ? state.priorityChar : 'mommy';
+  }
+  function canSetPriorityChar(who) {
+    if (who === 'mommy') return { ok: true };
+    if (who === 'caitlyn') {
+      if (state.level < 3) return { ok: false, msg: 'Caitlyn odblokowuje się na 3. poziomie.' };
+      if ((state.caitlynRep || 0) < 150) return { ok: false, msg: `Aby faworyzować Caitlyn, musisz najpierw zdobyć 150 reputacji (Poziom Bliskości) — obecnie masz ${state.caitlynRep || 0} / 150.` };
+      return { ok: true };
+    }
+    if (who === 'leon') {
+      if (!isLeonUnlocked()) return { ok: false, msg: 'Leon pojawia się na 5. poziomie.' };
+      if ((state.leonRep || 0) < 150) return { ok: false, msg: `Aby faworyzować Leona, musisz najpierw zdobyć 150 reputacji (Poziom Bliskości) — obecnie masz ${state.leonRep || 0} / 150.` };
+      return { ok: true };
+    }
+    return { ok: false, msg: 'Nieznana postać.' };
+  }
+  function setPriorityChar(who) {
+    const check = canSetPriorityChar(who);
+    if (!check.ok) return check;
+    if (getPriorityChar() === who) return { ok: true };
+    state.priorityChar = who;
+    if (who === 'mommy') {
+      pushNotification('👑 Główny Priorytet: Mamusia!', 'Mamusia znów jest na pierwszym miejscu w Twoim sercu (+15% reputacji u Mamusi).', 'mommy');
+    } else if (who === 'caitlyn') {
+      pushNotification('⭐ Nowy Priorytet Serca: Caitlyn!', 'Postarałaś się i faworyzujesz teraz Caitlyn (+15% reputacji z Caitlyn). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'caitlyn');
+    } else if (who === 'leon') {
+      pushNotification('⭐ Nowy Priorytet Serca: Leon!', 'Postarałaś się i faworyzujesz teraz Leona (+15% reputacji u Leona). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'info');
+    }
+    notifyChange();
+    return { ok: true };
+  }
   function getRelationshipStage(who) {
     const rep = getCharRep(who);
     const st = window.GameWorld.getRelationshipStage(rep);
@@ -416,9 +450,10 @@ window.GameEngine = (function () {
         actual = Math.max(1, Math.round(rawDelta * 0.25));
       } else if (prev >= 0) {
         const eff = getActivePetEffect();
-        if (eff && eff.type === 'rep' && eff.value > 0) {
-          actual = Math.max(rawDelta + 1, Math.round(rawDelta * (1 + eff.value / 100)));
-        }
+        let mult = 1;
+        if (eff && eff.type === 'rep' && eff.value > 0) mult += eff.value / 100;
+        if (who === getPriorityChar()) mult += 0.15; // +15% bonusu reputacji dla wybranego Priorytetu Serca!
+        if (mult > 1) actual = Math.max(rawDelta + 1, Math.round(rawDelta * mult));
       }
     }
     const next = prev + actual;
@@ -1547,14 +1582,20 @@ window.GameEngine = (function () {
     if (who === 'mommy' && state.pendingMommyDate) {
       state.pendingMommyDate = null;
       state.timers.nextMommyDateAt = now + INTERVALS.MOMMY_DATE;
+      addCharacterRep('mommy', -5);
+      pushNotification('💔 Odrzucono randkę z Mamusią', 'Mamusia jest urażona Twoją odmową... Tracisz -5 reputacji u Mamusi.', 'danger');
       notifyChange();
     } else if (who === 'caitlyn' && state.pendingCaitlynDate) {
       state.pendingCaitlynDate = null;
       state.timers.nextCaitlynDateAt = now + INTERVALS.CAITLYN_DATE;
+      addCharacterRep('caitlyn', -5);
+      pushNotification('💔 Odrzucono randkę z Caitlyn', 'Caitlyn ze smutkiem chowa zaproszenie... Tracisz -5 reputacji z Caitlyn.', 'danger');
       notifyChange();
     } else if (who === 'leon' && state.pendingLeonDate) {
       state.pendingLeonDate = null;
       state.timers.nextLeonDateAt = now + INTERVALS.LEON_DATE;
+      addCharacterRep('leon', -5);
+      pushNotification('💔 Odrzucono randkę z Leonem', 'Leon przyjął odmowę ze spokojem, ale wyraźnie go to zabolało... Tracisz -5 reputacji u Leona.', 'danger');
       notifyChange();
     }
   }
@@ -2591,6 +2632,7 @@ window.GameEngine = (function () {
         leonRep: typeof incoming.leonRep === 'number' ? incoming.leonRep : 0,
         coupleStatus: { ...def.coupleStatus, ...(incoming.coupleStatus || {}) },
         pendingProposal: { ...def.pendingProposal, ...(incoming.pendingProposal || {}) },
+        priorityChar: (incoming.priorityChar === 'caitlyn' || incoming.priorityChar === 'leon') ? incoming.priorityChar : 'mommy',
         igPopularity: typeof incoming.igPopularity === 'number' ? incoming.igPopularity : 0,
         igFollowers: typeof incoming.igFollowers === 'number' ? incoming.igFollowers : 120,
         isPaused: false,
@@ -2669,6 +2711,9 @@ window.GameEngine = (function () {
     isLeonUnlocked,
     isCharacterCold,
     isVipUnlocked,
+    getPriorityChar,
+    canSetPriorityChar,
+    setPriorityChar,
     resolveCoupleProposal,
     getRelationshipStage,
     answerVioletTaunt,
