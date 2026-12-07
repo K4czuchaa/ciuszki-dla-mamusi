@@ -17,7 +17,7 @@ window.GameWorld = (function () {
       date: '2026-12-07, 15:50',
       title: 'Priorytet Serca & Konsekwencje Odmowy Randek',
       changes: [
-        'Dodano system Priorytetu Serca: Mamusia jest wyraźnie wyróżniona jako Twój domyślny główny priorytet w pałacu (w górnym pasku, menu i jej zakładce), ale jeśli się postarasz i zdobędziesz 150 reputacji u innej postaci, możesz zdecydować się faworyzować właśnie ją (+15% dodatkowej reputacji u wybranego priorytetu)!',
+        'Dodano system Priorytetu Serca: Mamusia jest wyraźnie wyróżniona jako Twój domyślny główny priorytet w pałacu (w górnym pasku, menu i jej zakładce), ale jeśli się postarasz i zdobędziesz 150 reputacji u innej postaci, możesz zdecydować się faworyzować właśnie ją (+10% dodatkowej reputacji u wybranego priorytetu)!',
         'Odrzucenie zaproszenia na randkę niesie teraz konsekwencję — zapraszająca postać jest zawiedziona, a Ty tracisz -5 reputacji.'
       ]
     },

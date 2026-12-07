@@ -1732,7 +1732,7 @@
         return `
           <div class="priority-banner">
             <div>
-              <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Główny Priorytet Serca: Mamusia (+15% reputacji)</strong>
+              <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Główny Priorytet Serca: Mamusia (+10% reputacji)</strong>
               <div class="small-note" style="color:#ffe8f2;margin-top:2px;">Mamusia jest najważniejszą osobą w Twoim pałacowym życiu. Jeśli jednak bardzo się postarasz u innej postaci (150+ rep), możesz zdecydować się faworyzować właśnie ją!</div>
             </div>
             <span class="stat-chip" style="border-color:var(--gold);color:var(--gold-light);">👑 Priorytet #1</span>
@@ -1742,7 +1742,7 @@
         <div class="priority-banner wounded">
           <div>
             <strong style="color:#ffb8d0;font-size:0.95rem;">💔 Faworyzujesz obecnie ${prioLabel} — Mamusia czuje, że zeszła na drugi plan!</strong>
-            <div class="small-note" style="color:#ffdce8;margin-top:2px;">Mamusia wciąż jest sercem pałacu — w każdej chwili możesz przywrócić ją jako swój Główny Priorytet (+15% reputacji).</div>
+            <div class="small-note" style="color:#ffdce8;margin-top:2px;">Mamusia wciąż jest sercem pałacu — w każdej chwili możesz przywrócić ją jako swój Główny Priorytet (+10% reputacji).</div>
           </div>
           <button class="btn btn-rose btn-sm" id="btn-set-prio-mommy">👑 Przywróć Mamusię</button>
         </div>`;
@@ -1756,7 +1756,7 @@
       return `
         <div class="priority-banner ${prioCls}">
           <div>
-            <strong style="color:#fff;font-size:0.95rem;">👑 Faworyzujesz teraz: ${whoName} (+15% reputacji)</strong>
+            <strong style="color:#fff;font-size:0.95rem;">👑 Faworyzujesz teraz: ${whoName} (+10% reputacji)</strong>
             <div class="small-note" style="color:#d6ecff;margin-top:2px;">Twoje zaangażowanie się opłaciło! ${whoName} jest teraz Twoim wybranym Priorytetem Serca zamiast Mamusi.</div>
           </div>
           <button class="btn btn-ghost btn-sm" id="btn-restore-mommy-prio">💋 Wróć do Mamusi</button>
@@ -1768,7 +1768,7 @@
         <div class="priority-banner secondary">
           <div>
             <strong style="color:var(--gold-light);font-size:0.92rem;">⭐ Możesz teraz faworyzować ${whoAcc}!</strong>
-            <div class="small-note" style="margin-top:2px;">Domyślnym głównym priorytetem jest Mamusia, ale osiągnęłaś już 150 reputacji — możesz przełączyć Priorytet Serca na ${whoAcc} (+15% reputacji).</div>
+            <div class="small-note" style="margin-top:2px;">Domyślnym głównym priorytetem jest Mamusia, ale osiągnęłaś już 150 reputacji — możesz przełączyć Priorytet Serca na ${whoAcc} (+10% reputacji).</div>
           </div>
           <button class="btn ${btnCls} btn-sm" id="btn-set-prio-${who}">⭐ Faworyzuj ${whoAcc}</button>
         </div>`;

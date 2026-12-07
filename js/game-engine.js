@@ -419,11 +419,11 @@ window.GameEngine = (function () {
     if (getPriorityChar() === who) return { ok: true };
     state.priorityChar = who;
     if (who === 'mommy') {
-      pushNotification('👑 Główny Priorytet: Mamusia!', 'Mamusia znów jest na pierwszym miejscu w Twoim sercu (+15% reputacji u Mamusi).', 'mommy');
+      pushNotification('👑 Główny Priorytet: Mamusia!', 'Mamusia znów jest na pierwszym miejscu w Twoim sercu (+10% reputacji u Mamusi).', 'mommy');
     } else if (who === 'caitlyn') {
-      pushNotification('⭐ Nowy Priorytet Serca: Caitlyn!', 'Postarałaś się i faworyzujesz teraz Caitlyn (+15% reputacji z Caitlyn). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'caitlyn');
+      pushNotification('⭐ Nowy Priorytet Serca: Caitlyn!', 'Postarałaś się i faworyzujesz teraz Caitlyn (+10% reputacji z Caitlyn). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'caitlyn');
     } else if (who === 'leon') {
-      pushNotification('⭐ Nowy Priorytet Serca: Leon!', 'Postarałaś się i faworyzujesz teraz Leona (+15% reputacji u Leona). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'info');
+      pushNotification('⭐ Nowy Priorytet Serca: Leon!', 'Postarałaś się i faworyzujesz teraz Leona (+10% reputacji u Leona). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'info');
     }
     notifyChange();
     return { ok: true };
@@ -452,7 +452,7 @@ window.GameEngine = (function () {
         const eff = getActivePetEffect();
         let mult = 1;
         if (eff && eff.type === 'rep' && eff.value > 0) mult += eff.value / 100;
-        if (who === getPriorityChar()) mult += 0.15; // +15% bonusu reputacji dla wybranego Priorytetu Serca!
+        if (who === getPriorityChar()) mult += 0.10; // +10% bonusu reputacji dla wybranego Priorytetu Serca!
         if (mult > 1) actual = Math.max(rawDelta + 1, Math.round(rawDelta * mult));
       }
     }
