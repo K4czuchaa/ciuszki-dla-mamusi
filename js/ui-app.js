@@ -98,6 +98,10 @@
   let caitlynOptOrder = [];
   let caitlynReplyFeedback = null;
   let caitlynFlirtWasCooling = false;
+  let lastLeonDlgId = null;
+  let leonOptOrder = [];
+  let leonReplyFeedback = null;
+  let leonDlgWasCooling = false;
   let lastJoeDlgId = null;
   let joeOptOrder = [];
   let joeReplyFeedback = null;
@@ -186,21 +190,28 @@
     el.className = `toast ${entry.type || 'info'}`;
     let actionHtml = '';
     if (entry.action && entry.action.type === 'accept_date') {
-      const btnCls = entry.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose';
+      const btnCls = entry.action.who === 'caitlyn' ? 'btn-sapphire' : (entry.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
       actionHtml = `
         <div style="display:flex;gap:6px;margin-top:9px;">
           <button class="btn ${btnCls} btn-sm toast-accept-btn">${escapeHtml(entry.action.label)}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
+    } else if (entry.action && entry.action.type === 'open_proposal') {
+      const btnCls = entry.action.who === 'caitlyn' ? 'btn-sapphire' : (entry.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn ${btnCls} btn-sm toast-proposal-btn">${escapeHtml(entry.action.label || '💍 Otwórz wyznanie')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
     } else if (entry.action && entry.action.type === 'accept_task') {
-      const btnCls = entry.action.kind === 'caitlyn' ? 'btn-sapphire' : (entry.action.kind === 'violet' ? 'btn-violet' : (entry.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose'));
+      const btnCls = entry.action.kind === 'caitlyn' ? 'btn-sapphire' : (entry.action.kind === 'leon' ? 'btn-leon' : (entry.action.kind === 'violet' ? 'btn-violet' : (entry.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose')));
       actionHtml = `
         <div style="display:flex;gap:6px;margin-top:9px;">
           <button class="btn ${btnCls} btn-sm toast-accept-task-btn">${escapeHtml(entry.action.label || '✅ Akceptuj zadanie')}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
     } else if (entry.action && entry.action.type === 'goto_tab') {
-      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'violet' ? 'btn-violet' : (entry.action.tab === 'joe' ? 'btn-joe' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'))));
+      const btnCls = entry.action.tab === 'gertruda' ? 'btn-danger' : (entry.action.tab === 'violet' ? 'btn-violet' : (entry.action.tab === 'joe' ? 'btn-joe' : (entry.action.tab === 'caitlyn' ? 'btn-sapphire' : (entry.action.tab === 'leon' ? 'btn-leon' : (entry.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')))));
       actionHtml = `
         <div style="display:flex;gap:6px;margin-top:9px;">
           <button class="btn ${btnCls} btn-sm toast-goto-btn">${escapeHtml(entry.action.label || 'Otwórz')}</button>
@@ -234,6 +245,14 @@
       if (acc) acc.onclick = () => {
         el.remove();
         openDateModal(entry.action.who, entry.action.locationId);
+      };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'open_proposal') {
+      const pr = el.querySelector('.toast-proposal-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (pr) pr.onclick = () => {
+        el.remove();
+        openProposalModal(entry.action.who);
       };
       if (dis) dis.onclick = () => el.remove();
     } else if (entry.action && entry.action.type === 'accept_task') {
@@ -353,6 +372,7 @@
             <button class="btn btn-rose btn-sm god-act" data-kind="lvl5">⬆️ +5 Poziomów</button>
             <button class="btn btn-sapphire btn-sm god-act" data-kind="rep">💖 +50 Reputacji</button>
             <button class="btn btn-joe btn-sm god-act" data-kind="joeobs">🧢 +50 Obsesji Joe</button>
+            <button class="btn btn-rose btn-sm god-act" data-kind="igpop">📱 +30 Popularności IG</button>
             <button class="btn btn-gold btn-sm god-act" data-kind="coins">${COIN_ICO} +500 Monet</button>
             <button class="btn btn-emerald btn-sm god-act" data-kind="diamonds">💎 +100 Diamentów</button>
             <button class="btn btn-ghost btn-sm god-act" data-kind="tickets">${TICKET_ICO} +10 Biletów</button>
@@ -505,6 +525,7 @@
         else if (k === 'lvl5') E.godAddResources({ levels: 5 });
         else if (k === 'rep') E.godAddResources({ rep: 50 });
         else if (k === 'joeobs') E.godAddResources({ joeObs: 50 });
+        else if (k === 'igpop') E.godAddResources({ igPop: 30 });
         else if (k === 'coins') E.godAddResources({ coins: 500 });
         else if (k === 'diamonds') E.godAddResources({ diamonds: 100 });
         else if (k === 'tickets') E.godAddResources({ tickets: 10 });
@@ -517,9 +538,10 @@
     const loc = World.DATE_LOCATIONS.find(l => l.id === locId);
     if (!loc) return;
     const isMommy = who === 'mommy';
-    const portrait = isMommy ? 'assets/char-mommy.jpg' : 'assets/char-caitlyn.jpg';
-    const name = isMommy ? 'Mamusia' : 'Caitlyn';
-    const sceneText = isMommy ? loc.sceneMommy : loc.sceneCaitlyn;
+    const isLeon = who === 'leon';
+    const portrait = isMommy ? 'assets/char-mommy.jpg' : (isLeon ? 'assets/char-leon.jpg?v=2.4.0' : 'assets/char-caitlyn.jpg');
+    const name = isMommy ? 'Mamusia' : (isLeon ? 'Leon' : 'Caitlyn');
+    const sceneText = isMommy ? loc.sceneMommy : (isLeon ? (loc.sceneLeon || loc.sceneCaitlyn) : loc.sceneCaitlyn);
 
     openModal(`
       <div style="background:linear-gradient(rgba(20,10,30,0.45),rgba(20,10,30,0.92)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid var(--border-gold);">
@@ -527,7 +549,7 @@
           <img src="${portrait}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
           <div>
             <div class="small-note">Zaproszenie na randkę — Wyłącznie Reputacja</div>
-            <h2 style="color:var(--gold-light);">${loc.icon} ${escapeHtml(loc.name)} z ${name}</h2>
+            <h2 style="color:var(--gold-light);">${loc.icon} ${escapeHtml(loc.name)} (${name})</h2>
           </div>
         </div>
         <p class="dialogue-quote">„${escapeHtml(sceneText)}”</p>
@@ -545,6 +567,64 @@
         if (res) renderAll();
       };
     });
+  }
+
+  // -------------------- OFICJALNE WYZNANIE / PROPOZYCJA ZOSTANIA PARĄ (PRZY 250 REPUTACJI!) --------------------
+  function openProposalModal(who) {
+    const prop = World.COUPLE_PROPOSALS && World.COUPLE_PROPOSALS[who];
+    if (!prop) return;
+    const btnCls = who === 'caitlyn' ? 'btn-sapphire' : (who === 'leon' ? 'btn-leon' : 'btn-rose');
+    const portrait = who === 'leon' ? 'assets/char-leon.jpg?v=2.4.0' : prop.portrait;
+
+    openModal(`
+      <div style="background:linear-gradient(rgba(22,10,32,0.52),rgba(14,8,24,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:16px;padding:20px;border:1.5px solid var(--gold);margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+          <img src="${portrait}" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2.5px solid var(--gold);" />
+          <div>
+            <div class="small-note" style="color:var(--gold-light);">💍 WYDARZENIE ZWIĄZKU — 250 REPUTACJI</div>
+            <h2 style="color:#fff;">${escapeHtml(prop.title)}</h2>
+          </div>
+        </div>
+        <p class="dialogue-quote" style="font-size:0.96rem;line-height:1.55;">${escapeHtml(prop.scene)}</p>
+        <div class="small-note" style="color:#ffd8ec;margin-top:8px;">
+          ✨ Akceptacja oficjalnie odblokowuje związek <strong>Pełni Uczuć VIP</strong>.<br/>
+          ❄️ Odmowa złamie serce — reputacja spadnie do <strong>-100</strong> i relacja stanie się chłodna!
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn ${btnCls}" id="btn-prop-accept" style="width:100%;padding:12px;">${escapeHtml(prop.acceptText)}</button>
+        <button class="btn btn-danger" id="btn-prop-reject" style="width:100%;padding:11px;">${escapeHtml(prop.refuseText || '💔 Odmów')}</button>
+      </div>
+    `);
+
+    document.getElementById('btn-prop-accept').onclick = () => {
+      E.resolveCoupleProposal(who, true);
+      if (Sfx) Sfx.playWin();
+      openModal(`
+        <div style="text-align:center;padding:10px 6px;">
+          <div style="font-size:2.8rem;margin-bottom:8px;">💍💖✨</div>
+          <h2 style="color:var(--gold-light);margin-bottom:8px;">Jesteście oficjalnie parą!</h2>
+          <p class="dialogue-quote">${escapeHtml(prop.acceptReply)}</p>
+          <p class="small-note" style="margin:10px 0 16px;">Odblokowano Pełnię Uczuć VIP, Czułe Gesty, Zadania Specjalne oraz Tajne Spotkania w Ciemno!</p>
+          <button class="btn btn-gold" id="btn-prop-done">Wspaniale! 💖</button>
+        </div>
+      `);
+      document.getElementById('btn-prop-done').onclick = () => { closeModal(); renderAll(); };
+    };
+    document.getElementById('btn-prop-reject').onclick = () => {
+      E.resolveCoupleProposal(who, false);
+      if (Sfx) Sfx.playLose();
+      openModal(`
+        <div style="text-align:center;padding:10px 6px;">
+          <div style="font-size:2.8rem;margin-bottom:8px;">💔❄️</div>
+          <h2 style="color:#ffb8c5;margin-bottom:8px;">Związek odrzucony — Reputacja: -100</h2>
+          <p class="dialogue-quote">${escapeHtml(prop.refuseReply || '')}</p>
+          <p class="small-note" style="margin:10px 0 16px;">Postać zdystansowała się do Ciebie. Dopóki nie odbudujesz reputacji z powrotem do <strong>0</strong> poprzez zaczepianie i przeprosiny, wszystkie pozytywne akcje będą dawać bardzo małe przyrosty.</p>
+          <button class="btn btn-ghost" id="btn-prop-done">Rozumiem...</button>
+        </div>
+      `);
+      document.getElementById('btn-prop-done').onclick = () => { closeModal(); renderAll(); };
+    };
   }
 
   function openStoryEpilogueModal(ep) {
@@ -569,75 +649,70 @@
     document.getElementById('ep-ok').onclick = closeModal;
   }
 
-  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (3 KROKI -> 4 ZAKOŃCZENIA!) --------------------
+  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (ROZGAŁĘZIONE SCENY I WYBORY WG 1. ODPOWIEDZI!) --------------------
   function openJoe100EventModal() {
     const ev = World.JOE_100_EVENT;
-    if (!ev) return;
-    const scores = { police: 0, queen: 0, escape: 0, cage: 0 };
+    if (!ev || !ev.nodes) return;
 
-    function renderStep(stepIdx) {
-      const step = ev.steps[stepIdx];
-      if (!step) {
-        // Wybierz zakończenie na podstawie wyborów gracza!
-        let bestKey = 'escape';
-        let bestScore = -1;
-        Object.keys(scores).forEach(k => {
-          if (scores[k] > bestScore) { bestScore = scores[k]; bestKey = k; }
-        });
-        const ending = E.completeJoe100Event(bestKey);
-        if (!ending) { closeModal(); return; }
-        openModal(`
-          <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-              <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
-              <div>
-                <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ending.badge)}</div>
-                <h2 style="color:#fff;">${escapeHtml(ending.title)}</h2>
-              </div>
+    function showEnding(endingKey) {
+      const ending = E.completeJoe100Event(endingKey);
+      if (!ending) { closeModal(); return; }
+      openModal(`
+        <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
+            <div>
+              <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ending.badge)}</div>
+              <h2 style="color:#fff;">${escapeHtml(ending.title)}</h2>
             </div>
-            <p class="dialogue-quote">${escapeHtml(ending.epilogue)}</p>
           </div>
-          <div class="rep-box">
-            <div class="stat-chip">👁️ Obsesja Joe: <strong>${ending.newObsession}%</strong></div>
-            ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
-            ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
-            ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
-            ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong>+${ending.caitlynRep} rep</strong></div>` : ''}
-            <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
-          </div>
-          <div style="text-align:right;margin-top:14px;">
-            <button class="btn btn-joe" id="joe-ev-done">Zamknij rozdział 🧢</button>
-          </div>
-        `);
-        document.getElementById('joe-ev-done').onclick = () => { closeModal(); renderAll(); };
-        return;
-      }
+          <p class="dialogue-quote">${escapeHtml(ending.epilogue)}</p>
+        </div>
+        <div class="rep-box">
+          <div class="stat-chip">👁️ Obsesja Joe: <strong>${ending.newObsession}%</strong></div>
+          ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
+          ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
+          ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
+          ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong>+${ending.caitlynRep} rep</strong></div>` : ''}
+          <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
+        </div>
+        <div style="text-align:right;margin-top:14px;">
+          <button class="btn btn-joe" id="joe-ev-done">Zamknij rozdział 🧢</button>
+        </div>
+      `);
+      document.getElementById('joe-ev-done').onclick = () => { closeModal(); renderAll(); };
+    }
 
-      const optsOrder = shuffledIndices(step.options.length);
+    function renderNode(nodeId) {
+      const node = ev.nodes[nodeId];
+      if (!node) { showEnding('escape'); return; }
+      const optsOrder = shuffledIndices(node.options.length);
       openModal(`
         <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
             <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
             <div>
-              <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ev.subtitle)} • Krok ${stepIdx + 1} / ${ev.steps.length}</div>
+              <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ev.subtitle)} • Krok ${node.stepNum || 1} / 3</div>
               <h2 style="color:#d6ffec;">${escapeHtml(ev.title)}</h2>
             </div>
           </div>
-          <p class="dialogue-quote">${escapeHtml(step.scene)}</p>
+          <p class="dialogue-quote">${escapeHtml(node.scene)}</p>
         </div>
         <div class="dialogue-options">
-          ${optsOrder.map(i => `<button class="dialogue-opt joe-ev-opt" data-path="${step.options[i].path}">${escapeHtml(step.options[i].text)}</button>`).join('')}
+          ${optsOrder.map(i => `<button class="dialogue-opt joe-ev-opt" data-idx="${i}">${escapeHtml(node.options[i].text)}</button>`).join('')}
         </div>
       `);
       document.querySelectorAll('.joe-ev-opt').forEach(btn => {
         btn.onclick = () => {
-          const p = btn.dataset.path;
-          if (scores[p] !== undefined) scores[p] += 1;
-          renderStep(stepIdx + 1);
+          const chosen = node.options[Number(btn.dataset.idx)];
+          if (!chosen) return;
+          if (chosen.ending) showEnding(chosen.ending);
+          else if (chosen.next) renderNode(chosen.next);
+          else showEnding(chosen.path || 'escape');
         };
       });
     }
-    renderStep(0);
+    renderNode(ev.startNode || 'step1');
   }
 
   // -------------------- PEŁNIA UCZUĆ 200+: TAJNE SPOTKANIE W CIEMNO (NIE WIEMY Z KIM!) --------------------
@@ -667,9 +742,11 @@
       const who = s.pendingBlindDate.secretWho || 'mommy';
       const meta = who === 'caitlyn'
         ? { name: 'Caitlyn', img: 'assets/char-caitlyn.jpg', color: '#99ccff' }
-        : (who === 'joe'
-          ? { name: 'Joe', img: 'assets/char-joe.jpg', color: '#a6e3c8' }
-          : { name: 'Mamusia', img: 'assets/char-mommy.jpg', color: 'var(--gold-light)' });
+        : (who === 'leon'
+          ? { name: 'Leon', img: 'assets/char-leon.jpg?v=2.4.0', color: '#b8dafc' }
+          : (who === 'joe'
+            ? { name: 'Joe', img: 'assets/char-joe.jpg', color: '#a6e3c8' }
+            : { name: 'Mamusia', img: 'assets/char-mommy.jpg', color: 'var(--gold-light)' }));
       const scene = bd.scenes[who] || bd.scenes.mommy;
       openModal(`
         <div style="background:linear-gradient(rgba(20,10,32,0.45),rgba(14,8,24,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
@@ -836,18 +913,42 @@
       phoneBadge.classList.toggle('has-unread', unread > 0);
     }
 
+    const pauseBtn = document.getElementById('btn-pause');
+    if (pauseBtn) {
+      pauseBtn.classList.toggle('paused', Boolean(s.isPaused));
+      pauseBtn.innerHTML = s.isPaused ? '▶️ Wznów' : '⏸️ Pauza';
+    }
+    const pauseBanner = document.getElementById('pause-banner');
+    if (pauseBanner) pauseBanner.classList.toggle('hidden', !s.isPaused);
+
     const totalBoost = E.getMommyCoinBoostPercent() + E.getActivePetModifierPercent();
     const boostEl = document.getElementById('hud-boost');
     const boostPill = document.getElementById('hud-boost-pill');
     boostEl.textContent = (totalBoost >= 0 ? '+' : '') + totalBoost + '%';
     boostPill.classList.toggle('neg', totalBoost < 0);
 
+    const prop = s.pendingProposal || {};
+    // Tajne spotkanie w ciemno NIE zapala kropki w żadnej zakładce postaci — jest tylko w powiadomieniach!
     const caitTab = document.getElementById('nav-caitlyn');
-    caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || s.pendingBlindDate || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
-    document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || s.pendingBlindDate || (s.activeVipQuest && s.activeVipQuest.who === 'mommy')));
+    caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
+    document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy')));
     document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
-    const dotJoe = document.getElementById('dot-joe');
-    if (dotJoe) dotJoe.classList.toggle('show', Boolean(s.pendingJoeSighting || s.joe100EventPending));
+
+    // LEON S. KENNEDY — całkowicie ukryty w menu aż do Poziomu 5!
+    const leonTab = document.getElementById('nav-leon');
+    if (leonTab) {
+      const lOpen = E.isLeonUnlocked();
+      leonTab.classList.toggle('hidden', !lOpen);
+      const dotLeon = document.getElementById('dot-leon');
+      if (dotLeon) dotLeon.classList.toggle('show', lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon')));
+    }
+
+    // JOE — zablokowany dopóki gracz nie osiągnie 30 Popularności na IG LUB 4. Poziomu!
+    const joeTab = document.getElementById('nav-joe');
+    if (joeTab) {
+      const jOpen = E.isJoeUnlocked();
+      joeTab.innerHTML = (jOpen ? '🧢 Joe' : '🔒 Joe') + ` <span class="tab-dot ${jOpen && Boolean(s.pendingJoeSighting || s.joe100EventPending) ? 'show' : ''}" id="dot-joe"></span>`;
+    }
 
     // TAJNA POSTAĆ VIOLET — zakładka całkowicie ukryta aż do 100 reputacji z Caitlyn!
     const violetTab = document.getElementById('nav-violet');
@@ -874,13 +975,13 @@
     if (s.activePetId && s.ownedPets[s.activePetId]) {
       const pDef = World.PETS.find(p => p.id === s.activePetId);
       const pState = s.ownedPets[s.activePetId];
-      const mod = E.getActivePetModifierPercent();
-      const badgeText = pState.isSick ? '🤒 Chory' : `${mod >= 0 ? '+' : ''}${mod}%`;
+      const petEff = E.getActivePetEffect();
+      const badgeText = pState.isSick ? '🤒 Chory' : (petEff ? petEff.short : '✨');
       petMount.innerHTML = `
         <div class="stage-pet-figure ${pDef.stagePos.anim}" id="stage-pet-click"
              style="right:${pDef.stagePos.right};bottom:${pDef.stagePos.bottom};width:${pDef.stagePos.size};"
-             title="${escapeHtml(pDef.name)}">
-          <div class="stage-pet-badge ${pState.isSick ? 'sick' : ''}">${badgeText}</div>
+             title="${escapeHtml(pDef.name)} — ${escapeHtml(petEff ? petEff.desc : '')}">
+          <div class="stage-pet-badge ${pState.isSick ? 'sick' : ''}">${escapeHtml(badgeText)}</div>
           <img src="${pDef.img}" alt="${escapeHtml(pDef.name)}" />
         </div>`;
       const spc = document.getElementById('stage-pet-click');
@@ -966,9 +1067,11 @@
       }
     }
 
-    // LIVE IN-WARDROBE QUEST PREVIEW (widoczne wymagania bez wychodzenia z Garderoby + przycisk Akceptuj!)
+    // LIVE IN-WARDROBE QUEST PREVIEW (widoczne wymagania bez wychodzenia z Garderoby + wymóg kupienia stroju!)
     const bar = document.getElementById('stage-task-bar');
     const tasksSummary = [];
+    const outfitCostNow = E.getOutfitCost();
+    const nowTime = E.getNow();
     const renderStageQuestCard = (ref, kind, icon, cardCls, acceptBtnCls, submitBtnCls, submitLabel) => {
       if (!ref) return;
       const ev = E.evaluateTask(ref);
@@ -985,7 +1088,8 @@
             <button class="btn ${acceptBtnCls} btn-sm stage-accept-btn" data-kind="${kind}" style="width:100%;">✅ Akceptuj zadanie</button>
           </div>`);
       } else {
-        const left = ref.expiresAt ? Math.max(0, Math.ceil((ref.expiresAt - Date.now()) / 1000)) : 0;
+        const left = ref.expiresAt ? Math.max(0, Math.ceil((ref.expiresAt - nowTime) / 1000)) : 0;
+        const needsBuy = outfitCostNow > 0 && !isPaid;
         tasksSummary.push(`
           <div class="stage-quest-card ${cardCls}">
             <div class="stage-quest-head">
@@ -995,7 +1099,9 @@
             <ul class="stage-req-list">
               ${ev.checks.map(c => `<li class="stage-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
             </ul>
-            ${ev.ready ? `<button class="btn ${submitBtnCls} btn-sm stage-submit-btn" data-kind="${kind}" style="width:100%;">${submitLabel}</button>` : ''}
+            ${ev.ready ? (needsBuy
+              ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój przyciskiem „Kup strój” powyżej, aby oddać zadanie!</div><button class="btn ${submitBtnCls} btn-sm stage-submit-btn" data-kind="${kind}" style="width:100%;" disabled>🔒 Kup strój, aby oddać</button>`
+              : `<button class="btn ${submitBtnCls} btn-sm stage-submit-btn" data-kind="${kind}" style="width:100%;">${submitLabel}</button>`) : ''}
           </div>`);
       }
     };
@@ -1005,8 +1111,10 @@
     if (s.level >= 3) {
       renderStageQuestCard(s.activeCaitlynTask, 'caitlyn', '💙', 'caitlyn', 'btn-sapphire', 'btn-sapphire', '💙 Oddaj zadanie Caitlyn');
     }
+    if (E.isLeonUnlocked()) {
+      renderStageQuestCard(s.activeLeonTask, 'leon', '🕶️', 'caitlyn', 'btn-leon', 'btn-leon', '🕶️ Oddaj zadanie Leonowi');
+    }
     if (E.isVioletUnlocked()) {
-      // Nagroda za zlecenie Violet: wyłącznie diamenty i monety, bez reputacji
       renderStageQuestCard(s.activeVioletTask, 'violet', '🥊', 'violet', 'btn-violet', 'btn-violet', '🥊 Oddaj zlecenie Violet');
     }
     if (s.activeVipQuest) {
@@ -1034,20 +1142,24 @@
         ? '<p class="muted">Brak powiadomień.</p>'
         : s.notifications.map((n) => {
           let btnHtml = '';
-          if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate))) {
-            btnHtml = `<button class="btn ${n.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose'} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
+          if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate) || (n.action.who === 'leon' && s.pendingLeonDate))) {
+            const dCls = n.action.who === 'caitlyn' ? 'btn-sapphire' : (n.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
+            btnHtml = `<button class="btn ${dCls} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
+          } else if (n.action && n.action.type === 'open_proposal' && s.pendingProposal && s.pendingProposal[n.action.who]) {
+            const pCls = n.action.who === 'caitlyn' ? 'btn-sapphire' : (n.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
+            btnHtml = `<button class="btn ${pCls} btn-sm drawer-open-proposal" data-who="${n.action.who}" style="margin-top:8px;">${escapeHtml(n.action.label || '💍 Otwórz wyznanie')}</button>`;
           } else if (n.action && n.action.type === 'accept_blind_date' && s.pendingBlindDate) {
             btnHtml = `<button class="btn btn-rose btn-sm drawer-accept-blind" style="margin-top:8px;">${escapeHtml(n.action.label || '🎭 Idź na spotkanie')}</button>`;
           } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
             btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
           } else if (n.action && n.action.type === 'accept_task') {
-            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : s.activeCaitlynTask)));
+            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'leon' ? s.activeLeonTask : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : s.activeCaitlynTask))));
             if (ref && !ref.accepted) {
-              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special') ? 'btn-gold' : 'btn-rose'));
+              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'leon' ? 'btn-leon' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special') ? 'btn-gold' : 'btn-rose')));
               btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
             }
           } else if (n.action && n.action.type === 'goto_tab') {
-            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'violet' ? 'btn-violet' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold'))));
+            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'violet' ? 'btn-violet' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'leon' ? 'btn-leon' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')))));
             btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
           } else if (n.action && n.action.type === 'open_phone') {
             btnHtml = `<button class="btn btn-gold btn-sm drawer-open-phone" data-subtab="${n.action.subtab || 'messages'}" style="margin-top:8px;">${escapeHtml(n.action.label || '📱 Otwórz Telefon')}</button>`;
@@ -1066,6 +1178,12 @@
         b.onclick = () => {
           document.getElementById('notif-drawer').classList.add('hidden');
           openDateModal(b.dataset.who, b.dataset.loc);
+        };
+      });
+      dList.querySelectorAll('.drawer-open-proposal').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          openProposalModal(b.dataset.who);
         };
       });
       dList.querySelectorAll('.drawer-accept-blind').forEach(b => {
@@ -1414,13 +1532,17 @@
           <span class="small-note">Wrzucaj stylizacje, personalizuj profil i zdobywaj reputację za interakcje z komentarzami!</span>
         </div>
 
-        <!-- PROFILE HEADER BAR (EDYCJA NICKU I PROFILOWEGO) -->
+        <!-- PROFILE HEADER BAR (EDYCJA NICKU, PROFILOWEGO, POPULARNOŚĆ I OBSERWUJĄCY!) -->
         <div class="ig-profile-bar">
           <div style="display:flex;align-items:center;gap:12px;">
-            ${renderIgUserAvatarHtml(s, 48)}
+            ${renderIgUserAvatarHtml(s, 52)}
             <div>
               <strong style="font-size:0.98rem;color:var(--gold-light);display:block;">@${escapeHtml(uname)}</strong>
-              <span class="small-note">Posty: <strong>${s.instagramPosts.length}</strong> • Edytuj swoją nazwę i zdjęcie profilowe w dowolnej chwili</span>
+              <div class="ig-stats-row">
+                <span class="ig-stat-pill">📸 Posty: <strong>${s.instagramPosts.length}</strong></span>
+                <span class="ig-stat-pill">👥 Obserwujący: <strong>${(s.igFollowers || 120).toLocaleString('pl-PL')}</strong></span>
+                <span class="ig-stat-pill">🌟 Popularność: <strong>${s.igPopularity || 0}</strong></span>
+              </div>
             </div>
           </div>
           <button class="btn btn-gold btn-sm" id="btn-edit-ig-profile">✏️ Edytuj profil</button>
@@ -1479,10 +1601,12 @@
                       ${post.comments.map(cm => `
                         <div class="ig-comment">
                           <div class="ig-comment-top">
-                            <img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" />
+                            ${cm.isNpc
+                              ? `<div class="ig-npc-avatar">${escapeHtml(cm.icon || '✨')}</div>`
+                              : `<img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" />`}
                             <div style="flex:1;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : (cm.author === 'violet' ? '#ff70c8' : 'var(--rose)')))};">${escapeHtml(cm.name)}</strong>
+                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'leon' ? '#b8dafc' : (cm.author === 'npc' ? '#ffd98a' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : (cm.author === 'violet' ? '#ff70c8' : 'var(--rose)')))))};">${escapeHtml(cm.name)}</strong>
                                 <button class="btn btn-sm ${cm.likedByPlayer ? 'btn-rose' : 'btn-ghost'} ig-like-cm" data-post="${post.id}" data-cm="${cm.id}" ${cm.likedByPlayer ? 'disabled' : ''}>
                                   ${cm.likedByPlayer ? '❤️ Polubiono' : '🤍 Polub'}
                                 </button>
@@ -1491,7 +1615,7 @@
 
                               ${cm.repliedText ? `
                                 <div class="ig-player-reply"><strong>Twoja odpowiedź:</strong> ${escapeHtml(cm.repliedText)}</div>
-                              ` : `
+                              ` : (cm.replies && cm.replies.length > 0 ? `
                                 <div class="ig-reply-box">
                                   <span class="small-note">Odpowiedz na komentarz:</span>
                                   ${cm.replies.map((rp, rIdx) => `
@@ -1499,7 +1623,7 @@
                                       💬 ${escapeHtml(rp.text)}
                                     </button>`).join('')}
                                 </div>
-                              `}
+                              ` : '')}
                             </div>
                           </div>
                         </div>`).join('')}
@@ -1533,27 +1657,47 @@
     });
   }
 
-  // -------------------- POMOCNIK: PASEK ETAPÓW ZWIĄZKU (0 -> 75 -> 90 -> 200) --------------------
+  // -------------------- POMOCNIK: PASEK ETAPÓW ZWIĄZKU (0 -> 100 -> 150 -> 250 + CHŁÓD < 0) --------------------
   function renderRelationshipRoadmap(who, rep) {
     const st = E.getRelationshipStage(who);
-    const pct = Math.max(0, Math.min(100, (rep / 200) * 100));
+    const isCold = E.isCharacterCold(who);
     const isCait = who === 'caitlyn';
+    const isLeon = who === 'leon';
+    const roadCls = isCait ? 'caitlyn-rel' : (isLeon ? 'leon-rel' : '');
+    const fillCls = isCait ? 'caitlyn-fill' : (isLeon ? 'leon-fill' : '');
+    const headCol = isCait ? '#b0d8ff' : (isLeon ? '#cce4ff' : '#ffd0e6');
+
+    if (isCold) {
+      const recPct = Math.max(0, Math.min(100, ((100 + rep) / 100) * 100));
+      return `
+        <div class="rel-roadmap ${roadCls}">
+          <div class="rel-head">
+            <strong style="color:#a8d4ff;">❄️ Chłodny Dystans — Odbudowa Zaufania</strong>
+            <span class="small-note">${rep} / 0 rep</span>
+          </div>
+          <div class="rel-bar-track"><div class="rel-bar-fill leon-fill" style="width:${recPct.toFixed(1)}%;"></div></div>
+          <div class="small-note" style="margin-top:6px;color:#cde4ff;">Po odrzuceniu wyznania relacja jest zamrożona. Dopóki nie wyjdziesz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty! Zaczepiaj i przepraszaj, aby roztopić lód.</div>
+        </div>`;
+    }
+
+    const pct = Math.max(0, Math.min(100, (rep / 250) * 100));
+    const isVip = E.isVipUnlocked(who);
     const steps = [
-      { min: 0, label: '0 • Start', desc: 'Poznanie' },
-      { min: 75, label: '75 • Randki', desc: '1. Randka' },
-      { min: 90, label: '90 • Bliskość', desc: isCait ? 'Flirt & więź' : 'Fabularne' },
-      { min: 200, label: '200 • VIP', desc: 'Pełnia uczuć' }
+      { min: 0, label: '0 • Start', desc: 'Poznanie', ok: rep >= 0 },
+      { min: 100, label: '100 • Randki', desc: '1. Randka', ok: rep >= 100 },
+      { min: 150, label: '150 • Bliskość', desc: who === 'mommy' ? 'Fabularne' : 'Flirt & więź', ok: rep >= 150 },
+      { min: 250, label: '250 • Para', desc: isVip ? 'Pełnia VIP' : 'Wyznanie', ok: isVip }
     ];
     return `
-      <div class="rel-roadmap ${isCait ? 'caitlyn-rel' : ''}">
+      <div class="rel-roadmap ${roadCls}">
         <div class="rel-head">
-          <strong style="color:${isCait ? '#b0d8ff' : '#ffd0e6'};">${st.icon} Etap ${st.stage}/4: ${escapeHtml(st.name)}</strong>
-          <span class="small-note">${rep} / 200 rep</span>
+          <strong style="color:${headCol};">${st.icon} Etap ${st.stage}/4: ${escapeHtml(st.name)}</strong>
+          <span class="small-note">${rep} / 250 rep</span>
         </div>
-        <div class="rel-bar-track"><div class="rel-bar-fill ${isCait ? 'caitlyn-fill' : ''}" style="width:${pct.toFixed(1)}%;"></div></div>
+        <div class="rel-bar-track"><div class="rel-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%;"></div></div>
         <div class="rel-milestones">
           ${steps.map(ms => `
-            <div class="rel-step ${rep >= ms.min ? 'reached' : ''}">
+            <div class="rel-step ${ms.ok ? 'reached' : ''}">
               <span>${ms.label}</span>
               <small>${ms.desc}</small>
             </div>`).join('')}
@@ -1562,27 +1706,46 @@
       </div>`;
   }
 
-  // -------------------- POMOCNIK: ROZBUDOWANA PEŁNIA UCZUĆ (200+ REP: STOPNIE, CZUŁY GEST, SPOTKANIA W CIEMNO, ZADANIA SPECJALNE!) --------------------
-  function renderVipRelationshipSection(who, rep) {
-    if (rep < 200) return '';
+  // -------------------- POMOCNIK: BANER OFICJALNEJ PROPOZYCJI PARY (PRZY 250 REP) --------------------
+  function renderProposalBanner(who) {
     const s = E.getState();
-    const now = Date.now();
+    if (!s.pendingProposal || !s.pendingProposal[who]) return '';
+    const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
+    const btnCls = who === 'caitlyn' ? 'btn-sapphire' : (who === 'leon' ? 'btn-leon' : 'btn-rose');
+    return `
+      <div class="proposal-banner">
+        <div>
+          <strong style="color:var(--gold-light);font-size:0.98rem;">💍 ${nm} chce zapytać, czy zostaniecie oficjalnie parą!</strong>
+          <div class="small-note" style="color:#ffe8f2;margin-top:3px;">Osiągnęłaś 250 reputacji — otwórz wyznanie i zdecyduj o przyszłości Waszego związku!</div>
+        </div>
+        <button class="btn ${btnCls}" id="btn-open-proposal-${who}">💍 Otwórz wyznanie</button>
+      </div>`;
+  }
+
+  // -------------------- POMOCNIK: ROZBUDOWANA PEŁNIA UCZUĆ (PO AKCEPTACJI PARY 250+: STOPNIE, CZUŁY GEST, ZADANIA SPECJALNE!) --------------------
+  // UWAGA: Tajne Spotkania w Ciemno NIE pojawiają się w żadnej zakładce postaci — są WYŁĄCZNIE w powiadomieniach i Centrum Powiadomień!
+  function renderVipRelationshipSection(who, rep) {
+    if (!E.isVipUnlocked(who)) return '';
+    const s = E.getState();
+    const now = E.getNow();
     const isCait = who === 'caitlyn';
+    const isLeon = who === 'leon';
     const tier = World.getVipRelationshipTier ? World.getVipRelationshipTier(rep) : null;
     const tiers = World.VIP_RELATIONSHIP_TIERS || [];
-    const cdKey = isCait ? 'caitlynVipGestureCdUntil' : 'mommyVipGestureCdUntil';
+    const cdKey = isCait ? 'caitlynVipGestureCdUntil' : (isLeon ? 'leonVipGestureCdUntil' : 'mommyVipGestureCdUntil');
     const gestLeft = Math.max(0, Math.ceil(((s.timers[cdKey] || 0) - now) / 1000));
-    const nextBlindLeft = Math.max(0, Math.ceil(((s.timers.nextBlindDateAt || now) - now) / 1000));
     const nextVipQLeft = Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000));
-    const blindDef = s.pendingBlindDate ? (World.BLIND_DATES || []).find(b => b.id === s.pendingBlindDate.id) : null;
     const myVipQuest = s.activeVipQuest && s.activeVipQuest.who === who ? s.activeVipQuest : null;
     const cost = E.getOutfitCost();
+    const isPaid = E.isCurrentOutfitPaid();
+    const vipCardCls = isCait ? 'caitlyn-vip' : (isLeon ? 'leon-vip' : '');
+    const gestBtnCls = isCait ? 'btn-sapphire' : (isLeon ? 'btn-leon' : 'btn-rose');
 
     return `
-      <div class="vip-rel-card ${isCait ? 'caitlyn-vip' : ''}">
+      <div class="vip-rel-card ${vipCardCls}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="color:var(--gold-light);font-size:1rem;">${tier ? `${tier.icon} Związek VIP: ${escapeHtml(tier.title)}` : '🔥 Pełnia Uczuć VIP'}</strong>
-          <button class="btn ${isCait ? 'btn-sapphire' : 'btn-rose'} btn-sm" id="btn-vip-gesture-${who}" ${gestLeft > 0 ? 'disabled' : ''}>
+          <strong style="color:var(--gold-light);font-size:1rem;">${tier ? `${tier.icon} Związek VIP: ${escapeHtml(tier.title)}` : '💍 Oficjalny Związek VIP'}</strong>
+          <button class="btn ${gestBtnCls} btn-sm" id="btn-vip-gesture-${who}" ${gestLeft > 0 ? 'disabled' : ''}>
             💌 Czuły gest związku ${gestLeft > 0 ? `— ${E.formatTime(gestLeft)}` : ''}
           </button>
         </div>
@@ -1595,22 +1758,6 @@
               <span>${t.minRep}+ rep</span>
             </div>`).join('')}
         </div>
-
-        <!-- TAJNE SPOTKANIE W CIEMNO (NIE WIADOMO Z KIM!) -->
-        ${blindDef ? `
-          <div class="invite-card" style="margin:10px 0 6px;">
-            <div>
-              <strong style="color:#fff;font-size:0.94rem;">🎭 Tajne Spotkanie w Ciemno: ${escapeHtml(blindDef.inviteTitle)}</strong>
-              <div class="small-note" style="color:#ffe2ee;">📍 ${escapeHtml(blindDef.location)} — nie wiadomo, kto czeka na Ciebie w półmroku!</div>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-rose btn-sm" id="btn-open-blind-date">🎭 Idź na spotkanie</button>
-              <button class="btn btn-ghost btn-sm" id="btn-decline-blind-date">Odrzuć</button>
-            </div>
-          </div>
-        ` : `
-          <div class="small-note" style="margin:8px 0 4px;">🎭 Kolejne anonimowe Tajne Spotkanie w Ciemno pojawi się za: <strong data-live-timer="blind_next_date">${E.formatTime(nextBlindLeft)}</strong></div>
-        `}
 
         <!-- ZADANIE SPECJALNE PEŁNI UCZUĆ -->
         ${myVipQuest ? (() => {
@@ -1634,6 +1781,7 @@
                 <button class="btn btn-gold btn-sm" id="btn-accept-vip-quest">✅ Akceptuj zadanie</button>
               </div>`;
           }
+          const needsBuy = cost > 0 && !isPaid;
           return `
             <div class="task-card story-card" style="margin:10px 0 0;">
               <div class="task-top">
@@ -1648,15 +1796,19 @@
                 ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
               </ul>
               <div class="small-note" style="margin-bottom:8px;">Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda VIP: <strong>+${vipCoinsPreview}</strong> ${COIN_ICO}, <strong>+${vipDiamonds} 💎</strong> i <strong>+${vipTokens}</strong> ${TICKET_ICO}</div>
-              <button class="btn btn-gold btn-sm" id="btn-submit-vip-quest" ${ev.ready ? '' : 'disabled'}>💍 Oddaj zadanie specjalne</button>
+              ${ev.ready && needsBuy ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój w panelu po lewej („Kup strój”), zanim oddasz zadanie!</div>` : ''}
+              <button class="btn btn-gold btn-sm" id="btn-submit-vip-quest" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '💍 Oddaj zadanie specjalne'}</button>
             </div>`;
         })() : `
-          <div class="small-note" style="margin-top:4px;">💍 Kolejne Zadanie Specjalne Pełni Uczuć pojawi się za: <strong data-live-timer="vip_next_quest">${E.formatTime(nextVipQLeft)}</strong></div>
+          <div class="small-note" style="margin-top:8px;">💍 Kolejne Zadanie Specjalne Pełni Uczuć pojawi się za: <strong data-live-timer="vip_next_quest">${E.formatTime(nextVipQLeft)}</strong></div>
         `}
+        <div class="small-note" style="margin-top:6px;opacity:0.85;">🎭 Anonimowe Tajne Spotkania w Ciemno pojawiają się teraz wyłącznie w powiadomieniach i Centrum Powiadomień (🔔)!</div>
       </div>`;
   }
 
   function bindVipRelationshipHandlers(who) {
+    const propBtn = document.getElementById(`btn-open-proposal-${who}`);
+    if (propBtn) propBtn.onclick = () => openProposalModal(who);
     const gestBtn = document.getElementById(`btn-vip-gesture-${who}`);
     if (gestBtn) gestBtn.onclick = () => {
       const r = E.doVipIntimateGesture(who);
@@ -1664,22 +1816,19 @@
       else if (Sfx) Sfx.playWin();
       renderAll();
     };
-    const openBd = document.getElementById('btn-open-blind-date');
-    if (openBd) openBd.onclick = openBlindDateModal;
-    const decBd = document.getElementById('btn-decline-blind-date');
-    if (decBd) decBd.onclick = () => { E.declineBlindDate(); renderAll(); };
     const accVq = document.getElementById('btn-accept-vip-quest');
     if (accVq) accVq.onclick = () => { E.acceptTask('vip_special'); if (Sfx) Sfx.playEquip(); renderAll(); };
     const subVq = document.getElementById('btn-submit-vip-quest');
     if (subVq) subVq.onclick = () => handleCompleteTask('vip_special');
   }
 
-  // -------------------- TAB 4: SUGAR MOMMY (ETAPY ZWIĄZKU 50/75/100 + AUTO DATE + GREEN REQ BARS!) --------------------
+  // -------------------- TAB 4: SUGAR MOMMY (ETAPY ZWIĄZKU 100/150/250 + PROPOZYCJA PARY + CHŁÓD + PAID GATE!) --------------------
   function renderMommyTab(animate = false) {
     const s = E.getState();
-    const now = Date.now();
+    const now = E.getNow();
     const boost = E.getMommyCoinBoostPercent();
     const stage = E.getRelationshipStage('mommy');
+    const isCold = E.isCharacterCold('mommy');
     const roseLeft = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
     const dlgLeft = Math.max(0, Math.ceil((s.timers.mommyDialogueCdUntil - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextMommyTaskAt - now) / 1000));
@@ -1693,15 +1842,19 @@
     } else {
       mommyDlgWasCooling = true;
     }
-    if (lastMommyDlgId !== dlg.id || mommyOptOrder.length !== dlg.options.length) {
+    if (dlg && (lastMommyDlgId !== dlg.id || mommyOptOrder.length !== dlg.options.length)) {
       mommyOptOrder = shuffledIndices(dlg.options.length, mommyOptOrder);
       lastMommyDlgId = dlg.id;
     }
     const cost = E.getOutfitCost();
+    const isPaid = E.isCurrentOutfitPaid();
+    const needsBuy = cost > 0 && !isPaid;
     const regRewardPreview = E.calculateTaskReward(cost, false);
     const storyRewardPreview = E.calculateTaskReward(cost, true);
     const pendingLoc = s.pendingMommyDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingMommyDate.locationId) : null;
-    const dlgTitle = stage.stage === 1 ? '💬 Poznawcza rozmowa z Mamusią' : (stage.stage === 2 ? '✨ Ciepła rozmowa z Mamusią' : (stage.stage === 3 ? '🌹 Namiętna rozmowa z Mamusią' : '🔥 Pikantna rozmowa VIP z Mamusią'));
+    const dlgTitle = isCold
+      ? '❄️ Zaczep Mamusię i spróbuj naprawić relację'
+      : (stage.stage === 1 ? '💬 Poznawcza rozmowa z Mamusią' : (stage.stage === 2 ? '✨ Ciepła rozmowa z Mamusią' : (stage.stage === 3 ? '🌹 Namiętna rozmowa z Mamusią' : '🔥 Pikantna rozmowa VIP z Mamusią')));
 
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
@@ -1710,15 +1863,13 @@
           <img src="assets/char-mommy.jpg" alt="Mamusia" class="char-portrait" />
           <div>
             <h2 style="color:var(--gold-light);">💋 Mamusia</h2>
-            <!-- Progi relacji: 50 randki, 75 zadania fabularne i głębsza więź, 100 pełny poziom VIP -->
-            <p class="muted">Twoja hojna, wymagająca opiekunka. Buduj z nią reputację krok po kroku, aby odblokować pierwsze randki, głębszą relację, zadania fabularne i pełną namiętność VIP!</p>
+            <p class="muted">Twoja hojna, wymagająca opiekunka. Buduj z nią reputację krok po kroku — od 100 rep pierwsze randki, od 150 rep Poziom Bliskości i zadania fabularne, a przy 250 rep oficjalne wyznanie uczuć!</p>
             <div class="rep-box">
               <div class="stat-chip">💖 Reputacja: <strong>${s.mommyRep}</strong></div>
-              <div class="stat-chip">${stage.icon} <strong>${escapeHtml(stage.name)}</strong></div>
+              <div class="stat-chip">${isCold ? '❄️ <strong>Chłodny dystans</strong>' : `${stage.icon} <strong>${escapeHtml(stage.name)}</strong>`}</div>
               <div class="stat-chip">📈 Boost monet: <strong>+${boost}%</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <!-- Róża daje +${stage.roseRep} reputacji w obecnym etapie -->
               <button class="btn btn-rose btn-sm" id="btn-give-rose" ${roseLeft > 0 ? 'disabled' : ''}>
                 🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
               </button>
@@ -1726,10 +1877,12 @@
           </div>
         </div>
 
+        ${renderProposalBanner('mommy')}
+        ${isCold ? `<div class="cold-banner">❄️ <strong>Mamusia zachowuje chłodny dystans (${s.mommyRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wrócisz do <strong>0 reputacji</strong>, każda pozytywna akcja przynosi bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej i okazuj skruchę, aby roztopić lód!</div>` : ''}
         ${renderRelationshipRoadmap('mommy', s.mommyRep)}
         ${renderVipRelationshipSection('mommy', s.mommyRep)}
 
-        <!-- AUTO DATE INVITATION BANNER (OD 75 REPUTACJI!) -->
+        <!-- AUTO DATE INVITATION BANNER (OD 100 REPUTACJI!) -->
         ${pendingLoc ? `
           <div class="invite-card">
             <div>
@@ -1741,21 +1894,21 @@
               <button class="btn btn-ghost btn-sm" id="btn-decline-mommy-date">Odrzuć</button>
             </div>
           </div>
-        ` : (s.mommyRep < 75 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>75 reputacji</strong> — obecnie masz <strong>${s.mommyRep} / 75</strong>.</div>
+        ` : (s.mommyRep < 100 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>100 reputacji</strong> — obecnie masz <strong>${s.mommyRep} / 100</strong>.</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong data-live-timer="mommy_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
 
-        <!-- DIALOGUE (ROZWIJA SIĘ ETAPAMI 1->4 + LIVE TIMER + MIESZANE OPCJE!) -->
+        <!-- DIALOGUE (ROZWIJA SIĘ ETAPAMI 1->4 + CHŁODNE PRZEPROSINY + LIVE TIMER!) -->
         <div class="dialogue-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-            <strong style="color:var(--rose);">${dlgTitle}</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${escapeHtml(stage.rewardLabel)}</span>
+            <strong style="color:${isCold ? '#a8d4ff' : 'var(--rose)'};">${dlgTitle}</strong>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${isCold ? '❄️ Powolna odbudowa (+1..+4 rep)' : escapeHtml(stage.rewardLabel)}</span>
           </div>
           ${dlgLeft > 0 ? `
             ${mommyReplyFeedback ? `<div class="alert-inline">${escapeHtml(mommyReplyFeedback)}</div>` : ''}
-            <p class="muted">Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za <strong id="mommy-dlg-cd" data-live-timer="mommy_dlg_cd">${E.formatTime(dlgLeft)}</strong>.</p>
+            <p class="muted">${isCold ? 'Mamusia odwraca wzrok w ciszy... Kolejna szansa na zaczepienie za' : 'Mamusia popija szampana i uśmiecha się tajemniczo... Kolejna wiadomość za'} <strong id="mommy-dlg-cd" data-live-timer="mommy_dlg_cd">${E.formatTime(dlgLeft)}</strong>.</p>
           ` : `
             <p class="dialogue-quote">„${escapeHtml(dlg.line)}”</p>
             <div class="dialogue-options">
@@ -1767,7 +1920,7 @@
           `}
         </div>
 
-        <!-- REGULAR TASK — AKCEPTACJA PRZED STARTEM + 10 MINUT + LIVE TIMER! -->
+        <!-- REGULAR TASK — AKCEPTACJA PRZED STARTEM + WYMÓG KUPIENIA STROJU! -->
         <h3 style="color:var(--gold-light);margin:14px 0 8px;">📋 Zadanie od Mamusi</h3>
         ${s.activeMommyTask ? (() => {
           const ev = E.evaluateTask(s.activeMommyTask);
@@ -1801,13 +1954,14 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${regRewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
               </div>
-              <button class="btn btn-rose" id="btn-submit-mommy-task" ${ev.ready ? '' : 'disabled'}>💋 Oddaj zadanie Mamusi</button>
+              ${ev.ready && needsBuy ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój w panelu po lewej („Kup strój”), zanim oddasz zadanie!</div>` : ''}
+              <button class="btn btn-rose" id="btn-submit-mommy-task" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '💋 Oddaj zadanie Mamusi'}</button>
             </div>`;
         })() : `
           <div class="task-card"><p class="muted">Świetna robota! Kolejne zadanie od Mamusi pojawi się za <strong data-live-timer="mommy_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
         `}
 
-        <!-- STORY QUEST — ODBLOKOWYWANE OD 20 REPUTACJI + WYMAGA AKCEPTACJI! -->
+        <!-- STORY QUEST — ODBLOKOWYWANE OD 150 REPUTACJI + WYMAGA AKCEPTACJI + KUPIENIA STROJU! -->
         <h3 style="color:var(--gold-light);margin:14px 0 8px;">✨ Zadanie Fabularne</h3>
         ${s.activeMommyStory ? (() => {
           const ev = E.evaluateTask(s.activeMommyStory);
@@ -1842,10 +1996,11 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda fabularna: <strong>+${storyRewardPreview.total}</strong> ${COIN_ICO} • 50% szans na ${TICKET_ICO}
               </div>
-              <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Ruszaj z Mamusią</button>
+              ${ev.ready && needsBuy ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój przyciskiem „Kup strój”, zanim wyruszysz z Mamusią!</div>` : ''}
+              <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '✨ Ruszaj z Mamusią'}</button>
             </div>`;
-        })() : (s.mommyRep < 90 ? `
-          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>90 reputacji u Mamusi</strong> — obecnie masz <strong>${s.mommyRep} / 90</strong>.</p></div>
+        })() : (s.mommyRep < 150 ? `
+          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>150 reputacji u Mamusi</strong> — obecnie masz <strong>${s.mommyRep} / 150</strong>.</p></div>
         ` : `
           <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong data-live-timer="mommy_next_story">${E.formatTime(nextStoryLeft)}</strong>.</p></div>
         `)}
@@ -1896,8 +2051,9 @@
       return;
     }
 
-    const now = Date.now();
+    const now = E.getNow();
     const stage = E.getRelationshipStage('caitlyn');
+    const isCold = E.isCharacterCold('caitlyn');
     const roseLeft = Math.max(0, Math.ceil((s.timers.caitlynRoseCdUntil - now) / 1000));
     const flirtLeft = Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000));
@@ -1909,14 +2065,18 @@
     } else {
       caitlynFlirtWasCooling = true;
     }
-    if (lastCaitlynFlirtId !== fl.id || caitlynOptOrder.length !== fl.options.length) {
+    if (fl && (lastCaitlynFlirtId !== fl.id || caitlynOptOrder.length !== fl.options.length)) {
       caitlynOptOrder = shuffledIndices(fl.options.length, caitlynOptOrder);
       lastCaitlynFlirtId = fl.id;
     }
     const cost = E.getOutfitCost();
+    const isPaid = E.isCurrentOutfitPaid();
+    const needsBuy = cost > 0 && !isPaid;
     const rewardPreview = E.calculateTaskReward(cost, false);
     const pendingLoc = s.pendingCaitlynDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingCaitlynDate.locationId) : null;
-    const flirtTitle = stage.stage === 1 ? '💬 Ostrożna rozmowa z Caitlyn' : (stage.stage === 2 ? '💫 Dyskretny flirt z Caitlyn' : (stage.stage === 3 ? '🌹 Bliski sekret z Caitlyn' : '💙 Sekretny Podryw VIP z Caitlyn'));
+    const flirtTitle = isCold
+      ? '❄️ Zaczep Caitlyn i spróbuj naprawić relację'
+      : (stage.stage === 1 ? '💬 Ostrożna rozmowa z Caitlyn' : (stage.stage === 2 ? '💫 Ciepła rozmowa z Caitlyn' : (stage.stage === 3 ? '🌹 Bliski sekret z Caitlyn' : '💙 Sekretny Podryw VIP z Caitlyn')));
 
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
@@ -1928,14 +2088,13 @@
           <img src="assets/char-caitlyn.jpg" alt="Caitlyn" class="char-portrait caitlyn" />
           <div>
             <h2 style="color:#99ccff;">💙 Caitlyn</h2>
-            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Zdobywaj jej zaufanie krok po kroku — od 75 rep zaprasza na pierwsze tajne randki, przy 90 rep osiągasz Poziom Bliskości, a przy 200 rep Pełnię Uczuć VIP!</p>
+            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Zdobywaj jej zaufanie krok po kroku — od 100 rep zaprasza na pierwsze tajne randki, przy 150 rep osiągasz Poziom Bliskości, a przy 250 rep oficjalne wyznanie uczuć!</p>
             <div class="rep-box">
               <div class="stat-chip">💙 Reputacja z Caitlyn: <strong>${s.caitlynRep}</strong></div>
-              <div class="stat-chip">${stage.icon} <strong>${escapeHtml(stage.name)}</strong></div>
+              <div class="stat-chip">${isCold ? '❄️ <strong>Chłodny dystans</strong>' : `${stage.icon} <strong>${escapeHtml(stage.name)}</strong>`}</div>
               <div class="stat-chip">⚠️ Ryzyko wpadki: <strong>10%–15%</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <!-- Róża dla Caitlyn daje +${stage.roseRep} reputacji -->
               <button class="btn btn-sapphire btn-sm" id="btn-give-cait-rose" ${roseLeft > 0 ? 'disabled' : ''}>
                 🌹 Podaruj różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
               </button>
@@ -1943,10 +2102,12 @@
           </div>
         </div>
 
+        ${renderProposalBanner('caitlyn')}
+        ${isCold ? `<div class="cold-banner">❄️ <strong>Caitlyn trzyma służbowy dystans (${s.caitlynRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wyjdziesz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
         ${renderRelationshipRoadmap('caitlyn', s.caitlynRep)}
         ${renderVipRelationshipSection('caitlyn', s.caitlynRep)}
 
-        <!-- AUTO DATE INVITATION BANNER (OD 75 REPUTACJI Z CAITLYN!) -->
+        <!-- AUTO DATE INVITATION BANNER (OD 100 REPUTACJI Z CAITLYN!) -->
         ${pendingLoc ? `
           <div class="invite-card caitlyn-inv">
             <div>
@@ -1958,21 +2119,21 @@
               <button class="btn btn-ghost btn-sm" id="btn-decline-cait-date">Odrzuć</button>
             </div>
           </div>
-        ` : (s.caitlynRep < 75 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>75 reputacji z Caitlyn</strong> — obecnie masz <strong>${s.caitlynRep} / 75</strong>.</div>
+        ` : (s.caitlynRep < 100 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>100 reputacji z Caitlyn</strong> — obecnie masz <strong>${s.caitlynRep} / 100</strong>.</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong data-live-timer="caitlyn_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
 
-        <!-- SPICY FLIRT (ETAPY 1->4, BEZ POWTÓRZEŃ, UKRYTA BEZPIECZNA OPCJA, LIVE TIMER!) -->
+        <!-- SPICY FLIRT / COLD RECOVERY (ETAPY 1->4, BEZ POWTÓRZEŃ, LIVE TIMER!) -->
         <div class="dialogue-box caitlyn-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
             <strong style="color:#99ccff;">${flirtTitle}</strong>
-            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${escapeHtml(stage.rewardLabel)}</span>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${isCold ? '❄️ Powolna odbudowa (+1..+4 rep)' : escapeHtml(stage.rewardLabel)}</span>
           </div>
           ${flirtLeft > 0 ? `
             ${caitlynReplyFeedback ? `<div class="alert-inline">${escapeHtml(caitlynReplyFeedback)}</div>` : ''}
-            <p class="muted">Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za <strong id="caitlyn-flirt-cd" data-live-timer="caitlyn_flirt_cd">${E.formatTime(flirtLeft)}</strong>.</p>
+            <p class="muted">${isCold ? 'Caitlyn wraca do swoich raportów z chłodnym wyrazem twarzy... Kolejna szansa na rozmowę za' : 'Caitlyn dyskretnie rozgląda się po balkonie... Kolejna chwila sam na sam za'} <strong id="caitlyn-flirt-cd" data-live-timer="caitlyn_flirt_cd">${E.formatTime(flirtLeft)}</strong>.</p>
           ` : `
             <p class="dialogue-quote">„${escapeHtml(fl.line)}”</p>
             <div class="dialogue-options">
@@ -1984,7 +2145,7 @@
           `}
         </div>
 
-        <!-- CAITLYN TASK — WYMAGANIA UKRYTE PRZED AKCEPTACJĄ! -->
+        <!-- CAITLYN TASK — WYMAGANIA UKRYTE PRZED AKCEPTACJĄ + WYMÓG KUPIENIA STROJU! -->
         <h3 style="color:#99ccff;margin:14px 0 8px;">📋 Zadanie od Caitlyn</h3>
         ${s.activeCaitlynTask ? (() => {
           const ev = E.evaluateTask(s.activeCaitlynTask);
@@ -2018,7 +2179,8 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${rewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
               </div>
-              <button class="btn btn-sapphire" id="btn-submit-cait-task" ${ev.ready ? '' : 'disabled'}>💙 Spotkaj się z Caitlyn</button>
+              ${ev.ready && needsBuy ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój w panelu po lewej („Kup strój”), zanim oddasz zadanie!</div>` : ''}
+              <button class="btn btn-sapphire" id="btn-submit-cait-task" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '💙 Spotkaj się z Caitlyn'}</button>
             </div>`;
         })() : `
           <div class="task-card caitlyn-task"><p class="muted">Kolejne zadanie od Caitlyn pojawi się za <strong data-live-timer="caitlyn_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
@@ -2049,6 +2211,174 @@
     if (act) act.onclick = () => { E.acceptTask('caitlyn'); if (Sfx) Sfx.playEquip(); renderAll(); };
     const sct = document.getElementById('btn-submit-cait-task');
     if (sct) sct.onclick = () => handleCompleteTask('caitlyn');
+  }
+
+  // -------------------- TAB 5B: LEON S. KENNEDY (RESIDENT EVIL REQUIEM — POJAWIA SIĘ OD 5 POZIOMU!) --------------------
+  function renderLeonTab(animate = false) {
+    const s = E.getState();
+    const panel = document.getElementById('content-panel');
+    if (!E.isLeonUnlocked()) {
+      switchTab('wardrobe');
+      return;
+    }
+
+    const now = E.getNow();
+    const rep = s.leonRep || 0;
+    const stage = E.getRelationshipStage('leon');
+    const isCold = E.isCharacterCold('leon');
+    const roseLeft = Math.max(0, Math.ceil(((s.timers.leonRoseCdUntil || 0) - now) / 1000));
+    const dlgLeft = Math.max(0, Math.ceil(((s.timers.leonDialogueCdUntil || 0) - now) / 1000));
+    const nextTaskLeft = Math.max(0, Math.ceil(((s.timers.nextLeonTaskAt || now) - now) / 1000));
+    const nextDateLeft = Math.max(0, Math.ceil(((s.timers.nextLeonDateAt || now) - now) / 1000));
+    const dlg = E.getCurrentDialogue('leon');
+    if (dlgLeft <= 0) {
+      leonReplyFeedback = null;
+      leonDlgWasCooling = false;
+    } else {
+      leonDlgWasCooling = true;
+    }
+    if (dlg && (lastLeonDlgId !== dlg.id || leonOptOrder.length !== dlg.options.length)) {
+      leonOptOrder = shuffledIndices(dlg.options.length, leonOptOrder);
+      lastLeonDlgId = dlg.id;
+    }
+    const cost = E.getOutfitCost();
+    const isPaid = E.isCurrentOutfitPaid();
+    const needsBuy = cost > 0 && !isPaid;
+    const rewardPreview = E.calculateTaskReward(cost, false);
+    const pendingLoc = s.pendingLeonDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingLeonDate.locationId) : null;
+    const dlgTitle = isCold
+      ? '❄️ Zaczep Leona i spróbuj naprawić relację'
+      : (stage.stage === 1 ? '💬 Uprzejma rozmowa z Leonem' : (stage.stage === 2 ? '✨ Dżentelmeńskie spotkanie z Leonem' : (stage.stage === 3 ? '🖤 Bliski wieczór z Leonem' : '💍 Wieczór VIP z Leonem')));
+
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="char-hero">
+          <img src="assets/char-leon.jpg?v=2.4.0" alt="Leon S. Kennedy" class="char-portrait leon" />
+          <div>
+            <h2 style="color:#b8dafc;">🕶️ Leon S. Kennedy</h2>
+            <p class="muted">Opanowany, uprzejmy i szarmancki agent specjalny z klasą prawdziwego dżentelmena. Zawsze ma parasol na deszcz, pilnuje Twojego bezpieczeństwa i krok po kroku otwiera przed Tobą serce — od 100 rep randki, od 150 rep Poziom Bliskości, a przy 250 rep oficjalne wyznanie uczuć!</p>
+            <div class="rep-box">
+              <div class="stat-chip">🕶️ Reputacja u Leona: <strong>${rep}</strong></div>
+              <div class="stat-chip">${isCold ? '❄️ <strong>Chłodny dystans</strong>' : `${stage.icon} <strong>${escapeHtml(stage.name)}</strong>`}</div>
+              <div class="stat-chip">🛡️ Opiekuńczy dżentelmen</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-leon btn-sm" id="btn-give-leon-rose" ${roseLeft > 0 ? 'disabled' : ''}>
+                🤍🌹 Podaruj białą różę ${roseLeft > 0 ? `— ${E.formatTime(roseLeft)}` : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        ${renderProposalBanner('leon')}
+        ${isCold ? `<div class="cold-banner">❄️ <strong>Leon zachowuje chłodny, uprzejmy dystans (${rep} rep).</strong> Odrzuciłaś jego wyznanie — dopóki nie wrócisz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj go w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
+        ${renderRelationshipRoadmap('leon', rep)}
+        ${renderVipRelationshipSection('leon', rep)}
+
+        <!-- AUTO DATE INVITATION BANNER (OD 100 REPUTACJI U LEONA!) -->
+        ${pendingLoc ? `
+          <div class="invite-card leon-inv">
+            <div>
+              <strong style="color:#fff;font-size:0.96rem;">${pendingLoc.icon} Zaproszenie od Leona: ${escapeHtml(pendingLoc.name)}!</strong>
+              <div class="small-note" style="color:#d6e8fa;">Leon zaprasza Cię na elegancką randkę — zdobędziesz wyłącznie reputację!</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-leon btn-sm" id="btn-accept-leon-date">🕶️ Zaakceptuj</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-leon-date">Odrzuć</button>
+            </div>
+          </div>
+        ` : (rep < 100 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Leonem odblokuje się przy <strong>100 reputacji u Leona</strong> — obecnie masz <strong>${rep} / 100</strong>.</div>
+        ` : `
+          <div class="small-note" style="margin-bottom:10px;">🕶️ Kolejne zaproszenie na randkę od Leona nadejdzie za: <strong data-live-timer="leon_next_date">${E.formatTime(nextDateLeft)}</strong></div>
+        `)}
+
+        <!-- DIALOGUE -->
+        <div class="dialogue-box leon-box" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <strong style="color:#b8dafc;">${dlgTitle}</strong>
+            <span class="small-note" style="display:inline-flex;align-items:center;gap:4px;">${isCold ? '❄️ Powolna odbudowa (+1..+4 rep)' : escapeHtml(stage.rewardLabel)}</span>
+          </div>
+          ${dlgLeft > 0 ? `
+            ${leonReplyFeedback ? `<div class="alert-inline">${escapeHtml(leonReplyFeedback)}</div>` : ''}
+            <p class="muted">${isCold ? 'Leon patrzy w deszcz za oknem, zachowując milczenie... Kolejna szansa na rozmowę za' : 'Leon dopija czarną kawę i zerka na zegarek... Kolejna rozmowa za'} <strong id="leon-dlg-cd" data-live-timer="leon_dlg_cd">${E.formatTime(dlgLeft)}</strong>.</p>
+          ` : `
+            <p class="dialogue-quote">„${escapeHtml(dlg.line)}”</p>
+            <div class="dialogue-options">
+              ${leonOptOrder.map(origIdx => {
+                const opt = dlg.options[origIdx];
+                return `<button class="dialogue-opt leon-dlg-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- LEON TASK -->
+        <h3 style="color:#b8dafc;margin:14px 0 8px;">📋 Zadanie od Leona</h3>
+        ${s.activeLeonTask ? (() => {
+          const ev = E.evaluateTask(s.activeLeonTask);
+          if (!s.activeLeonTask.accepted) {
+            return `
+              <div class="task-card leon-task" style="border-style:dashed;">
+                <div class="task-top">
+                  <div>
+                    <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                    <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                  </div>
+                  <span class="stage-quest-pending-pill">Do akceptacji</span>
+                </div>
+                <div class="small-note" style="margin-bottom:10px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po kliknięciu „Akceptuj zadanie”.</div>
+                <button class="btn btn-leon" id="btn-accept-leon-task">✅ Akceptuj zadanie</button>
+              </div>`;
+          }
+          const left = s.activeLeonTask.expiresAt ? Math.max(0, Math.ceil((s.activeLeonTask.expiresAt - now) / 1000)) : 0;
+          return `
+            <div class="task-card leon-task">
+              <div class="task-top">
+                <div>
+                  <strong style="font-size:1rem;color:#fff;">${escapeHtml(ev.def.title)}</strong>
+                  <p class="muted" style="margin-top:3px;">${escapeHtml(ev.def.desc)}</p>
+                </div>
+                ${left ? `<span class="deadline-pill" data-task-timer="leon">⏱ ${E.formatTime(left)}</span>` : ''}
+              </div>
+              <ul class="story-req-list">
+                ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+              </ul>
+              <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
+                Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda: <strong>+${rewardPreview.total}</strong> ${COIN_ICO} • +20 EXP • 25% szans na ${TICKET_ICO}
+              </div>
+              ${ev.ready && needsBuy ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój w panelu po lewej („Kup strój”), zanim oddasz zadanie!</div>` : ''}
+              <button class="btn btn-leon" id="btn-submit-leon-task" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '🕶️ Spotkaj się z Leonem'}</button>
+            </div>`;
+        })() : `
+          <div class="task-card leon-task"><p class="muted">Kolejne zadanie od Leona pojawi się za <strong data-live-timer="leon_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
+        `}
+      </div>
+    `;
+
+    bindVipRelationshipHandlers('leon');
+    const lRose = document.getElementById('btn-give-leon-rose');
+    if (lRose) lRose.onclick = () => { const r = E.giveRose('leon'); if (!r.ok) E.pushNotification('Róża dla Leona', r.msg, 'info'); renderAll(); };
+    const accLeon = document.getElementById('btn-accept-leon-date');
+    if (accLeon) accLeon.onclick = () => openDateModal('leon', s.pendingLeonDate.locationId);
+    const decLeon = document.getElementById('btn-decline-leon-date');
+    if (decLeon) decLeon.onclick = () => { E.declinePendingDate('leon'); renderAll(); };
+
+    panel.querySelectorAll('.leon-dlg-opt').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.answerLeonDialogue(dlg.id, Number(btn.dataset.idx));
+        if (res) {
+          leonReplyFeedback = res.reply;
+          leonDlgWasCooling = true;
+          lastLeonDlgId = null;
+        }
+        renderAll();
+      };
+    });
+    const alt = document.getElementById('btn-accept-leon-task');
+    if (alt) alt.onclick = () => { E.acceptTask('leon'); if (Sfx) Sfx.playEquip(); renderAll(); };
+    const slt = document.getElementById('btn-submit-leon-task');
+    if (slt) slt.onclick = () => handleCompleteTask('leon');
   }
 
   // -------------------- TAB 6: GERTRUDA --------------------
@@ -2202,10 +2532,25 @@
       </svg>`;
   }
 
-  // -------------------- TAB 6B: STALKER JOE („YOU” — KSIĘGARZ Z OBSESJĄ!) --------------------
+  // -------------------- TAB 6B: STALKER JOE (ODBLOKOWYWANY PRZY 30 POPULARNOŚCI NA IG LUB 4 POZIOMIE!) --------------------
   function renderJoeTab(animate = false) {
     const s = E.getState();
-    const now = Date.now();
+    const panel = document.getElementById('content-panel');
+    if (!E.isJoeUnlocked()) {
+      panel.innerHTML = `
+        <div class="panel-card ${animate ? 'panel-enter' : ''}" style="text-align:center;padding:36px 20px;">
+          <img src="assets/char-joe.jpg" alt="Tajemniczy nieznajomy" class="char-portrait joe" style="filter:brightness(0.35) blur(1.5px);margin-bottom:14px;" />
+          <h2 style="color:#a6e3c8;margin-bottom:8px;">🔒 Tajemniczy Obserwator</h2>
+          <p class="muted" style="max-width:480px;margin:0 auto 14px;">Ktoś jeszcze nie zwrócił na Ciebie uwagi... Osiągnij <strong>30 Popularności na Instagramie</strong> LUB <strong>Poziom 4</strong>, aby zwrócić uwagę tajemniczego księgarza!</p>
+          <div class="rep-box" style="justify-content:center;">
+            <div class="stat-chip">🌟 Popularność IG: <strong>${s.igPopularity || 0} / 30</strong></div>
+            <div class="stat-chip">⭐ Poziom ogólny: <strong>${s.level} / 4</strong></div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const now = E.getNow();
     const obs = Math.max(0, Math.min(100, s.joeObsession || 0));
     const dlgLeft = Math.max(0, Math.ceil(((s.timers.joeDialogueCdUntil || 0) - now) / 1000));
     const nextSightLeft = Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000));
@@ -2225,7 +2570,6 @@
     const obsLabel = obs >= 80 ? '🔥 Pełna Obsesja' : (obs >= 55 ? '👁️ Niebezpieczna Fiksacja' : (obs >= 30 ? '📖 Zauroczony Księgarz' : '🧢 Cichy Obserwator'));
     const sightingDef = s.pendingJoeSighting ? World.JOE_SIGHTINGS.find(x => x.id === s.pendingJoeSighting.id) : null;
 
-    const panel = document.getElementById('content-panel');
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="char-hero">
@@ -2453,7 +2797,8 @@
               <div class="small-note" style="margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
                 Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Zwrot + zysk: <strong>+${cost + ev.def.coins}</strong> ${COIN_ICO} oraz <strong>+${ev.def.diamonds} 💎</strong>
               </div>
-              <button class="btn btn-violet" id="btn-submit-violet-task" ${ev.ready ? '' : 'disabled'}>🥊 Oddaj zlecenie Violet</button>
+              ${ev.ready && cost > 0 && !E.isCurrentOutfitPaid() ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój przyciskiem „Kup strój”, zanim oddasz zlecenie!</div>` : ''}
+              <button class="btn btn-violet" id="btn-submit-violet-task" ${ev.ready && (cost === 0 || E.isCurrentOutfitPaid()) ? '' : 'disabled'}>${ev.ready && cost > 0 && !E.isCurrentOutfitPaid() ? '🔒 Kup strój, aby oddać' : '🥊 Oddaj zlecenie Violet'}</button>
             </div>`;
         })() : `
           <div class="task-card violet-card"><p class="muted">Violet szykuje kolejne zlecenie za diamenty i monety za <strong data-live-timer="violet_next_task">${E.formatTime(nextTaskLeft)}</strong>.</p></div>
@@ -2549,9 +2894,14 @@
             ${buildWheelSvg()}
           </div>
           <div class="alert-inline" style="text-align:center;max-width:460px;">${escapeHtml(wheelMsg)}</div>
-          <button class="btn btn-gold" id="btn-spin-wheel" ${wheelSpinning || s.tokens < 1 ? 'disabled' : ''}>
-            ${TICKET_ICO} Zakręć Kołem Fortuny — 1 bilet
-          </button>
+          <div class="wheel-btn-row">
+            <button class="btn btn-gold" id="btn-spin-wheel" ${wheelSpinning || s.tokens < 1 ? 'disabled' : ''}>
+              ${TICKET_ICO} Zakręć 1x — 1 bilet
+            </button>
+            <button class="btn btn-rose" id="btn-spin-wheel-10x" ${wheelSpinning || s.tokens < 10 ? 'disabled' : ''}>
+              🎡 Zakręć 10x — 10 biletów
+            </button>
+          </div>
           <div class="small-note" style="text-align:center;">Nagrody: 🏆 Grand Prize Suknia • 💎 15 Diamentów • 30 Monet • 60 Monet • 1 Bilet • 2 Puste pola</div>
         </div>`;
     } else {
@@ -2743,6 +3093,100 @@
       requestAnimationFrame(stepWheel);
     };
 
+    const spin10Btn = document.getElementById('btn-spin-wheel-10x');
+    if (spin10Btn) spin10Btn.onclick = () => {
+      if (wheelSpinning) return;
+      if (E.getState().tokens < 10) {
+        wheelMsg = 'Potrzebujesz 10 biletów kasyna, aby zakręcić 10 razy naraz!';
+        renderCasinoTab(false);
+        return;
+      }
+      wheelSpinning = true;
+      const res = E.casinoSpinWheelMulti(10);
+      if (!res.ok) { wheelSpinning = false; wheelMsg = res.msg; renderCasinoTab(false); return; }
+
+      const n = World.WHEEL_SLICES.length;
+      const sliceDeg = 360 / n;
+      const sliceCenter = res.lastIndex * sliceDeg + sliceDeg / 2;
+      const startAngle = wheelAngle;
+      const currentMod = ((startAngle % 360) + 360) % 360;
+      const targetMod = (360 - sliceCenter + 360) % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+      const totalRotation = 360 * 10 + delta;
+      const finalAngle = startAngle + totalRotation;
+
+      const svgEl = document.getElementById('wheel-svg');
+      const rimEl = document.getElementById('wheel-rim');
+      const ptrEl = document.getElementById('wheel-pointer');
+      const msgEl = panel.querySelector('.wheel-wrap .alert-inline');
+      if (msgEl) msgEl.textContent = '🎡 TURBO SERIA 10x! Koło wiruje dziesięciokrotnie... ✨';
+      if (rimEl) rimEl.classList.add('spinning');
+      if (spinBtn) spinBtn.disabled = true;
+      spin10Btn.disabled = true;
+
+      const duration = 2900;
+      const t0 = performance.now();
+      let lastSliceTick = Math.floor(startAngle / sliceDeg);
+
+      function stepWheel10(now) {
+        const elapsed = now - t0;
+        const p = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - p, 4.0);
+        const curAngle = startAngle + totalRotation * eased;
+        wheelAngle = curAngle;
+        if (svgEl) svgEl.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
+
+        const curTick = Math.floor(curAngle / sliceDeg);
+        if (curTick !== lastSliceTick && ptrEl) {
+          lastSliceTick = curTick;
+          ptrEl.classList.add('kick');
+          setTimeout(() => ptrEl && ptrEl.classList.remove('kick'), 60);
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(stepWheel10);
+        } else {
+          wheelAngle = finalAngle;
+          wheelSpinning = false;
+          if (rimEl) rimEl.classList.remove('spinning');
+          if (ptrEl) ptrEl.classList.remove('kick');
+          const sum = E.casinoApplyWheelMultiPrizes(res.results);
+          wheelMsg = `🎡 Wynik 10 losowań: +${sum.coins} monet, +${sum.diamonds} 💎, +${sum.tokens} biletów${sum.grandPrizeHits ? ` • 🏆 GRAND PRIZE x${sum.grandPrizeHits}!` : ''}!`;
+          renderAll();
+          if (sum.coins > 0 || sum.diamonds > 0 || sum.grandPrizeHits > 0) {
+            if (Sfx) Sfx.playWin();
+            triggerWheelConfetti();
+          }
+          openModal(`
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2 style="color:var(--gold-light);">🎡 Koło Fortuny — Wynik 10 losowań!</h2>
+              <button class="close-btn" id="w10-close">✕</button>
+            </div>
+            <div class="rep-box" style="margin-bottom:10px;">
+              ${sum.grandPrizeUnlockedNow ? `<div class="stat-chip" style="border-color:#ff8fb8;color:#ffd0e6;">🏆 <strong>ODBLOKOWANO GRAND PRIZE!</strong></div>` : ''}
+              <div class="stat-chip">${COIN_ICO} Monety: <strong>+${sum.coins}</strong></div>
+              <div class="stat-chip">💎 Diamenty: <strong>+${sum.diamonds}</strong></div>
+              <div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${sum.tokens}</strong></div>
+              ${sum.petBonusTickets ? `<div class="stat-chip">🦌 Bonus Jelonka: <strong>+${sum.petBonusTickets} bilet</strong></div>` : ''}
+            </div>
+            <div class="wheel-10x-grid">
+              ${sum.items.map((sl, i) => `
+                <div class="wheel-10x-chip ${sl.type === 'grandPrize' ? 'grand' : (sl.type !== 'empty' ? 'win' : '')}">
+                  <span class="small-note">#${i + 1}</span>
+                  <strong>${escapeHtml(sl.label)}</strong>
+                </div>`).join('')}
+            </div>
+            <div style="text-align:right;margin-top:12px;">
+              <button class="btn btn-gold" id="w10-ok">Super! ✨</button>
+            </div>
+          `);
+          document.getElementById('w10-close').onclick = closeModal;
+          document.getElementById('w10-ok').onclick = closeModal;
+        }
+      }
+      requestAnimationFrame(stepWheel10);
+    };
+
     panel.querySelectorAll('.pick-horse-btn').forEach(b => { b.onclick = () => { horse.selected = b.dataset.h; renderCasinoTab(false); }; });
     const raceBtn = document.getElementById('btn-start-race');
     if (raceBtn) raceBtn.onclick = () => {
@@ -2865,7 +3309,7 @@
   function renderPetsTab(animate = false) {
     const s = E.getState();
     const inv = s.petInventory;
-    const activeMod = E.getActivePetModifierPercent();
+    const activeEff = E.getActivePetEffect();
     const ownedList = World.PETS.filter(p => Boolean(s.ownedPets[p.id]));
 
     const panel = document.getElementById('content-panel');
@@ -2890,14 +3334,29 @@
           <div class="panel-card">
             <div class="panel-header">
               <h2>🐾 Twoje Zwierzaki</h2>
-              <span class="stat-chip">Efekt pupila: <strong style="color:${activeMod >= 0 ? 'var(--emerald)' : 'var(--crimson)'};">${activeMod >= 0 ? '+' : ''}${activeMod}%</strong></span>
+              <span class="stat-chip pet-effect-chip" tabindex="0">
+                ✨ Efekt pupila:
+                <strong style="color:${activeEff ? (activeEff.isSick ? 'var(--crimson)' : 'var(--emerald)') : 'var(--text-muted)'};">
+                  ${activeEff ? escapeHtml(activeEff.short) : 'Brak aktywnego'}
+                </strong>
+                <div class="pet-effect-popover">
+                  ${activeEff ? `
+                    <strong style="color:var(--gold-light);display:block;margin-bottom:4px;">🐾 ${escapeHtml(activeEff.pet.name)}</strong>
+                    <div>${escapeHtml(activeEff.desc)}</div>
+                    <div class="small-note" style="margin-top:6px;color:#b7ffda;">Aktywny bonus rośnie wraz z najedzeniem i zadowoleniem pupila (najwyższy przy ≥ 85%).</div>
+                  ` : `
+                    <strong style="color:var(--gold-light);display:block;margin-bottom:4px;">✨ Unikalne Efekty Pupili</strong>
+                    <div>Każdy zwierzak w sklepie daje inny stały bonus (monety, EXP, reputację, zasięgi IG, szczęście w Kasynie lub diamenty za zadania)! Kup pupila i ustaw go przy lalce.</div>
+                  `}
+                </div>
+              </span>
             </div>
 
             ${ownedList.length === 0 ? `
               <div class="task-card" style="text-align:center;padding:30px 14px;">
                 <div style="font-size:2.2rem;margin-bottom:8px;">🐦✨</div>
                 <h3 style="color:var(--gold-light);margin-bottom:6px;">Nie masz jeszcze żadnego pupila</h3>
-                <p class="muted">Kup swojego pierwszego zwierzaka w sklepie po prawej stronie!</p>
+                <p class="muted">Kup swojego pierwszego zwierzaka w sklepie po prawej — każdy pupil posiada unikalny efekt specjalny!</p>
               </div>
             ` : `
               <div class="owned-pets-grid">
@@ -2913,6 +3372,9 @@
                       <div class="pet-portrait-frame" style="background:${pet.portraitBg};">
                         <img src="${pet.img}" alt="${escapeHtml(pet.name)}" />
                       </div>
+                      <div class="pet-effect-pill" title="${escapeHtml(pet.effectDesc)}">
+                        <strong>✨ Efekt:</strong> ${escapeHtml(pet.effectShort)}
+                      </div>
                       <div class="meter-row">
                         Najedzenie: <strong>${owned.hunger}%</strong>
                         <div class="meter-track"><div class="meter-fill hunger" style="width:${owned.hunger}%"></div></div>
@@ -2923,7 +3385,7 @@
                       </div>
 
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
-                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_crumbs" ${owned.hunger >= 100 || (inv.crumbs || 0) <= 0 ? 'disabled' : ''}>🍪 Przysmak +5 • ${inv.crumbs || 0}</button>
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_crumbs" ${owned.hunger >= 100 || (inv.crumbs || 0) <= 0 ? 'disabled' : ''}>🍪 Przysmak • ${inv.crumbs || 0}</button>
                         <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_berries" ${owned.hunger >= 100 || (inv.berries || 0) <= 0 ? 'disabled' : ''}>🍓 Owoce • ${inv.berries || 0}</button>
                         <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_gourmet" ${owned.hunger >= 100 || (inv.gourmet || 0) <= 0 ? 'disabled' : ''}>🥩 Gourmet • ${inv.gourmet || 0}</button>
                         <button class="btn btn-rose btn-sm pet-act" data-pet="${pet.id}" data-act="play">🎾 Zabawa</button>
@@ -2950,13 +3412,14 @@
               const owned = Boolean(s.ownedPets[pet.id]);
               const locked = s.level < pet.unlockLevel;
               return `
-                <div class="shop-pet-row">
+                <div class="shop-pet-row" title="${escapeHtml(pet.effectDesc)}">
                   <div class="pet-portrait-frame sm" style="background:${pet.portraitBg};${locked ? 'filter:grayscale(0.9) opacity(0.5);' : ''}">
                     <img src="${pet.img}" alt="${escapeHtml(pet.name)}" />
                   </div>
                   <div style="flex:1;min-width:0;">
                     <strong style="font-size:0.84rem;display:block;">${escapeHtml(pet.name)}</strong>
                     <div class="small-note">Od poziomu ${pet.unlockLevel}</div>
+                    <div class="shop-pet-effect">✨ ${escapeHtml(pet.effectShort)}</div>
                     ${owned
                       ? `<span class="small-note" style="color:var(--emerald);font-weight:700;">✓ W kolekcji</span>`
                       : `<button class="btn btn-gold btn-sm buy-pet-btn" data-pet="${pet.id}" style="margin-top:5px;width:100%;" ${locked ? 'disabled' : ''}>
@@ -3043,6 +3506,7 @@
     else if (activeTab === 'instagram') renderInstagramTab(animate);
     else if (activeTab === 'mommy') renderMommyTab(animate);
     else if (activeTab === 'caitlyn') renderCaitlynTab(animate);
+    else if (activeTab === 'leon') renderLeonTab(animate);
     else if (activeTab === 'gertruda') renderGertrudaTab(animate);
     else if (activeTab === 'joe') renderJoeTab(animate);
     else if (activeTab === 'violet') renderVioletTab(animate);
@@ -3123,6 +3587,10 @@
 
     document.getElementById('btn-changelog').onclick = openChangelogModal;
     document.getElementById('btn-settings').onclick = openSettingsModal;
+    const pauseBtn = document.getElementById('btn-pause');
+    if (pauseBtn) pauseBtn.onclick = () => { E.togglePause(); renderAll(); };
+    const resumeBannerBtn = document.getElementById('btn-resume-banner');
+    if (resumeBannerBtn) resumeBannerBtn.onclick = () => { E.togglePause(); renderAll(); };
     const phoneBtn = document.getElementById('btn-phone');
     if (phoneBtn) phoneBtn.onclick = () => {
       const pd = document.getElementById('phone-drawer');
@@ -3149,12 +3617,13 @@
     E.tick();
     renderAll();
 
-    // LIVE 1-second timer ticker — updates EVERY SINGLE timer in-place across the whole UI without ever needing to change tabs!
+    // LIVE 1-second timer ticker — freezes cleanly when game is paused, updates all timers live across every tab!
     setInterval(() => {
       const s = E.getState();
-      const now = Date.now();
+      if (s.isPaused) return;
+      const now = E.getNow();
 
-      // 1. Accepted active task deadline pills (stage preview + Mamusia / Caitlyn tabs)
+      // 1. Accepted active task deadline pills
       document.querySelectorAll('[data-task-timer="mommy_regular"]').forEach(el => {
         if (s.activeMommyTask && s.activeMommyTask.accepted && s.activeMommyTask.expiresAt) {
           el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeMommyTask.expiresAt - now) / 1000)));
@@ -3165,13 +3634,18 @@
           el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeCaitlynTask.expiresAt - now) / 1000)));
         }
       });
+      document.querySelectorAll('[data-task-timer="leon"]').forEach(el => {
+        if (s.activeLeonTask && s.activeLeonTask.accepted && s.activeLeonTask.expiresAt) {
+          el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeLeonTask.expiresAt - now) / 1000)));
+        }
+      });
       document.querySelectorAll('[data-task-timer="violet"]').forEach(el => {
         if (s.activeVioletTask && s.activeVioletTask.accepted && s.activeVioletTask.expiresAt) {
           el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeVioletTask.expiresAt - now) / 1000)));
         }
       });
 
-      // 2. ALL waiting/cooldown timers across Mamusia, Caitlyn, Gertruda, Joe & Violet (live every second!)
+      // 2. ALL waiting/cooldown timers across Mamusia, Caitlyn, Leon, Gertruda, Joe & Violet (live every second!)
       const liveValues = {
         mommy_next_task: Math.max(0, Math.ceil((s.timers.nextMommyTaskAt - now) / 1000)),
         mommy_next_story: Math.max(0, Math.ceil((s.timers.nextMommyStoryAt - now) / 1000)),
@@ -3180,13 +3654,15 @@
         caitlyn_next_task: Math.max(0, Math.ceil((s.timers.nextCaitlynTaskAt - now) / 1000)),
         caitlyn_next_date: Math.max(0, Math.ceil((s.timers.nextCaitlynDateAt - now) / 1000)),
         caitlyn_flirt_cd: Math.max(0, Math.ceil((s.timers.caitlynFlirtCdUntil - now) / 1000)),
+        leon_next_task: Math.max(0, Math.ceil(((s.timers.nextLeonTaskAt || now) - now) / 1000)),
+        leon_next_date: Math.max(0, Math.ceil(((s.timers.nextLeonDateAt || now) - now) / 1000)),
+        leon_dlg_cd: Math.max(0, Math.ceil(((s.timers.leonDialogueCdUntil || 0) - now) / 1000)),
         joe_dlg_cd: Math.max(0, Math.ceil(((s.timers.joeDialogueCdUntil || 0) - now) / 1000)),
         joe_next_sighting: Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000)),
         gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000)),
         violet_next_duel: Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000)),
         violet_taunt_cd: Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000)),
         violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000)),
-        blind_next_date: Math.max(0, Math.ceil(((s.timers.nextBlindDateAt || now) - now) / 1000)),
         vip_next_quest: Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000))
       };
       const phoneClock = document.getElementById('phone-clock');
@@ -3198,7 +3674,7 @@
         }
       });
 
-      // 3. Auto-clear Mommy / Caitlyn / Joe / Violet previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
+      // 3. Auto-clear previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
       if (mommyDlgWasCooling && liveValues.mommy_dlg_cd <= 0) {
         mommyDlgWasCooling = false;
         mommyReplyFeedback = null;
@@ -3208,6 +3684,11 @@
         caitlynFlirtWasCooling = false;
         caitlynReplyFeedback = null;
         if (activeTab === 'caitlyn') renderCaitlynTab(false);
+      }
+      if (leonDlgWasCooling && liveValues.leon_dlg_cd <= 0) {
+        leonDlgWasCooling = false;
+        leonReplyFeedback = null;
+        if (activeTab === 'leon') renderLeonTab(false);
       }
       if (joeDlgWasCooling && liveValues.joe_dlg_cd <= 0) {
         joeDlgWasCooling = false;
@@ -3220,7 +3701,7 @@
         if (activeTab === 'violet') renderVioletTab(false);
       }
 
-      // 4. Live Rose button cooldowns (bez uwag w nawiasach)
+      // 4. Live Rose button cooldowns
       const roseBtn = document.getElementById('btn-give-rose');
       if (roseBtn) {
         const left = Math.max(0, Math.ceil((s.timers.roseCooldownUntil - now) / 1000));
@@ -3233,10 +3714,16 @@
         cRoseBtn.disabled = left > 0;
         cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
       }
-      ['mommy', 'caitlyn'].forEach(w => {
+      const lRoseBtn = document.getElementById('btn-give-leon-rose');
+      if (lRoseBtn) {
+        const left = Math.max(0, Math.ceil(((s.timers.leonRoseCdUntil || 0) - now) / 1000));
+        lRoseBtn.disabled = left > 0;
+        lRoseBtn.textContent = left > 0 ? `🤍🌹 Podaruj białą różę — ${E.formatTime(left)}` : '🤍🌹 Podaruj białą różę';
+      }
+      ['mommy', 'caitlyn', 'leon'].forEach(w => {
         const gBtn = document.getElementById(`btn-vip-gesture-${w}`);
         if (gBtn) {
-          const cdKey = w === 'caitlyn' ? 'caitlynVipGestureCdUntil' : 'mommyVipGestureCdUntil';
+          const cdKey = w === 'caitlyn' ? 'caitlynVipGestureCdUntil' : (w === 'leon' ? 'leonVipGestureCdUntil' : 'mommyVipGestureCdUntil');
           const left = Math.max(0, Math.ceil(((s.timers[cdKey] || 0) - now) / 1000));
           gBtn.disabled = left > 0;
           gBtn.textContent = left > 0 ? `💌 Czuły gest związku — ${E.formatTime(left)}` : '💌 Czuły gest związku';

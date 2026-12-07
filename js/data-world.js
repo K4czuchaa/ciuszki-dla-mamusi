@@ -6,11 +6,28 @@
 // Caitlyn: Piltover — Arcane (ukryty opis w kodzie)
 // Joe: Stalker wzorowany na Joe Goldbergu z serialu „You” na Netflixie — tajemniczy księgarz z obsesją (ukryty opis w kodzie)
 // Violet: Vi z serialu „Arcane” — tajna postać odblokowywana przy 100 reputacji z Caitlyn (ukryty opis w kodzie)
+// Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.3.0';
+  const GAME_VERSION = '2.4.0';
 
   const CHANGELOG = [
+    {
+      version: '2.4.0',
+      date: '2026-12-07, 14:25',
+      title: 'Leon S. Kennedy (Poz. 5), Event Zostania Parą, Popularność IG & NPC, Efekty Pupili, Pauza, Koło 10x & Szlif Garderoby',
+      changes: [
+        'Dodano nową postać — Leona S. Kennedy’ego z Resident Evil Requiem (odblokowuje się na 5. poziomie ogólnym i pojawia w menu): dżentelmen ze stonowanymi, ciepłymi rozmowami, własnymi zadaniami, randkami, komentarzami na IG i wiadomościami!',
+        'Dodano oficjalny event z prośbą o zostanie parą przy progu Pełni Uczuć VIP (250 rep): możesz zaakceptować i odblokować związek VIP albo odmówić — wtedy reputacja spada na -100, postać staje się chłodna, a powrót powyżej zera wymaga cierpliwego przepraszania i zaczepiania!',
+        'Podniesiono progi reputacji (1. randka: 100, Poziom Bliskości i fabularne: 150, Pełnia Uczuć VIP: 250) oraz zwiększono trudność wbijania poziomów doświadczenia.',
+        'Dodano Popularność oraz liczbę Obserwujących na Instagramie, a zdjęcia mogą teraz komentować również barwne postacie NPC z pałacu! Joe zaczyna Cię zaczepiać dopiero po osiągnięciu 30 Popularności na IG lub 4. poziomu.',
+        'Rozbudowano charakter postaci: 10 nowych rozmów z Mamusią (z ciepłymi pochwałami i reakcjami pełnymi dumy), zazdrosne dialogi i reakcje postaci przy wspominaniu o innych oraz bardziej wymagające zadania od buntowniczki.',
+        'W Wydarzeniu Specjalnym Joe (100% obsesji) kolejne sceny i opcje wyboru rozgałęziają się teraz dokładnie według Twojej pierwszej decyzji! Tajne Spotkania w Ciemno pojawiają się już wyłącznie jako powiadomienia i w Centrum Powiadomień (z 5% szansą wpadki u Mamusi, jeśli zjawi się Caitlyn).',
+        'Każdy z 6 pupili posiada teraz własny, unikalny efekt (monety, EXP, reputacja, obserwujący IG, kasyno lub diamenty) z opisem widocznym na karcie i po najechaniu na „Efekt pupila”.',
+        'Dodano przycisk Pauzy gry w górnym pasku, kręcenie 10x naraz w Kole Fortuny za 10 biletów, wymóg zakupu stroju przed oddaniem zadania oraz usunięto powiadomienia o zakupie karmy i akcjach God Mode.',
+        'Naprawiono pionową przerwę w spodniach dzwonach, przeprojektowano bolerko i bluzkę hiszpankę z falbankami oraz ulepszono jakość i dopasowanie fryzur, butów, biżuterii i dodatków do sylwetki lalki!'
+      ]
+    },
     {
       version: '2.3.0',
       date: '2026-12-07, 12:55',
@@ -216,47 +233,47 @@ window.GameWorld = (function () {
     { id: 'casino', name: 'Kasyno', img: 'assets/bg-casino.png?v=1.6', icon: '👑' }
   ];
 
-  // -------------------- ROZBUDOWANE ETAPY ZWIĄZKÓW (0 -> 75 -> 90 -> 200 REPUTACJI) --------------------
+  // -------------------- ROZBUDOWANE ETAPY ZWIĄZKÓW (0 -> 100 -> 150 -> 250 REPUTACJI) --------------------
   const RELATIONSHIP_STAGES = [
     {
       stage: 1,
       minRep: 0,
-      maxRep: 74,
+      maxRep: 99,
       name: 'Początek Znajomości',
       icon: '🌱',
       roseRep: 4,
       goodTickets: 0,
       goodCoins: 12,
       rewardLabel: '+12 monet za świetną odpowiedź',
-      desc: 'Dopiero się poznajecie — spokojne, eleganckie rozmowy bez mocnego flirtu. Zdobądź 75 reputacji, aby odblokować pierwszą randkę!'
+      desc: 'Dopiero się poznajecie — spokojne, eleganckie rozmowy bez otwartego flirtu. Zdobądź 100 reputacji, aby odblokować pierwszą randkę!'
     },
     {
       stage: 2,
-      minRep: 75,
-      maxRep: 89,
+      minRep: 100,
+      maxRep: 149,
       name: 'Pierwsze Iskry',
       icon: '💫',
       roseRep: 5,
       goodTickets: 1,
       goodCoins: 0,
       rewardLabel: '+1 bilet kasyna za świetną odpowiedź',
-      desc: 'Odblokowano zaproszenia na pierwsze randki i cieplejsze rozmowy! Zdobądź 90 reputacji, aby osiągnąć Poziom Bliskości.'
+      desc: 'Odblokowano zaproszenia na pierwsze randki i cieplejsze rozmowy! Zdobądź 150 reputacji, aby osiągnąć Poziom Bliskości.'
     },
     {
       stage: 3,
-      minRep: 90,
-      maxRep: 199,
+      minRep: 150,
+      maxRep: 249,
       name: 'Bliska Relacja',
       icon: '🌹',
       roseRep: 6,
       goodTickets: 1,
       goodCoins: 20,
       rewardLabel: '+1 bilet i +20 monet za świetną odpowiedź',
-      desc: 'Osiągnięto Poziom Bliskości! Odblokowano zadania fabularne, flirtujące wiadomości i komentarze na Instagramie. Pełnia Uczuć czeka przy 200 reputacji!'
+      desc: 'Osiągnięto Poziom Bliskości! Odblokowano zadania fabularne, otwarty flirt, wiadomości i komentarze na Instagramie. Oficjalne wyznanie i Pełnia Uczuć VIP czekają przy 250 reputacji!'
     },
     {
       stage: 4,
-      minRep: 200,
+      minRep: 250,
       maxRep: Infinity,
       name: 'Pełnia Uczuć VIP',
       icon: '🔥',
@@ -264,30 +281,30 @@ window.GameWorld = (function () {
       goodTickets: 2,
       goodCoins: 0,
       rewardLabel: '+2 bilety kasyna za świetną odpowiedź',
-      desc: 'Pełnia Uczuć! Odblokowano rozwijające się głębokie stopnie związku, Tajne Spotkania w Ciemno, Zadania Specjalne oraz najwyższe nagrody!'
+      desc: 'Pełnia Uczuć VIP! Odblokowano rozwijające się głębokie stopnie związku, Tajne Spotkania w Ciemno, Zadania Specjalne oraz najwyższe nagrody!'
     }
   ];
 
-  // Głębsze stopnie związku rozwijające się po osiągnięciu Pełni Uczuć (200+ reputacji!)
+  // Głębsze stopnie związku rozwijające się po zaakceptowaniu Pełni Uczuć VIP (250+ reputacji!)
   const VIP_RELATIONSHIP_TIERS = [
-    { minRep: 200, tier: 1, title: 'Oficjalna Para', icon: '💕', perk: 'Tajne Spotkania w Ciemno + Zadania Specjalne', bonusCoins: 15 },
-    { minRep: 260, tier: 2, title: 'Bratnie Dusze', icon: '💍', perk: '+10% dodatkowej premii w zadaniach specjalnych + Czułe Wyznania', bonusCoins: 25 },
-    { minRep: 330, tier: 3, title: 'Wieczna Miłość', icon: '👑', perk: 'Najwyższy status królewskiego związku + bogatsze prezenty z czułych gestów', bonusCoins: 40 }
+    { minRep: 250, tier: 1, title: 'Oficjalna Para', icon: '💕', perk: 'Tajne Spotkania w Ciemno + Zadania Specjalne', bonusCoins: 15 },
+    { minRep: 340, tier: 2, title: 'Bratnie Dusze', icon: '💍', perk: '+10% dodatkowej premii w zadaniach specjalnych + Czułe Wyznania', bonusCoins: 25 },
+    { minRep: 450, tier: 3, title: 'Wieczna Miłość', icon: '👑', perk: 'Najwyższy status królewskiego związku + bogatsze prezenty z czułych gestów', bonusCoins: 40 }
   ];
 
   function getVipRelationshipTier(rep) {
     const r = Number(rep) || 0;
-    if (r >= 330) return VIP_RELATIONSHIP_TIERS[2];
-    if (r >= 260) return VIP_RELATIONSHIP_TIERS[1];
-    if (r >= 200) return VIP_RELATIONSHIP_TIERS[0];
+    if (r >= 450) return VIP_RELATIONSHIP_TIERS[2];
+    if (r >= 340) return VIP_RELATIONSHIP_TIERS[1];
+    if (r >= 250) return VIP_RELATIONSHIP_TIERS[0];
     return null;
   }
 
   function getRelationshipStage(rep) {
     const r = Number(rep) || 0;
-    if (r >= 200) return RELATIONSHIP_STAGES[3];
-    if (r >= 90) return RELATIONSHIP_STAGES[2];
-    if (r >= 75) return RELATIONSHIP_STAGES[1];
+    if (r >= 250) return RELATIONSHIP_STAGES[3];
+    if (r >= 150) return RELATIONSHIP_STAGES[2];
+    if (r >= 100) return RELATIONSHIP_STAGES[1];
     return RELATIONSHIP_STAGES[0];
   }
 
@@ -301,6 +318,136 @@ window.GameWorld = (function () {
       { title: 'Błękitna róża pod poduszką 💙🌹', text: 'Caitlyn obejmuje Cię czule w półmroku gabinetu: „Przy Tobie nie muszę już niczego ukrywać — jesteś moim bezpiecznym portem.”', rep: 6, coins: 35, diamonds: 3 },
       { title: 'Nocny walc na dachu wieży 🌙💙', text: 'Z dala od zgiełku Piltover tańczycie w świetle księżyca. „Nigdy nie sądziłam, że ktoś skradnie mi serce tak całkowicie.”', rep: 6, coins: 40, diamonds: 4 },
       { title: 'Obietnica na przyszłość 💍✨', text: 'Caitlyn splata swoje palce z Twoimi: „Cokolwiek przyniesie jutro, zawsze wybiorę Ciebie.”', rep: 7, coins: 45, diamonds: 4 }
+    ],
+    leon: [
+      { title: 'Płaszcz na chłodny wieczór 🧥✨', text: 'Leon delikatnie okrywa Twoje ramiona swoją skórzaną kurtką i podaje Ci gorącą kawę: „Nie pozwolę, żebyś zmarzła. Przy Tobie nawet po najcięższej misji czuję spokój.”', rep: 6, coins: 35, diamonds: 3 },
+      { title: 'Nocny spacer w deszczu pod jednym parasolem 🌧️💙', text: 'Idziecie ramię w ramię w blasku latarni. Leon uśmiecha się spokojnie: „Zwykle zawsze oglądam się przez ramię — ale kiedy trzymam Twoją dłoń, myślę tylko o nas.”', rep: 6, coins: 40, diamonds: 4 },
+      { title: 'Cicha przysięga dżentelmena 💍🕶️', text: 'Leon całuje delikatnie wierzch Twojej dłoni: „Nie jestem człowiekiem wielkich słów, ale dla Ciebie zawsze tu będę. Bez względu na wszystko.”', rep: 7, coins: 45, diamonds: 4 }
+    ]
+  };
+
+  // -------------------- OFICJALNE WYZNANIE — EVENT ZOSTANIA PARĄ (PRZY 250 REP!) --------------------
+  const COUPLE_PROPOSALS = {
+    mommy: {
+      title: '💍 Oficjalne Wyznanie Mamusi',
+      portrait: 'assets/char-mommy.jpg',
+      name: 'Mamusia',
+      scene: 'W Twoim buduarze płoną dziesiątki białych świec, a cały stolik tonie w różach. Mamusia ujmuje obie Twoje dłonie, patrząc na Ciebie poważniej i czulej niż kiedykolwiek wcześniej: „Długo bawiłyśmy się w pałacowe gry, skarbie, ale moje serce już dawno wybrało. Nie chcę być tylko Twoją opiekunką — chcę, żebyśmy były oficjalnie parą. Zostaniesz moją jedyną, najdroższą dziewczyną?”',
+      acceptText: '💍 Tak, Mamusiu — chcę być z Tobą oficjalnie parą! 💖',
+      refuseText: '💔 Przepraszam, Mamusiu... nie mogę zostać Twoją parą.',
+      acceptReply: 'Mamusia przytula Cię mocno ze łzami szczęścia w oczach: „Uczyniłaś mnie najszczęśliwszą kobietą na tym dworze! Od dziś cały nasz świat VIP należy wyłącznie do nas dwóch!”',
+      refuseReply: 'Uśmiech natychmiast znika z twarzy Mamusi. Powoli cofa dłonie i prostuje ramiona z lodowatym spokojem: „Rozumiem. Dziękuję za szczerość... Nie spodziewaj się jednak, że cokolwiek będzie już takie samo.”'
+    },
+    caitlyn: {
+      title: '💙 Oficjalne Wyznanie Caitlyn',
+      portrait: 'assets/char-caitlyn.jpg',
+      name: 'Caitlyn',
+      scene: 'Pod rozgwieżdżonym niebem na prywatnym tarasie Piltover Caitlyn zdejmuje oficjalny płaszcz i patrzy Ci głęboko w oczy: „Zawsze byłam ostrożna i stawiałam obowiązek ponad własne uczucia. Ale przy Tobie zrozumiałam, że nie chcę już się ukrywać ani udawać. Zależy mi na Tobie bardziej, niż potrafię to opisać — czy zostaniesz oficjalnie moją dziewczyną?”',
+      acceptText: '💍 Tak, Caitlyn — chcę być z Tobą parą! 💙✨',
+      refuseText: '💔 Przepraszam, Caitlyn... nie jestem na to gotowa.',
+      acceptReply: 'Twarz Caitlyn rozjaśnia najcieplejszy uśmiech, jaki kiedykolwiek widziałaś: „Obiecuję, że zawsze będę Cię szanować, chronić i kochać całym sercem. Witaj w naszym nowym rozdziale!”',
+      refuseReply: 'Caitlyn zamiera na ułamek sekundy, po czym przybiera z powrotem chłodną, służbową postawę: „Jasne. Najwyraźniej źle odczytałam nasze spotkania. Wróćmy do oficjalnego dystansu.”'
+    },
+    leon: {
+      title: '🕶️ Oficjalne Wyznanie Leona',
+      portrait: 'assets/char-leon.jpg',
+      name: 'Leon',
+      scene: 'Deszcz cicho stuka o okna oranżerii, gdy Leon zatrzymuje się naprzeciwko Ciebie. Jego głos jest spokojny, szczery i niezwykle ciepły: „Przeżyłem w życiu wiele trudnych nocy i rzadko pozwalałem komukolwiek zbliżyć się do mojego serca. Ale przy Tobie znów pamiętam, jak to jest mieć dla kogo wracać do domu. Chcę zapytać wprost, z pełnym szacunkiem — czy zechcesz zostać moją dziewczyną?”',
+      acceptText: '💍 Tak, Leonie — chcę zostać Twoją dziewczyną! 🕶️💖',
+      refuseText: '💔 Przepraszam, Leonie... wolę zostać tylko przy znajomości.',
+      acceptReply: 'Leon oddycha z ulgą i delikatnie obejmuje Cię ramieniem: „Dziękuję za zaufanie. Obiecuję, że będę przy Tobie w każdą burzę — już zawsze będziesz bezpieczna.”',
+      refuseReply: 'Leon kiwa powoli głową, chowając emocje za chłodnym, zmęczonym spokojem: „Szanuję Twoją decyzję. Nie będę się narzucał... ale potrzebuję czasu, żeby to przetrawić.”'
+    }
+  };
+
+  // -------------------- CHŁODNE DIALOGI PO ODMOWIE (REP < 0): GRACZ ZACZEPIA, ABY POWOLI ODBUDOWAĆ ZAUFANIE! --------------------
+  const COLD_RECOVERY_DIALOGUES = {
+    mommy: [
+      {
+        id: 'cold_m1',
+        line: 'Mamusia siedzi przy oknie z kieliszkiem wina i nawet nie odwraca głowy, gdy wchodzisz. Jej ton jest lodowaty: „Czego potrzebujesz? Mam dziś bardzo napięty grafik.”',
+        options: [
+          { text: 'Podejdź cicho i powiedz szczerze: „Tęsknię za naszymi rozmowami, Mamusiu. Wiem, że Cię zraniłam...”', rep: 4, reply: 'Mamusia milczy przez długą chwilę: „Słowa są łatwe. Ale przynajmniej masz odwagę podejść.”' },
+          { text: 'Postaw obok niej świeżo zaparzoną herbatę jaśminową bez narzucania się ☕', rep: 3, reply: 'Spogląda chłodno na filiżankę: „Miły gest... ale nie myśl, że jedna herbata wszystko naprawi.”' },
+          { text: '„Możesz przestać się obrażać jak dziecko?”', rep: -5, reply: '„Wyjdź. Nie życzę sobie takiego tonu w moim apartamencie.”' }
+        ]
+      },
+      {
+        id: 'cold_m2',
+        line: 'Mijacie się w pałacowym holu. Mamusia mija Cię niemal jak obcą osobę, rzucając krótkie, zdystansowane: „Dobry wieczór.”',
+        options: [
+          { text: 'Zatrzymaj ją delikatnie: „Przepraszam za tamten wieczór. Naprawdę zależy mi, żebyśmy odbudowały zaufanie.”', rep: 4, reply: '„Zaufanie buduje się czynami, nie jednym przepraszam. Zobaczymy, czy wystarczy Ci cierpliwości.”' },
+          { text: '„Wyglądasz dziś niezwykle elegancko... chciałam tylko to powiedzieć.”', rep: 3, reply: 'Kącik jej ust drga niemal niezauważalnie: „Dziękuję. Dobranoc.”' },
+          { text: 'Prychnij i idź dalej bez słowa.', rep: -4, reply: 'Mamusia nawet nie zwalnia kroku.' }
+        ]
+      },
+      {
+        id: 'cold_m3',
+        line: 'W salonie panuje cisza. Mamusia przegląda dokumenty i pyta oschle: „Jeśli przyszłaś po kolejną zachciankę, to zły moment.”',
+        options: [
+          { text: '„Nie przyszłam po nic, Mamusiu — po prostu chciałam pobyć chwilę obok i okazać Ci szacunek.”', rep: 5, reply: 'Odkłada pióro i patrzy na Ciebie uważniej: „Hm... może faktycznie trochę Ci zależy. Zostań pięć minut.”' },
+          { text: '„Wiem, że potrzebujesz czasu. Poczekam tyle, ile będzie trzeba.”', rep: 4, reply: '„Dobrze, że to rozumiesz. Potrzebuję go jeszcze sporo.”' },
+          { text: '„Skoro nie masz czasu, to znajdę sobie inne towarzystwo.”', rep: -6, reply: '„Świetny pomysł. Żegnam.”' }
+        ]
+      }
+    ],
+    caitlyn: [
+      {
+        id: 'cold_c1',
+        line: 'Caitlyn porządkuje raporty w gabinecie z kamienną twarzą. Podnosi wzrok chłodno: „Tak? Jeśli to sprawa oficjalna, słucham.”',
+        options: [
+          { text: '„Przyszłam Cię przeprosić, Caitlyn. Wiem, że tamta odmowa Cię zabolała — nie chcę Cię stracić.”', rep: 4, reply: 'Caitlyn wzdycha cicho: „Doceniam szczerość. Ale nie potrafię tak po prostu wrócić do dawnego zaufania.”' },
+          { text: '„Przyniosłam Ci Twoją ulubioną herbatę z Piltover — zostawię ją na brzegu biurka.”', rep: 3, reply: '„Dziękuję... to uprzejme z Twojej strony. Wrócę teraz do pracy.”' },
+          { text: '„Naprawdę musisz być taka sztywna?”', rep: -5, reply: '„Zachowuję profesjonalny dystans — dokładnie taki, jakiego chciałaś.”' }
+        ]
+      },
+      {
+        id: 'cold_c2',
+        line: 'Spotykasz Caitlyn na korytarzu. Kiwa Ci tylko oficjalnie głową i próbuje przejść obok bez zatrzymywania się.',
+        options: [
+          { text: '„Caitlyn, zaczekaj chwilę... brakuje mi Twojego głosu i naszych spokojnych wieczorów.”', rep: 5, reply: 'Zatrzymuje się na sekundę: „Mnie też czasem brakuje. Ale rany nie goją się w jeden dzień.”' },
+          { text: '„Chciałam tylko zapytać, jak mija Ci dziś dyżur.”', rep: 3, reply: '„Spokojnie. Dziękuję za pytanie.”' },
+          { text: '„Widzę, że nie ma sensu z Tobą rozmawiać.”', rep: -5, reply: '„W tej chwili rzeczywiście nie ma.”' }
+        ]
+      },
+      {
+        id: 'cold_c3',
+        line: 'Na tarasie Caitlyn patrzy w nocne niebo. Gdy stajesz obok, odzywa się cicho i z rezerwą: „Nie spodziewałam się, że jeszcze będziesz szukać mojego towarzystwa.”',
+        options: [
+          { text: '„Będę próbować tyle razy, ile trzeba, aż znów zobaczę w Twoich oczach ciepło.”', rep: 5, reply: 'Patrzy na Ciebie przez moment nieco łagodniej: „Masz sporo uporu... nie wiem jeszcze, czy to dobrze.”' },
+          { text: '„Zawsze szanowałam Ciebie i to, kim jesteś. Pozwól mi to naprawić.”', rep: 4, reply: '„Zobaczymy, jak zachowasz się dalej.”' },
+          { text: '„Przechodziłam tylko przypadkiem.”', rep: -4, reply: '„W takim razie miłego wieczoru.”' }
+        ]
+      }
+    ],
+    leon: [
+      {
+        id: 'cold_l1',
+        line: 'Leon opiera się o balustradę w deszczu, wpatrzony w dal. Gdy podchodzisz, odwraca się z uprzejmym, lecz bardzo chłodnym dystansem: „Dobry wieczór. Wszystko w porządku?”',
+        options: [
+          { text: '„Leonie, przepraszam za tamtą noc... Zależy mi na Tobie bardziej, niż wtedy pokazałam.”', rep: 4, reply: 'Leon patrzy na Ciebie spokojnie, choć wciąż z rezerwą: „Słyszę Cię. Ale po takiej rozmowie trudno od razu udawać, że nic się nie stało.”' },
+          { text: '„Zaparzyłam gorącą kawę — pomyślałam, że przyda Ci się po służbie.”', rep: 3, reply: 'Przyjmuje kubek z lekkim skinieniem: „Dzięki. To bardzo miły gest.”' },
+          { text: '„Dlaczego nagle mnie unikasz?”', rep: -5, reply: '„Nie unikam — po prostu szanuję granicę, którą sama postawiłaś.”' }
+        ]
+      },
+      {
+        id: 'cold_l2',
+        line: 'W holu Leon sprawdza zegarek i mówi krótko, bez dawnego uśmiechu: „Jeśli potrzebujesz eskorty do miasta, daj znać. W przeciwnym razie wracam do swoich obowiązków.”',
+        options: [
+          { text: '„Nie potrzebuję eskorty — potrzebuję szansy, żeby odzyskać Twoje zaufanie, Leonie.”', rep: 5, reply: 'Jego spojrzenie mięknie na ułamek sekundy: „Doceniam, że nie odpuszczasz. Ale daj mi jeszcze trochę czasu.”' },
+          { text: '„Chciałam tylko chwilę porozmawiać, jak dawniej.”', rep: 3, reply: '„Możemy porozmawiać, ale nie obiecuję, że będzie jak dawniej.”' },
+          { text: '„Dobrze, nie będę Ci przeszkadzać w wielkich obowiązkach.”', rep: -5, reply: '„Trzymaj się, księżniczko.”' }
+        ]
+      },
+      {
+        id: 'cold_l3',
+        line: 'Leon siedzi sam w bibliotece z notatnikiem. Słysząc Twoje kroki, zamyka go i patrzy z cichym dystansem: „Słucham?”',
+        options: [
+          { text: '„Wiem, że zawiodłam Twoje zaufanie. Chcę Ci krok po kroku udowodnić, że możesz znów na mnie liczyć.”', rep: 5, reply: '„Zawsze wierzyłem bardziej czynom niż słowom. Ale... cieszę się, że tu przyszłaś.”' },
+          { text: '„Po prostu chciałam sprawdzić, czy u Ciebie wszystko dobrze.”', rep: 3, reply: '„U mnie w porządku. Dzięki za troskę.”' },
+          { text: '„Nieważne, pomyliłam pokoje.”', rep: -4, reply: '„Rozumiem. Spokojnego wieczoru.”' }
+        ]
+      }
     ]
   };
 
@@ -366,13 +513,13 @@ window.GameWorld = (function () {
         { text: 'Nie wiem, czy w ogóle przyjdę.', rep: -5, tokens: 0, reply: 'Nieobecność na moim przyjęciu nie byłaby najlepszym początkiem...' }
       ]
     },
-    // ETAP 2 (50–74 rep): Pierwsze Iskry — cieplejsze, lekko zalotne rozmowy
+    // ETAP 2 (100–149 rep): Pierwsze Iskry — ciepłe, kulturalne, bez przesadnie śmiałego flirtu ze strony gracza
     {
       id: 'md_s2_1',
       minStage: 2,
       line: 'Muszę przyznać, że coraz częściej wypatruję Cię na korytarzach pałacu. Zaczynasz robić na mnie naprawdę duże wrażenie...',
       options: [
-        { text: 'Cieszę się — bo ja też łapię się na tym, że szukam Cię wzrokiem ✨💕', rep: 12, tokens: 1, isBest: true, reply: 'Ojej, aż się uśmiechnęłam! Zaczynamy się świetnie rozumieć — łap bilet do kasyna.' },
+        { text: 'To bardzo miłe, Mamusiu — przy Tobie czuję się w pałacu wyjątkowo dobrze ✨', rep: 12, tokens: 1, isBest: true, reply: 'Ojej, aż się uśmiechnęłam! Świetnie się rozumiemy — łap bilet do kasyna.' },
         { text: 'Miło to słyszeć, staram się zawsze dobrze prezentować.', rep: 5, tokens: 0, reply: 'I wychodzi Ci to znakomicie, kochanie.' },
         { text: 'To tylko przypadek, że ciągle na siebie wpadamy.', rep: -4, tokens: 0, reply: 'Przypadek? Mam nadzieję, że jednak trochę mi kibicujesz...' }
       ]
@@ -382,8 +529,8 @@ window.GameWorld = (function () {
       minStage: 2,
       line: 'Kiedy wczoraj przeszłaś obok mnie na tarasie, poczułam Twoje perfumy jeszcze długo po tym, jak zniknęłaś. Masz swój mały sekret?',
       options: [
-        { text: 'Może następnym razem podejdę bliżej, żebyś mogła go odkryć... 🌸😉', rep: 13, tokens: 1, isBest: true, reply: 'Mmm, zaczynasz ze mną flirtować? Bardzo mi się to podoba! Masz tu bilet w prezencie.' },
-        { text: 'To mieszanka wanilii i białych róż — cieszę się, że Ci się podoba.', rep: 5, tokens: 0, reply: 'Wyjątkowo elegancki zapach, idealny dla Ciebie.' },
+        { text: 'To delikatna nuta białych róż — cieszę się, że wpadła Ci w pamięć! 🌸', rep: 13, tokens: 1, isBest: true, reply: 'Wyjątkowo elegancki wybór, idealnie pasuje do Ciebie! Masz tu bilet w prezencie.' },
+        { text: 'Po prostu lubię klasyczne, subtelne zapachy.', rep: 5, tokens: 0, reply: 'Klasa i umiar zawsze się bronią.' },
         { text: 'Zwykłe perfumy ze sklepu, żadna tajemnica.', rep: -4, tokens: 0, reply: 'Skromnisia... ale i tak pachniały cudownie.' }
       ]
     },
@@ -392,7 +539,7 @@ window.GameWorld = (function () {
       minStage: 2,
       line: 'Myślę o tym, żebyśmy wybrały się w końcu tylko we dwie poza pałac — na spokojną kolację albo spacer. Co Ty na to?',
       options: [
-        { text: 'Nie mogę się doczekać naszej randki, Mamusiu! 🥂💖', rep: 13, tokens: 1, isBest: true, reply: 'Wspaniale! Wkrótce wyślę Ci zaproszenie. A na dobry początek masz bilet do kasyna!' },
+        { text: 'Bardzo chętnie! Chętnie spędzę z Tobą miły wieczór poza pałacem 🥂', rep: 13, tokens: 1, isBest: true, reply: 'Wspaniale! Wkrótce wyślę Ci zaproszenie. A na dobry początek masz bilet do kasyna!' },
         { text: 'Brzmi bardzo przyjemnie, chętnie się wybiorę.', rep: 6, tokens: 0, reply: 'Więc jesteśmy umówione przy najbliższej okazji.' },
         { text: 'Nie wiem, czy powinnyśmy wychodzić same.', rep: -5, tokens: 0, reply: 'Oj, nie bój się odrobiny towarzystwa...' }
       ]
@@ -402,7 +549,7 @@ window.GameWorld = (function () {
       minStage: 2,
       line: 'Zastanawiam się, czy wiesz, jak pięknie uśmiechasz się, kiedy przymierzasz nową suknię. Zawsze poprawiasz mi tym dzień.',
       options: [
-        { text: 'To zasługa tego, że wiem, kto na mnie patrzy... 😘✨', rep: 13, tokens: 1, isBest: true, reply: 'Rozbrajasz mnie coraz bardziej, złotko! Łap bilet do kasyna.' },
+        { text: 'Cieszę się, że mój entuzjazm udziela się też Tobie, Mamusiu! ✨', rep: 13, tokens: 1, isBest: true, reply: 'Masz w sobie tyle ciepła i uroku, złotko! Łap bilet do kasyna.' },
         { text: 'Nowe ubrania zawsze dodają mi mnóstwo energii!', rep: 5, tokens: 0, reply: 'I widać tę iskierkę w Twoich oczach.' },
         { text: 'To tylko zwykły uśmiech.', rep: -4, tokens: 0, reply: 'Wcale nie taki zwykły, uwierz mi.' }
       ]
@@ -412,7 +559,7 @@ window.GameWorld = (function () {
       minStage: 2,
       line: 'Kazałam przygotować stolik na naszym słonecznym balkonie z widokiem na ogrody. Dotrzymasz mi dziś towarzystwa przy lampce szampana?',
       options: [
-        { text: 'Z przyjemnością — przy Tobie czas płynie stanowczo za szybko 🥂💕', rep: 12, tokens: 1, isBest: true, reply: 'Dokładnie tak samo to czuję! Proszę, mały bilet na szczęście.' },
+        { text: 'Z ogromną przyjemnością — bardzo lubię nasze rozmowy na balkonie 🥂', rep: 12, tokens: 1, isBest: true, reply: 'Dokładnie tak samo to czuję! Proszę, mały bilet na szczęście.' },
         { text: 'Chętnie wpadnę na kieliszek szampana!', rep: 5, tokens: 0, reply: 'Super, szampan już się chłodzi.' },
         { text: 'Może innym razem, mam dużo spraw.', rep: -5, tokens: 0, reply: 'No dobrze, poczekam, aż znajdziesz dla mnie chwilę.' }
       ]
@@ -422,7 +569,7 @@ window.GameWorld = (function () {
       minStage: 2,
       line: 'Zauważyłam, że coraz częściej ubierasz się w kolory, które szczególnie lubię. Zbieg okoliczności, czy czytasz mi w myślach?',
       options: [
-        { text: 'Po prostu chcę, żebyś nie mogła oderwać ode mnie wzroku... 😉💋', rep: 13, tokens: 1, isBest: true, reply: 'I udaje Ci się to znakomicie, skarbie! Masz bilet do kasyna.' },
+        { text: 'Zwracam uwagę na Twój gust — Twoje rady zawsze świetnie się sprawdzają ✨', rep: 13, tokens: 1, isBest: true, reply: 'Jesteś niesamowicie spostrzegawcza i urocza! Masz bilet do kasyna.' },
         { text: 'Mamy po prostu bardzo podobny gust!', rep: 5, tokens: 0, reply: 'Zdecydowanie — to rzadki dar.' },
         { text: 'Czysty przypadek.', rep: -4, tokens: 0, reply: 'No cóż, czasem przypadki bywają bardzo urocze.' }
       ]
@@ -697,9 +844,141 @@ window.GameWorld = (function () {
         { text: 'Zacznę od truskawek i kieliszka szampana!', rep: 5, tokens: 0, reply: 'Na zdrowie, księżniczko — zasługujesz na królewski początek dnia.' },
         { text: 'Nie jestem jeszcze głodna, zostaw na stoliku.', rep: -5, tokens: 0, reply: 'Szkoda, chciałam Cię dzisiaj wyjątkowo rozpieścić.' }
       ]
+    },
+    // 10 NOWYCH DIALOGÓW Z MAMUSIĄ („GRZECZNA DZIEWCZYNKA” & DUMA MAMUSI — NIE ZAWSZE W PYTANIU, ALE ROZCZULAJĄCE ODPOWIEDZI WYWOŁUJĄ POCHWAŁĘ!)
+    {
+      id: 'md_gg1',
+      minStage: 2,
+      line: 'Patrzę na to, jak pięknie dbasz o każdy szczegół swojej garderoby i jak uważnie słuchasz moich wskazówek. Naprawdę starasz się sprawić mi przyjemność, prawda?',
+      options: [
+        { text: 'Zawsze słucham Twoich rad, Mamusiu — chcę, żebyś mogła być ze mnie dumna! 🌸👑', rep: 15, tokens: 1, isBest: true, reply: 'Ach, rozczulasz mnie bez reszty! Jaka z Ciebie grzeczna dziewczynka... Jestem z Ciebie niesamowicie dumna, skarbie!' },
+        { text: 'Staram się trzymać wysoki poziom w pałacu.', rep: 6, tokens: 0, reply: 'I wychodzi Ci to naprawdę znakomicie.' },
+        { text: 'Robię to wyłącznie dla własnej satysfakcji.', rep: -4, tokens: 0, reply: 'Rozumiem... choć miło by było usłyszeć coś cieplejszego.' }
+      ]
+    },
+    {
+      id: 'md_gg2',
+      minStage: 2,
+      line: 'Podeszłaś od razu, kiedy tylko wysłałam po Ciebie wiadomość, grzeczna dziewczynko. Lubię wiedzieć, że mogę na Ciebie liczyć o każdej porze.',
+      options: [
+        { text: 'Dla Ciebie zawsze znajdę chwilę, Mamusiu — uwielbiam, kiedy jesteś ze mnie zadowolona! 💖', rep: 15, tokens: 1, isBest: true, reply: 'Moja najukochańsza, grzeczna dziewczynka! Nie masz pojęcia, jak bardzo jestem z Ciebie dumna!' },
+        { text: 'Akurat miałam wolną chwilę między przymiarkami.', rep: 6, tokens: 0, reply: 'Świetnie, idealne wyczucie czasu.' },
+        { text: 'Nie zawsze będę na każde zawołanie.', rep: -5, tokens: 0, reply: 'Oho, trochę przekory? Pamiętaj, kto najbardziej o Ciebie dba.' }
+      ]
+    },
+    {
+      id: 'md_gg3',
+      minStage: 3,
+      line: 'Cały salon mówił dziś o Twoim nienagannym stylu i manierach. Podejdź tu do mnie, kochanie — zasłużyłaś na wyjątkową pochwałę.',
+      options: [
+        { text: 'Starałam się najbardziej na świecie, żebyś mogła się mną pochwalić, Mamusiu... ✨💋', rep: 16, tokens: 2, isBest: true, reply: 'Mamusia gładzi Cię czule po policzku: „Taka grzeczna dziewczynka... Jestem z Ciebie taka dumna, że aż serce rośnie!”' },
+        { text: 'Dziękuję, miło widzieć efekty mojej pracy!', rep: 7, tokens: 0, reply: 'Efekty są naprawdę olśniewające.' },
+        { text: 'Zwykła sprawa, zawsze wyglądam dobrze.', rep: -4, tokens: 0, reply: 'Trochę skromności i słodyczy czasem działa jeszcze lepiej, złotko.' }
+      ]
+    },
+    {
+      id: 'md_gg4',
+      minStage: 3,
+      line: 'Zostałaś dziś w buduarze dokładnie tak, jak prosiłam, grzeczna dziewczynko. Wiesz, jak bardzo doceniam, kiedy mi ufasz i pozwalasz sobą pokierować?',
+      options: [
+        { text: 'Ufam Ci bezgranicznie, Mamusiu — chcę być dokładnie taka, jak lubisz... 💕👑', rep: 16, tokens: 2, isBest: true, reply: '„Och, moja słodka, grzeczna dziewczynko! Jestem z Ciebie przeogromnie dumna — zasługujesz na wszystkie skarby tego pałacu!”' },
+        { text: 'Zawsze dobrze na tym wychodzę, kiedy Cię słucham.', rep: 7, tokens: 0, reply: 'Mądra i urocza — idealne połączenie.' },
+        { text: 'Po prostu nie chciało mi się nigdzie wychodzić.', rep: -5, tokens: 0, reply: 'Szkoda... myślałam, że zostałaś specjalnie dla mnie.' }
+      ]
+    },
+    {
+      id: 'md_gg5',
+      minStage: 3,
+      line: 'Przygotowałam dla Ciebie wieczorną niespodziankę, ale najpierw powiedz mi szczerze — czy byłaś dziś posłuszna i nie dałaś się wciągnąć w żadne głupie plotki?',
+      options: [
+        { text: 'Byłam najgrzeczniejsza na całym dworze, Mamusiu — myślałam tylko o tym, żeby Cię ucieszyć! 🌹', rep: 16, tokens: 2, isBest: true, reply: 'Mamusia uśmiecha się promiennie: „Moja kochana, grzeczna dziewczynka! Nie potrafię opisać, jak bardzo jestem z Ciebie dumna!”' },
+        { text: 'Trzymałam się z daleka od wszystkich kłótni.', rep: 6, tokens: 0, reply: 'Bardzo rozsądnie — klasa przede wszystkim.' },
+        { text: 'Plotki są najciekawszą częścią życia w pałacu.', rep: -5, tokens: 0, reply: 'Oj, nie kuś losu, bo jeszcze sama trafisz na pierwszą stronę.' }
+      ]
+    },
+    {
+      id: 'md_gg6',
+      minStage: 3,
+      line: 'Spójrz w lustro — od pierwszego dnia rozkwitłaś w prawdziwą damę. Pamiętasz jeszcze, jak nieśmiało stawiałaś tu pierwsze kroki?',
+      options: [
+        { text: 'Wszystko zawdzięczam Tobie, Mamusiu — chcę być Twoją największą dumą każdego dnia! 💎💖', rep: 16, tokens: 2, isBest: true, reply: '„O Boże, jaka z Ciebie grzeczna dziewczynka! Aż brak mi słów — jestem z Ciebie tak niesamowicie dumna, moje słoneczko!”' },
+        { text: 'Faktycznie, sporo się tu nauczyłam.', rep: 6, tokens: 0, reply: 'I jeszcze wiele pięknych chwil przed nami.' },
+        { text: 'Od początku wiedziałam, że sobie poradzę.', rep: -4, tokens: 0, reply: 'Pewność siebie jest świetna, ale trochę wdzięczności zawsze topi moje serce.' }
+      ]
+    },
+    {
+      id: 'md_gg7',
+      minStage: 4,
+      line: 'Przyniosłam Ci dziś nowe diamentowe spinki do włosów, grzeczna dziewczynko. Usiądziesz spokojnie, żebym sama mogła Ci je wpiąć we włosy?',
+      options: [
+        { text: 'Oczywiście, Mamusiu — w Twoich dłoniach zawsze czuję się wyjątkowo i chcę sprawiać Ci radość... ✨💋', rep: 17, tokens: 2, isBest: true, reply: 'Mamusia delikatnie całuje Cię w czubek głowy: „Taka grzeczna dziewczynka... Jestem z Ciebie tak bardzo dumna, moja królowo!”' },
+        { text: 'Chętnie, na pewno będą pięknie pasować do fryzury.', rep: 7, tokens: 0, reply: 'Lśnią jak gwiazdy na Twoich złotych włosach.' },
+        { text: 'Wolę sama układać sobie włosy.', rep: -5, tokens: 0, reply: 'No dobrze... chciałam po prostu spędzić z Tobą czułą chwilę.' }
+      ]
+    },
+    {
+      id: 'md_gg8',
+      minStage: 4,
+      line: 'Kiedy widzę, jak idealnie wykonujesz każde moje modowe wyzwanie bez ani jednego narzekania, mam ochotę obsypać Cię prezentami od stóp do głów.',
+      options: [
+        { text: 'Największą nagrodą jest Twój uśmiech i to, że możesz być ze mnie dumna, Mamusiu! 💖👑', rep: 17, tokens: 2, isBest: true, reply: '„Ach, moja najdroższa, grzeczna dziewczynko! Serce mi mięknie, gdy tak mówisz — jestem z Ciebie dumna bardziej niż z kogokolwiek na świecie!”' },
+        { text: 'Lubię modowe wyzwania, to świetna zabawa!', rep: 7, tokens: 0, reply: 'I dlatego wygrywasz każde z nich w pięknym stylu.' },
+        { text: 'Nie obraziłabym się za większe premie w monetach.', rep: -5, tokens: 0, reply: 'Haha, bezpośrednia... ale wolę, gdy mówisz do mnie trochę słodziej.' }
+      ]
+    },
+    {
+      id: 'md_gg9',
+      minStage: 4,
+      line: 'Zostań jeszcze chwilę przy kominku, grzeczna dziewczynko. Po całym dniu pełnym spotkań tylko Twój głos potrafi mnie naprawdę uspokoić.',
+      options: [
+        { text: 'Zostanę tak długo, jak będziesz mnie potrzebować, Mamusiu — chcę się Tobą zaopiekować... 🕯️💕', rep: 17, tokens: 2, isBest: true, reply: 'Mamusia zamyka oczy z błogim uśmiechem: „Jaka kochana, grzeczna dziewczynka... Jestem z Ciebie taka dumna, mój największy skarbie.”' },
+        { text: 'Chętnie posiedzę z Tobą przy herbacie.', rep: 7, tokens: 0, reply: 'To mój ulubiony moment każdego wieczoru.' },
+        { text: 'Jestem trochę zmęczona, pójdę już do siebie.', rep: -5, tokens: 0, reply: 'Rozumiem... wyśpij się, kochanie.' }
+      ]
+    },
+    {
+      id: 'md_gg10',
+      minStage: 4,
+      line: 'Jutro ważna gala charytatywna i wszyscy fotografowie będą patrzeć na nasz duet. Gotowa, żeby znów pokazać całemu dworowi, kto tu rządzi klasą?',
+      options: [
+        { text: 'Zrobię wszystko, żebyś stała obok mnie z uśmiechem i była ze mnie dumna, Mamusiu! 👑✨', rep: 17, tokens: 2, isBest: true, reply: '„Moja idealna, grzeczna dziewczynka! Już teraz jestem z Ciebie niesamowicie dumna — podbijemy jutro cały pałac!”' },
+        { text: 'Oczywiście, przygotuję naprawdę mocną stylizację!', rep: 7, tokens: 0, reply: 'Nie mam wątpliwości, że przyćmisz wszystkich!' },
+        { text: 'Zobaczymy, czy będę miała jutro nastrój na galę.', rep: -5, tokens: 0, reply: 'Na taki bal trzeba mieć nastrój, skarbie!' }
+      ]
+    },
+    // ZAZDROSNE, CHARAKTERNE DIALOGI MAMUSI (WSPOMINKI O CAITLYN / LEONIE / JOE + ADEKWATNE ODPOWIEDZI GRACZA!)
+    {
+      id: 'md_jeal1',
+      minStage: 2,
+      line: 'Słyszałam od pokojówek, że ostatnio bardzo długo rozmawiałaś z Panią Komisarz Caitlyn w ogrodach... Mam nadzieję, że pamiętasz, kto tu naprawdę dba o Twoje szczęście?',
+      options: [
+        { text: 'Mamusiu, to była tylko krótka, uprzejma rozmowa — przecież wiesz, że to Ty jesteś dla mnie najważniejsza! 💖', rep: 14, tokens: 1, isBest: true, reply: 'Mamusia mruży oczy, ale szybko łagodnieje: „Lubię słyszeć to z Twoich ust, kochanie. Nie lubię się dzielić.”' },
+        { text: 'Caitlyn pytała tylko o bezpieczeństwo w pałacu, nie masz powodu do zazdrości.', rep: 6, tokens: 0, reply: '„Zazdrość? Ja po prostu pilnuję tego, co najcenniejsze.”' },
+        { text: 'Mam prawo rozmawiać z kim chcę, Caitlyn jest świetnym towarzystwem.', rep: -10, tokens: 0, reply: 'Twarz Mamusi tężeje: „Naprawdę? W takim razie zapytaj Caitlyn, czy kupi Ci następną suknię.”' }
+      ]
+    },
+    {
+      id: 'md_jeal2',
+      minStage: 3,
+      line: 'Zauważyłam tego przystojnego agenta Leona, który ostatnio ciągle otwiera przed Tobą drzwi i odprowadza Cię spojrzeniem... Czy ja mam się zacząć niepokoić, skarbie?',
+      options: [
+        { text: 'Haha, jesteś urocza, kiedy jesteś zazdrosna, Mamusiu! Leon to po prostu miły dżentelmen, ale moje serce należy do Ciebie 💋', rep: 15, tokens: 2, isBest: true, reply: '„No dobrze, tym razem Ci wierzę... ale i tak będę na niego patrzeć spod przymrużonych oczu!”' },
+        { text: 'Leon jest po prostu bardzo dobrze wychowany — nic więcej nas nie łączy.', rep: 7, tokens: 0, reply: '„Lepiej, żeby tak zostało. Nie przepadam za konkurencją w skórzanej kurtce.”' },
+        { text: 'Przyznaj, że Leon ma niesamowity urok, trudno go nie zauważyć!', rep: -9, tokens: 0, reply: '„Cóż za szczerość... Szkoda, że nie myślisz tak samo gorąco o mnie.”' }
+      ]
+    },
+    {
+      id: 'md_jeal3',
+      minStage: 3,
+      line: 'Ktoś zostawił Ci dziś na stoliku starą książkę bez podpisu. Jeśli to znowu ten dziwny księgarz w czapce, przysięgam, że każę podwoić ochronę przed Twoimi drzwiami!',
+      options: [
+        { text: 'Dziękuję, że tak o mnie dbasz, Mamusiu — przy Tobie czuję się bezpiecznie i nikogo innego nie potrzebuję 💕', rep: 15, tokens: 2, isBest: true, reply: '„Nikt nie będzie kręcił się wokół mojej gwiazdy bez mojego pozwolenia. Chodź tu do mnie, skarbie.”' },
+        { text: 'Spokojnie, radzę sobie z tym — to nic groźnego.', rep: 6, tokens: 0, reply: '„Mimo wszystko wolę mieć na niego oko.”' },
+        { text: 'Może to po prostu romantyczny gest, nie przesadzaj.', rep: -8, tokens: 0, reply: '„Romantyczny?! Obcy facet pod naszymi drzwiami? Czasem naprawdę mnie zaskakujesz.”' }
+      ]
     }
   ];
-  // Przypisz progi zaawansowania relacji (Etap 3: 75+, Etap 4: 100+) do zaawansowanych dialogów Mamusi
+  // Przypisz progi zaawansowania relacji (Etap 3: 150+, Etap 4: 250+) do zaawansowanych dialogów Mamusi
   MOMMY_DIALOGUES.forEach((d) => {
     if (!d.minStage) {
       const num = parseInt(String(d.id).replace('md', ''), 10);
@@ -708,11 +987,33 @@ window.GameWorld = (function () {
     if (d.options && d.options[0] && d.options[0].rep >= 10) d.options[0].isBest = true;
   });
 
-  // WYMAGANIA MAMUSI: 1 rzecz na 1 wymaganie, max 4 wymagania — z konkretnymi wymaganiami kolorystycznymi!
-  // Góry i doły sukienek są w pełni zaliczane do stroju galowego!
+  // WYMAGANIA MAMUSI: 1 rzecz na 1 wymaganie, max 4 wymagania — DOSTOSOWANE DO POZIOMÓW (minLevel)!
   const MOMMY_TASKS = [
     {
+      id: 'mt_starter_chic',
+      minLevel: 1,
+      title: 'Pierwsze Wrażenie w Pałacu',
+      desc: 'Zaczynamy elegancko i lekko! Załóż stylową sukienkę lub top z pasującymi butami i fryzurą.',
+      requirements: [
+        { label: 'Załóż dowolną fryzurę', check: eq => hasSlot(eq, 'hair') },
+        { label: 'Załóż dowolną sukienkę lub koszulkę', check: eq => hasGalaOutfit(eq) || hasSlot(eq, 'top') },
+        { label: 'Załóż dowolne buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    },
+    {
+      id: 'mt_starter_pastel',
+      minLevel: 1,
+      title: 'Poranna Herbata na Tarasie',
+      desc: 'Wyskoczmy na słoneczny taras! Delikatny róż, biel lub błękit i choć jeden szykowny dodatek.',
+      requirements: [
+        { label: 'Załóż różowy, biały lub niebieski strój galowy albo koszulkę', check: eq => hasGalaAnyTag(eq, ['rozowy', 'bialy', 'niebieski']) || hasSlotAnyTag(eq, 'top', ['rozowy', 'bialy', 'niebieski']) },
+        { label: 'Załóż kolczyki lub naszyjnik', check: eq => hasSlot(eq, 'earrings') || hasSlot(eq, 'necklace') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    },
+    {
       id: 'mt_boudoir',
+      minLevel: 2,
       title: 'Prywatny Pokaz w Buduarze',
       desc: 'Mamusia chce zobaczyć Cię dziś w zmysłowej czerwieni lub głębokiej czerni. Zadbaj o każdy detal!',
       requirements: [
@@ -723,18 +1024,8 @@ window.GameWorld = (function () {
       ]
     },
     {
-      id: 'mt_fairy_princess',
-      title: 'Królewska Wróżka na Bal',
-      desc: 'Dzisiaj marzę o różowo-złotej magii! Stwórz bajkową stylizację wróżki i księżniczki.',
-      requirements: [
-        { label: 'Załóż różowy lub złoty strój galowy', check: eq => hasGalaAnyTag(eq, ['rozowy', 'zloty']) },
-        { label: 'Załóż różowe, złote lub fioletowe Skrzydła Wróżek', check: eq => hasSlotAnyTag(eq, 'wings', ['rozowy', 'zloty', 'fioletowy']) },
-        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
-        { label: 'Załóż złote lub różowe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['zloty', 'rozowy']) }
-      ]
-    },
-    {
       id: 'mt_luxury_chic',
+      minLevel: 2,
       title: 'Milionerka na Zakupach',
       desc: 'Wychodzimy na luksusowy deptak! Chcę widzieć jasną elegancję, stylowy żakiet i dopracowane dodatki.',
       requirements: [
@@ -745,40 +1036,8 @@ window.GameWorld = (function () {
       ]
     },
     {
-      id: 'mt_disney_royal',
-      title: 'Królewski Blask Pałacu',
-      desc: 'Pokaż mi, że zasługujesz na tytuł mojej jedynej księżniczki. Sięgnij po coś z Królewskiej Garderoby!',
-      requirements: [
-        { label: 'Załóż kreację z Królewskiej Garderoby', check: eq => hasCategory(eq, 'krolewska') },
-        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
-        { label: 'Załóż niebieskie, białe lub złote kolczyki', check: eq => hasSlotAnyTag(eq, 'earrings', ['niebieski', 'bialy', 'zloty']) },
-        { label: 'Załóż niebieskie, białe lub złote buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['niebieski', 'bialy', 'zloty']) }
-      ]
-    },
-    {
-      id: 'mt_midnight_glam',
-      title: 'Wieczorna Pokusa VIP',
-      desc: 'Dziś wieczorem idziemy na zamknięte przyjęcie galowe w czerni, szkarłacie lub szmaragdzie!',
-      requirements: [
-        { label: 'Załóż czarny, czerwony lub zielony strój galowy', check: eq => hasGalaAnyTag(eq, ['czarny', 'czerwony', 'zielony']) },
-        { label: 'Załóż seksowną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['seksowny']) },
-        { label: 'Załóż czerwony, czarny lub złoty naszyjnik', check: eq => hasSlotAnyTag(eq, 'necklace', ['czerwony', 'czarny', 'zloty']) },
-        { label: 'Załóż czarne, czerwone lub zielone buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'czerwony', 'zielony']) }
-      ]
-    },
-    {
-      id: 'mt_custom_ballgown',
-      title: 'Autorska Suknia Księżniczki',
-      desc: 'Skomponuj własną galową kreację w odcieniach błękitu, fioletu lub różu!',
-      requirements: [
-        { label: 'Załóż niebieską, fioletową lub różową Górę sukienki', check: eq => hasSlotAnyTag(eq, 'dressTop', ['niebieski', 'fioletowy', 'rozowy']) },
-        { label: 'Załóż niebieski, fioletowy lub różowy Dół sukienki', check: eq => hasSlotAnyTag(eq, 'dressBottom', ['niebieski', 'fioletowy', 'rozowy']) },
-        { label: 'Załóż rękawiczki operowe', check: eq => hasSlot(eq, 'gloves') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
-      ]
-    },
-    {
       id: 'mt_cocktail_date',
+      minLevel: 2,
       title: 'Szampański Koktajl w Penthouse',
       desc: 'Szykujemy się na wieczór w perłach, bieli i złocie przy blasku kryształów. Olśnij mnie!',
       requirements: [
@@ -790,6 +1049,7 @@ window.GameWorld = (function () {
     },
     {
       id: 'mt_city_glam',
+      minLevel: 3,
       title: 'Paryski Szyk na Deptaku',
       desc: 'Zrób wrażenie w modnej dzielnicy! Spodnie lub spódnica w wyrazistym kolorze, okrycie i torebka.',
       requirements: [
@@ -797,6 +1057,54 @@ window.GameWorld = (function () {
         { label: 'Załóż czarną, czerwoną lub niebieską kurtkę', check: eq => hasSlotAnyTag(eq, 'jacket', ['czarny', 'czerwony', 'niebieski']) },
         { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') },
         { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    },
+    {
+      id: 'mt_fairy_princess',
+      minLevel: 3,
+      title: 'Królewska Wróżka na Bal',
+      desc: 'Dzisiaj marzę o różowo-złotej magii! Stwórz bajkową stylizację wróżki i księżniczki.',
+      requirements: [
+        { label: 'Załóż różowy lub złoty strój galowy', check: eq => hasGalaAnyTag(eq, ['rozowy', 'zloty']) },
+        { label: 'Załóż różowe, złote lub fioletowe Skrzydła Wróżek', check: eq => hasSlotAnyTag(eq, 'wings', ['rozowy', 'zloty', 'fioletowy']) },
+        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
+        { label: 'Załóż złote lub różowe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['zloty', 'rozowy']) }
+      ]
+    },
+    {
+      id: 'mt_custom_ballgown',
+      minLevel: 4,
+      title: 'Autorska Suknia Księżniczki',
+      desc: 'Skomponuj własną galową kreację w odcieniach błękitu, fioletu lub różu!',
+      requirements: [
+        { label: 'Załóż niebieską, fioletową lub różową Górę sukienki', check: eq => hasSlotAnyTag(eq, 'dressTop', ['niebieski', 'fioletowy', 'rozowy']) },
+        { label: 'Załóż niebieski, fioletowy lub różowy Dół sukienki', check: eq => hasSlotAnyTag(eq, 'dressBottom', ['niebieski', 'fioletowy', 'rozowy']) },
+        { label: 'Załóż rękawiczki operowe', check: eq => hasSlot(eq, 'gloves') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    },
+    {
+      id: 'mt_disney_royal',
+      minLevel: 4,
+      title: 'Królewski Blask Pałacu',
+      desc: 'Pokaż mi, że zasługujesz na tytuł mojej jedynej księżniczki. Sięgnij po coś z Królewskiej Garderoby!',
+      requirements: [
+        { label: 'Załóż kreację z Królewskiej Garderoby', check: eq => hasCategory(eq, 'krolewska') },
+        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
+        { label: 'Załóż niebieskie, białe lub złote kolczyki', check: eq => hasSlotAnyTag(eq, 'earrings', ['niebieski', 'bialy', 'zloty']) },
+        { label: 'Załóż niebieskie, białe lub złote buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['niebieski', 'bialy', 'zloty']) }
+      ]
+    },
+    {
+      id: 'mt_midnight_glam',
+      minLevel: 5,
+      title: 'Wieczorna Pokusa VIP',
+      desc: 'Dziś wieczorem idziemy na zamknięte przyjęcie galowe w czerni, szkarłacie lub szmaragdzie!',
+      requirements: [
+        { label: 'Załóż czarny, czerwony lub zielony strój galowy', check: eq => hasGalaAnyTag(eq, ['czarny', 'czerwony', 'zielony']) },
+        { label: 'Załóż seksowną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['seksowny']) },
+        { label: 'Załóż czerwony, czarny lub złoty naszyjnik', check: eq => hasSlotAnyTag(eq, 'necklace', ['czerwony', 'czarny', 'zloty']) },
+        { label: 'Załóż czarne, czerwone lub zielone buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'czerwony', 'zielony']) }
       ]
     }
   ];
@@ -848,8 +1156,9 @@ window.GameWorld = (function () {
       id: 'kino', name: 'Kino', icon: '🎬',
       sceneMommy: 'W mroku sali kinowej dłoń Mamusi delikatnie splata się z Twoją, a jej szept przy Twoim uchu jest o wiele ciekawszy niż film na ekranie...',
       sceneCaitlyn: 'Caitlyn wybrała klasyczny dramat kryminalny w kameralnym kinie. W półmroku posyła Ci dyskretne, pełne ciepła spojrzenie.',
+      sceneLeon: 'Leon kupił miejsca w ostatnim rzędzie starego kina i z uśmiechem podaje Ci ciepły koc. „Dawno nie byłem w kinie po prostu dla przyjemności — dzięki, że tu jesteś.”',
       choices: [
-        { text: 'Przysuń się bliżej i oprzyj głowę na jej ramieniu 💕', rep: 8 },
+        { text: 'Przysuń się bliżej i oprzyj głowę na ramieniu 💕', rep: 8 },
         { text: 'Wyszeptaj czuły komplement w trakcie seansu ✨', rep: 10 },
         { text: 'Skup się na filmie i uśmiechnij się subtelnie 😊', rep: 5 }
       ]
@@ -858,9 +1167,10 @@ window.GameWorld = (function () {
       id: 'restauracja', name: 'Restauracja', icon: '🥂',
       sceneMommy: 'Blask świec odbija się w kieliszkach z różowym szampanem. Mamusia patrzy na Ciebie z zachwytem: „Przy Tobie nawet najdroższy deser nie jest dość słodki.”',
       sceneCaitlyn: 'Caitlyn zarezerwowała ukryty stolik na tarasie z widokiem na rozświetlone miasto. „Z dala od wszystkich oczu możemy wreszcie pobyć tylko we dwie.”',
+      sceneLeon: 'Leon odsuwa dla Ciebie krzesło przy kameralnym stoliku w zacisznej włoskiej restauracji i unosi kieliszek: „Za spokojny wieczór bez żadnych misji i pośpiechu.”',
       choices: [
         { text: 'Wznieś toast za kolejne wspaniałe wieczory 🥂', rep: 8 },
-        { text: 'Dotknij jej dłoni ponad stołem i spójrz głęboko w oczy ✨', rep: 10 },
+        { text: 'Dotknij dłoni ponad stołem i spójrz głęboko w oczy ✨', rep: 10 },
         { text: 'Pochwal wykwintne menu i atmosferę 🌹', rep: 6 }
       ]
     },
@@ -868,9 +1178,10 @@ window.GameWorld = (function () {
       id: 'pokaz_mody', name: 'Pokaz mody', icon: '✨',
       sceneMommy: 'Flesze fotografów błyskają, gdy zasiadacie w pierwszym rzędzie. „Żadna modelka na wybiegu nie ma w sobie połowy Twojego uroku, kochanie.”',
       sceneCaitlyn: 'Caitlyn podziwia projekty w eleganckim granacie i złocie, ale co chwilę zerka w Twoją stronę z delikatnym uśmiechem.',
+      sceneLeon: 'Leon w idealnie skrojonym ciemnym płaszczu szepcze Ci z lekkim uśmiechem: „Świat mody to nie mój zwykły teren, ale kiedy patrzę na Ciebie, wcale nie chcę stąd wychodzić.”',
       choices: [
         { text: 'Pozujcie razem przed aparatami w czułym uścisku 📸', rep: 9 },
-        { text: 'Szepnij, że najchętniej przymierzysz coś dla niej po pokazie 💋', rep: 10 },
+        { text: 'Szepnij, że najchętniej zaprezentujesz swoją stylizację jeszcze bliżej ✨', rep: 10 },
         { text: 'Skomentuj profesjonalnie najnowszą kolekcję 👗', rep: 6 }
       ]
     },
@@ -878,9 +1189,10 @@ window.GameWorld = (function () {
       id: 'spacer', name: 'Spacer', icon: '🌙',
       sceneMommy: 'Ciepły wieczorny wiatr niesie zapach róż. Mamusia zakłada Ci kosmyk blond włosów za ucho i zatrzymuje się pod świetlistą pergolą.',
       sceneCaitlyn: 'Z dala od zgiełku pałacu Caitlyn zdejmuje oficjalną maskę. Jej głos staje się cichy i czuły, gdy idziecie ramię w ramię w blasku latarni.',
+      sceneLeon: 'W blasku nocnych latarni Leon idzie spokojnie po zewnętrznej stronie chodnika jak prawdziwy dżentelmen: „Kiedy idziesz obok, nawet nocne ulice wydają się piękniejsze.”',
       choices: [
-        { text: 'Zatrzymaj się i podaruj jej czuły pocałunek pod księżycem 💋', rep: 10 },
-        { text: 'Spleć Wasze palce i opowiedz jej o swoich marzeniach 🌸', rep: 8 },
+        { text: 'Zatrzymaj się na chwilę i podaruj czuły pocałunek pod księżycem 💋', rep: 10 },
+        { text: 'Spleć Wasze palce i opowiedz o swoich marzeniach 🌸', rep: 8 },
         { text: 'Podziwiaj cicho gwiazdy i nocny ogród ⭐', rep: 5 }
       ]
     },
@@ -888,6 +1200,7 @@ window.GameWorld = (function () {
       id: 'park_rozrywki', name: 'Park rozrywki', icon: '🎡',
       sceneMommy: 'Na samym szczycie diabelskiego młyna wagonik zatrzymuje się na chwilę, a światła całego miasta lśnią pod Waszymi stopami!',
       sceneCaitlyn: 'Caitlyn na strzelnicy bez wysiłku trafia w sam środek tarczy i z dumnym uśmiechem wręcza Ci wygraną maskotkę.',
+      sceneLeon: 'Leon bez pudła trafia wszystkie cele na strzelnicy jednym ruchem nadgarstka i wręcza Ci pluszowego misia ze skromnym uśmiechem: „Zawodowe przyzwyczajenie. Dla Ciebie.”',
       choices: [
         { text: 'Wykorzystaj chwilę sam na sam na szczycie diabelskiego młyna 🎡', rep: 10 },
         { text: 'Śmiej się beztrosko i zróbcie pamiątkowe zdjęcie 💖', rep: 8 },
@@ -898,9 +1211,10 @@ window.GameWorld = (function () {
       id: 'teatr', name: 'Teatr', icon: '🎭',
       sceneMommy: 'Kurtyna opada przy gromkich brawach, a Mamusia przyciąga Cię bliżej w aksamitnej loży: „Najlepszy dramat dopiero przed nami, kochanie.”',
       sceneCaitlyn: 'Caitlyn uwielbia sztukę i wyrafinowane intrygi — w przerwie spektaklu zaprasza Cię na balkon z widokiem na nocną panoramę.',
+      sceneLeon: 'W przerwie spektaklu Leon podaje Ci program i uśmiecha się ciepło: „Nareszcie teatr, w którym nikt nie próbuje uciec dachem. Cudownie spędzać ten wieczór właśnie z Tobą.”',
       choices: [
-        { text: 'Zostańcie na balkonie dłużej, zapominając o drugim akcie 🌙', rep: 10 },
-        { text: 'Oprzyj dłoń na jej dłoni i poślij jej ciepłe spojrzenie ✨', rep: 8 },
+        { text: 'Zostańcie na balkonie dłużej, ciesząc się swoją obecnością 🌙', rep: 10 },
+        { text: 'Oprzyj dłoń na dłoni i poślij ciepłe spojrzenie ✨', rep: 8 },
         { text: 'Porozmawiajcie o spektaklu przy lampce wina 🍷', rep: 6 }
       ]
     }
@@ -975,13 +1289,13 @@ window.GameWorld = (function () {
         { text: 'Praca to praca, każdy ma swoje obowiązki.', rep: -4, tokens: 0, reply: '„Oczywiście... nie zatrzymuję Cię dłużej.”' }
       ]
     },
-    // ETAP 2 (50–74 rep): Pierwsze Iskry — dyskretny flirt, pierwsze zaproszenia na randki
+    // ETAP 2 (100–149 rep): Pierwsze Iskry — ciepłe rozmowy, zaproszenia na randki (bez nachalnego flirtu gracza przed Poziomem Bliskości!)
     {
       id: 'cf_s2_1',
       minStage: 2,
       line: 'Przyznam Ci coś w sekrecie... Od jakiegoś czasu to właśnie nasze krótkie spotkania są najlepszą częścią mojego tygodnia.',
       options: [
-        { text: 'Dla mnie też, Caitlyn — może w końcu wybierzemy się na prawdziwą randkę? 💙✨', rep: 13, tokens: 1, isBest: true, reply: 'Caitlyn uśmiecha się ciepło: „Bardzo chętnie! Wypatruj mojego zaproszenia — a na razie łap bilet.”' },
+        { text: 'Dla mnie też, Caitlyn — bardzo chętnie wybiorę się z Tobą kiedyś na spokojną herbatę lub spacer! 💙✨', rep: 12, tokens: 1, isBest: true, reply: 'Caitlyn uśmiecha się ciepło: „Z największą przyjemnością! Wypatruj mojego zaproszenia — a na razie łap bilet.”' },
         { text: 'Świetnie się z Tobą rozmawia, lubię nasz wspólny spokój.', rep: 7, tokens: 0, reply: '„Przy Tobie zawsze mogę odłożyć służbową maskę.”' },
         { text: 'Bardzo mi miło, cenna znajomość to w pałacu prawdziwy skarb!', rep: 4, tokens: 0, safe: true, reply: '„Masz rację — cieszę się, że dobrze się dogadujemy.”' },
         { text: 'Lepiej nie przywiązywać się za szybko.', rep: -4, tokens: 0, reply: '„Rozumiem Twoją ostrożność.”' }
@@ -990,9 +1304,9 @@ window.GameWorld = (function () {
     {
       id: 'cf_s2_2',
       minStage: 2,
-      line: 'Zauważyłam, że kiedy stoisz obok, nagle zapominam o połowie raportów na biurku. To zaczyna być lekko niebezpieczne...',
+      line: 'Zauważyłam, że kiedy stoisz obok, nagle łatwiej mi odetchnąć od stosu raportów na biurku. Dobrze działasz na mój spokój.',
       options: [
-        { text: 'W takim razie będę wpadać jeszcze częściej, Pani Komisarz 😉💙', rep: 13, tokens: 1, isBest: true, reply: '„Oj, kusisz los! Ale wcale nie zamierzam Cię zatrzymywać — masz bilet do kasyna.”' },
+        { text: 'W takim razie będę wpadać w przerwach na chwilę rozmowy, Pani Komisarz! 💙', rep: 12, tokens: 1, isBest: true, reply: '„Bardzo mnie to cieszy — przerwa w Twoim towarzystwie zawsze pomaga! Łap bilet do kasyna.”' },
         { text: 'Chyba po prostu zasługujesz na krótką przerwę od pracy!', rep: 7, tokens: 0, reply: '„Zwłaszcza w tak urokliwym towarzystwie.”' },
         { text: 'Nie będę Ci przeszkadzać w ważnych dokumentach — powodzenia!', rep: 4, tokens: 0, safe: true, reply: '„Dziękuję za wyrozumiałość — odezwę się po pracy.”' },
         { text: 'Powinnaś się lepiej koncentrować.', rep: -4, tokens: 0, reply: '„Łatwiej powiedzieć niż zrobić...”' }
@@ -1001,9 +1315,9 @@ window.GameWorld = (function () {
     {
       id: 'cf_s2_3',
       minStage: 2,
-      line: 'Kupiłam dwie filiżanki z błękitnej porcelany. Pomyślałam, że następnym razem mogłybyśmy napić się herbaty tylko we dwie na moim tarasie.',
+      line: 'Kupiłam dwie filiżanki z błękitnej porcelany. Pomyślałam, że następnym razem mogłybyśmy napić się herbaty na moim tarasie.',
       options: [
-        { text: 'Tylko we dwie na tarasie o zmierzchu? Brzmi jak zaproszenie, któremu nie odmówię 💙🌙', rep: 14, tokens: 1, isBest: true, reply: '„Wspaniale! Przygotuję wszystko na nasz wieczór — i weź ten bilet na szczęście.”' },
+        { text: 'Błękitna porcelana i herbata na tarasie brzmią cudownie — bardzo chętnie przyjdę! 💙🍵', rep: 13, tokens: 1, isBest: true, reply: '„Wspaniale! Przygotuję wszystko na nasz spokojny wieczór — i weź ten bilet na szczęście.”' },
         { text: 'Uwielbiam błękitną porcelanę, bardzo chętnie!', rep: 7, tokens: 0, reply: '„Wiedziałam, że docenisz ten detal.”' },
         { text: 'Piękny zakup — chętnie obejrzę porcelanę podczas popołudniowej wizyty!', rep: 4, tokens: 0, safe: true, reply: '„Oczywiście, zapraszam w biały dzień przy otwartych drzwiach.”' },
         { text: 'Nie przepadam za wizytami na tarasie.', rep: -4, tokens: 0, reply: '„Rozumiem, znajdziemy inne spokojne miejsce.”' }
@@ -1012,9 +1326,9 @@ window.GameWorld = (function () {
     {
       id: 'cf_s2_4',
       minStage: 2,
-      line: 'Dziś na balu kilka osób pytało mnie, skąd się tak dobrze znamy. Złapałam się na tym, że wolałam zachować odpowiedź dla siebie...',
+      line: 'Dziś na balu kilka osób pytało mnie, skąd się tak dobrze znamy. Złapałam się na tym, że wolałam zachować naszą przyjaźń z dala od plotek...',
       options: [
-        { text: 'Nasze małe sekrety mają w sobie wyjątkowy urok, prawda? 🤫💙', rep: 14, tokens: 1, isBest: true, reply: '„Oj tak... i coraz bardziej mi się to podoba. Masz tu bilet do kasyna!”' },
+        { text: 'W tym pałacu odrobina dyskrecji zawsze jest na wagę złota — też to cenię! 💙', rep: 13, tokens: 1, isBest: true, reply: '„Cieszę się, że myślimy tak samo. Masz tu bilet do kasyna!”' },
         { text: 'Dyskrecja na dworze to zawsze dobry pomysł.', rep: 7, tokens: 0, reply: '„Zgadzam się — im mniej plotek, tym spokojniej.”' },
         { text: 'Przecież znamy się ze spotkań pałacowych — nic nadzwyczajnego!', rep: 4, tokens: 0, safe: true, reply: '„Oczywiście, czysta dworska znajomość.”' },
         { text: 'Nie musimy ukrywać zwykłych rozmów.', rep: -4, tokens: 0, reply: '„Masz rację, pewnie jestem po prostu zbyt ostrożna.”' }
@@ -1023,9 +1337,9 @@ window.GameWorld = (function () {
     {
       id: 'cf_s2_5',
       minStage: 2,
-      line: 'Twoje złote włosy w świetle zachodzącego słońca wyglądają niesamowicie. Wybacz, jeśli to zabrzmiało zbyt śmiało...',
+      line: 'Twoje złote włosy w świetle zachodzącego słońca wyglądają niesamowicie. Wybacz, jeśli to zabrzmiało zbyt osobiście...',
       options: [
-        { text: 'Możesz być wobec mnie jeszcze śmielsza, Caitlyn... 😉💙', rep: 13, tokens: 1, isBest: true, reply: 'Caitlyn rumieni się lekko: „Zapamiętam to pozwolenie! Łap bilet do kasyna.”' },
+        { text: 'Nie masz za co przepraszać — taki komplement z Twoich ust jest naprawdę miły! 💙✨', rep: 12, tokens: 1, isBest: true, reply: 'Caitlyn uśmiecha się z ulgą: „Cieszę się, że nie odebrałaś tego źle! Łap bilet do kasyna.”' },
         { text: 'Dziękuję, to bardzo miły komplement!', rep: 7, tokens: 0, reply: '„Zasługujesz na każdy z nich.”' },
         { text: 'Światło o zachodzie słońca w pałacu zawsze jest piękne — dziękuję!', rep: 4, tokens: 0, safe: true, reply: '„Prawda? Idealna pora na krótki spacer.”' },
         { text: 'Rzeczywiście trochę zbyt śmiało.', rep: -5, tokens: 0, reply: '„Przepraszam, zachowam większy dystans.”' }
@@ -1036,10 +1350,44 @@ window.GameWorld = (function () {
       minStage: 2,
       line: 'Zastanawiałam się, jaki rodzaj wyjścia sprawiłby Ci najwięcej radości — spokojny spacer po ogrodach czy kameralne kino?',
       options: [
-        { text: 'Z Tobą każde miejsce będzie wyjątkowe — zaskocz mnie zaproszeniem! 🎬💙', rep: 14, tokens: 1, isBest: true, reply: '„Uwielbiam niespodzianki! Wkrótce dostaniesz ode mnie zaproszenie — a na razie masz bilet!”' },
+        { text: 'Zaskocz mnie — chętnie wybiorę się z Tobą tam, gdzie lubisz bywać najbardziej! 🎬💙', rep: 13, tokens: 1, isBest: true, reply: '„Uwielbiam niespodzianki! Wkrótce dostaniesz ode mnie zaproszenie — a na razie masz bilet!”' },
         { text: 'Kameralne kino brzmi super i bardzo dyskretnie.', rep: 7, tokens: 0, reply: '„Świetny wybór, też bardzo lubię dobre filmy.”' },
         { text: 'Oba miejsca są świetne na towarzyskie wyjście w większym gronie!', rep: 4, tokens: 0, safe: true, reply: '„Rozsądna propozycja — zero powodów do plotek.”' },
         { text: 'Wolę zostać w apartamencie.', rep: -4, tokens: 0, reply: '„No dobrze, może następnym razem zmienisz zdanie.”' }
+      ]
+    },
+    // ZAZDROSNE I CHARAKTERNE DIALOGI CAITLYN (o Mamusię, Leona, Violet!)
+    {
+      id: 'cf_jeal1',
+      minStage: 2,
+      line: 'Widziałam Cię dziś na schodach w rozmowie z Mamusią... Śmiałaś się tak głośno, że aż trudno było przejść obojętnie. Zawsze tak łatwo oddajesz jej całą swoją uwagę?',
+      options: [
+        { text: 'Jej obecność w pałacu bywa nieunikniona, ale to przy Tobie naprawdę jestem sobą, Caitlyn 💙', rep: 14, tokens: 1, isBest: true, reply: 'Napięcie znika z twarzy Caitlyn: „Wybacz moją zazdrość... po prostu nie lubię dzielić się Twoim uśmiechem. Łap bilet.”' },
+        { text: 'To tylko dworska kurtuazja — nie ma o co być zazdrosną!', rep: 8, tokens: 0, reply: '„Wiem, powinnam panować nad emocjami... ale przy Tobie to trudniejsze, niż myślałam.”' },
+        { text: 'Mamusia jest moją gospodynią w pałacu, więc naturalnie czasem rozmawiamy.', rep: 4, tokens: 0, safe: true, reply: '„Oczywiście, masz absolutną rację. Zachowajmy pełen profesjonalizm.”' },
+        { text: 'Nie musisz kontrolować tego, z kim rozmawiam.', rep: -6, tokens: 0, reply: 'Caitlyn prostuje plecy z chłodnym błyskiem w oczach: „Masz rację. Nie moja sprawa.”' }
+      ]
+    },
+    {
+      id: 'cf_jeal2',
+      minStage: 3,
+      line: 'Słyszałam, że ten nowy agent w skórzanej kurtce — Leon — ostatnio aż za często kręci się w Twoim pobliżu. Mam nadzieję, że jego „dżentelmeńskie maniery” nie zawróciły Ci w głowie...',
+      options: [
+        { text: 'Leon jest po prostu uprzejmy, ale moje serce bije szybciej tylko przy Pani Komisarz 💙🔥', rep: 15, tokens: 2, isBest: true, reply: 'Caitlyn uśmiecha się z ulgą i błyskiem dumy: „Dobrze to słyszeć... Chodź bliżej — masz 2 bilety.”' },
+        { text: 'Caitlyn, nie wiedziałam, że potrafisz być taka zazdrosna! To nawet urocze 😉', rep: 9, tokens: 0, reply: '„Ja? Zazdrosna? Po prostu... przeprowadzam dokładną ocenę otoczenia!”' },
+        { text: 'Rozmawialiśmy czysto towarzysko o bezpieczeństwie w mieście — nic więcej!', rep: 4, tokens: 0, safe: true, reply: '„Rozumiem. Dobrze wiedzieć, że to tylko zwykła znajomość.”' },
+        { text: 'A co, jeśli naprawdę mi zaimponował?', rep: -7, tokens: 0, reply: 'Oczy Caitlyn robią się lodowate: „W takim razie nie będę Ci przeszkadzać w jego towarzystwie.”' }
+      ]
+    },
+    {
+      id: 'cf_jeal3',
+      minStage: 3,
+      line: 'Zastanawiam się czasem, czy kiedy wracasz do apartamentu, myślisz o mnie... czy o kimś innym, kto też zabiega o Twoje spojrzenie na każdym kroku.',
+      options: [
+        { text: 'Możesz być spokojna — przed snem w mojej głowie jest tylko Twoje granatowe spojrzenie 🌙💙', rep: 15, tokens: 2, isBest: true, reply: 'Caitlyn delikatnie ujmuje Twój podbródek: „Nie pozwól mi nigdy w to zwątpić. Bierz 2 bilety, śliczna.”' },
+        { text: 'Wiesz dobrze, że zajmujesz w moim życiu bardzo szczególne miejsce.', rep: 8, tokens: 0, reply: '„Chcę, żeby to miejsce należało wyłącznie do mnie.”' },
+        { text: 'Doceniam wszystkich życzliwych ludzi w pałacu, a Ciebie szczególnie jako przyjaciółkę!', rep: 4, tokens: 0, safe: true, reply: '„Rozumiem. Cenię Twoją szczerość i spokój.”' },
+        { text: 'Lubię mieć wokół siebie wielu wielbicieli.', rep: -6, tokens: 0, reply: '„Widzę... Cóż, ja nie lubię stać w kolejce.”' }
       ]
     },
     // ETAP 3 & 4 (75+ i 100+ rep): Bliska relacja i Pełna Namiętność VIP
@@ -1324,7 +1672,7 @@ window.GameWorld = (function () {
       ]
     }
   ];
-  // Przypisz progi zaawansowania relacji (Etap 3: 75+, Etap 4: 100+) do zaawansowanych dialogów Caitlyn
+  // Przypisz progi zaawansowania relacji (Etap 3: 150+, Etap 4: 250+) do zaawansowanych dialogów Caitlyn
   CAITLYN_FLIRTS.forEach((d) => {
     if (!d.minStage) {
       const num = parseInt(String(d.id).replace('cf', ''), 10);
@@ -1332,6 +1680,209 @@ window.GameWorld = (function () {
     }
     if (d.options && d.options[0] && d.options[0].rep >= 10) d.options[0].isBest = true;
   });
+
+  // -------------------- LEON S. KENNEDY (RESIDENT EVIL REQUIEM — POJAWIA SIĘ OD POZIOMU 5!) --------------------
+  // Uprzejmy, dżentelmeński, opiekuńczy, opanowany — stopniowo rozwijany związek aż do oficjalnej propozycji pary (250 rep)!
+  const LEON_DIALOGUES = [
+    // ETAP 1 (0–99 rep): Pierwsze Spotkanie — uprzejmy dżentelmen, zero nachalnego flirtu
+    {
+      id: 'ld_s1_1',
+      minStage: 1,
+      line: 'Dobry wieczór. Pozwolisz, że przytrzymam Ci drzwi? Po ostatnich misjach w deszczowym mieście rzadko spotyka się kogoś o tak spokojnej klasie.',
+      options: [
+        { text: 'Dziękuję, Leon — bardzo doceniam prawdziwe dżentelmeńskie maniery! ✨', rep: 12, tokens: 0, isBest: true, reply: 'Leon lekko się uśmiecha i poprawia kołnierz kurtki: „Cała przyjemność po mojej stronie. W tym świecie warto zachować klasę.”' },
+        { text: 'Miło Cię poznać — podobno jesteś nowy w okolicach pałacu.', rep: 7, tokens: 0, reply: '„Zgadza się. Krótki urlop po długiej sprawie — choć wciąż trudno mi wyłączyć czujność.”' },
+        { text: 'Poradzę sobie sama z drzwiami, ale dziękuję.', rep: -4, tokens: 0, reply: '„Rozumiem — szanuję niezależność. Gdybyś jednak kiedyś potrzebowała wsparcia, jestem w pobliżu.”' }
+      ]
+    },
+    {
+      id: 'ld_s1_2',
+      minStage: 1,
+      line: 'Na zewnątrz znów pada ulewny deszcz. Jeśli wychodzisz na miasto, weź proszę parasol — nie chciałbym, żebyś zmarzła w tej sukience.',
+      options: [
+        { text: 'To naprawdę troskliwe z Twojej strony, Leon — dziękuję! ☔', rep: 12, tokens: 0, isBest: true, reply: '„Drobiazg. Zawsze staram się pilnować, żeby ważnym osobom nic się nie stało.”' },
+        { text: 'Deszcz w tym mieście potrafi zaskoczyć, dobry pomysł!', rep: 6, tokens: 0, reply: '„Oj, aż za dobrze znam takie ulewy. Lepiej dmuchać na zimne.”' },
+        { text: 'Nie jestem z cukru, nie przesadzaj.', rep: -4, tokens: 0, reply: 'Leon uśmiecha się półgębkiem: „W porządku, już nie narzucam się z opieką.”' }
+      ]
+    },
+    {
+      id: 'ld_s1_3',
+      minStage: 1,
+      line: 'Zauważyłem, jak pewnie poruszasz się wśród wszystkich gości na sali balowej. W mojej pracy opanowanie pod presją to najcenniejsza cecha.',
+      options: [
+        { text: 'Dziękuję! Ty sam sprawiasz wrażenie kogoś, kto zachowuje spokój w każdej sytuacji 🕶️', rep: 13, tokens: 0, isBest: true, reply: '„Lata praktyki. Czasem jednak miło odpocząć od zagrożeń i po prostu porozmawiać z kimś tak sympatycznym.”' },
+        { text: 'Po prostu staram się nie przejmować pałacowymi plotkami.', rep: 7, tokens: 0, reply: '„Bardzo mądre podejście. Plotki są głośniejsze niż strzały, ale mniej groźne.”' },
+        { text: 'Praca agenta a bal to chyba dwa różne światy.', rep: -3, tokens: 0, reply: '„Zdziwiłabyś się, ile mają ze sobą wspólnego — w obu trzeba dobrze czytać ludzi.”' }
+      ]
+    },
+    {
+      id: 'ld_s1_4',
+      minStage: 1,
+      line: 'Zamówiłem czarną kawę w kawiarni naprzeciwko. Jeśli masz pięć minut przerwy, chętnie postawię Ci coś ciepłego — czysto po sąsiedzku.',
+      options: [
+        { text: 'Z przyjemnością wypiję z Tobą kawę i posłucham o Twoich podróżach! ☕', rep: 12, tokens: 0, isBest: true, reply: '„Świetnie! Obiecuję wybrać te spokojniejsze historie — bez strzelanin przy deserze.”' },
+        { text: 'Chętnie, kawa brzmi jak świetny pomysł na popołudnie.', rep: 7, tokens: 0, reply: '„W takim razie zapraszam — stolik przy oknie już wolny.”' },
+        { text: 'Nie pijam kawy z nieznajomymi.', rep: -5, tokens: 0, reply: '„Słuszna ostrożność. Mam nadzieję, że kiedyś przestanę być dla Ciebie nieznajomym.”' }
+      ]
+    },
+    // ETAP 2 (100–149 rep): Pierwsze Iskry — ciepło, zaufanie, zaproszenia na randki
+    {
+      id: 'ld_s2_1',
+      minStage: 2,
+      line: 'Ostatnio złapałem się na tym, że zamiast przeglądać raporty z centrali, sprawdzam, czy pojawisz się wieczorem w ogrodach. To dla mnie dość nowe uczucie.',
+      options: [
+        { text: 'Bardzo mi miło, Leon — przy Tobie zawsze czuję się bezpiecznie i swobodnie! ✨', rep: 13, tokens: 1, isBest: true, reply: 'Leon uśmiecha się ciepło: „Cieszę się, że to mówisz. Jeśli pozwolisz, niedługo zaproszę Cię na spokojny wieczór — a na razie łap bilet.”' },
+        { text: 'Dobrze czasem oderwać głowę od raportów, prawda?', rep: 7, tokens: 0, reply: '„Zwłaszcza gdy mam tak dobry powód, żeby wyjść z pokoju.”' },
+        { text: 'Skup się lepiej na obowiązkach.', rep: -4, tokens: 0, reply: '„Masz rację... obowiązek zawsze wymaga chłodnej głowy.”' }
+      ]
+    },
+    {
+      id: 'ld_s2_2',
+      minStage: 2,
+      line: 'Zauważyłem tego faceta w ciemnej czapce z daszkiem kręcącego się niedaleko Twojego wejścia. Zrobiłem krótki obchód — możesz spać spokojnie.',
+      options: [
+        { text: 'Dziękuję, Leon... masz niesamowity instynkt i naprawdę o mnie dbasz 🕶️✨', rep: 14, tokens: 1, isBest: true, reply: '„Nie pozwolę, żeby ktokolwiek zakłócał Twój spokój. Przyjmij ten bilet na poprawę nastroju.”' },
+        { text: 'Dobrze mieć w okolicy tak czujnego dżentelmena!', rep: 8, tokens: 0, reply: '„Zawsze do usług. Wystarczy jeden telefon, a jestem na miejscu.”' },
+        { text: 'Nie potrzebuję prywatnego ochroniarza.', rep: -5, tokens: 0, reply: '„Wiem, że jesteś silna. Po prostu nie umiem przejść obojętnie.”' }
+      ]
+    },
+    {
+      id: 'ld_s2_3',
+      minStage: 2,
+      line: 'Przyniosłem Ci białą różę z kwiaciarni przy bulwarze. Pomyślałem, że pasuje do Twojego stylu — elegancka, spokojna i bez zbędnego przepychu.',
+      options: [
+        { text: 'Jest przepiękna, Leon — masz niezwykle subtelny i szarmancki gest! 🤍🌹', rep: 13, tokens: 1, isBest: true, reply: '„Dla wyjątkowej damy tylko sprawdzone gesty. Łap też bilet do kasyna na szczęście.”' },
+        { text: 'Bardzo dziękuję, biała róża to piękny symbol!', rep: 7, tokens: 0, reply: '„Cieszę się, że trafiłem w Twój gust.”' },
+        { text: 'Wolę droższe prezenty niż pojedynczy kwiat.', rep: -6, tokens: 0, reply: '„Rozumiem... cóż, ja zawsze wierzyłem bardziej w szczerość niż w metki.”' }
+      ]
+    },
+    // ZAZDROSNE DIALOGI LEONA (subtelna, ale wyraźna dżentelmeńska zazdrość!)
+    {
+      id: 'ld_jeal1',
+      minStage: 2,
+      line: 'Widziałem dziś, jak Komisarz Caitlyn odprowadzała Cię spojrzeniem na korytarzu... i jak Mamusia nie odstępowała Cię na krok. Masz wokół siebie sporo osób, które nie lubią dzielić się Twoją uwagą.',
+      options: [
+        { text: 'Wszyscy mogą się starać, ale to przy Tobie naprawdę łapię oddech, Leon 🕶️💙', rep: 14, tokens: 1, isBest: true, reply: 'Leon uśmiecha się z wyraźną ulgą: „Dobrze to słyszeć. Przyznam, że zwykle jestem opanowany, ale... wolałbym być Twoim pierwszym wyborem. Łap bilet.”' },
+        { text: 'Czyżby chłodny agent specjalny poczuł lekkie ukłucie zazdrości? 😉', rep: 8, tokens: 0, reply: 'Leon przeczesuje włosy z lekkim zmieszaniem: „Może odrobinę... Zaskoczyłaś mnie, dobrze czytasz ludzi.”' },
+        { text: 'Lubię mieć wokół siebie życzliwe osoby — to nic złego.', rep: 2, tokens: 0, reply: '„Oczywiście. Po prostu nie lubię stać z boku, gdy ktoś inny zajmuje Twoje myśli.”' },
+        { text: 'Nie masz prawa być o nikogo zazdrosny.', rep: -6, tokens: 0, reply: '„Masz rację, przekroczyłem granicę. Przepraszam — wycofuję się.”' }
+      ]
+    },
+    {
+      id: 'ld_jeal2',
+      minStage: 3,
+      line: 'Gdy ktoś inny chwyta Cię za rękę na balu albo szepcze Ci coś do ucha, muszę sobie przypominać o całym moim treningu samokontroli... Chcę być szczery — zależy mi na Tobie bardziej niż na kimkolwiek od lat.',
+      options: [
+        { text: 'Nie musisz walczyć z zazdrością, Leon — dziś wieczorem moja dłoń należy tylko do Ciebie 🖤✨', rep: 16, tokens: 2, isBest: true, reply: 'Leon zamyka Twoją dłoń w swojej i całuje jej wierzch: „Dziękuję za te słowa. Nikt inny się nie liczy — weź 2 bilety.”' },
+        { text: 'Twoja szczerość i szacunek znaczą dla mnie więcej niż wszystkie pochlebstwa.', rep: 9, tokens: 0, reply: '„Zawsze będę wobec Ciebie szczery. Zasługujesz na pełne oddanie.”' },
+        { text: 'Musisz przywyknąć, że w pałacu wiele osób zabiega o moją uwagę.', rep: -6, tokens: 0, reply: 'W oczach Leona pojawia się cień chłodu: „Rozumiem. Nie będę konkurował w tłumie.”' }
+      ]
+    },
+    // ETAP 3 (150–249 rep): Poziom Bliskości — głębsze emocje, romantyczne zaufanie
+    {
+      id: 'ld_s3_1',
+      minStage: 3,
+      line: 'Całe życie spędziłem na misjach, z których nie zawsze wraca się w jednym kawałku. Ale odkąd Cię poznałem, pierwszy raz naprawdę chcę mieć do kogo wracać.',
+      options: [
+        { text: 'Zawsze będę na Ciebie czekać, Leon — obiecaj tylko, że będziesz na siebie uważał 🖤✨', rep: 16, tokens: 2, isBest: true, reply: 'Leon przyciąga Cię delikatnie za ramię i patrzy głęboko w oczy: „Masz moje słowo. Dla Ciebie wrócę z każdego końca świata. Łap 2 bilety.”' },
+        { text: 'To najpiękniejsze wyznanie, jakie słyszałam od dawna.', rep: 9, tokens: 0, reply: '„Mówię wyłącznie to, co naprawdę czuję.”' },
+        { text: 'Brzmi to trochę zbyt poważnie jak na nasz etap.', rep: -6, tokens: 0, reply: '„Przepraszam, jeśli Cię przytłoczyłem. Zwolnię tempo.”' }
+      ]
+    },
+    {
+      id: 'ld_s3_2',
+      minStage: 3,
+      line: 'Deszcz stuka o dach starego tarasu, a na stoliku stygnie nasza kawa. Zdejmę swoją kurtkę i zarzucę Ci ją na ramiona — nie pozwolę, żebyś zmarzła.',
+      options: [
+        { text: 'Twoja kurtka pachnie deszczem i bezpieczeństwem... zostań dziś trochę dłużej, Leon 🌙🖤', rep: 16, tokens: 2, isBest: true, reply: 'Leon uśmiecha się czule i poprawia kołnierz wokół Twoich ramion: „Zostanę tak długo, jak tylko zechcesz. Masz 2 bilety.”' },
+        { text: 'Jesteś niesamowitym dżentelmenem — dziękuję!', rep: 8, tokens: 0, reply: '„Przy Tobie dbanie o detale przychodzi samo.”' },
+        { text: 'Nie marznę, zatrzymaj kurtkę dla siebie.', rep: -4, tokens: 0, reply: '„Dobrze, ale gdyby zawiało, wiesz komu powiedzieć.”' }
+      ]
+    },
+    {
+      id: 'ld_s3_3',
+      minStage: 3,
+      line: 'W centrali znowu próbowali mnie ściągnąć na nocny lot, ale po raz pierwszy w życiu odmówiłem. Powiedziałem im, że mam ważniejszy priorytet — Ciebie.',
+      options: [
+        { text: 'Odmówiłeś centrali dla mnie? W takim razie sprawię, że ta noc będzie warta każdej minuty... ✨🔥', rep: 16, tokens: 2, isBest: true, reply: 'Leon śmieje się cicho i ujmuje Twoją dłoń: „Już jest warta wszystkiego. Łap 2 bilety, kochanie.”' },
+        { text: 'Cieszę się, że potrafisz wreszcie znaleźć czas dla nas!', rep: 9, tokens: 0, reply: '„Przy Tobie nauczyłem się, co jest naprawdę ważne.”' },
+        { text: 'Nie powinieneś zaniedbywać swojej kariery.', rep: -5, tokens: 0, reply: '„Kariera poczeka. Niektóre chwile zdarzają się tylko raz.”' }
+      ]
+    },
+    // ETAP 4 (250+ rep): Pełnia Uczuć VIP — pełne oddanie i czułość
+    {
+      id: 'ld_s4_1',
+      minStage: 4,
+      line: 'Kiedy zasypiasz spokojnie w pałacu, a ja patrzę na nocne światła za oknem, mam wrażenie, że po raz pierwszy w życiu wygrałem coś ważniejszego niż każda misja.',
+      options: [
+        { text: 'Chodź bliżej, mój dzielny agencie — dziś chronimy siebie nawzajem 🖤💋', rep: 16, tokens: 2, isBest: true, reply: 'Leon całuje Cię powoli w czoło i uśmiecha się cicho: „Zawsze będę przy Tobie. Masz 2 bilety, moja królowo.”' },
+        { text: 'Przy Tobie każda noc jest spokojna i wyjątkowa.', rep: 9, tokens: 0, reply: '„I dopilnuję, żeby tak pozostało na zawsze.”' },
+        { text: 'Powinieneś się wyspać zamiast stać przy oknie.', rep: -3, tokens: 0, reply: '„Masz rację — już idę do Ciebie.”' }
+      ]
+    },
+    {
+      id: 'ld_s4_2',
+      minStage: 4,
+      line: 'Przygotowałem nam małą ucieczkę na weekend za miasto — żadnych telefonów, żadnych misji, tylko my dwoje, kominek i szum deszczu.',
+      options: [
+        { text: 'Pakuję najpiękniejszą suknię i jadę z Tobą choćby tej nocy, Leon! 🚗🖤', rep: 16, tokens: 2, isBest: true, reply: '„Samochód już czeka pod bramą. Bierz 2 bilety i chodźmy stąd tylko we dwoje.”' },
+        { text: 'Weekend z dala od zgiełku brzmi jak marzenie!', rep: 9, tokens: 0, reply: '„Zasługujesz na spokój i moją wyłączną uwagę.”' },
+        { text: 'Może innym razem, mam dużo spraw w pałacu.', rep: -4, tokens: 0, reply: '„Rozumiem — domek poczeka, aż będziesz gotowa.”' }
+      ]
+    }
+  ];
+
+  // ZADANIA LEONA (poziom 5+, eleganckie, taktyczno-wieczorowe wymagania!)
+  const LEON_TASKS = [
+    {
+      id: 'lt_rainy_elegance',
+      minLevel: 5,
+      title: 'Wieczór w Deszczowej Metropolii',
+      desc: '„Zapraszam Cię na kameralną kolację w cichej restauracji nad rzeką. Postaw na szykowną czerń, biel lub granat — z ciepłym okryciem na deszcz.”',
+      requirements: [
+        { label: 'Załóż czarną, białą lub niebieską kurtkę albo żakiet', check: eq => hasSlotAnyTag(eq, 'jacket', ['czarny', 'bialy', 'niebieski']) },
+        { label: 'Załóż czarne lub niebieskie spodnie albo strój galowy', check: eq => hasSlotAnyTag(eq, 'bottom', ['czarny', 'niebieski']) || hasGalaAnyTag(eq, ['czarny', 'niebieski']) },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') },
+        { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
+      ]
+    },
+    {
+      id: 'lt_undercover_gala',
+      minLevel: 5,
+      title: 'Elegancka Gala pod Przykrywką',
+      desc: '„Muszę pojawić się na zamkniętym bankiecie w ambasadzie. Czy zechcesz mi towarzyszyć jako moja zjawiskowa partnerka w sukni i biżuterii?”',
+      requirements: [
+        { label: 'Załóż strój galowy (sukienkę)', check: eq => hasGalaOutfit(eq) },
+        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
+        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
+        { label: 'Załóż torebkę lub rękawiczki', check: eq => hasSlot(eq, 'bag') || hasSlot(eq, 'gloves') }
+      ]
+    },
+    {
+      id: 'lt_requiem_night',
+      minLevel: 6,
+      title: 'Nocny Patrol w Blasku Księżyca',
+      desc: '„Chłodny wieczór na tarasie obserwacyjnym. Załóż ciemny, tajemniczy zestaw z okularami i srebrnym lub złotym akcentem.”',
+      requirements: [
+        { label: 'Załóż czarną lub fioletową górę albo sukienkę', check: eq => hasSlotAnyTag(eq, 'top', ['czarny', 'fioletowy']) || hasGalaAnyTag(eq, ['czarny', 'fioletowy']) },
+        { label: 'Załóż okulary', check: eq => hasSlot(eq, 'glasses') },
+        { label: 'Załóż czarne lub białe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'bialy']) },
+        { label: 'Załóż bransoletkę lub rękawiczki', check: eq => hasSlot(eq, 'handAcc') || hasSlot(eq, 'gloves') }
+      ]
+    },
+    {
+      id: 'lt_crimson_rose',
+      minLevel: 7,
+      title: 'Walc przy Kominku',
+      desc: '„Dziś bez żadnych raportów ani pośpiechu. Zachwyć mnie ognistą czerwienią, złotem lub luksusową kreacją z Garderoby Królewskiej!”',
+      requirements: [
+        { label: 'Załóż czerwony lub złoty strój galowy albo kreację królewską', check: eq => hasGalaAnyTag(eq, ['czerwony', 'zloty']) || hasCategory(eq, 'krolewska') || hasCategory(eq, 'premium') },
+        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
+        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    }
+  ];
 
   // -------------------- STALKER JOE (WZOROWANY NA JOE GOLDBERGU Z „YOU”) — 16 DIALOGÓW & ZDARZENIA! --------------------
   const JOE_DIALOGUES = [
@@ -1533,39 +2084,96 @@ window.GameWorld = (function () {
     }
   ];
 
-  // -------------------- WYDARZENIE SPECJALNE U JOE PRZY 100% OBSESJI (3 ETAPY -> 4 RÓŻNE ZAKOŃCZENIA!) --------------------
+  // -------------------- WYDARZENIE SPECJALNE U JOE PRZY 100% OBSESJI (ROZGAŁĘZIONA FABUŁA: KAŻDY KROK ZALEŻY OD POPRZEDNIEJ DECYZJI!) --------------------
   const JOE_100_EVENT = {
     title: '📖 Zatrzaśnięte Drzwi Księgarni — Obsesja 100%',
-    subtitle: 'Wydarzenie Specjalne • Twoje wybory zdecydują o zakończeniu',
-    steps: [
-      {
+    subtitle: 'Wydarzenie Specjalne • Kolejne sceny i wybory dopasowują się do Twojej pierwszej decyzji!',
+    startNode: 'step1',
+    nodes: {
+      step1: {
+        stepNum: 1,
         scene: 'Późny wieczór. Deszcz bębni o witrynę antykwariatu. Kiedy wchodzisz po obiecaną książkę, słyszysz ciche kliknięcie zamka za swoimi plecami. Joe zdejmuje czapkę z daszkiem i patrzy na Ciebie z hipnotycznym spokojem: „Cześć, Ty... Nareszcie nikt nam nie przeszkodzi. Mam na zapleczu pudełko pełne pamiątek — Twoją wstążkę, bilecik z kawiarni i każde Twoje zdjęcie. Wszystko to dla Ciebie.”',
         options: [
-          { text: 'Zachowaj zimną krew i ukradkiem wyślij dyskretny sygnał SOS do Caitlyn na telefonie 📱', path: 'police' },
-          { text: 'Podejdź bliżej z pewnym uśmiechem: „Skoro wszystko robisz dla mnie, Joe, to teraz ja ustalam zasady.” 🖤', path: 'queen' },
-          { text: 'Odwróć jego uwagę pytaniem o rzadką książkę na górnej półce i rozejrzyj się za tylnym wyjściem 🗝️', path: 'escape' },
-          { text: 'Zastygnij w miejscu i spróbuj go uspokoić łagodnym głosem, żeby nie zrobił nic gwałtownego 🕯️', path: 'cage' }
+          { text: 'Zachowaj zimną krew i ukradkiem wyślij dyskretny sygnał SOS do Caitlyn na telefonie 📱', next: 'step2_police', path: 'police' },
+          { text: 'Podejdź bliżej z pewnym uśmiechem: „Skoro wszystko robisz dla mnie, Joe, to teraz ja ustalam zasady.” 🖤', next: 'step2_queen', path: 'queen' },
+          { text: 'Odwróć jego uwagę pytaniem o rzadką książkę na górnej półce i rozejrzyj się za tylnym wyjściem 🗝️', next: 'step2_escape', path: 'escape' },
+          { text: 'Zastygnij w miejscu i spróbuj go uspokoić łagodnym głosem, żeby nie zrobił nic gwałtownego 🕯️', next: 'step2_cage', path: 'cage' }
         ]
       },
-      {
-        scene: 'Joe stawia przed Tobą starą drewnianą szkatułkę i podchodzi o krok bliżej. Jego głos drży od emocji: „W tym pałacu wszyscy chcą tylko Twojego blasku. Ja znam Twoje prawdziwe serce. Powiedz mi jedno — czy uciekniesz ze mną z tego miasta jeszcze dziś w nocy?”',
+      // GAŁĄŹ 1: SYGNAŁ SOS DO CAITLYN
+      step2_police: {
+        stepNum: 2,
+        scene: 'Twój telefon w kieszeni cicho zawibrował raz — Caitlyn odebrała sygnał SOS i już jedzie pod antykwariat! Musisz jednak zyskać 3 minuty, zanim Joe zauważy blask ekranu. Patrzy na Ciebie podejrzliwie: „Dlaczego trzymasz dłoń w kieszeni, Ty? Nie chcesz zobaczyć pudełka z naszymi pamiątkami?”',
         options: [
-          { text: '„Zostań tu chwilę, Joe... opowiedz mi wszystko od początku.” — graj na czas, aż usłyszysz syreny! 🚔', path: 'police' },
-          { text: '„Nigdzie nie uciekam. Oddaj mi tę szkatułkę i udowodnij, ile naprawdę jestem dla Ciebie warta.” 👑', path: 'queen' },
-          { text: 'Strąć stos ciężkich ksiąg między Was i rzuć się w stronę uchylonego okna na zapleczu! 💨', path: 'escape' },
-          { text: '„Potrzebuję chwili do namysłu, Joe... nie zamykaj mnie tu, proszę.” 😰', path: 'cage' }
+          { text: '„Zmarzły mi dłonie, Joe... opowiedz mi, skąd wziąłeś tę wstążkę.” — zyskaj bezcenny czas! ⏳', next: 'step3_police', path: 'police' },
+          { text: 'Wykorzystaj moment, gdy odwraca się po pudełko, i przesuń się ku zapleczu! 💨', next: 'step3_escape', path: 'escape' },
+          { text: '„Wyjmij telefon z głowy i pokaż mi lepiej, co masz w tej szkatułce — na moich warunkach.” 🖤', next: 'step3_queen', path: 'queen' }
         ]
       },
-      {
-        scene: 'Napięcie w półmroku księgarni sięga zenitu. Zegar wybija północ, a w dłoni Joe błyszczy mosiężny klucz do drzwi wejściowych. To decydująca sekunda!',
+      step3_police: {
+        stepNum: 3,
+        scene: 'Joe rozwodzi się nad każdym szczegółem Twoich zdjęć, całkowicie pochłonięty własną opowieścią... Nagle w szybie witryny rozbłyskują niebieskie światła kogutów, a ktoś wali w zamknięte drzwi: „STRAŻ PILTOVER! OTWIERAĆ!” Joe blednie i sięga po klucz na ladzie!',
         options: [
-          { text: 'Rozlega się huk otwieranych drzwi — krzyknij głośno i wskaż strażnikom wyjście! 🚓', path: 'police' },
-          { text: 'Wyciągnij rękę po klucz i spójrz mu prosto w oczy: „Od dziś działasz wyłącznie na moje skinienie.” 🖤', path: 'queen' },
-          { text: 'Złap klucz ze stołu, przekręć zamek i wyskocz prosto w deszczową noc! 🗝️', path: 'escape' },
-          { text: 'Przekonaj go spokojną obietnicą, że wrócisz jutro rano, byle tylko otworzył drzwi o świcie. 🕯️', path: 'cage' }
+          { text: 'Rzuć się do zasuwy, krzyknij głośno do Caitlyn i wpuść straż do środka! 🚓', ending: 'police' },
+          { text: 'Odepchnij stół z książkami, blokując mu dostęp do drzwi, i wskaż strażnikom zaplecze! 🛡️', ending: 'police' },
+          { text: 'W zamieszaniu zabierz jego cenną szkatułkę ze stołu i otwórz drzwi Caitlyn! 💎', ending: 'police' }
+        ]
+      },
+      // GAŁĄŹ 2: PRZEJĘCIE KONTROLI (KRÓLOWA JEGO OBSESJI)
+      step2_queen: {
+        stepNum: 2,
+        scene: 'Twoja chłodna pewność siebie całkowicie go rozbraja! Joe przełyka ślinę i cofa się o pół kroku, jakby nagle to on był w pułapce: „Twoje... zasady? Nikt nigdy tak ze mną nie rozmawiał. Czego więc ode mnie żądasz, królowo?”',
+        options: [
+          { text: '„Po pierwsze: połóż klucz i swoją szkatułkę na ladzie. Bez jednego słowa sprzeciwu.” 👑', next: 'step3_queen', path: 'queen' },
+          { text: '„Po pierwsze: odsuń się od drzwi i zaparz mi herbatę — a ja zadzwonię, po kogo chcę.” 📱', next: 'step3_police', path: 'police' },
+          { text: '„Zasada numer jeden: nie zamykasz mnie nigdy więcej.” — podejdź i sama sięgnij po klucz! 🗝️', next: 'step3_escape', path: 'escape' }
+        ]
+      },
+      step3_queen: {
+        stepNum: 3,
+        scene: 'Zafascynowany Joe posłusznie kładzie mosiężny klucz oraz otwartą antykwaryczną szkatułkę pełną klejnotów i biletów VIP tuż przed Tobą. Patrzy w górę z mieszanką zachwytu i posłuszeństwa: „Wszystko jest Twoje. Co teraz ze mną zrobisz?”',
+        options: [
+          { text: 'Zabierz klucz i zawartość szkatułki: „Od dziś działasz wyłącznie na moje skinienie, Joe.” 🖤👑', ending: 'queen' },
+          { text: 'Uśmiechnij się tajemniczo i wyjdź pierwsza: „Jutro dostaniesz moje kolejne polecenia.” ✨', ending: 'queen' }
+        ]
+      },
+      // GAŁĄŹ 3: SPRYTNA UCIECZKA
+      step2_escape: {
+        stepNum: 2,
+        scene: 'Fortel zadziałał! Joe odruchowo podnosi głowę ku wysokiemu regałowi z białymi krukami i sięga po drabinę: „Pierwsze wydanie z 1894? Zaraz Ci je zdejmę!” Kątem oka widzisz lekko uchylone okno na zapleczu oraz ciężką torbę z jego skarbami na ladzie.',
+        options: [
+          { text: 'Strąć stos ciężkich encyklopedii między Was i rzuć się pędem na zaplecze! 💨', next: 'step3_escape', path: 'escape' },
+          { text: 'Zanim zeskoczy z drabiny, przekręć klucz w przednim zamku i wyślij lokalizację Caitlyn! 🚔', next: 'step3_police', path: 'police' },
+          { text: 'Zatrzymaj go chłodnym głosem, gdy jest na drabinie: „Zejdź i oddaj klucz — ta gra skończyła się właśnie teraz.” 🖤', next: 'step3_queen', path: 'queen' }
+        ]
+      },
+      step3_escape: {
+        stepNum: 3,
+        scene: 'Książki spadają z ogłuszającym łoskotem, zasypując przejście! Jesteś już na zapleczu — deszcz chłodzi Twoją twarz z uchylonego okna, a tuż obok leży skórzana sakiewka Joe z biletami i diamentami. Słyszysz, jak przedziera się przez stos tomów!',
+        options: [
+          { text: 'Złap sakiewkę w biegu, przeskocz parapet i zniknij w deszczowej alejce! 🗝️💨', ending: 'escape' },
+          { text: 'Zatrzaśnij za sobą drzwi zaplecza na zasuwkę i wyskocz prosto pod światła pałacowej bramy! 🌙', ending: 'escape' }
+        ]
+      },
+      // GAŁĄŹ 4: ŁAGODNE USPOKAJANIE (NOC W CIENIU ANTYKWARIATU)
+      step2_cage: {
+        stepNum: 2,
+        scene: 'Twój łagodny głos koi jego rozedrgany oddech, ale jednocześnie utwierdza go w złudzeniu, że naprawdę chcesz tu zostać. Joe zapala dwie woskowe świece i przysuwa fotel bliżej drzwi: „Wiedziałem, że zrozumiesz... Posiedzimy tu spokojnie do rana, tylko my dwoje. Bez pałacu, bez fałszywych ludzi.”',
+        options: [
+          { text: 'Kiwaj głową spokojnie i obiecaj, że wrócisz tu jutro w dzień, jeśli pozwoli Ci odejść o świcie 🕯️', next: 'step3_cage', path: 'cage' },
+          { text: 'Gdy nachyla się po zapałki, chwyć mosiężny klucz ze stolika i biegnij do drzwi! 🗝️', next: 'step3_escape', path: 'escape' },
+          { text: 'Zmuś go, by usiadł naprzeciwko, i przejmij inicjatywę twardym tonem: „Dość tego, Joe. Słuchaj mnie.” 🖤', next: 'step3_queen', path: 'queen' }
+        ]
+      },
+      step3_cage: {
+        stepNum: 3,
+        scene: 'Godziny wloką się w blasku dopalających się świec, gdy w końcu przez witrynę przebija się szary świt. Joe przeciera zmęczone oczy i powoli zbliża się do zamka, ściskając w dłoni diamentową broszkę: „Obiecałaś, że wrócisz, prawda?”',
+        options: [
+          { text: '„Oczywiście, Joe... tylko otwórz teraz drzwi.” — odbierz broszkę i wybiegnij na poranną ulicę! 🕯️', ending: 'cage' },
+          { text: 'Uśmiechnij się ostrożnie, przytaknij i wymknij się w chwili, gdy zamek ustępuje! 🌫️', ending: 'cage' }
         ]
       }
-    ],
+    },
     endings: {
       police: {
         id: 'police',
@@ -1618,7 +2226,7 @@ window.GameWorld = (function () {
     }
   };
 
-  // -------------------- PEŁNIA UCZUĆ 200+: TAJNE SPOTKANIA W CIEMNO & ZADANIA SPECJALNE --------------------
+  // -------------------- PEŁNIA UCZUĆ 250+: TAJNE SPOTKANIA W CIEMNO & ZADANIA SPECJALNE --------------------
   const BLIND_DATES = [
     {
       id: 'bd_glasshouse',
@@ -1628,10 +2236,11 @@ window.GameWorld = (function () {
       scenes: {
         mommy: 'Wśród egzotycznych orchidei i blasku świec odwraca się ku Tobie Mamusia w jedwabnej sukni: „Wiedziałam, że poznasz mój zapach jeszcze zanim wejdziesz, moja najdroższa...”',
         caitlyn: 'Pod szklaną kopułą z widokiem na gwiazdy stoi Caitlyn z bukietem błękitnych róż: „Chciałam choć raz porwać Cię z dala od całego świata bez żadnych reguł.”',
+        leon: 'W świetle kropli deszczu na szklanym dachu stoi Leon z białą różą w dłoni i ciepłym uśmiechem: „Chciałem zabrać Cię w jedyne ciche miejsce w całym mieście. Wyglądasz niesamowicie.”',
         joe: 'W cieniu paproci rozbłyska mała latarenka — to Joe w ciemnej czapce z daszkiem z dwoma kubkami gorącej kawy: „Cześć, Ty... Nie mogłem się oprzeć, żeby zobaczyć Cię w tym świetle.”'
       },
       choices: [
-        { text: 'Obejmij ją czule i oddaj się magii chwili ✨💕', rep: 10, diamonds: 8, coins: 40 },
+        { text: 'Obejmij czule i oddaj się magii tej chwili ✨💕', rep: 10, diamonds: 8, coins: 40 },
         { text: 'Uśmiechnij się tajemniczo i wznieście wspólny toast 🥂', rep: 8, diamonds: 6, coins: 50 },
         { text: 'Pochwal niezwykłą scenerię tego sekretnego spotkania 🌙', rep: 6, diamonds: 5, coins: 35 }
       ]
@@ -1644,11 +2253,12 @@ window.GameWorld = (function () {
       scenes: {
         mommy: 'Na skraju rozświetlonego tarasu Mamusia podaje Ci kieliszek różowego szampana: „Całe miasto leży u naszych stóp, ale ja patrzę tylko na Ciebie.”',
         caitlyn: 'Caitlyn opiera się o balustradę w eleganckim wieczorowym płaszczu: „Kiedy osiągnęłyśmy taką bliskość, nie chcę już niczego odkładać na później.”',
+        leon: 'Leon opiera się o barierkę z widokiem na nocną metropolię i podaje Ci płaszcz przed wiatrem: „Wreszcie chwila bez alarmów i telefonów. Tylko my i gwiazdy.”',
         joe: 'Z półmroku wyłania się Joe ze starym gramofonem grającym cichy jazz: „Wiedziałem, że przyjdziesz. Piękna noc na szczerą rozmowę.”'
       },
       choices: [
         { text: 'Zatańczcie wolny taniec w blasku nocnych świateł 💃✨', rep: 10, diamonds: 9, coins: 45 },
-        { text: 'Złap jej dłoń i podziwiajcie panoramę miasta 🌃', rep: 8, diamonds: 6, coins: 45 },
+        { text: 'Złap za dłoń i podziwiajcie panoramę miasta 🌃', rep: 8, diamonds: 6, coins: 45 },
         { text: 'Podziękuj za niespodziankę z uroczym uśmiechem 😊', rep: 6, diamonds: 5, coins: 35 }
       ]
     },
@@ -1660,12 +2270,13 @@ window.GameWorld = (function () {
       scenes: {
         mommy: 'Gdy gasną światła, Mamusia delikatnie zdejmuje Twoją maskę i całuje Cię w dłoń: „Żadna tajemnica nie jest tak słodka jak nasza miłość.”',
         caitlyn: 'Caitlyn zdejmuje szafirową maskę z czułym uśmiechem: „Z Tobą nawet najbardziej oficjalne miejsce zamienia się w bajkę.”',
+        leon: 'Leon zdejmuje ciemną maskę i kłania się lekko jak prawdziwy dżentelmen: „Nawet w ciemności rozpoznałbym Twój krok. Zatańczysz ze mną po antrakcie?”',
         joe: 'Joe uchyla czapkę w półmroku aksamitnej loży: „Cześć, Ty. Tylko my dwoje i muzyka — dokładnie jak w naszej powieści.”'
       },
       choices: [
         { text: 'Zbliż się i wyszeptaj gorące wyznanie w półmroku 💋', rep: 10, diamonds: 10, coins: 40 },
         { text: 'Śmiej się cicho z tej udanej niespodzianki 🎭', rep: 8, diamonds: 7, coins: 45 },
-        { text: 'Wsłuchaj się w muzykę u jej boku 🎻', rep: 6, diamonds: 5, coins: 35 }
+        { text: 'Wsłuchaj się w muzykę w przytulnej ciszy loży 🎻', rep: 6, diamonds: 5, coins: 35 }
       ]
     }
   ];
@@ -1719,10 +2330,22 @@ window.GameWorld = (function () {
     }
   ];
 
-  // WYMAGANIA CAITLYN: 1 rzecz na 1 wymaganie, max 4 wymagania — z wytycznymi kolorystycznymi!
+  // WYMAGANIA CAITLYN: skalowane poziomem gracza (minLevel) — 1 rzecz na 1 wymaganie, max 4 wymagania!
   const CAITLYN_TASKS = [
     {
+      id: 'ct_tea_starter',
+      minLevel: 3,
+      title: 'Popołudniowa Herbata w Piltover',
+      desc: 'Spotkamy się na spokojną herbatę w jasnym salonie. Wystarczy schludna, elegancka stylizacja w błękicie lub bieli!',
+      requirements: [
+        { label: 'Załóż niebieską lub białą koszulkę albo strój galowy', check: eq => hasSlotAnyTag(eq, 'top', ['niebieski', 'bialy']) || hasGalaAnyTag(eq, ['niebieski', 'bialy']) },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') },
+        { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
+      ]
+    },
+    {
       id: 'ct_piltover_elegance',
+      minLevel: 3,
       title: 'Dyskretna Elegancja Piltover',
       desc: 'Spotkamy się w mojej ulubionej herbaciarni w górnym mieście. Ubierz się wytwornie w błękit, granat lub biel!',
       requirements: [
@@ -1734,6 +2357,7 @@ window.GameWorld = (function () {
     },
     {
       id: 'ct_secret_evening',
+      minLevel: 4,
       title: 'Tajemnicza Schadzka o Zmierzchu',
       desc: 'Czekam na tarasie z widokiem na zatokę. Załóż coś galowego w granacie, błękicie lub fiolecie!',
       requirements: [
@@ -1745,6 +2369,7 @@ window.GameWorld = (function () {
     },
     {
       id: 'ct_midnight_secret',
+      minLevel: 5,
       title: 'Tylko Między Nami',
       desc: 'Dziś wieczorem nikogo nie ma w rezydencji... Zaskocz mnie zmysłową stylizacją w szafirze, fiolecie lub czerni.',
       requirements: [
@@ -1851,74 +2476,77 @@ window.GameWorld = (function () {
     }
   ];
 
-  // Zadania Violet: ZERO reputacji — dają WYŁĄCZNIE Diamenty i Monety!
+  // Zadania Violet: BARDZO WYMAGAJĄCE I SUROWE (4 ścisłe wymogi, ZERO reputacji — WYŁĄCZNIE Diamenty i Monety!)
   const VIOLET_TASKS = [
     {
       id: 'vt_zaun_edge',
-      title: 'Pazur z Dolnego Miasta',
-      desc: '„Masz dość lukru i różu? Udowodnij, że potrafisz założyć coś drapieżnego w czerni lub czerwieni — płacę w diamentach i monetach, żadnej przyjaźni.”',
-      diamonds: 12,
-      coins: 55,
+      title: 'Surowy Test z Dolnego Miasta',
+      desc: '„Nie przychodź do mnie w cukierkowych falbankach, bo nawet nie spojrzę. Czarna lub czerwona kurtka, czarny dół, ciemne buty i rękawiczki — zero fuszerki, albo nie dostaniesz ani jednego diamentu.”',
+      diamonds: 16,
+      coins: 75,
       requirements: [
         { label: 'Załóż czarną lub czerwoną kurtkę albo ramoneskę', check: eq => hasSlotAnyTag(eq, 'jacket', ['czarny', 'czerwony']) },
-        { label: 'Załóż czarne spodnie lub spódnicę', check: eq => hasSlotAnyTag(eq, 'bottom', ['czarny']) },
-        { label: 'Załóż czarne lub czerwone buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'czerwony']) }
+        { label: 'Załóż czarne spodnie lub czarną spódnicę', check: eq => hasSlotAnyTag(eq, 'bottom', ['czarny']) },
+        { label: 'Załóż czarne lub czerwone buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'czerwony']) },
+        { label: 'Załóż rękawiczki (pełna gotowość!)', check: eq => hasSlot(eq, 'gloves') }
       ]
     },
     {
       id: 'vt_piltover_mock',
-      title: 'Królewna z Piltover',
-      desc: '„Skoro tak kręcisz się koło Caitlyn, pokaż się w jej ukochanym błękicie i okularach. Zrobię z tego interes: Twoje przebranie za moje diamenty.”',
-      diamonds: 11,
-      coins: 50,
+      title: 'Bezlitośnie Idealne Piltover',
+      desc: '„Skoro udajesz wielką damę dla Caitlyn, to pokaż to bez najmniejszej skazy: niebieska suknia galowa, okulary, niebieskie albo białe buty i kolczyki. Jak czegoś zabraknie, wracaj do szafy.”',
+      diamonds: 15,
+      coins: 70,
       requirements: [
-        { label: 'Załóż niebieski strój galowy lub niebieską koszulkę', check: eq => hasGalaAnyTag(eq, ['niebieski']) || hasSlotAnyTag(eq, 'top', ['niebieski']) },
+        { label: 'Załóż niebieski strój galowy (sukienkę)', check: eq => hasGalaAnyTag(eq, ['niebieski']) },
         { label: 'Załóż okulary', check: eq => hasSlot(eq, 'glasses') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż niebieskie lub białe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['niebieski', 'bialy']) },
+        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') }
       ]
     },
     {
       id: 'vt_neon_rebel',
-      title: 'Neonowy Bunt Zaun',
-      desc: '„Fiolet, czerwień i odrobina błysku — tak się nosi ulice po zmroku. Zrób to porządnie, a zgarniesz garść diamentów i monet.”',
-      diamonds: 14,
-      coins: 65,
+      title: 'Neonowy Bunt Zaun (Poziom Mistrzowski)',
+      desc: '„Mnie nie zaimponujesz byle błyskotką. Wymagam kompletu z pazurem: fioletowy lub czerwony strój, rękawiczki, kolczyki ORAZ czarne lub czerwone buty. Spełnij wszystko co do joty!”',
+      diamonds: 18,
+      coins: 85,
       requirements: [
-        { label: 'Załóż fioletowy, różowy lub czerwony top albo strój galowy', check: eq => hasSlotAnyTag(eq, 'top', ['fioletowy', 'rozowy', 'czerwony']) || hasGalaAnyTag(eq, ['fioletowy', 'rozowy', 'czerwony']) },
+        { label: 'Załóż fioletowy lub czerwony strój galowy albo top', check: eq => hasSlotAnyTag(eq, 'top', ['fioletowy', 'czerwony']) || hasGalaAnyTag(eq, ['fioletowy', 'czerwony']) },
+        { label: 'Załóż rękawiczki', check: eq => hasSlot(eq, 'gloves') },
         { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
-        { label: 'Załóż rękawiczki lub bransoletkę', check: eq => hasSlot(eq, 'gloves') || hasSlot(eq, 'handAcc') },
-        { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
+        { label: 'Załóż czarne lub czerwone buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['czarny', 'czerwony']) }
       ]
     },
     {
       id: 'vt_midnight_clash',
       title: 'Nocne Starcie pod Mostem',
-      desc: '„Bez wielkich falban, za to z charakterem. Ciemna bielizna lub top, mocne okrycie i torebka — wtedy rzucę Ci diamenty na stół.”',
-      diamonds: 13,
-      coins: 60,
+      desc: '„Bez taryfy ulgowej, księżniczko. Czarna lub czerwona bielizna, konkretna kurtka, torebka i naszyjnik — inaczej szkoda mojego czasu i diamentów.”',
+      diamonds: 17,
+      coins: 80,
       requirements: [
-        { label: 'Załóż czarną lub czerwoną bieliznę albo koszulkę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['czarny', 'czerwony']) || hasSlotAnyTag(eq, 'top', ['czarny', 'czerwony']) },
+        { label: 'Załóż czarną lub czerwoną bieliznę', check: eq => hasSlotAnyTag(eq, 'lingerie', ['czarny', 'czerwony']) },
         { label: 'Załóż kurtkę lub żakiet', check: eq => hasSlot(eq, 'jacket') },
-        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') }
+        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') },
+        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') }
       ]
     },
     {
       id: 'vt_gold_challenge',
-      title: 'Zakład o Złoto i Diamenty',
-      desc: '„Pokaż tę swoją słynną królewską klasę w złocie albo bieli. Nie licz na komplementy, ale wypłata będzie konkretna.”',
-      diamonds: 15,
-      coins: 75,
+      title: 'Królewski Zakład Bez Kompromisów',
+      desc: '„Chcesz moją najwyższą stawkę? Pokaż prawdziwy ciężki kaliber z Garderoby Królewskiej lub Premium, z koroną albo ozdobą włosów, naszyjnikiem i złotymi lub białymi butami. Zero wymówek!”',
+      diamonds: 20,
+      coins: 95,
       requirements: [
-        { label: 'Załóż złoty lub biały strój galowy', check: eq => hasGalaAnyTag(eq, ['zloty', 'bialy']) },
+        { label: 'Załóż kreację z Garderoby Królewskiej lub Premium', check: eq => hasCategory(eq, 'krolewska') || hasCategory(eq, 'premium') },
+        { label: 'Załóż dodatek do włosów lub koronę', check: eq => hasSlot(eq, 'hairAcc') },
         { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
-        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
-        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+        { label: 'Załóż złote lub białe buty', check: eq => hasSlotAnyTag(eq, 'shoes', ['zloty', 'bialy']) }
       ]
     }
   ];
 
   // -------------------- TELEFON: WIADOMOŚCI (SMS) & PORTAL PLOTKARSKI „PLOTKARA PAŁACOWA” --------------------
-  // Uwaga: wiadomości flirtujące od Mamusi i Caitlyn mają minRep: 90 (odblokowane dopiero od Poziomu Bliskości!)
+  // Uwaga: wiadomości flirtujące od Mamusi, Caitlyn i Leona mają minRep: 150 (odblokowane dopiero od Poziomu Bliskości!)
   const PHONE_MESSAGES = [
     // SPOKOJNE, NIEFLIRTUJĄCE WIADOMOŚCI (0+ rep — przed Poziomem Bliskości!)
     { id: 'pm00', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Witaj w pałacu! Jeśli potrzebujesz inspiracji na nowe stylizacje, zajrzyj do Garderoby Królewskiej — właśnie dotarły świeże kroje. 👑', reaction: 'Dziękuję, chętnie je obejrzę! ✨' },
@@ -1926,22 +2554,26 @@ window.GameWorld = (function () {
     { id: 'pm03', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Widziałam Twoje ostatnie zakupy w Garderobie Królewskiej — masz świetne oko do detali i kolorystyki! 💎', reaction: 'Miło to słyszeć, dziękuję! 😊' },
     { id: 'pm04', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Słyszałam od ochrony, że Gertruda znowu kręci się w pobliżu kasyna. Nie daj jej wygrać ani jednej monety! ⚔️', reaction: 'Spokojnie, obronię każdą monetę! 🛡️' },
     { id: 'pm05', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Mój prywatny stylista przysłał nową partię haute couture — zajrzyj do Garderoby i wypróbuj różne warianty kolorystyczne! ✨', reaction: 'Zaraz wszystko przymierzę! 👗' },
-    { id: 'pm07', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Oficjalny komunikat z posterunku: ktoś w ciemnej czapce z daszkiem znów przechodził pod Twoją kawiarnią. Zachowaj czujność.', reaction: 'Dziękuję za ostrzeżenie, Pani Komisarz! 💙' },
+    { id: 'pm07', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Oficjalny komunikat z posterunku: zachowaj wieczorem czujność podczas spacerów po bulwarze — straż patroluje całą dzielnicę.', reaction: 'Dziękuję za ostrzeżenie, Pani Komisarz! 💙' },
     { id: 'pm08', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Dzień dobry! W Piltover właśnie trwa sezon wystaw mody — Twoje stylizacje z pałacu świetnie wpisałyby się w ten klimat. 🏛️', reaction: 'Bardzo dziękuję za miłe słowo! ✨' },
     { id: 'pm09b', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Krótka przerwa na herbatę Earl Grey między raportami. Mam nadzieję, że Twój dzień w pałacu mija spokojnie! 🍵', reaction: 'Dziękuję, spokojnego dyżuru! 💙' },
-    // FLIRTUJĄCE WIADOMOŚCI (ODBLOKOWANE DOPIERO OD 90 REPUTACJI — POZIOM BLISKOŚCI!)
-    { id: 'pm01', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 90, flirty: true, text: 'Skarbie, właśnie zamówiłam dostawę szampana do penthouse’u. Wpadnij dziś wieczorem w czymś naprawdę kuszącym... 🥂🔥', reaction: 'Już wybieram najpiękniejszą kreację! 💋' },
-    { id: 'pm01b', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 90, flirty: true, text: 'Cały dzień nie mogę przestać myśleć o Twoim spojrzeniu i naszych wieczorach sam na sam... tęsknię za Tobą, złotko. 😘💖', reaction: 'Ja za Tobą jeszcze bardziej, Mamusiu! 🔥' },
-    { id: 'pm06', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 90, flirty: true, text: 'Dyskretna wiadomość z gabinetu: dziś wieczorem na tarasie Piltover jest wyjątkowo pusto... Nie mogę przestać o Tobie myśleć. 💙🌙', reaction: 'Wymknę się na spotkanie jak tylko zapadnie zmrok! 🤫' },
-    { id: 'pm09', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 90, flirty: true, text: 'Pamiętaj o dyskrecji na Instagramie — Mamusia ma oczy szeroko otwarte, a nasze noce należą tylko do nas! 🤫💙', reaction: 'Będę bardzo ostrożna, kochanie! 💙' },
+    // WIADOMOŚCI LEONA (od Poziomu 5!)
+    { id: 'pm_leon1', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg', minLevel: 5, minRep: 0, text: 'Dobry wieczór. Na zewnątrz zapowiadają ulewę — gdybyś wracała późno z kasyna lub balu, daj znać, odprowadzę Cię pod same drzwi. ☔', reaction: 'Dziękuję, Leon — to bardzo miłe! 🕶️' },
+    { id: 'pm_leon2', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg', minLevel: 5, minRep: 0, text: 'Właśnie skończyłem poranny raport i piję czarną kawę. Życzę Ci spokojnego i udanego dnia w pałacu. ☕', reaction: 'Wzajemnie, spokojnego dnia! ✨' },
+    { id: 'pm_leon3', sender: 'leon', name: 'Leon 🕶️', avatar: 'assets/char-leon.jpg', minLevel: 5, minRep: 150, flirty: true, text: 'Cały wieczór pada deszcz, a ja nie mogę przestać myśleć o naszym ostatnim spotkaniu... Zarezerwowałem cichy stolik tylko dla nas dwojga. 🖤🌙', reaction: 'Już się szykuję, Leon! ✨🖤' },
+    // FLIRTUJĄCE WIADOMOŚCI (ODBLOKOWANE DOPIERO OD 150 REPUTACJI — POZIOM BLISKOŚCI!)
+    { id: 'pm01', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 150, flirty: true, text: 'Skarbie, właśnie zamówiłam dostawę szampana do penthouse’u. Wpadnij dziś wieczorem w czymś naprawdę kuszącym... 🥂🔥', reaction: 'Już wybieram najpiękniejszą kreację! 💋' },
+    { id: 'pm01b', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 150, flirty: true, text: 'Cały dzień nie mogę przestać myśleć o Twoim spojrzeniu i naszych wieczorach sam na sam... tęsknię za Tobą, złotko. 😘💖', reaction: 'Ja za Tobą jeszcze bardziej, Mamusiu! 🔥' },
+    { id: 'pm06', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 150, flirty: true, text: 'Dyskretna wiadomość z gabinetu: dziś wieczorem na tarasie Piltover jest wyjątkowo pusto... Nie mogę przestać o Tobie myśleć. 💙🌙', reaction: 'Wymknę się na spotkanie jak tylko zapadnie zmrok! 🤫' },
+    { id: 'pm09', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 150, flirty: true, text: 'Pamiętaj o dyskrecji na Instagramie — Mamusia ma oczy szeroko otwarte, a nasze noce należą tylko do nas! 🤫💙', reaction: 'Będę bardzo ostrożna, kochanie! 💙' },
     { id: 'pm10', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Nie myśl sobie, że te Twoje nowe sukienki robią na kimś wrażenie. Następny pojedynek będzie należał do mnie! 🖤', reaction: 'Zobaczymy na arenie, Gertrudo! 💅' },
     { id: 'pm11', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Podobno przesiadujesz w kasynie przy Kole Fortuny. Zaoszczędź sobie trudu — i tak zabiorę Ci te monety! 😏', reaction: 'Najpierw musiałabyś mnie pokonać! 👑' },
     { id: 'pm12', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Kto w ogóle nosi tyle brokatu przed południem? Cały pałac musi zakładać okulary przeciwsłoneczne! 🙄', reaction: 'Po prostu nie potrafisz znieść mojego blasku! ✨' },
-    // Nadawca: Joe (uwaga wewnętrzna: stalker z księgarni)
-    { id: 'pm13', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Cześć, Ty... Zostawiłaś dziś zapalone światło w garderobie przez dwanaście minut dłużej niż zwykle. Nowa sukienka? 📖', reaction: 'Skąd masz mój numer, Joe?! 👀' },
-    { id: 'pm14', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Widziałem, jak uśmiechałaś się do telefonu w kawiarni. Mam nadzieję, że ten uśmiech był przynajmniej trochę dla mnie. ☕', reaction: 'Przestań mnie obserwować... 🧢' },
-    { id: 'pm15', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Odłożyłem na górnej półce księgarni tomik poezji, który pachnie dokładnie jak ten deszczowy wieczór. Drzwi są otwarte. 🕯️', reaction: 'Może kiedyś zajrzę po książkę...' },
-    { id: 'pm16', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', text: 'Ktoś dziś krzywo na Ciebie spojrzał na deptaku. Nie przejmuj się — już więcej nie pojawi się w Twojej dzielnicy. 🖤', reaction: 'Joe, nie rób nic szalonego!' },
+    // Nadawca: Joe (odblokowany przy 30 popularności na IG LUB poziomie 4!)
+    { id: 'pm13', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Cześć, Ty... Zostawiłaś dziś zapalone światło w garderobie przez dwanaście minut dłużej niż zwykle. Nowa sukienka? 📖', reaction: 'Skąd masz mój numer, Joe?! 👀' },
+    { id: 'pm14', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Widziałem, jak uśmiechałaś się do telefonu w kawiarni. Mam nadzieję, że ten uśmiech był przynajmniej trochę dla mnie. ☕', reaction: 'Przestań mnie obserwować... 🧢' },
+    { id: 'pm15', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Odłożyłem na górnej półce księgarni tomik poezji, który pachnie dokładnie jak ten deszczowy wieczór. Drzwi są otwarte. 🕯️', reaction: 'Może kiedyś zajrzę po książkę...' },
+    { id: 'pm16', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Ktoś dziś krzywo na Ciebie spojrzał na deptaku. Nie przejmuj się — już więcej nie pojawi się w Twojej dzielnicy. 🖤', reaction: 'Joe, nie rób nic szalonego!' },
     // Wiadomości Violet — trafiają na telefon TYLKO po odblokowaniu Violet (100 rep u Caitlyn)!
     { id: 'pm17', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Hej, księżniczko. Słyszałam, że kręcisz się coraz bliżej Caitlyn. Lepiej pilnuj tej swojej korony, bo zaraz sprawdzę, ile jesteś warta.', reaction: 'Nie boję się Ciebie, Violet! 🥊' },
     { id: 'pm18', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Nie pisz do mnie jak do przyjaciółki. Jeśli chcesz zarobić diamenty i monety, zrób moje zlecenie — i trzymaj dystans od Cait.', reaction: 'Diamenty chętnie zgarnę, a reszta to moja sprawa! 💎' },
@@ -1974,6 +2606,7 @@ window.GameWorld = (function () {
     {
       id: 'gs04',
       tag: '🧢 MROCZNA ZAGADKA',
+      requiresJoe: true,
       headline: 'Kim jest tajemniczy księgarz w czarnej czapce z daszkiem widywany pod oknami pałacu?',
       body: 'Klienci lokalnej kawiarni zwrócili uwagę na uprzejmego, lecz wyjątkowo intensywnie wpatrującego się mężczyznę z książką w ręku. „Zawsze siedzi przy stoliku z widokiem na wejście i zna imiona wszystkich gwiazd Instagrama” — zdradza baristka.',
       hot: 'Czytelnicy mają ciarki!'
@@ -2023,9 +2656,18 @@ window.GameWorld = (function () {
     {
       id: 'gs11',
       tag: '🧢 TAJEMNICZA PRZESYŁKA',
+      requiresJoe: true,
       headline: 'Czarne róże bez podpisu w korytarzu! Czy ktoś próbuje zdobyć serce naszej księżniczki po swojemu?',
       body: 'Pokojówki znalazły nad ranem elegancki bukiet ciemnych róż i stare pierwsze wydanie romansu. Karta była podpisana tylko jedną literą: „J.”. Caitlyn miała już przejrzeć nagrania z monitoringu.',
       hot: 'Tajemnica tygodnia!'
+    },
+    {
+      id: 'gs_leon1',
+      tag: '🕶️ NOWY DŻENTELMEN',
+      minLevel: 5,
+      headline: 'Tajemniczy agent Leon S. Kennedy przybył do miasta! Cały salon szepcze o jego manierach i skórzanej kurtce!',
+      body: 'Po głośnych operacjach specjalnych do naszej stolicy zawitał opanowany, niezwykle szarmancki agent Leon. Świadkowie z kawiarni mówią, że zawsze trzyma parasol w pogotowiu i pilnuje bezpieczeństwa pewnej blond księżniczki...',
+      hot: '🔥 Gorący debiut!'
     },
     {
       id: 'gs12',
@@ -2132,14 +2774,62 @@ window.GameWorld = (function () {
     }
   ];
 
-  // -------------------- PETS & PET FOOD STORE (AI GENERATED PNG SPRITES!) --------------------
+  // -------------------- PETS & PET FOOD STORE (AI GENERATED PNG SPRITES + UNIKALNY EFEKT KAŻDEGO PUPILA!) --------------------
   const PETS = [
-    { id: 'bird', name: 'Błękitny Ptaszek', species: 'Ptaszek', unlockLevel: 1, price: 60, img: 'assets/pet-bird.png', portraitBg: 'radial-gradient(circle at 45% 35%, #5fd3ff 0%, #1d579e 70%, #0f254f 100%)', maxBonus: 5, stagePos: { right: '10px', bottom: '14px', size: '104px', anim: 'pet-float' } },
-    { id: 'chameleon', name: 'Kameleon Pascalito', species: 'Kameleon', unlockLevel: 3, price: 120, img: 'assets/pet-chameleon.png', portraitBg: 'radial-gradient(circle at 45% 35%, #84f59f 0%, #1d7548 70%, #0c3322 100%)', maxBonus: 5, stagePos: { right: '10px', bottom: '12px', size: '106px', anim: 'pet-bob' } },
-    { id: 'puppy', name: 'Królewski Szczeniaczek', species: 'Szczeniaczek', unlockLevel: 5, price: 200, img: 'assets/pet-puppy.png', portraitBg: 'radial-gradient(circle at 45% 35%, #ffe6b3 0%, #9c5b34 70%, #3d1d14 100%)', maxBonus: 5, stagePos: { right: '8px', bottom: '10px', size: '112px', anim: 'pet-bob' } },
-    { id: 'kitten', name: 'Biały Kotek Królewski', species: 'Kotek', unlockLevel: 7, price: 290, img: 'assets/pet-kitten.png', portraitBg: 'radial-gradient(circle at 45% 35%, #ffd6ec 0%, #8f4779 70%, #361333 100%)', maxBonus: 5, stagePos: { right: '10px', bottom: '10px', size: '104px', anim: 'pet-bob' } },
-    { id: 'fawn', name: 'Leśny Jelonek', species: 'Jelonek', unlockLevel: 9, price: 380, img: 'assets/pet-fawn.png', portraitBg: 'radial-gradient(circle at 45% 35%, #ffdfb3 0%, #637a3a 70%, #1f331c 100%)', maxBonus: 5, stagePos: { right: '6px', bottom: '10px', size: '116px', anim: 'pet-bob' } },
-    { id: 'tiger', name: 'Tygrysek Rajś', species: 'Tygrys', unlockLevel: 11, price: 520, img: 'assets/pet-tiger.png', portraitBg: 'radial-gradient(circle at 45% 35%, #ffd280 0%, #9e4314 70%, #3b130c 100%)', maxBonus: 5, stagePos: { right: '6px', bottom: '10px', size: '118px', anim: 'pet-bob' } }
+    {
+      id: 'bird', name: 'Błękitny Ptaszek', species: 'Ptaszek', unlockLevel: 1, price: 60,
+      img: 'assets/pet-bird.png',
+      portraitBg: 'radial-gradient(circle at 45% 35%, #5fd3ff 0%, #1d579e 70%, #0f254f 100%)',
+      effectType: 'coins', maxBonus: 15,
+      effectShort: '+15% monet z zadań i nagród',
+      effectDesc: 'Śpiew Ptaszka przynosi szczęście finansowe: zwiększa zdobywane monety z zadań modowych, wyzwań i Instagrama (do +15% przy pełnym najedzeniu).',
+      stagePos: { right: '10px', bottom: '14px', size: '104px', anim: 'pet-float' }
+    },
+    {
+      id: 'chameleon', name: 'Kameleon Pascalito', species: 'Kameleon', unlockLevel: 3, price: 120,
+      img: 'assets/pet-chameleon.png',
+      portraitBg: 'radial-gradient(circle at 45% 35%, #84f59f 0%, #1d7548 70%, #0c3322 100%)',
+      effectType: 'exp', maxBonus: 20,
+      effectShort: '+20% EXP za wszystkie akcje',
+      effectDesc: 'Sprytny Kameleon uczy się błyskawicznie: zwiększa zdobywane doświadczenie (EXP) ze wszystkich aktywności i przyspiesza wbijanie poziomów (do +20%).',
+      stagePos: { right: '10px', bottom: '12px', size: '106px', anim: 'pet-bob' }
+    },
+    {
+      id: 'puppy', name: 'Królewski Szczeniaczek', species: 'Szczeniaczek', unlockLevel: 5, price: 200,
+      img: 'assets/pet-puppy.png',
+      portraitBg: 'radial-gradient(circle at 45% 35%, #ffe6b3 0%, #9c5b34 70%, #3d1d14 100%)',
+      effectType: 'rep', maxBonus: 20,
+      effectShort: '+20% reputacji u postaci',
+      effectDesc: 'Urok Szczeniaczka roztapia serca: zwiększa zdobywaną reputację u Mamusi, Caitlyn i Leona podczas rozmów, zadań i randek (do +20%).',
+      stagePos: { right: '8px', bottom: '10px', size: '112px', anim: 'pet-bob' }
+    },
+    {
+      id: 'kitten', name: 'Biały Kotek Królewski', species: 'Kotek', unlockLevel: 7, price: 290,
+      img: 'assets/pet-kitten.png',
+      portraitBg: 'radial-gradient(circle at 45% 35%, #ffd6ec 0%, #8f4779 70%, #361333 100%)',
+      effectType: 'ig', maxBonus: 35,
+      effectShort: '+35% popularności i obserwujących IG',
+      effectDesc: 'Fotogeniczny Kotek podbija algorytmy: każde zdjęcie na Instagramie zdobywa do +35% więcej popularności, serduszek i nowych obserwujących!',
+      stagePos: { right: '10px', bottom: '10px', size: '104px', anim: 'pet-bob' }
+    },
+    {
+      id: 'fawn', name: 'Leśny Jelonek', species: 'Jelonek', unlockLevel: 9, price: 380,
+      img: 'assets/pet-fawn.png',
+      portraitBg: 'radial-gradient(circle at 45% 35%, #ffdfb3 0%, #637a3a 70%, #1f331c 100%)',
+      effectType: 'casino', maxBonus: 25,
+      effectShort: '+25% wygranych w Kasynie',
+      effectDesc: 'Leśna aura szczęścia: zwiększa wygrane w Black Jacku i Wyścigach Konnych oraz daje szansę na bonusowy bilet przy kręceniu Kołem Fortuny (do +25%).',
+      stagePos: { right: '6px', bottom: '10px', size: '116px', anim: 'pet-bob' }
+    },
+    {
+      id: 'tiger', name: 'Tygrysek Rajś', species: 'Tygrys', unlockLevel: 11, price: 520,
+      img: 'assets/pet-tiger.png',
+      portraitBg: 'radial-gradient(circle at 45% 35%, #ffd280 0%, #9e4314 70%, #3b130c 100%)',
+      effectType: 'diamonds', maxBonus: 3,
+      effectShort: '+3 💎 bonusu za każde zadanie',
+      effectDesc: 'Królewski strażnik skarbca: każde ukończone zadanie modowe, fabularne lub VIP przynosi dodatkowe diamenty (do +3 💎 przy pełnym najedzeniu)!',
+      stagePos: { right: '6px', bottom: '10px', size: '118px', anim: 'pet-bob' }
+    }
   ];
 
   const PET_FOODS = [
@@ -2315,14 +3005,34 @@ window.GameWorld = (function () {
     { id: 'ig71', author: 'violet', text: 'Pff, cukierkowy filtr i uśmieszek aniołka... Nie nabiorę się na to ani przez sekundę 🥊', replies: [{ text: 'Nikogo nie proszę, żebyś się nabierała 💅', exp: 6 }, { text: 'Aniołek, który zgarnia Twoje diamenty 💎', exp: 6 }] },
     { id: 'ig72', author: 'violet', text: 'Jeśli myślisz, że tym zdjęciem zrobisz na mnie wrażenie, to pomyliłaś adresy, złotko 🥊', replies: [{ text: 'To zdjęcie jest dla Caitlyn, nie dla Ciebie 😉', exp: 6 }, { text: 'A jednak zostawiłaś komentarz! 📸', exp: 6 }] },
     { id: 'ig73', author: 'violet', text: 'Za dużo brokatu, za mało charakteru. Za godzinę znowu sprawdzę, jak szybko się poddajesz 🥊⚔️', replies: [{ text: 'Czekam na pojedynek — przygotuj diamenty! 💎', exp: 6 }, { text: 'Zawsze jestem gotowa! 🛡️', exp: 6 }] },
-    { id: 'ig74', author: 'violet', text: 'Wypielęgnowane rączki i zero zadrapań... No tak, przecież Ty tylko przebierasz się na baliki 🙄🥊', replies: [{ text: 'I świetnie na tym zarabiam 👑✨', exp: 6 }, { text: 'Przynajmniej mam nienaganny styl! 💅', exp: 6 }] }
+    { id: 'ig74', author: 'violet', text: 'Wypielęgnowane rączki i zero zadrapań... No tak, przecież Ty tylko przebierasz się na baliki 🙄🥊', replies: [{ text: 'I świetnie na tym zarabiam 👑✨', exp: 6 }, { text: 'Przynajmniej mam nienaganny styl! 💅', exp: 6 }] },
+
+    // KOMENTARZE LEONA (od Poziomu 5 — uprzejme na Etapie 1–2, ciepło-romantyczne od Etapu 3 / 150+ rep!)
+    { id: 'ig_l_p1', author: 'leon', minStage: 1, maxStage: 2, text: 'Bardzo elegancka stylizacja i świetne wyczucie klasy. Pozdrawiam serdecznie! 🕶️✨', replies: [{ text: 'Dziękuję, Leon — bardzo mi miło! ✨', rep: 7 }, { text: 'Cieszę się, że wpadłeś na mój profil! 😊', rep: 5 }] },
+    { id: 'ig_l_p2', author: 'leon', minStage: 1, maxStage: 2, text: 'Świetny kadr i spokojna, ponadczasowa elegancja. Tak trzymaj! ☕', replies: [{ text: 'Dziękuję pięknie, dżentelmenie! 🌸', rep: 7 }, { text: 'Spokojnego wieczoru, Leon!', rep: 5 }] },
+    { id: 'ig_l_p3', author: 'leon', minStage: 1, maxStage: 2, text: 'Miło zobaczyć tak stylowe zdjęcie po długim deszczowym dniu na mieście. 🌧️✨', replies: [{ text: 'Cieszę się, że poprawiłam Ci humor! ✨', rep: 7 }, { text: 'Dziękuję i uważaj na siebie na deszczu!', rep: 5 }] },
+    { id: 'ig_l_c1', author: 'leon', minStage: 3, text: 'Trudno oderwać wzrok od tego ujęcia... Nawet po najcięższej misji jedno Twoje zdjęcie poprawia mi humor 🖤✨', replies: [{ text: 'Przy Tobie zawsze chętnie błyszczę, Leon 🖤', rep: 10 }, { text: 'Dziękuję, cieszę się że Ci się podoba! ✨', rep: 6 }] },
+    { id: 'ig_l_c2', author: 'leon', minStage: 3, text: 'Królewska klasa w każdym calu — czekam, aż zobaczę tę stylizację na żywo dziś wieczorem 🌙🕶️', replies: [{ text: 'Zarezerwowałam ten wieczór wyłącznie dla Ciebie 🖤', rep: 10 }, { text: 'Do zobaczenia wieczorem! ✨', rep: 6 }] },
+    { id: 'ig_l_c3', author: 'leon', minStage: 3, text: 'Widzę, że znowu przyciągasz spojrzenia całego pałacu... Dobrze, że stoję tuż obok 🕶️✨', replies: [{ text: 'Możesz być spokojny, patrzę tylko na Ciebie 🖤', rep: 10 }, { text: 'Haha, dziękuję za komentarz, Leon! 😊', rep: 6 }] }
   ];
-  // Oznacz klasyczne flirciarskie komentarze Mamusi i Caitlyn jako odblokowywane od Etapu 3 (Poziom Bliskości >= 90 rep!)
+  // Oznacz klasyczne flirciarskie komentarze Mamusi, Caitlyn i Leona jako odblokowywane od Etapu 3 (Poziom Bliskości >= 150 rep!)
   IG_COMMENTS.forEach((c) => {
-    if ((c.author === 'mommy' || c.author === 'caitlyn') && !c.minStage) {
+    if ((c.author === 'mommy' || c.author === 'caitlyn' || c.author === 'leon') && !c.minStage) {
       c.minStage = 3;
     }
   });
+
+  // KOMENTARZE OBSERWUJĄCYCH NPC NA INSTAGRAMIE (podnoszą zasięgi i ożywiają profil!)
+  const IG_NPC_COMMENTS = [
+    { handle: '@paris_atelier_fan', icon: '🥐', text: 'OMG ta stylizacja to czyste haute couture!! Skąd ten krój?! 😍✨' },
+    { handle: '@royal_vogue_daily', icon: '📸', text: 'Okładkowy look! Redakcja daje zasłużone 10/10! 👑💎' },
+    { handle: '@milan_runway_pl', icon: '👠', text: 'Idealnie dobrane dodatki i proporcje — inspiracja tygodnia! 🔥' },
+    { handle: '@luna_beauty_diary', icon: '🌙', text: 'Twoje włosy i makijaż zawsze wyglądają obłędnie, daję serduszko! 💖' },
+    { handle: '@zloty_deptak_style', icon: '✨', text: 'Najbardziej stylowa księżniczka na całym portalu, obserwuję od dziś! 🙌' },
+    { handle: '@velvet_couture_club', icon: '🎀', text: 'Każde kolejne zdjęcie przebija poprzednie! Zostawiam follow! 💕' },
+    { handle: '@palace_fashion_watch', icon: '👑', text: 'Cała stolica mówi dziś o tym zdjęciu — klasa sama w sobie! 🥂' },
+    { handle: '@glamour_sparkle_99', icon: '💎', text: 'Wyglądasz jak z bajki, absolutny sztos!! ✨😍' }
+  ];
 
   // -------------------- INTELIGENTNE ODPOWIEDZI POSTACI NA OPIS POSTA NA INSTAGRAMIE! --------------------
   function buildCaptionAwareComment(author, rawCaption, stage = 1) {
@@ -2332,8 +3042,62 @@ window.GameWorld = (function () {
     const snippet = clean.length > 52 ? clean.slice(0, 49).trim() + '...' : clean;
     const isClose = stage >= 3;
 
-    // Przed Poziomem Bliskości (< 90 rep): Mamusia i Caitlyn reagują elegancko i przyjacielsko, bez mocnego flirtu!
-    if (!isClose && (author === 'mommy' || author === 'caitlyn')) {
+    // Przed Poziomem Bliskości (< 150 rep): Mamusia, Caitlyn i Leon reagują elegancko — ale wciąż reagują zazdrośnie na wzmiankę o rywalach!
+    const mentionsMommy = /mamu|mamusi/.test(low);
+    const mentionsCait = /caitlyn|piltover|komisarz/.test(low);
+    const mentionsLeon = /leon|kennedy|agent/.test(low);
+    const mentionsJoe = /\bjoe\b|księgar|ksiegar|stalk/.test(low);
+    const mentionsViolet = /violet|\bvi\b|zaun/.test(low);
+
+    if (author === 'mommy' && (mentionsCait || mentionsLeon || mentionsJoe)) {
+      const targetWho = mentionsCait ? 'Caitlyn' : (mentionsLeon ? 'Leonie' : 'tym księgarzu');
+      return {
+        id: 'cap_jeal_m_' + Date.now(),
+        author: 'mommy',
+        text: `„${snippet}”... Wspominasz publicznie o ${targetWho}, kotku? Pamiętaj, kto w tym pałacu rozpieszcza Cię najbardziej — nie lubię konkurencji. 👀💋`,
+        replies: [
+          { text: 'To nic nie znaczy, Mamusiu — Ty zawsze jesteś na pierwszym miejscu! 👑💋', rep: 10 },
+          { text: 'Spokojnie, to tylko zwykła znajomość z pałacu!', rep: 4 }
+        ]
+      };
+    }
+    if (author === 'caitlyn' && (mentionsMommy || mentionsLeon || mentionsJoe)) {
+      const targetWho = mentionsMommy ? 'Mamusi' : (mentionsLeon ? 'Leonie' : 'Joe');
+      return {
+        id: 'cap_jeal_c_' + Date.now(),
+        author: 'caitlyn',
+        text: `„${snippet}”... Widzę, że w Twoich opisach pojawia się temat ${targetWho}. Cóż — mam nadzieję, że nie zapominasz, kto naprawdę dba o Twoje bezpieczeństwo... 💙`,
+        replies: [
+          { text: 'O Tobie nigdy nie zapominam, Caitlyn — jesteś dla mnie wyjątkowa 💙', rep: 10, risky: isClose },
+          { text: 'To tylko wzmianka o życiu w pałacu — cenię naszą znajomość!', rep: 5, risky: false, safe: true }
+        ]
+      };
+    }
+    if (author === 'leon' && (mentionsMommy || mentionsCait || mentionsJoe)) {
+      const targetWho = mentionsMommy ? 'Mamusi' : (mentionsCait ? 'Caitlyn' : 'tym księgarzu');
+      return {
+        id: 'cap_jeal_l_' + Date.now(),
+        author: 'leon',
+        text: `„${snippet}”... Wspominasz o ${targetWho}? Szanuję Twoje wybory, ale przyznam szczerze — trochę zazdroszczę im Twojej uwagi. 🕶️`,
+        replies: [
+          { text: 'Nie musisz być zazdrosny, Leon — przy Tobie zawsze czuję się najlepiej 🖤', rep: 10 },
+          { text: 'Bardzo doceniam Twoją szczerość i takt, Leon!', rep: 6 }
+        ]
+      };
+    }
+    if (author === 'violet' && (mentionsCait || mentionsLeon || mentionsMommy)) {
+      return {
+        id: 'cap_jeal_v_' + Date.now(),
+        author: 'violet',
+        text: `„${snippet}” — jeszcze się tym chwalisz publicznie?! Trzymaj się z daleka od Caitlyn, pałacowa gwiazdko! 🥊🔥`,
+        replies: [
+          { text: 'Nie będziesz mi dyktować, co mam pisać na własnym profilu 💅', exp: 7 },
+          { text: 'Widzę, że zazdrość znów wzięła górę, Violet 😉', exp: 6 }
+        ]
+      };
+    }
+
+    if (!isClose && (author === 'mommy' || author === 'caitlyn' || author === 'leon')) {
       const politeMommy = [
         `„${snippet}” — bardzo stylowy opis i dopracowana kreacja! Świetnie sobie radzisz w pałacu. ✨👑`,
         `Przeczytałam „${snippet}” — pięknie dobrane detale i świetny nastrój zdjęcia! 🌸`,
@@ -2344,10 +3108,17 @@ window.GameWorld = (function () {
         `Zatrzymałam się przy „${snippet}” — bardzo przemyślany zestaw, gratuluję świetnego oka do mody! ✨`,
         `„${snippet}” — uroczy kadr i bardzo udane połączenie kolorów. Pozdrawiam z Piltover! 🏛️`
       ];
-      const arr = author === 'mommy' ? politeMommy : politeCaitlyn;
+      const politeLeon = [
+        `„${snippet}” — bardzo stylowy wpis i świetna prezencja. Miłego wieczoru! 🕶️`,
+        `Przeczytałem „${snippet}” — prawdziwa klasa i spokój w każdym detalu. ☕✨`,
+        `„${snippet}” — świetnie dobrany strój, jak zawsze z dużym wyczuciem. Pozdrawiam! 🌧️`
+      ];
+      const arr = author === 'mommy' ? politeMommy : (author === 'leon' ? politeLeon : politeCaitlyn);
       const reps = author === 'mommy'
         ? [{ text: 'Dziękuję bardzo, cieszę się że się podoba! ✨', rep: 7 }, { text: 'Uwielbiam dzielić się swoimi stylizacjami! 🌸', rep: 5 }]
-        : [{ text: 'Dziękuję za miłe słowo, Caitlyn!', rep: 6, risky: false, safe: true }, { text: 'Bardzo mi miło, pozdrawiam!', rep: 5, risky: false, safe: true }];
+        : (author === 'leon'
+          ? [{ text: 'Dziękuję za miłe słowo, Leon! 🕶️', rep: 7 }, { text: 'Miło Cię widzieć w komentarzach! ✨', rep: 5 }]
+          : [{ text: 'Dziękuję za miłe słowo, Caitlyn!', rep: 6, risky: false, safe: true }, { text: 'Bardzo mi miło, pozdrawiam!', rep: 5, risky: false, safe: true }]);
       return {
         id: 'cap_p_' + author + '_' + Date.now(),
         author,
@@ -2364,6 +3135,10 @@ window.GameWorld = (function () {
       { text: 'Ten opis był sekretną wiadomością właśnie dla Ciebie... 🤫💙', rep: 11, risky: true },
       { text: 'Chętnie dopowiem Ci ciąg dalszy dziś po zmroku 😘💙', rep: 8, risky: true },
       { text: 'Dziękuję za miły komentarz, cieszę się że wpadłaś!', rep: 4, risky: false, safe: true }
+    ];
+    const leonReplies = [
+      { text: 'Zawsze wiesz, jak powiedzieć coś dokładnie w punkt, Leon 🖤✨', rep: 10 },
+      { text: 'Dziękuję za tak ciepły komentarz! 🕶️', rep: 6 }
     ];
     const gertrudaReplies = [
       { text: 'Mój opis i tak zebrał więcej serduszek niż cały Twój profil 💅👑', exp: 6 },
@@ -2496,6 +3271,11 @@ window.GameWorld = (function () {
           `„${snippet}” — poważnie?! Typowe gadanie rozpuszczonej księżniczki z Piltover. Caitlyn zasługuje na coś prawdziwego 🥊🙄`,
           `Czytam „${snippet}” i przewracam oczami... Ładny opis nie wygra Ci za godzinę pojedynku ze mną! 🥊🔥`,
           `„${snippet}”... Zostaw sobie te słodkie hasełka dla górnego miasta — na mnie to nie działa, złotko 🥊`
+        ],
+        leon: [
+          `„${snippet}” — jak zawsze z niezwykłą klasą. Miło patrzeć na Ciebie po całym dniu w terenie 🖤✨`,
+          `Przeczytałem „${snippet}” i od razu zrobiło mi się cieplej mimo tego deszczu za oknem 🕶️🌙`,
+          `„${snippet}”... Świetny opis i jeszcze piękniejsza stylizacja — czekam na nasze kolejne spotkanie ☕🖤`
         ]
       };
       const arr = generic[author] || generic.mommy;
@@ -2504,8 +3284,11 @@ window.GameWorld = (function () {
     if (!text && author === 'violet') {
       text = `„${snippet}” — serio? Zobaczymy, czy będziesz taka pewna siebie, gdy znów skrzyżujemy drogi! 🥊🙄`;
     }
+    if (!text && author === 'leon') {
+      text = `„${snippet}” — świetny nastrój i ponadczasowa klasa. Zawsze dobrze Cię widzieć 🕶️✨`;
+    }
 
-    const repliesMap = { mommy: mommyReplies, caitlyn: caitlynReplies, gertruda: gertrudaReplies, joe: joeReplies, violet: violetReplies };
+    const repliesMap = { mommy: mommyReplies, caitlyn: caitlynReplies, leon: leonReplies, gertruda: gertrudaReplies, joe: joeReplies, violet: violetReplies };
     return {
       id: 'cap_' + author + '_' + Date.now(),
       author,
@@ -2583,6 +3366,8 @@ window.GameWorld = (function () {
     RELATIONSHIP_STAGES,
     VIP_RELATIONSHIP_TIERS,
     VIP_INTIMATE_GESTURES,
+    COUPLE_PROPOSALS,
+    COLD_RECOVERY_DIALOGUES,
     getRelationshipStage,
     getVipRelationshipTier,
     MOMMY_DIALOGUES,
@@ -2593,6 +3378,8 @@ window.GameWorld = (function () {
     VIP_SPECIAL_QUESTS,
     CAITLYN_FLIRTS,
     CAITLYN_TASKS,
+    LEON_DIALOGUES,
+    LEON_TASKS,
     JOE_DIALOGUES,
     JOE_SIGHTINGS,
     JOE_100_EVENT,
@@ -2604,6 +3391,7 @@ window.GameWorld = (function () {
     PET_FOODS,
     IG_AVATAR_PRESETS,
     IG_COMMENTS,
+    IG_NPC_COMMENTS,
     buildCaptionAwareComment,
     WHEEL_SLICES,
     HORSES
