@@ -86,6 +86,50 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
+  // Translucent curved reflective lens compositor for AI haute-couture sunglasses (supports rgba() lenses!)
+  function renderAiLensOverlay(imgPath, lensStr) {
+    const fId = uid('ail');
+    let r = 35, g = 18, b = 40, a = 0.62;
+    if (typeof lensStr === 'string') {
+      const m = lensStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+      if (m) {
+        r = Number(m[1]); g = Number(m[2]); b = Number(m[3]);
+        a = m[4] !== undefined ? Number(m[4]) : 0.65;
+      } else if (lensStr.startsWith('#')) {
+        const c = hexToRgb(lensStr);
+        r = c.r; g = c.g; b = c.b; a = 0.65;
+      }
+    }
+    const baseHex = rgbToHex(r, g, b);
+    const stops = [
+      darken(baseHex, 0.52),
+      darken(baseHex, 0.22),
+      baseHex,
+      lighten(baseHex, 0.28),
+      lighten(baseHex, 0.68),
+      '#ffffff'
+    ].map(h => {
+      const c = hexToRgb(h);
+      return [c.r / 255, c.g / 255, c.b / 255];
+    });
+    const tR = stops.map(x => x[0].toFixed(3)).join(' ');
+    const tG = stops.map(x => x[1].toFixed(3)).join(' ');
+    const tB = stops.map(x => x[2].toFixed(3)).join(' ');
+    const lensOp = Math.max(0.46, Math.min(0.86, a + 0.14)).toFixed(2);
+    return `<g opacity="${lensOp}">
+      <defs>
+        <filter id="${fId}" color-interpolation-filters="sRGB" x="-8%" y="-6%" width="116%" height="114%">
+          <feComponentTransfer in="SourceGraphic">
+            <feFuncR type="table" tableValues="${tR}"/>
+            <feFuncG type="table" tableValues="${tG}"/>
+            <feFuncB type="table" tableValues="${tB}"/>
+          </feComponentTransfer>
+        </filter>
+      </defs>
+      <image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${fId})"/>
+    </g>`;
+  }
+
   function satinGradDef(id, c1, c2, vertical) {
     const edge = darken(c2, 0.34);
     const mid = mixHex(c1, c2, 0.44);
@@ -996,179 +1040,33 @@ window.DollRenderer = (function () {
     return renderAiGarmentOverlay('assets/ai-blazer.png?v=2.0.0', s.c1, s.c2);
   }
 
-  // -------------------- ANATOMICAL OPERA GLOVES (WITH REAL LACE TEXTURE!) & HANDLE-HELD HANDBAGS --------------------
+  // -------------------- HIGH-RES AI HAUTE COUTURE OPERA GLOVES, QUILTED HANDBAGS & BRACELETS/RINGS --------------------
   function renderHandAcc(s) {
-    const outC = darken(s.c2 || s.c1, 0.44);
-    const pearl = lighten(s.c1, 0.56);
-
     if (s.type === 'operaGloves') {
-      const g = uid('glv'), patId = uid('lace');
-      // Exact anatomically sculpted left & right opera gloves fitted to measured doll arms, wrists, thumbs & fingers!
-      // Upper cuff y=208 [140.5..160.5], elbow y=228 [136.5..158], forearm y=264 [128..146.5],
-      // wrist y=288 [123.5..136], palm y=306 [117..135], thumb (130..134, 308..324), tapered fingers down to y=337!
-      const leftGlovePath = `
-        M140.5,208 Q150.5,212 160.5,208
-        C159.5,222 158.5,236 154,252
-        C149,268 141,280 136,288
-        C135.5,294 136,301 135,307
-        C133.5,313 131,320 128.5,323
-        C126.5,323 126.5,317 128,311
-        C126,318 126.5,328 125.5,335
-        C124,337.5 121.5,337.5 121,334
-        C120.5,337 118,336.5 117.5,332
-        C115.5,330 114.5,323 114.8,315
-        C115,307 119,298 123.5,288
-        C127,272 130.5,252 134.5,232
-        C138,222 139.5,215 140.5,208 Z`;
-
-      const rightGlovePath = `
-        M259.5,208 Q249.5,212 239.5,208
-        C240.5,222 241.5,236 246,252
-        C251,268 259,280 264,288
-        C264.5,294 264,301 265,307
-        C266.5,313 269,320 271.5,323
-        C273.5,323 273.5,317 272,311
-        C274,318 273.5,328 274.5,335
-        C276,337.5 278.5,337.5 279,334
-        C279.5,337 282,336.5 282.5,332
-        C284.5,330 285.5,323 285.2,315
-        C285,307 281,298 276.5,288
-        C273,272 269.5,252 265.5,232
-        C262,222 260.5,215 259.5,208 Z`;
-
-      const gL = uid('glvL'), gR = uid('glvR');
-      const hiCol = lighten(s.c1, 0.52);
-      const midCol = s.c1;
-      const shCol = darken(s.c2 || s.c1, 0.24);
-      const deepCol = darken(s.c2 || s.c1, 0.44);
-      const armCylDefs = `
-        <linearGradient id="${gL}" x1="0" y1="0.1" x2="1" y2="0.25">
-          <stop offset="0%" stop-color="${deepCol}"/>
-          <stop offset="22%" stop-color="${shCol}"/>
-          <stop offset="48%" stop-color="${hiCol}"/>
-          <stop offset="72%" stop-color="${midCol}"/>
-          <stop offset="100%" stop-color="${deepCol}"/>
-        </linearGradient>
-        <linearGradient id="${gR}" x1="1" y1="0.1" x2="0" y2="0.25">
-          <stop offset="0%" stop-color="${deepCol}"/>
-          <stop offset="22%" stop-color="${shCol}"/>
-          <stop offset="48%" stop-color="${hiCol}"/>
-          <stop offset="72%" stop-color="${midCol}"/>
-          <stop offset="100%" stop-color="${deepCol}"/>
-        </linearGradient>`;
-
-      if (s.lace) {
-        // HAUTE COUTURE CHANTILLY FLORAL-VINE LACE OPERA GLOVES!
-        const laceStroke = lighten(s.c1, 0.34);
-        const meshStroke = darken(s.c2 || s.c1, 0.18);
-        return `<g filter="url(#garmentShadow)">
-          <defs>
-            ${armCylDefs}
-            <pattern id="${patId}" width="6.5" height="6.5" patternUnits="userSpaceOnUse">
-              <path d="M0,3.25 Q1.6,1.2 3.25,0 Q4.9,1.2 6.5,3.25 Q4.9,5.3 3.25,6.5 Q1.6,5.3 0,3.25 Z" fill="none" stroke="${meshStroke}" stroke-width="0.58" opacity="0.88"/>
-              <path d="M0,0 L6.5,6.5 M6.5,0 L0,6.5" fill="none" stroke="${laceStroke}" stroke-width="0.28" opacity="0.48"/>
-              <circle cx="3.25" cy="3.25" r="1.15" fill="none" stroke="${laceStroke}" stroke-width="0.52" opacity="0.9"/>
-              <circle cx="3.25" cy="3.25" r="0.42" fill="#ffffff" opacity="0.72"/>
-              <circle cx="0" cy="0" r="0.52" fill="${meshStroke}" opacity="0.82"/>
-            </pattern>
-          </defs>
-          <!-- Sheer skin-kissed silk tulle base with 3D arm shading -->
-          <path d="${leftGlovePath}" fill="url(#${gL})" fill-opacity="0.48"/>
-          <path d="${rightGlovePath}" fill="url(#${gR})" fill-opacity="0.48"/>
-          <!-- Intricate Chantilly floral lace mesh overlaid cleanly inside arm contour -->
-          <path d="${leftGlovePath}" fill="url(#${patId})" stroke="${outC}" stroke-width="0.95" stroke-opacity="0.85"/>
-          <path d="${rightGlovePath}" fill="url(#${patId})" stroke="${outC}" stroke-width="0.95" stroke-opacity="0.85"/>
-          <!-- Soft vertical sheen & anatomical finger gussets -->
-          <path d="M149,215 C144,244 136,274 128,298" stroke="#ffffff" stroke-width="2.2" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
-          <path d="M251,215 C256,244 264,274 272,298" stroke="#ffffff" stroke-width="2.2" fill="none" filter="url(#airbrushGlow)" opacity="0.34"/>
-          <path d="M121.5,314 L121,334 M124.5,312 L124,335 M118,316 L117.8,332" stroke="${outC}" stroke-width="0.6" opacity="0.62"/>
-          <path d="M278.5,314 L279,334 M275.5,312 L276,335 M282,316 L282.2,332" stroke="${outC}" stroke-width="0.6" opacity="0.62"/>
-          <!-- Delicate scalloped couture lace top cuffs with twin pearl rosettes -->
-          <path d="M140.5,208 Q143.8,202.8 147.2,208 Q150.5,202.8 153.8,208 Q157.2,202.8 160.5,208" fill="none" stroke="${outC}" stroke-width="1.6"/>
-          <path d="M140.5,208 Q143.8,202.8 147.2,208 Q150.5,202.8 153.8,208 Q157.2,202.8 160.5,208" fill="none" stroke="${s.trim || laceStroke}" stroke-width="0.95"/>
-          <path d="M259.5,208 Q256.2,202.8 252.8,208 Q249.5,202.8 246.2,208 Q242.8,202.8 239.5,208" fill="none" stroke="${outC}" stroke-width="1.6"/>
-          <path d="M259.5,208 Q256.2,202.8 252.8,208 Q249.5,202.8 246.2,208 Q242.8,202.8 239.5,208" fill="none" stroke="${s.trim || laceStroke}" stroke-width="0.95"/>
-          <circle cx="150.5" cy="211" r="2.1" fill="#fffdf8" stroke="${outC}" stroke-width="0.65"/>
-          <circle cx="249.5" cy="211" r="2.1" fill="#fffdf8" stroke="${outC}" stroke-width="0.65"/>
-          <circle cx="149.8" cy="210.3" r="0.7" fill="#ffffff"/>
-          <circle cx="248.8" cy="210.3" r="0.7" fill="#ffffff"/>
-        </g>`;
-      }
-
-      // HAUTE COUTURE DUCHESS SATIN OPERA GLOVES — 3D cylindrical silk shading, ruched wrist drapery & couture pearl buttons!
-      return `<g filter="url(#garmentShadow)">
-        <defs>${armCylDefs}</defs>
-        <path d="${leftGlovePath}" fill="url(#${gL})" stroke="${outC}" stroke-width="1.0"/>
-        <path d="${rightGlovePath}" fill="url(#${gR})" stroke="${outC}" stroke-width="1.0"/>
-        <!-- Luminous liquid-silk specular ribbon down outer forearm & knuckles -->
-        <path d="M148.5,213 C143.5,244 135.5,274 127.5,300 C125.5,308 124,318 122.5,328" stroke="#ffffff" stroke-width="3.2" fill="none" filter="url(#airbrushGlow)" opacity="0.54" stroke-linecap="round"/>
-        <path d="M251.5,213 C256.5,244 264.5,274 272.5,300 C274.5,308 276,318 277.5,328" stroke="#ffffff" stroke-width="3.2" fill="none" filter="url(#airbrushGlow)" opacity="0.54" stroke-linecap="round"/>
-        <!-- Inner arm ambient shadow contour -->
-        <path d="M157,216 C155,238 148,266 137,286" stroke="${deepCol}" stroke-width="2.1" fill="none" filter="url(#softCrease)" opacity="0.45"/>
-        <path d="M243,216 C245,238 252,266 263,286" stroke="${deepCol}" stroke-width="2.1" fill="none" filter="url(#softCrease)" opacity="0.45"/>
-        <!-- Delicate satin ruched wrist folds, couture back-of-hand pintuck seams & sculpted fingers -->
-        <path d="M132,262 Q139,266 146,263 M128,274 Q134,278 140,275 M125,283 Q131,287 136,284" stroke="${deepCol}" stroke-width="0.72" fill="none" opacity="0.48"/>
-        <path d="M133,261 Q139,264.5 145,262 M129,273 Q134,276.5 139,274" stroke="${hiCol}" stroke-width="0.55" fill="none" opacity="0.62"/>
-        <path d="M268,262 Q261,266 254,263 M272,274 Q266,278 260,275 M275,283 Q269,287 264,284" stroke="${deepCol}" stroke-width="0.72" fill="none" opacity="0.48"/>
-        <path d="M267,261 Q261,264.5 255,262 M271,273 Q266,276.5 261,274" stroke="${hiCol}" stroke-width="0.55" fill="none" opacity="0.62"/>
-        <path d="M121.5,313 L121,334 M124.5,311 L124,335 M118,315 L117.8,332" stroke="${deepCol}" stroke-width="0.62" fill="none" opacity="0.55"/>
-        <path d="M278.5,313 L279,334 M275.5,311 L276,335 M282,315 L282.2,332" stroke="${deepCol}" stroke-width="0.62" fill="none" opacity="0.55"/>
-        <!-- Double-piped gilded couture cuff & 3 lustrous mother-of-pearl opera buttons -->
-        ${filigree('M140.5,208 Q150.5,212.2 160.5,208 M259.5,208 Q249.5,212.2 239.5,208', s.trim || '#ffe8a8', 1.35)}
-        ${filigree('M140.5,211.5 Q150.5,215 160.5,211.5 M259.5,211.5 Q249.5,215 239.5,211.5', hiCol, 0.65)}
-        <circle cx="137.5" cy="272" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
-        <circle cx="136.2" cy="278" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
-        <circle cx="135" cy="284" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
-        <circle cx="262.5" cy="272" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
-        <circle cx="263.8" cy="278" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
-        <circle cx="265" cy="284" r="1.45" fill="#fffdf8" stroke="${outC}" stroke-width="0.48"/>
+      const gloveAsset = s.lace ? 'assets/ai-gloves-lace.png?v=2.4.5' : 'assets/ai-gloves-satin.png?v=2.4.5';
+      const trimCol = s.trim || '#ffe8a8';
+      return `<g>
+        ${renderAiGarmentOverlay(gloveAsset, s.c1, s.c2 || darken(s.c1, 0.24), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-gloves-trim.png?v=2.4.5', trimCol, darken(trimCol, 0.30), { shadow: false })}
       </g>`;
     }
 
     if (s.type === 'clutch') {
-      // DESIGNER HANDBAG HELD NATURALLY BY ITS CURVED HANDLE DIRECTLY ON THE DOLL'S HAND/WRIST!
-      // Doll's left hand sits at x=115..134, y=296..336 -> handle arches neatly into her curled fingers at (119..129, 306..328)
-      // and the bag body hangs straight down by gravity directly beneath her hand (x=96..148, y=328..366)!
-      const g = uid('clt');
-      const trim = s.trim || '#f0c766';
-      return `<g filter="url(#garmentShadow)">
-        <defs>${satinGradDef(g, s.c1, s.c2 || darken(s.c1, 0.2))}</defs>
-        <!-- Back arc of curved handbag handle looping over the hand/wrist -->
-        <path d="M111,330 C110,308 117,298 124,299 C130,300 134,312 133,330" fill="none" stroke="${darken(trim, 0.45)}" stroke-width="4.4" stroke-linecap="round"/>
-        <path d="M111,330 C110,308 117,298 124,299 C130,300 134,312 133,330" fill="none" stroke="${lighten(trim, 0.35)}" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Metallic handle rings attached to top of handbag -->
-        <circle cx="111" cy="330" r="3" fill="${lighten(trim, 0.3)}" stroke="${darken(trim, 0.48)}" stroke-width="0.9"/>
-        <circle cx="133" cy="330" r="3" fill="${lighten(trim, 0.3)}" stroke="${darken(trim, 0.48)}" stroke-width="0.9"/>
-        <!-- Sculpted quilted couture handbag body hanging directly from the handle! -->
-        <path d="M101,331 L143,331 C146,331 148,334 148.5,338 L150,362 C150,366 147,369 143,369 L101,369 C97,369 94,366 94,362 L95.5,338 C96,334 98,331 101,331 Z"
-              fill="url(#${g})" stroke="${outC}" stroke-width="1.45"/>
-        <!-- Subtle diamond quilting stitch pattern -->
-        <path d="M102,334 L122,366 M114,334 L134,366 M126,334 L144,364 M142,334 L122,366 M130,334 L110,366 M118,334 L100,364" stroke="${outC}" stroke-width="0.65" opacity="0.28"/>
-        <!-- Glossy airbrushed flap sheen -->
-        <rect x="98" y="334" width="48" height="12" rx="4" fill="${pearl}" opacity="0.34" filter="url(#airbrushGlow)"/>
-        <!-- Pointed envelope flap + gilded turn-lock clasp -->
-        <path d="M96,334 L122,350 L148,334" fill="none" stroke="${outC}" stroke-width="2.2"/>
-        ${filigree('M97,334 L122,349 L147,334', trim, 1.45)}
-        <polygon points="122,344 126.5,349.5 122,355 117.5,349.5" fill="${lighten(trim, 0.45)}" stroke="${darken(trim, 0.48)}" stroke-width="0.9"/>
-        <!-- Little golden hanging bag charm -->
-        <line x1="133" y1="333" x2="137" y2="345" stroke="${trim}" stroke-width="1.2"/>
-        <circle cx="137" cy="347" r="2.6" fill="${lighten(trim, 0.4)}" stroke="${darken(trim, 0.45)}" stroke-width="0.7"/>
-        ${fairySparkles([[122, 349, 3.2]], [[111, 330, 1], [133, 330, 1]])}
+      const trimCol = s.trim || '#f0c766';
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-bag-clutch-body.png?v=2.4.5', s.c1, s.c2 || darken(s.c1, 0.26), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-bag-clutch-trim.png?v=2.4.5', trimCol, darken(trimCol, 0.32), {
+          shadow: false,
+          sparkleCoords: { stars: [[122, 350, 3.0]], dots: [[111, 330, 0.9], [133, 330, 0.9]] }
+        })}
       </g>`;
     }
 
-    // Pavé Gold / Diamond Tennis Bracelets snugly fitted to exact measured wrists ([124..135] & [265..276] at y=287..293)
-    const bOut = darken(s.c1, 0.46);
-    const bHi = lighten(s.c1, 0.55);
-    return `<g filter="url(#garmentShadow)">
-      ${filigree('M124,286.5 Q129.5,289.2 135.2,287.8 M123.2,290.8 Q129,293.5 134.8,292', s.c1, 2.1)}
-      ${filigree('M276,286.5 Q270.5,289.2 264.8,287.8 M276.8,290.8 Q271,293.5 265.2,292', s.c1, 2.1)}
-      ${[125.8, 129.5, 133.2].map(x => `<circle cx="${x}" cy="${(288.2 + (x - 129.5) * 0.14).toFixed(1)}" r="1.35" fill="#ffffff" stroke="${bOut}" stroke-width="0.45"/>`).join('')}
-      ${[274.2, 270.5, 266.8].map(x => `<circle cx="${x}" cy="${(288.2 + (270.5 - x) * 0.14).toFixed(1)}" r="1.35" fill="#ffffff" stroke="${bOut}" stroke-width="0.45"/>`).join('')}
-      <circle cx="129.5" cy="291.6" r="1.7" fill="${bHi}" stroke="${bOut}" stroke-width="0.5"/>
-      <circle cx="270.5" cy="291.6" r="1.7" fill="${bHi}" stroke="${bOut}" stroke-width="0.5"/>
-      ${fairySparkles([[129.5, 289, 3.0], [270.5, 289, 3.0]], [[126, 292, 0.9], [274, 292, 0.9]])}
-    </g>`;
+    // Layered Pavé Diamond Tennis Bracelets, Bangles & Solitaire Rings
+    return renderAiGarmentOverlay('assets/ai-handacc-bracelets.png?v=2.4.5', s.c1, s.c2 || darken(s.c1, 0.32), {
+      shadow: true,
+      sparkleCoords: { stars: [[129.2, 289.5, 2.8], [270.8, 289.5, 2.8]], dots: [[120.5, 318.2, 1.0], [279.5, 318.2, 1.0]] }
+    });
   }
 
   // -------------------- HAUTE COUTURE ARCHITECTURAL STILETTOS & JEWELED STRAPPY SANDALS (EXACT MEASURED FIT!) --------------------
@@ -1271,229 +1169,103 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
-  // -------------------- HAUTE JOAILLERIE: NECKLACES, EARRINGS, GLASSES & HAIR ACC (EXACT MEASURED FIT!) --------------------
+  // -------------------- HIGH-RES AI HAUTE JOAILLERIE: NECKLACES, EARRINGS, GLASSES & HAIR ACC (EXACT MEASURED FIT!) --------------------
   function renderNecklace(s) {
-    const outM = darken(s.c1, 0.46);
-    const hiM = lighten(s.c1, 0.56);
-    const gGem = uid('ngm');
+    const gemC1 = s.gem ? lighten(s.gem, 0.20) : '#ffffff';
+    const gemC2 = s.gem ? darken(s.gem, 0.24) : '#b8d8f0';
     if (s.type === 'choker') {
-      return `<g filter="url(#garmentShadow)">
-        <defs>
-          <radialGradient id="${gGem}" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="32%" stop-color="${lighten(s.gem, 0.35)}"/>
-            <stop offset="78%" stop-color="${s.gem}"/>
-            <stop offset="100%" stop-color="${darken(s.gem, 0.45)}"/>
-          </radialGradient>
-        </defs>
-        <!-- Contoured velvet/gold collar band hugging exact neck [185..215] at y=131 -->
-        <path d="M185.5,130.5 Q200,138 214.5,130.5 L214,134.5 Q200,141.8 186,134.5 Z" fill="${s.c1}" stroke="${outM}" stroke-width="0.9"/>
-        ${filigree('M186,131.5 Q200,138.8 214,131.5', hiM, 0.9)}
-        ${[191, 195.5, 204.5, 209].map(x => `<circle cx="${x}" cy="${(134.6 + (1 - Math.abs(x - 200) / 14) * 2.2).toFixed(1)}" r="1.25" fill="#ffffff" stroke="${outM}" stroke-width="0.4"/>`).join('')}
-        <!-- Halo-set faceted royal pendant -->
-        <polygon points="200,134.5 206.2,142.8 200,151.2 193.8,142.8" fill="${hiM}" stroke="${outM}" stroke-width="0.95"/>
-        <polygon points="200,136.5 204.5,142.8 200,149.2 195.5,142.8" fill="url(#${gGem})" stroke="#ffffff" stroke-width="0.55"/>
-        <polygon points="200,138.5 202.4,142.8 200,146.5 197.6,142.8" fill="#ffffff" opacity="0.65"/>
-        ${s.royalDrop ? `<path d="M200,151.5 L200,154.5" stroke="${hiM}" stroke-width="1.2"/><polygon points="200,154 204.8,160.8 200,167.5 195.2,160.8" fill="url(#${gGem})" stroke="${outM}" stroke-width="0.85"/><circle cx="198.8" cy="158.8" r="1.35" fill="#ffffff" opacity="0.9"/>` : ''}
-        ${fairySparkles([[200, 141.5, 3.8]], [[191, 136, 1.0], [209, 136, 1.0]])}
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-necklace-choker-band.png?v=2.4.5', s.c1, darken(s.c1, 0.28), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-necklace-choker-gem.png?v=2.4.5', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 140.5, 3.2]], dots: [[192, 133, 0.85], [208, 133, 0.85]] }
+        })}
+        ${s.royalDrop ? renderAiGarmentOverlay('assets/ai-necklace-choker-drop.png?v=2.4.5', gemC1, gemC2, { shadow: false }) : ''}
       </g>`;
     }
     if (s.type === 'pearls') {
-      const pts = [[185.5,132.5,2.4],[189.5,137.2,2.6],[194.5,140.5,2.9],[200,142,3.4],[205.5,140.5,2.9],[210.5,137.2,2.6],[214.5,132.5,2.4]];
-      return `<g filter="url(#garmentShadow)">
-        <path d="M185.5,132.5 Q200,144 214.5,132.5" fill="none" stroke="#d8c4ba" stroke-width="1.1" opacity="0.7"/>
-        ${pts.map(([x,y,r]) =>
-          `<circle cx="${x}" cy="${y}" r="${r}" fill="${s.c1}" stroke="#a88c82" stroke-width="0.75"/>
-           <circle cx="${(x - r*0.28).toFixed(1)}" cy="${(y - r*0.28).toFixed(1)}" r="${(r*0.36).toFixed(1)}" fill="#ffffff" opacity="0.95"/>
-           <circle cx="${(x + r*0.24).toFixed(1)}" cy="${(y + r*0.26).toFixed(1)}" r="${(r*0.18).toFixed(1)}" fill="#ffe8f0" opacity="0.65"/>`
-        ).join('')}
-        ${fairySparkles([[200, 140.5, 2.8]], [])}
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-necklace-pearls.png?v=2.4.5', s.c1, darken(s.c1, 0.18), {
+        shadow: true,
+        sparkleCoords: { stars: [[200, 140.0, 2.4]], dots: [] }
+      });
     }
-    return `<g filter="url(#garmentShadow)">
-      <defs>
-        <radialGradient id="${gGem}" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="35%" stop-color="${lighten(s.gem, 0.3)}"/>
-          <stop offset="80%" stop-color="${s.gem}"/>
-          <stop offset="100%" stop-color="${darken(s.gem, 0.45)}"/>
-        </radialGradient>
-      </defs>
-      ${filigree('M185.5,132 Q200,154 214.5,132', s.c1, 1.35)}
-      <path d="M187,134 Q200,152 213,134" fill="none" stroke="${hiM}" stroke-width="0.75" stroke-dasharray="1.4 2.4" opacity="0.88"/>
-      <circle cx="200" cy="147.8" r="6.0" fill="${hiM}" stroke="${outM}" stroke-width="1.15"/>
-      <circle cx="200" cy="147.8" r="4.5" fill="url(#${gGem})" stroke="#ffffff" stroke-width="0.65"/>
-      <circle cx="198.2" cy="145.8" r="1.6" fill="#ffffff" opacity="0.92"/>
-      ${fairySparkles([[200, 145.5, 3.4]], [[194, 142, 0.9], [206, 142, 0.9]])}
+    return `<g>
+      ${renderAiGarmentOverlay('assets/ai-necklace-pendant-chain.png?v=2.4.5', s.c1, darken(s.c1, 0.30), { shadow: true })}
+      ${renderAiGarmentOverlay('assets/ai-necklace-pendant-gem.png?v=2.4.5', gemC1, gemC2, {
+        shadow: false,
+        sparkleCoords: { stars: [[200, 146.2, 3.0]], dots: [[195, 142, 0.8], [205, 142, 0.8]] }
+      })}
     </g>`;
   }
 
   function renderEarrings(s) {
-    // Fitted strictly to exact measured earlobes: (174.2, 92.2) & (225.8, 92.2)!
-    const outM = darken(s.c1, 0.46);
-    const hiM = lighten(s.c1, 0.55);
     if (s.type === 'hoops') {
-      return `<g filter="url(#garmentShadow)">
-        ${[174.2, 225.8].map(ex => `
-          <circle cx="${ex}" cy="92.2" r="1.7" fill="${hiM}" stroke="${outM}" stroke-width="0.6"/>
-          <ellipse cx="${ex}" cy="97.8" rx="4.6" ry="5.6" fill="none" stroke="${outM}" stroke-width="2.7"/>
-          <ellipse cx="${ex}" cy="97.8" rx="4.6" ry="5.6" fill="none" stroke="${s.c1}" stroke-width="1.6"/>
-          <path d="M${(ex - 2.6).toFixed(1)},94.5 A4.6,5.6 0 0,0 ${(ex - 1.2).toFixed(1)},102.5" fill="none" stroke="#ffffff" stroke-width="0.75" opacity="0.85" stroke-linecap="round"/>
-        `).join('')}
-        ${fairySparkles([[174.2, 102.5, 2.2], [225.8, 102.5, 2.2]], [])}
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-earrings-hoops.png?v=2.4.5', s.c1, darken(s.c1, 0.30), {
+        shadow: true,
+        sparkleCoords: { stars: [[176.2, 99.6, 2.0], [223.8, 99.6, 2.0]], dots: [] }
+      });
     }
     if (s.type === 'pearls') {
-      return `<g filter="url(#garmentShadow)">
-        ${[174.2, 225.8].map(ex => `
-          <circle cx="${ex}" cy="92.0" r="1.6" fill="#ffe49e" stroke="#8a5e18" stroke-width="0.5"/>
-          <circle cx="${ex}" cy="96.2" r="3.4" fill="${s.c1}" stroke="#a88c82" stroke-width="0.75"/>
-          <circle cx="${(ex - 1.0).toFixed(1)}" cy="95.0" r="1.25" fill="#ffffff" opacity="0.95"/>
-        `).join('')}
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-earrings-pearls.png?v=2.4.5', s.c1, darken(s.c1, 0.18), { shadow: true });
     }
-    const gEg = uid('egm');
-    return `<g filter="url(#garmentShadow)">
-      <defs>
-        <radialGradient id="${gEg}" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="35%" stop-color="${lighten(s.gem, 0.3)}"/>
-          <stop offset="85%" stop-color="${s.gem}"/>
-          <stop offset="100%" stop-color="${darken(s.gem, 0.45)}"/>
-        </radialGradient>
-      </defs>
-      ${[174.2, 225.8].map(ex => `
-        <circle cx="${ex}" cy="91.8" r="1.8" fill="${hiM}" stroke="${outM}" stroke-width="0.6"/>
-        <line x1="${ex}" y1="93.5" x2="${ex}" y2="95.5" stroke="${hiM}" stroke-width="1.0"/>
-        <polygon points="${ex},94.8 ${(ex + 3.8).toFixed(1)},101.2 ${ex},107.6 ${(ex - 3.8).toFixed(1)},101.2" fill="url(#${gEg})" stroke="${outM}" stroke-width="0.85"/>
-        <polygon points="${ex},97.0 ${(ex + 1.8).toFixed(1)},101.2 ${ex},104.8 ${(ex - 1.8).toFixed(1)},101.2" fill="#ffffff" opacity="0.65"/>
-      `).join('')}
-      ${fairySparkles([[174.2, 100.5, 2.5], [225.8, 100.5, 2.5]], [])}
+    const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#ffffff';
+    const gemC2 = s.gem ? darken(s.gem, 0.24) : '#a8d8f8';
+    return `<g>
+      ${renderAiGarmentOverlay('assets/ai-earrings-drop-metal.png?v=2.4.5', s.c1, darken(s.c1, 0.30), { shadow: true })}
+      ${renderAiGarmentOverlay('assets/ai-earrings-drop-gem.png?v=2.4.5', gemC1, gemC2, {
+        shadow: false,
+        sparkleCoords: { stars: [[176.2, 99.0, 2.2], [223.8, 99.0, 2.2]], dots: [] }
+      })}
     </g>`;
   }
 
   function renderGlasses(s) {
-    // Precision-aligned to measured eyes & temples ([173..227], y=77..90)!
-    const outF = darken(s.frame, 0.38);
-    const hiF = lighten(s.frame, 0.42);
-    if (s.type === 'heart') {
-      return `<g filter="url(#garmentShadow)">
-        <line x1="172.5" y1="81" x2="177" y2="82" stroke="${outF}" stroke-width="2.1"/>
-        <line x1="227.5" y1="81" x2="223" y2="82" stroke="${outF}" stroke-width="2.1"/>
-        <g stroke="${s.frame}" stroke-width="2.0" fill="${s.lens}">
-          <path d="M186.5,91.5 C176,85 176,77.2 181.8,77.2 C184.6,77.2 186.5,80 186.5,81 C186.5,80 188.4,77.2 191.2,77.2 C197,77.2 197,85 186.5,91.5 Z"/>
-          <path d="M213.5,91.5 C203,85 203,77.2 208.8,77.2 C211.6,77.2 213.5,80 213.5,81 C213.5,80 215.4,77.2 218.2,77.2 C224,77.2 224,85 213.5,91.5 Z"/>
-          <path d="M196.2,82 Q200,80.2 203.8,82" fill="none" stroke-width="1.8"/>
-        </g>
-        <path d="M180,80 L184.8,85.2 M207,80 L211.8,85.2" stroke="#ffffff" stroke-width="1.5" opacity="0.8" stroke-linecap="round"/>
-        <circle cx="177.2" cy="81.6" r="1.1" fill="${hiF}"/>
-        <circle cx="222.8" cy="81.6" r="1.1" fill="${hiF}"/>
-      </g>`;
-    }
-    if (s.type === 'catEye') {
-      return `<g filter="url(#garmentShadow)">
-        <line x1="172" y1="80" x2="175" y2="81" stroke="${outF}" stroke-width="2.0"/>
-        <line x1="228" y1="80" x2="225" y2="81" stroke="${outF}" stroke-width="2.0"/>
-        <g stroke="${s.frame}" stroke-width="2.1" fill="${s.lens}">
-          <path d="M173.5,77.8 L196.2,81 Q195.2,90.5 185.5,90.5 Q176,89.6 173.5,77.8 Z"/>
-          <path d="M226.5,77.8 L203.8,81 Q204.8,90.5 214.5,90.5 Q224,89.6 226.5,77.8 Z"/>
-          <path d="M196,82 Q200,80 204,82" fill="none" stroke-width="1.8"/>
-        </g>
-        <path d="M178,80.8 L184.8,87.6 M209.5,80.8 L216.2,87.6" stroke="#ffffff" stroke-width="1.55" opacity="0.72" stroke-linecap="round"/>
-        <circle cx="175.4" cy="79.4" r="1.2" fill="${hiF}"/>
-        <circle cx="224.6" cy="79.4" r="1.2" fill="${hiF}"/>
-      </g>`;
-    }
-    return `<g filter="url(#garmentShadow)">
-      <line x1="172" y1="82" x2="175" y2="82" stroke="${outF}" stroke-width="2.1"/>
-      <line x1="228" y1="82" x2="225" y2="82" stroke="${outF}" stroke-width="2.1"/>
-      <g stroke="${s.frame}" stroke-width="2.1" fill="${s.lens}">
-        <rect x="174.5" y="78" width="21.8" height="13.2" rx="5.5"/>
-        <rect x="203.7" y="78" width="21.8" height="13.2" rx="5.5"/>
-        <path d="M196.3,82.8 Q200,81 203.7,82.8" fill="none" stroke-width="1.8"/>
-      </g>
-      <path d="M178.2,80.2 L185.5,88.2 M207.8,80.2 L215.1,88.2" stroke="#ffffff" stroke-width="1.5" opacity="0.65" stroke-linecap="round"/>
-      <circle cx="176.2" cy="81.6" r="1.1" fill="${hiF}"/>
-      <circle cx="223.8" cy="81.6" r="1.1" fill="${hiF}"/>
+    const kind = s.type === 'heart' ? 'heart' : (s.type === 'catEye' ? 'cateye' : 'diva');
+    return `<g>
+      ${renderAiLensOverlay(`assets/ai-glasses-${kind}-lens.png?v=2.4.5`, s.lens)}
+      ${renderAiGarmentOverlay(`assets/ai-glasses-${kind}-frame.png?v=2.4.5`, s.frame, darken(s.frame, 0.28), { shadow: true })}
     </g>`;
   }
 
   function renderHairAcc(s) {
-    // Seated cleanly along measured crown top (y=38..47, x=174..226)!
     if (s.type === 'tiara' || s.type === 'royalCrown') {
-      const h = s.type === 'royalCrown' ? 23 : 17;
-      const g = uid('crn'), gGm = uid('cgm');
-      const rim = darken(s.c2, 0.52);
-      const hiM = lighten(s.c1, 0.45);
-      return `<g filter="url(#garmentShadow)">
-        <defs>
-          ${satinGradDef(g, s.c1, s.c2)}
-          <radialGradient id="${gGm}" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="35%" stop-color="${lighten(s.gem, 0.35)}"/>
-            <stop offset="82%" stop-color="${s.gem}"/>
-            <stop offset="100%" stop-color="${darken(s.gem, 0.45)}"/>
-          </radialGradient>
-        </defs>
-        <!-- Arched royal filigree base hugging skull top -->
-        <path d="M174,47.2 Q187,39 200,${46 - h} Q213,39 226,47.2" fill="none" stroke="${rim}" stroke-width="1.2" opacity="0.5"/>
-        <path d="M173.5,47.5 L179.5,${46.5 - h + 6} L190,41.2 L200,${46.5 - h} L210,41.2 L220.5,${46.5 - h + 6} L226.5,47.5 Q200,53 173.5,47.5 Z" fill="url(#${g})" stroke="${rim}" stroke-width="1.45" stroke-linejoin="round"/>
-        <circle cx="200" cy="${46.5 - h}" r="2.2" fill="#fffdf8" stroke="${rim}" stroke-width="0.65"/>
-        <circle cx="179.5" cy="${46.5 - h + 6}" r="1.75" fill="#fffdf8" stroke="${rim}" stroke-width="0.6"/>
-        <circle cx="220.5" cy="${46.5 - h + 6}" r="1.75" fill="#fffdf8" stroke="${rim}" stroke-width="0.6"/>
-        ${filigree(`M175.5,46.6 Q200,51.2 224.5,46.6`, hiM, 1.35)}
-        <!-- Faceted central sovereign gem + side cabochons -->
-        <polygon points="200,${46.5 - h + 3.5} 204.6,${46.5 - h + 9} 200,${46.5 - h + 14.5} 195.4,${46.5 - h + 9}" fill="url(#${gGm})" stroke="#ffffff" stroke-width="0.8"/>
-        <polygon points="200,${46.5 - h + 5.8} 202.2,${46.5 - h + 9} 200,${46.5 - h + 12.2} 197.8,${46.5 - h + 9}" fill="#ffffff" opacity="0.55"/>
-        <circle cx="185" cy="43.5" r="2.5" fill="url(#${gGm})" stroke="#ffffff" stroke-width="0.7"/>
-        <circle cx="215" cy="43.5" r="2.5" fill="url(#${gGm})" stroke="#ffffff" stroke-width="0.7"/>
-        <circle cx="192.5" cy="45.2" r="1.4" fill="#fffdf8"/>
-        <circle cx="207.5" cy="45.2" r="1.4" fill="#fffdf8"/>
-        ${fairySparkles([[200, 46.5 - h + 1, 4.4], [183, 39.5, 2.8], [217, 39.5, 2.8]], [])}
+      const kind = s.type === 'royalCrown' ? 'crown' : 'tiara';
+      const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#9ce8ff';
+      const gemC2 = s.gem ? darken(s.gem, 0.24) : '#2e68c4';
+      const peakY = s.type === 'royalCrown' ? 27.5 : 32.5;
+      return `<g>
+        ${renderAiGarmentOverlay(`assets/ai-hairacc-${kind}-metal.png?v=2.4.5`, s.c1, s.c2 || darken(s.c1, 0.32), { shadow: true })}
+        ${renderAiGarmentOverlay(`assets/ai-hairacc-${kind}-gems.png?v=2.4.5`, gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[200, peakY + 2, 3.6], [187.8, peakY + 7, 2.3], [212.2, peakY + 7, 2.3]], dots: [] }
+        })}
       </g>`;
     }
     if (s.type === 'bow') {
-      const g = uid('bow');
-      const bOut = darken(s.c2, 0.42);
-      return `<g filter="url(#garmentShadow)">
-        <defs>${satinGradDef(g, s.c1, s.c2)}</defs>
-        <!-- Flowing satin ribbon tails behind bow -->
-        <path d="M196,42 L183,54 L189,55 L199,44 Z M204,42 L217,54 L211,55 L201,44 Z" fill="url(#${g})" stroke="${bOut}" stroke-width="0.95"/>
-        <path d="M200,39.5 L176.5,27 C171,35.5 173,46 184.5,46 Z" fill="url(#${g})" stroke="${bOut}" stroke-width="1.25"/>
-        <path d="M200,39.5 L223.5,27 C229,35.5 227,46 215.5,46 Z" fill="url(#${g})" stroke="${bOut}" stroke-width="1.25"/>
-        <path d="M196,39.5 L181,35.5 M204,39.5 L219,35.5" stroke="${bOut}" stroke-width="0.85" opacity="0.55"/>
-        <ellipse cx="184.5" cy="36" rx="5.2" ry="2.8" fill="#ffffff" opacity="0.48" filter="url(#airbrushGlow)"/>
-        <ellipse cx="215.5" cy="36" rx="5.2" ry="2.8" fill="#ffffff" opacity="0.48" filter="url(#airbrushGlow)"/>
-        <circle cx="200" cy="40.2" r="4.8" fill="#fff8fb" stroke="${bOut}" stroke-width="1.15"/>
-        <circle cx="198.5" cy="38.8" r="1.5" fill="#ffffff"/>
-      </g>`;
+      return renderAiGarmentOverlay('assets/ai-hairacc-bow.png?v=2.4.5', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true });
     }
     if (s.type === 'flowers') {
-      return `<g filter="url(#garmentShadow)">
-        <path d="M176,46 Q200,37 224,46" fill="none" stroke="#3c8a56" stroke-width="2.2" stroke-linecap="round"/>
-        ${paintedBlossom(179, 45.5, 5.2, s.c1, s.c2, 30)}
-        ${paintedBlossom(193, 40.5, 5.5, '#ffc2dc', s.c2, 24)}
-        ${paintedBlossom(207, 40.5, 5.5, s.c1, s.c2, 24)}
-        ${paintedBlossom(221, 45.5, 5.2, '#ffc2dc', s.c2, 30)}
-        ${fairySparkles([[200, 35.5, 3.4]], [[186, 42, 1.0], [214, 42, 1.0]])}
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-hairacc-flowers-leaves.png?v=2.4.5', '#52b872', '#1c5c34', { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-hairacc-flowers-petals.png?v=2.4.5', s.c1, darken(s.c1, 0.26), {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 38.5, 2.6]], dots: [[189, 41, 0.9], [211, 41, 0.9]] }
+        })}
       </g>`;
     }
-    return `<g filter="url(#garmentShadow)">
-      <path d="M179,43.5 l2.4,5.6 l5.6,2.4 l-5.6,2.4 l-2.4,5.6 l-2.4,-5.6 l-5.6,-2.4 l5.6,-2.4 Z" fill="${s.c1}" stroke="#a86e18" stroke-width="0.95"/>
-      <path d="M221,43.5 l2.4,5.6 l5.6,2.4 l-5.6,2.4 l-2.4,5.6 l-2.4,-5.6 l-5.6,-2.4 l5.6,-2.4 Z" fill="${s.c1}" stroke="#a86e18" stroke-width="0.95"/>
-      <circle cx="179" cy="51.5" r="1.6" fill="#ffffff" opacity="0.9"/>
-      <circle cx="221" cy="51.5" r="1.6" fill="#ffffff" opacity="0.9"/>
-      ${fairySparkles([[179, 51.5, 3.4], [221, 51.5, 3.4]], [])}
-    </g>`;
+    return renderAiGarmentOverlay('assets/ai-hairacc-stars.png?v=2.4.5', s.c1, darken(s.c1, 0.28), {
+      shadow: true,
+      sparkleCoords: { stars: [[179.5, 48.5, 3.2], [220.5, 48.5, 3.2]], dots: [] }
+    });
   }
 
   function renderThumbnail(item, itemVariants) {
     const viewBoxes = {
       hair: '104 6 196 244',
-      hairAcc: '160 18 80 50',
-      glasses: '166 68 68 34',
-      earrings: '160 80 80 34',
-      necklace: '172 122 56 48',
+      hairAcc: '168 20 64 42',
+      glasses: '169 68 62 26',
+      earrings: '166 84 68 28',
+      necklace: '176 122 48 46',
       top: '132 114 136 148',
       dressTop: '132 136 136 122',
       jacket: '112 118 176 202',
@@ -1503,7 +1275,7 @@ window.DollRenderer = (function () {
       lingerie: '140 135 120 235',
       gloves: '108 202 184 146',
       bag: '84 290 78 90',
-      handAcc: '112 272 176 34',
+      handAcc: '112 272 176 58',
       shoes: '166 534 68 58',
       wings: '10 68 380 272'
     };
