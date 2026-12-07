@@ -9,9 +9,19 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.5.0';
+  const GAME_VERSION = '2.5.1';
 
   const CHANGELOG = [
+    {
+      version: '2.5.1',
+      date: '2026-12-07, 21:15',
+      title: 'Bolerko & Hiszpanka Haute Couture + Malarskie Fryzury 3D',
+      changes: [
+        'Przebudowano bolerko do pełnej jakości AI haute couture: dopasowane rękawy 3/4, jedwabisty połysk, miękkie puszyste futerko wzdłuż kołnierza i mankietów oraz delikatne perłowe zdobienia!',
+        'Przebudowano hiszpankę do pełnej jakości AI haute couture: odkryte ramiona Bardot, dwuwarstwowa falbana z koronkowym wykończeniem, gorsetowa talia z haftem i przestrzenna satynowa kokardka!',
+        'Zupełnie od nowa namalowano wszystkie 12 fryzur blond w wysokiej rozdzielczości: naturalnie zaokrąglona korona dopasowana idealnie do głowy lalki, wielowarstwowe jedwabiste pasma włosów, miękkie fale, realistyczne warkocze, koczki i naturalny połysk!'
+      ]
+    },
     {
       version: '2.5.0',
       date: '2026-12-07, 18:45',

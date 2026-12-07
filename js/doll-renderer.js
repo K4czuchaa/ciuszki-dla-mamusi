@@ -130,6 +130,44 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
+  // Painterly multi-strand AI-quality blonde hair color-table compositor (v2.5.1)
+  function renderAiHairOverlay(imgPath, c1, c2, c3, { shadow = true } = {}) {
+    const fId = uid('aih');
+    const rgb = (hex) => {
+      const c = hexToRgb(hex);
+      return [c.r / 255, c.g / 255, c.b / 255];
+    };
+    const base1 = c1 || '#fff5cf';
+    const base2 = c2 || '#e6c373';
+    const base3 = c3 || '#b88d3d';
+    const s0 = mixHex(base3, '#4f2f12', 0.62);
+    const s1 = mixHex(base3, '#4f2f12', 0.28);
+    const s2 = base3;
+    const s3 = base2;
+    const s4 = mixHex(base2, base1, 0.72);
+    const s5 = mixHex(base1, '#fffef6', 0.55);
+
+    const stops = [s0, s1, s2, s3, s4, s5].map(rgb);
+    const tR = stops.map(x => x[0].toFixed(3)).join(' ');
+    const tG = stops.map(x => x[1].toFixed(3)).join(' ');
+    const tB = stops.map(x => x[2].toFixed(3)).join(' ');
+    const drop = shadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.1" flood-color="#361c08" flood-opacity="0.22"/>' : '';
+
+    return `<g>
+      <defs>
+        <filter id="${fId}" color-interpolation-filters="sRGB" x="-8%" y="-6%" width="116%" height="114%">
+          <feComponentTransfer in="SourceGraphic" result="recol">
+            <feFuncR type="table" tableValues="${tR}"/>
+            <feFuncG type="table" tableValues="${tG}"/>
+            <feFuncB type="table" tableValues="${tB}"/>
+          </feComponentTransfer>
+          ${drop}
+        </filter>
+      </defs>
+      <image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${fId})"/>
+    </g>`;
+  }
+
   function satinGradDef(id, c1, c2, vertical) {
     const edge = darken(c2, 0.34);
     const mid = mixHex(c1, c2, 0.44);
@@ -398,7 +436,7 @@ window.DollRenderer = (function () {
     }
     const hairIt = resolveItem(equipped.hair, itemVariants);
     if (hairIt) {
-      svg += `<g filter="url(#aiHairTexture)">${renderHairBack(hairIt.style)}</g>`;
+      svg += renderHairBack(hairIt.style);
     }
     return svg;
   }
@@ -440,7 +478,7 @@ window.DollRenderer = (function () {
     if (earIt) svg += `<g filter="url(#aiBrocadeTexture)">${renderEarrings(earIt.style)}</g>`;
     const hairIt = resolveItem(equipped.hair, itemVariants);
     if (hairIt) {
-      svg += `<g filter="url(#aiHairTexture)">${renderHairFront(hairIt.style)}</g>`;
+      svg += renderHairFront(hairIt.style);
     }
     const glsIt = resolveItem(equipped.glasses, itemVariants);
     if (glsIt) svg += `<g filter="url(#aiSilkTexture)">${renderGlasses(glsIt.style)}</g>`;
@@ -468,387 +506,35 @@ window.DollRenderer = (function () {
       </g>`;
   }
 
-  // -------------------- NATURAL HIGH-DETAIL BLONDE CENTER-PART HAIRSTYLES --------------------
-  function buildHairDefs(s, ids) {
-    const outline = darken(s.c3, 0.28);
-    const rootDark = darken(s.c3, 0.16);
-    const shine = lighten(s.c1, 0.68);
-    return {
-      outline, rootDark, shine,
-      defs: `<defs>
-        <linearGradient id="${ids.g}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${s.c3}"/>
-          <stop offset="16%" stop-color="${s.c2}"/>
-          <stop offset="44%" stop-color="${s.c1}"/>
-          <stop offset="72%" stop-color="${s.c2}"/>
-          <stop offset="94%" stop-color="${s.c3}"/>
-          <stop offset="100%" stop-color="${rootDark}"/>
-        </linearGradient>
-        <linearGradient id="${ids.gVol}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${rootDark}"/>
-          <stop offset="16%" stop-color="${s.c2}"/>
-          <stop offset="38%" stop-color="${s.c1}"/>
-          <stop offset="50%" stop-color="${shine}"/>
-          <stop offset="62%" stop-color="${s.c1}"/>
-          <stop offset="84%" stop-color="${s.c2}"/>
-          <stop offset="100%" stop-color="${rootDark}"/>
-        </linearGradient>
-        <linearGradient id="${ids.gDeep}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${outline}"/>
-          <stop offset="46%" stop-color="${rootDark}"/>
-          <stop offset="100%" stop-color="${s.c2}"/>
-        </linearGradient>
-        <linearGradient id="${ids.gHi}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${shine}" stop-opacity="0"/>
-          <stop offset="22%" stop-color="${shine}" stop-opacity="0.54"/>
-          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.88"/>
-          <stop offset="78%" stop-color="${shine}" stop-opacity="0.54"/>
-          <stop offset="100%" stop-color="${shine}" stop-opacity="0"/>
-        </linearGradient>
-      </defs>`
-    };
-  }
+  // -------------------- HIGH-RES PAINTERLY AI-QUALITY BLONDE HAIRSTYLES (12 STYLES, EXACT SKULL FIT — v2.5.1!) --------------------
+  const HAIR_WITH_ACC = { royalBraid: true, spaceBuns: true, royalUpdo: true, halfUpRibbon: true, lowChignon: true, twinBraids: true };
+  const KNOWN_HAIR_TYPES = {
+    waves: true, longCurls: true, longStraight: true, royalBraid: true,
+    spaceBuns: true, royalUpdo: true, glamBob: true, halfUpRibbon: true,
+    waterfallWaves: true, lowChignon: true, twinBraids: true, layeredLob: true
+  };
 
-  // Sculpted painterly silk lock with naturally tapered feathered tip, specular ribbon & fine individual hair strands
-  function drawSilkLock(xTop, yTop, c1x, c1y, c2x, c2y, xTip, yTip, wTop, wMid, gradId, outline, rootDark, shine, op = 1) {
-    return `<g opacity="${op}">
-      <path d="M${(xTop - wTop).toFixed(1)},${yTop.toFixed(1)}
-               C${(c1x - wMid).toFixed(1)},${c1y.toFixed(1)} ${(c2x - wMid * 0.68).toFixed(1)},${c2y.toFixed(1)} ${xTip.toFixed(1)},${yTip.toFixed(1)}
-               C${(c2x + wMid * 0.68).toFixed(1)},${c2y.toFixed(1)} ${(c1x + wMid).toFixed(1)},${c1y.toFixed(1)} ${(xTop + wTop).toFixed(1)},${yTop.toFixed(1)} Z"
-            fill="url(#${gradId})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.52"/>
-      <path d="M${(xTop - wTop * 0.25).toFixed(1)},${(yTop + 8).toFixed(1)}
-               C${(c1x - wMid * 0.18).toFixed(1)},${c1y.toFixed(1)} ${(c2x - wMid * 0.1).toFixed(1)},${c2y.toFixed(1)} ${xTip.toFixed(1)},${(yTip - 6).toFixed(1)}"
-            fill="none" stroke="#fffef5" stroke-width="1.05" opacity="0.72" stroke-linecap="round"/>
-      <path d="M${(xTop + wTop * 0.35).toFixed(1)},${(yTop + 10).toFixed(1)}
-               C${(c1x + wMid * 0.32).toFixed(1)},${c1y.toFixed(1)} ${(c2x + wMid * 0.24).toFixed(1)},${c2y.toFixed(1)} ${(xTip + wMid * 0.08).toFixed(1)},${(yTip - 10).toFixed(1)}"
-            fill="none" stroke="${rootDark}" stroke-width="0.65" opacity="0.46" stroke-linecap="round"/>
-      <path d="M${(xTop - wTop * 0.55).toFixed(1)},${(yTop + 14).toFixed(1)}
-               C${(c1x - wMid * 0.52).toFixed(1)},${c1y.toFixed(1)} ${(c2x - wMid * 0.35).toFixed(1)},${c2y.toFixed(1)} ${(xTip - wMid * 0.08).toFixed(1)},${(yTip - 12).toFixed(1)}"
-            fill="none" stroke="${shine}" stroke-width="0.7" opacity="0.55" stroke-linecap="round"/>
-    </g>`;
+  function resolveHairType(s) {
+    return (s && KNOWN_HAIR_TYPES[s.type]) ? s.type : 'waves';
   }
 
   function renderHairBack(s) {
-    const ids = { g: uid('hb'), gDeep: uid('hbd'), gVol: uid('hbv'), gHi: uid('hbh') };
-    const { outline, rootDark, shine, defs } = buildHairDefs(s, ids);
-
-    if (s.type === 'spaceBuns') {
-      return `<g filter="url(#hairShadow)">${defs}
-        <circle cx="174" cy="39" r="14" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.85"/>
-        <circle cx="226" cy="39" r="14" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.85"/>
-        <path d="M164,35 Q174,24 184,35 M216,35 Q226,24 236,35" stroke="${shine}" stroke-width="3.6" fill="none" stroke-linecap="round" filter="url(#hairSheenBlur)" opacity="0.8"/>
-        <path d="M163,37 Q174,27 185,37 M165,43 Q174,34 183,43 M215,37 Q226,27 237,37 M217,43 Q226,34 235,43" stroke="${rootDark}" stroke-width="0.8" fill="none" opacity="0.5"/>
-        ${filigree('M162,48 Q174,53 186,48 M214,48 Q226,53 238,48', '#ff99c2', 1.8)}
-        <!-- Skull-hugging loose back hair (stays strictly inside head [172..228] above y=110!) -->
-        <path d="M174,72 C173,100 170,138 168,176 C180,184 220,184 232,176 C230,138 227,100 226,72 Z" fill="url(#${ids.gDeep})" opacity="0.92"/>
-        ${drawSilkLock(178, 86, 174, 122, 169, 156, 166, 186, 8.5, 10, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(222, 86, 226, 122, 231, 156, 234, 186, 8.5, 10, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(189, 92, 185, 130, 182, 162, 180, 192, 10, 11, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(211, 92, 215, 130, 218, 162, 220, 192, 10, 11, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(200, 96, 199, 134, 201, 166, 200, 194, 11, 12, ids.gVol, outline, rootDark, shine)}
-        <path d="M171,142 Q200,132 229,142" stroke="url(#${ids.gHi})" stroke-width="7" fill="none" filter="url(#hairSheenBlur)"/>
-      </g>`;
+    const t = resolveHairType(s);
+    const backImg = renderAiHairOverlay(`assets/ai-hair-${t}-back.png?v=2.5.1`, s.c1, s.c2, s.c3, { shadow: true });
+    // For lowChignon & royalUpdo & spaceBuns & halfUpRibbon, accessories sit behind/around buns or over front cleanly:
+    if (t === 'lowChignon') {
+      return `${backImg}<image href="assets/ai-hair-${t}-acc.png?v=2.5.1" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>`;
     }
-
-    if (s.type === 'royalUpdo') {
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M177,44 C175,20 225,20 223,44 C220,52 180,52 177,44 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.85"/>
-        <path d="M183,31 Q200,19 217,31" stroke="${shine}" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#hairSheenBlur)" opacity="0.82"/>
-        <path d="M181,35 Q200,22 219,35 M182,41 Q200,31 218,41" stroke="${rootDark}" stroke-width="0.85" fill="none" opacity="0.5"/>
-        <path d="M184,30 Q200,20 216,30" stroke="#fffef5" stroke-width="1.3" fill="none" opacity="0.82"/>
-        ${filigree('M177,44 Q200,51 223,44', '#ffe8a8', 1.35)}
-        <path d="M179,44 Q200,51 221,44" stroke="#fffdf8" stroke-width="3" stroke-dasharray="0.5 5.2" stroke-linecap="round" fill="none"/>
-      </g>`;
-    }
-
-    if (s.type === 'lowChignon') {
-      // Chic Parisian low braided nape chignon with pearl pins!
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M174,76 C172,96 174,116 180,132 L220,132 C226,116 228,96 226,76 Z" fill="url(#${ids.gDeep})"/>
-        <ellipse cx="200" cy="126" rx="24" ry="16" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.9"/>
-        <path d="M180,122 Q200,112 220,122 M182,130 Q200,122 218,130" stroke="${rootDark}" stroke-width="0.9" fill="none" opacity="0.5"/>
-        <path d="M183,120 Q200,111 217,120" stroke="${shine}" stroke-width="3.6" fill="none" filter="url(#hairSheenBlur)" opacity="0.72"/>
-        <circle cx="179" cy="122" r="2.6" fill="#fffdf8" stroke="#bfa499" stroke-width="0.6"/>
-        <circle cx="221" cy="122" r="2.6" fill="#fffdf8" stroke="#bfa499" stroke-width="0.6"/>
-        <circle cx="183" cy="133" r="2.2" fill="#fffdf8" stroke="#bfa499" stroke-width="0.6"/>
-        <circle cx="217" cy="133" r="2.2" fill="#fffdf8" stroke="#bfa499" stroke-width="0.6"/>
-      </g>`;
-    }
-
-    if (s.type === 'halfUpRibbon') {
-      const rb = s.ribbon || '#ff96c0';
-      // Strictly skull-fitted [172..228] around head/ears (y<112), cascading gracefully below shoulders!
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M175,78 C173,112 166,184 166,282 C178,312 222,312 234,282 C234,184 227,112 225,78 Z" fill="url(#${ids.gDeep})" opacity="0.94"/>
-        ${drawSilkLock(178, 96, 170, 162, 162, 240, 164, 328, 8.5, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(222, 96, 230, 162, 238, 240, 236, 328, 8.5, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(186, 98, 178, 172, 181, 250, 178, 340, 10, 13, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(214, 98, 222, 172, 219, 250, 222, 340, 10, 13, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(194, 102, 189, 182, 193, 260, 191, 346, 10, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(206, 102, 211, 182, 207, 260, 209, 346, 10, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(200, 104, 198, 186, 202, 266, 200, 350, 11, 12, ids.gVol, outline, rootDark, shine)}
-        <path d="M167,170 Q200,158 233,170 M165,258 Q200,246 235,258" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
-        <path d="M178,120 C170,156 161,194 153,230 L161,226 C169,192 177,158 184,125 Z" fill="${rb}" stroke="${darken(rb, 0.35)}" stroke-width="0.8" opacity="0.92"/>
-        <path d="M222,120 C230,156 239,194 247,230 L239,226 C231,192 223,158 216,125 Z" fill="${rb}" stroke="${darken(rb, 0.35)}" stroke-width="0.8" opacity="0.92"/>
-      </g>`;
-    }
-
-    if (s.type === 'waterfallWaves') {
-      // Strictly skull-fitted [172..228] beside head, flowing cascading tiers below shoulders!
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M174,76 C172,114 162,196 164,306 C178,336 222,336 236,306 C238,196 228,114 226,76 Z" fill="url(#${ids.gDeep})" opacity="0.95"/>
-        ${drawSilkLock(178, 96, 166, 164, 170, 250, 160, 344, 8.5, 12.5, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(222, 96, 234, 164, 230, 250, 240, 344, 8.5, 12.5, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(186, 98, 175, 174, 183, 264, 175, 358, 10, 13.5, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(214, 98, 225, 174, 217, 264, 225, 358, 10, 13.5, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(194, 102, 189, 186, 195, 276, 191, 364, 10, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(206, 102, 211, 186, 205, 276, 209, 364, 10, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(178, 104, 166, 148, 171, 200, 164, 250, 7.5, 10, ids.gVol, outline, rootDark, shine, 0.96)}
-        ${drawSilkLock(222, 104, 234, 148, 229, 200, 236, 250, 7.5, 10, ids.gVol, outline, rootDark, shine, 0.96)}
-        ${drawSilkLock(200, 104, 197, 182, 203, 268, 200, 356, 11, 13, ids.gVol, outline, rootDark, shine)}
-        <path d="M166,158 Q200,146 234,158 M163,228 Q200,214 237,228 M164,298 Q200,286 236,298" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
-      </g>`;
-    }
-
-    if (s.type === 'layeredLob') {
-      // Strictly skull-fitted [172..228] beside head, feathered collarbone layers below y=114!
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M174,76 C173,106 168,142 170,174 C182,184 218,184 230,174 C232,142 227,106 226,76 Z" fill="url(#${ids.gDeep})" opacity="0.92"/>
-        ${drawSilkLock(178, 96, 171, 126, 166, 156, 168, 186, 8, 10, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(222, 96, 229, 126, 234, 156, 232, 186, 8, 10, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(187, 98, 181, 132, 179, 160, 182, 192, 9.5, 11, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(213, 98, 219, 132, 221, 160, 218, 192, 9.5, 11, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(195, 102, 192, 136, 192, 164, 194, 196, 9, 10, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(205, 102, 208, 136, 208, 164, 206, 196, 9, 10, ids.gVol, outline, rootDark, shine)}
-        <path d="M170,140 Q200,130 230,140" stroke="url(#${ids.gHi})" stroke-width="7" fill="none" filter="url(#hairSheenBlur)"/>
-      </g>`;
-    }
-
-    if (s.type === 'waves') {
-      // SKULL-FITTED HOLLYWOOD GLAMOUR WAVES — strictly inside head [172..228] above y=112, sweeping waves below shoulders!
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M174,76 C172,110 163,168 164,242 C176,268 224,268 236,242 C237,168 228,110 226,76 Z" fill="url(#${ids.gDeep})" opacity="0.94"/>
-        ${drawSilkLock(178, 96, 167, 146, 172, 204, 160, 272, 8.5, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(222, 96, 233, 146, 228, 204, 240, 272, 8.5, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(186, 98, 175, 152, 183, 212, 174, 286, 10, 13, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(214, 98, 225, 152, 217, 212, 226, 286, 10, 13, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(194, 102, 188, 158, 195, 220, 189, 290, 10, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(206, 102, 212, 158, 205, 220, 211, 290, 10, 12, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(200, 104, 197, 162, 203, 224, 200, 292, 11, 12, ids.gVol, outline, rootDark, shine)}
-        <path d="M167,156 Q184,146 200,154 Q216,146 233,156" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
-        <path d="M164,218 Q182,208 200,216 Q218,208 236,218" stroke="url(#${ids.gHi})" stroke-width="7.5" fill="none" filter="url(#hairSheenBlur)" opacity="0.86"/>
-      </g>`;
-    }
-
-    if (s.type === 'longCurls') {
-      // SLEEK, NATURAL HEAD-HUGGING GOLDEN PRINCESS CURLS (UNTOUCHED — poza lokami!)
-      return `<g filter="url(#hairShadow)">${defs}
-        <!-- Slender silky blonde under-canopy hugging natural skull & neck proportions -->
-        <path d="M169,58 C162,94 157,150 158,214 C159,258 164,296 175,326 L225,326 C236,296 241,258 242,214 C243,150 238,94 231,58 Z"
-              fill="url(#${ids.gDeep})" opacity="0.94"/>
-        <path d="M175,82 C171,138 171,208 176,314 M191,84 L189,318 M209,84 L211,318 M225,82 C229,138 229,208 224,314" stroke="${s.c2}" stroke-width="1.25" opacity="0.52" fill="none"/>
-        <!-- Inner back ringlet columns nestled close behind shoulders -->
-        ${drawConnectedRinglet(177, 66, 173, 122, 6, -1, ids.g, ids.gDeep, outline, rootDark, shine, 0.86)}
-        ${drawConnectedRinglet(223, 66, 227, 122, 6, 1, ids.g, ids.gDeep, outline, rootDark, shine, 0.86)}
-        <!-- Center nape ringlets -->
-        ${drawConnectedRinglet(192, 96, 191, 152, 5, -1, ids.g, ids.gDeep, outline, rootDark, shine, 0.82)}
-        ${drawConnectedRinglet(208, 96, 209, 152, 5, 1, ids.g, ids.gDeep, outline, rootDark, shine, 0.82)}
-        <!-- Outer graceful cascading ringlets flowing close along shoulders (x=161 / 239 instead of wide 154 / 246!) -->
-        ${drawConnectedRinglet(171, 64, 161, 108, 6, -1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.88)}
-        ${drawConnectedRinglet(229, 64, 239, 108, 6, 1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.88)}
-        ${fairySparkles([[156, 172, 2.8], [244, 218, 2.8]], [[162, 260, 1.1], [238, 156, 1.1]])}
-      </g>`;
-    }
-
-    if (s.type === 'longStraight') {
-      // SKULL-FITTED GLASS-HAIR SILKY LONG STRAIGHT BLONDE — hugs exact head [172..228], silky drape below shoulders!
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M174,76 C172,136 165,230 164,334 C178,352 222,352 236,334 C235,230 228,136 226,76 Z" fill="url(#${ids.gDeep})" opacity="0.94"/>
-        ${drawSilkLock(178, 96, 170, 170, 165, 258, 163, 344, 8, 10.5, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(222, 96, 230, 170, 235, 258, 237, 344, 8, 10.5, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(186, 98, 179, 176, 176, 268, 175, 356, 9.5, 11.5, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(214, 98, 221, 176, 224, 268, 225, 356, 9.5, 11.5, ids.gVol, outline, rootDark, shine)}
-        ${drawSilkLock(194, 102, 190, 184, 188, 276, 188, 362, 10, 11.5, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(206, 102, 210, 184, 212, 276, 212, 362, 10, 11.5, ids.g, outline, rootDark, shine)}
-        ${drawSilkLock(200, 104, 200, 188, 200, 282, 200, 366, 10.5, 11.5, ids.gVol, outline, rootDark, shine)}
-        <path d="M167,162 Q200,152 233,162 M165,252 Q200,242 235,252" stroke="url(#${ids.gHi})" stroke-width="8" fill="none" filter="url(#hairSheenBlur)"/>
-      </g>`;
-    }
-
-    if (s.type === 'royalBraid' || s.type === 'twinBraids') {
-      return `<g filter="url(#hairShadow)">${defs}
-        <path d="M174,76 C172,96 174,118 184,134 L216,134 C226,118 228,96 226,76 Z" fill="url(#${ids.gDeep})" stroke="${outline}" stroke-width="0.7"/>
-      </g>`;
-    }
-
-    // SKULL-FITTED PARISIAN GLAM FRENCH BOB — strictly inside head [172..228], tucked softly under jawline!
-    return `<g filter="url(#hairShadow)">${defs}
-      <path d="M174,74 C172,96 172,114 178,128 C186,133 214,133 222,128 C228,114 228,96 226,74 Z" fill="url(#${ids.gDeep})" stroke="${outline}" stroke-width="0.7"/>
-      ${drawSilkLock(179, 86, 174, 104, 175, 118, 181, 132, 6.5, 7.5, ids.gVol, outline, rootDark, shine)}
-      ${drawSilkLock(221, 86, 226, 104, 225, 118, 219, 132, 6.5, 7.5, ids.gVol, outline, rootDark, shine)}
-      ${drawSilkLock(192, 92, 190, 108, 190, 122, 193, 132, 9, 9.5, ids.g, outline, rootDark, shine)}
-      ${drawSilkLock(208, 92, 210, 108, 210, 122, 207, 132, 9, 9.5, ids.g, outline, rootDark, shine)}
-      <path d="M174,110 Q200,104 226,110" stroke="url(#${ids.gHi})" stroke-width="5.5" fill="none" filter="url(#hairSheenBlur)"/>
-    </g>`;
+    return backImg;
   }
 
   function renderHairFront(s) {
-    const ids = { g: uid('hf'), gDeep: uid('hfd'), gVol: uid('hfv'), gHi: uid('hfh') };
-    const { outline, rootDark, shine, defs } = buildHairDefs(s, ids);
-    const gL = uid('hfl'), gR = uid('hfr');
-
-    const frontDefs = `${defs}<defs>
-      <linearGradient id="${gL}" x1="0" y1="0" x2="1" y2="0.8">
-        <stop offset="0%" stop-color="${s.c2}"/>
-        <stop offset="28%" stop-color="${s.c1}"/>
-        <stop offset="56%" stop-color="${shine}"/>
-        <stop offset="86%" stop-color="${s.c2}"/>
-        <stop offset="100%" stop-color="${s.c3}"/>
-      </linearGradient>
-      <linearGradient id="${gR}" x1="1" y1="0" x2="0" y2="0.8">
-        <stop offset="0%" stop-color="${s.c2}"/>
-        <stop offset="28%" stop-color="${s.c1}"/>
-        <stop offset="56%" stop-color="${shine}"/>
-        <stop offset="86%" stop-color="${s.c2}"/>
-        <stop offset="100%" stop-color="${s.c3}"/>
-      </linearGradient>
-    </defs>`;
-
-    // High-accuracy, ultra-natural center-parted blonde crown aligned strictly to measured skull (y=38 top, x=176..224 @ y=50, x=172..228 @ y=75)
-    const naturalCrown = `
-      <path d="M174,75 C177,62 187,55 200,53.5 C213,55 223,62 226,75" fill="none" stroke="#8f5438" stroke-width="2.0" filter="url(#softCrease)" opacity="0.22"/>
-      <path d="M195,41.5 Q181,47 173,67 M205,41.5 Q219,47 227,67" stroke="${shine}" stroke-width="3.6" fill="none" stroke-linecap="round" filter="url(#hairSheenBlur)" opacity="0.9"/>
-      <path d="M192,46 Q180,52 174,69 M208,46 Q220,52 226,69" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" filter="url(#hairSheenBlur)" opacity="0.58"/>
-      <g fill="none" stroke-linecap="round">
-        <path d="M198,38.5 C186,41 176.5,51.5 172.8,72 M199,42 C188,45 178.5,55 173.4,74 M199,45.5 C190,48.5 181,56 175.2,72 M199,49 C191,51.5 184,57 178,68 M198,52 C192,54 187,58 182,64" stroke="${rootDark}" stroke-width="0.65" opacity="0.56"/>
-        <path d="M202,38.5 C214,41 223.5,51.5 227.2,72 M201,42 C212,45 221.5,55 226.6,74 M201,45.5 C210,48.5 219,56 224.8,72 M201,49 C209,51.5 216,57 222,68 M202,52 C208,54 213,58 218,64" stroke="${rootDark}" stroke-width="0.65" opacity="0.56"/>
-        <path d="M196,40 C184,44 175.5,54 172.5,73 M197,44 C186,48 177.5,58 173.4,75 M197,48 C188,52 181,59 176,71 M198,51 C191,54 185,59 181,66" stroke="#fffef5" stroke-width="0.88" opacity="0.88"/>
-        <path d="M204,40 C216,44 224.5,54 227.5,73 M203,44 C214,48 222.5,58 226.6,75 M203,48 C212,52 219,59 224,71 M202,51 C209,54 215,59 219,66" stroke="#fffef5" stroke-width="0.88" opacity="0.88"/>
-        <!-- Soft feathery hairline baby-hairs & organic outer silk wisps -->
-        <path d="M196,51.5 C192,57 187,59.5 183,63.5 M204,51.5 C208,57 213,59.5 217,63.5" stroke="${s.c2}" stroke-width="0.72" opacity="0.68"/>
-        <path d="M180,61 C176,67 175,74 174,79 M220,61 C224,67 225,74 226,79" stroke="${s.c1}" stroke-width="0.72" opacity="0.76"/>
-        <path d="M196,38.8 C185,38.8 177.5,43.5 173.5,52 M204,38.8 C215,38.8 222.5,43.5 226.5,52" stroke="${s.c1}" stroke-width="0.68" opacity="0.65"/>
-      </g>
-      <path d="M200,37.8 L200,53" stroke="${outline}" stroke-width="1.45" stroke-linecap="round" opacity="0.84"/>
-      <path d="M200,39.5 L200,52" stroke="#f7dfd0" stroke-width="0.7" opacity="0.94"/>`;
-
-    // 1. ROYAL BRAID (AUTHENTIC INTERLOCKING WOVEN 3-STRAND PLAIT + NATURAL FACE WISPS + BLOSSOMS!)
-    if (s.type === 'royalBraid') {
-      const braidHtml = drawWovenBraid(228, 132, 11, 16.5, 10.2, 0.55, ids.gVol, ids.gDeep, outline, rootDark, shine);
-      return `<g filter="url(#hairShadow)">${frontDefs}
-        <path d="M200,39 C179,39 169,52 168,77 C169,88 172,92 174,81 C177,64 187,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
-        <path d="M200,39 C221,39 231,52 232,77 C233,96 232,116 227,134 L220,131 C224,114 226,96 226,81 C223,64 213,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
-        <!-- Soft tapered natural face-framing wispy tendrils -->
-        <path d="M172,72 C167,92 168,112 161,134 C160,141 163,146 165,142 C166,133 171,110 173,84 Z" fill="url(#${gL})" opacity="0.9"/>
-        <path d="M169,88 C164,106 163,124 157,140" stroke="#fffef5" stroke-width="0.85" fill="none" opacity="0.68" stroke-linecap="round"/>
-        <path d="M227,72 C232,92 234,112 238,132 C233,122 229,104 226,84 Z" fill="url(#${gR})" opacity="0.9"/>
-        ${naturalCrown}
-        ${paintedBlossom(176, 54, 4.6, '#ff99c2', '#ffe97d', 28)}
-        ${paintedBlossom(187, 46, 4.0, '#dcb3ff', '#ffe97d', 22)}
-        ${paintedBlossom(223, 52, 4.8, '#ffb09c', '#ffe97d', 30)}
-        ${paintedBlossom(230, 66, 4.1, '#ff99c2', '#ffe97d', 34)}
-        ${braidHtml}
-        <!-- Feathered silk tassel below braid tie -->
-        <path d="M230,316 C228,334 233,348 242,358 C240,344 239,336 244,350 C246,336 244,324 239,315 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.65"/>
-        <path d="M234,318 C235,334 238,346 242,354" stroke="#fffef5" stroke-width="0.9" fill="none" opacity="0.72"/>
-        ${filigree('M228,317 Q235,321 242,317', '#ff8fb8', 2.2)}
-        ${paintedBlossom(230, 150, 4.9, '#ff96c2', '#ffe97d', 32)}
-        ${paintedBlossom(233, 188, 4.6, '#d4a6ff', '#ffe97d', 28)}
-        ${paintedBlossom(232, 226, 4.8, '#ffb599', '#ffe97d', 30)}
-        ${paintedBlossom(234, 264, 4.5, '#ff96c2', '#ffe97d', 28)}
-        ${paintedBlossom(234, 300, 4.2, '#b8e8ff', '#ffe97d', 26)}
-        ${fairySparkles([[231, 148, 3.0], [234, 226, 3.0], [176, 52, 2.6]], [[234, 300, 1.2], [224, 52, 1.1]])}
-      </g>`;
+    const t = resolveHairType(s);
+    const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=2.5.1`, s.c1, s.c2, s.c3, { shadow: false });
+    if (HAIR_WITH_ACC[t] && t !== 'lowChignon') {
+      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=2.5.1" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#garmentShadow)"/>`;
     }
-
-    // 2. TWIN FAIRY BRAIDS (AUTHENTIC WOVEN PLAITS OVER BOTH SHOULDERS — NO STACKED EGGS!)
-    if (s.type === 'twinBraids') {
-      let braids = '';
-      braids += drawWovenBraid(171, 126, 9, 13.8, 6.9, -0.45, ids.gVol, ids.gDeep, outline, rootDark, shine);
-      braids += drawWovenBraid(229, 126, 9, 13.8, 6.9, 0.45, ids.gVol, ids.gDeep, outline, rootDark, shine);
-      [-1, 1].forEach(side => {
-        const tx = side < 0 ? 167 : 233;
-        braids += `<path d="M${tx - 2.6},252 C${tx - 3.5},265 ${tx},275 ${tx + side * 3.5},283 C${tx + 3.5},271 ${tx + 3.5},259 ${tx + 2.6},252 Z" fill="url(#${ids.gVol})" stroke="${outline}" stroke-width="0.58"/>`;
-        braids += filigree(`M${tx - 4.5},253 Q${tx},256.5 ${tx + 4.5},253`, '#ff99c2', 1.8);
-      });
-      return `<g filter="url(#hairShadow)">${frontDefs}
-        <path d="M200,39 C179,39 168,52 168,77 C167,96 168,114 171,129 L177,126 C175,112 174,94 174,80 C176,63 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
-        <path d="M200,39 C221,39 232,52 232,77 C233,96 232,114 229,129 L223,126 C225,112 226,94 226,80 C224,63 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.55" stroke-opacity="0.58"/>
-        ${naturalCrown}
-        ${braids}
-      </g>`;
-    }
-
-    // 3. LONG PRINCESS CURLS — SLEEK NATURAL FACE-FRAMING STRANDS + DELICATE SPIRAL ENDS (ZERO PUFFED HELMET!)
-    if (s.type === 'longCurls') {
-      return `<g>${frontDefs}
-        <!-- Slim, skull-hugging crown & soft face-framing tapered wave strands -->
-        <path d="M200,39.5 C180,39.5 169,52 168,76 C167,96 165,114 162,132 C166,126 170,114 172,98 C173,87 173,82 174,79 C176,63 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.54"/>
-        <path d="M200,39.5 C220,39.5 231,52 232,76 C233,96 235,114 238,132 C234,126 230,114 228,98 C227,87 227,82 226,79 C224,63 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.54"/>
-        <!-- Soft feathery cheekbone wisps tapering gracefully inward -->
-        <path d="M173,72 C168,90 169,108 165,124 C169,114 173,96 174,80 Z" fill="url(#${gL})" opacity="0.82"/>
-        <path d="M227,72 C232,90 231,108 235,124 C231,114 227,96 226,80 Z" fill="url(#${gR})" opacity="0.82"/>
-        <path d="M170,78 C167,96 167,114 163,128 M230,78 C233,96 233,114 237,128" stroke="#fffef5" stroke-width="0.9" fill="none" opacity="0.72" stroke-linecap="round"/>
-        <!-- Slender front ringlets starting BELOW the jawline (y=124) so cheeks/head stay sleek & natural! -->
-        ${drawConnectedRinglet(165, 114, 162, 130, 3, -1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.56)}
-        ${drawConnectedRinglet(235, 114, 238, 130, 3, 1, ids.gVol, ids.gDeep, outline, rootDark, shine, 0.56)}
-        ${naturalCrown}
-      </g>`;
-    }
-
-    // 4. UPDO / SPACE BUNS / LOW CHIGNON — PULLED-BACK CROWN + S-CURLED CHEEK TENDRILS
-    if (s.type === 'royalUpdo' || s.type === 'spaceBuns' || s.type === 'lowChignon') {
-      return `<g>${frontDefs}
-        <path d="M200,38 C178,38 167,52 167,78 C168,86 171,86 173,79 C175,63 186,55 200,54 Z" fill="url(#${gL})" stroke="${outline}" stroke-width="0.58" stroke-opacity="0.62"/>
-        <path d="M200,38 C222,38 233,52 233,78 C232,86 229,86 227,79 C225,63 214,55 200,54 Z" fill="url(#${gR})" stroke="${outline}" stroke-width="0.58" stroke-opacity="0.62"/>
-        <path d="M172,72 C166,88 170,104 162,120 C159,127 161,134 165,138 C164,130 166,122 170,112 C174,100 173,88 174,79 Z" fill="url(#${gL})" opacity="0.92"/>
-        <path d="M228,72 C234,88 230,104 238,120 C241,127 239,134 235,138 C236,130 234,122 230,112 C226,100 227,88 226,79 Z" fill="url(#${gR})" opacity="0.92"/>
-        <path d="M170,82 C167,98 169,112 164,132 M230,82 C233,98 231,112 236,132" stroke="#fffef5" stroke-width="0.9" fill="none" opacity="0.72"/>
-        ${naturalCrown}
-      </g>`;
-    }
-
-    // 5. GLAM FRENCH BOB — SKULL-FITTED PARISIAN CHIN-TUCKED SILK BOB (strictly inside head [171.7..228.3]!)
-    if (s.type === 'glamBob') {
-      return `<g>${frontDefs}
-        <path d="M200,39.5 C182,39.5 172.5,52 172,76 C171.8,94 172.5,112 179.5,126 C181.5,121 180.5,115 183,123 C177.5,111 175.5,94 175.5,80 C177.5,63 187,55 200,54 Z"
-              fill="url(#${gL})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.58"/>
-        <path d="M200,39.5 C218,39.5 227.5,52 228,76 C228.2,94 227.5,112 220.5,126 C218.5,121 219.5,115 217,123 C222.5,111 224.5,94 224.5,80 C222.5,63 213,55 200,54 Z"
-              fill="url(#${gR})" stroke="${outline}" stroke-width="0.52" stroke-opacity="0.58"/>
-        <path d="M174,70 C172,88 173,106 180,120 M226,70 C228,88 227,106 220,120" stroke="#fffef5" stroke-width="0.95" fill="none" opacity="0.8" stroke-linecap="round"/>
-        <path d="M172.5,78 C172,95 173,110 179,123 M227.5,78 C228,95 227,110 221,123" stroke="${rootDark}" stroke-width="0.68" fill="none" opacity="0.45" stroke-linecap="round"/>
-        ${naturalCrown}
-      </g>`;
-    }
-
-    // 6. SKULL-FITTED LOOSE HAIRSTYLES: WAVES / LONG STRAIGHT / HALF-UP RIBBON / WATERFALL WAVES / LAYERED LOB
-    // Hugs measured doll head contour [171.7..228.3] at y=38..105 — ZERO protrusion outside the head!
-    const dropY = s.type === 'layeredLob' ? 170 : (s.type === 'waves' ? 198 : (s.type === 'longStraight' ? 222 : 208));
-    const isWavyFront = s.type === 'waves' || s.type === 'waterfallWaves' || s.type === 'halfUpRibbon';
-    const waveX = isWavyFront ? 4.2 : 1.0;
-    const halfUpBow = s.type === 'halfUpRibbon' ? `
-      <g filter="url(#garmentShadow)">
-        <path d="M173,66 Q182,58 189,68 Q180,74 173,66 Z M227,66 Q218,58 211,68 Q220,74 227,66 Z" fill="${s.ribbon || '#ff96c0'}" stroke="${darken(s.ribbon || '#ff96c0', 0.35)}" stroke-width="0.8" opacity="0.92"/>
-      </g>` : '';
-    const templeTwist = s.type === 'waterfallWaves' ? `
-      <path d="M175,64 Q172,82 172,102 M225,64 Q228,82 228,102" stroke="#fff9de" stroke-width="2.0" stroke-dasharray="3 3" fill="none" opacity="0.85"/>` : '';
-
-    return `<g>${frontDefs}
-      <!-- Precision skull-hugging front silk curtains (x=171.8..228.2 beside temples/ears, draping softly past collarbone!) -->
-      <path d="M200,39.5 C182,39.5 172.5,52 172,76 C171.8,96 171.5,116 ${(169 - waveX * 0.7).toFixed(1)},146 Q${(167 - waveX * 0.4).toFixed(1)},${Math.round((146 + dropY) * 0.5)} ${(165 + waveX * 0.3).toFixed(1)},${dropY} C168,${dropY - 16} 171,${dropY - 24} 172.5,${dropY - 40} C174,154 175,132 175.5,110 C175.8,94 175.5,86 176,79 C177.5,63 187,55 200,54 Z"
-            fill="url(#${gL})" stroke="${outline}" stroke-width="0.5" stroke-opacity="0.55"/>
-      <path d="M200,39.5 C218,39.5 227.5,52 228,76 C228.2,96 228.5,116 ${(231 + waveX * 0.7).toFixed(1)},146 Q${(233 + waveX * 0.4).toFixed(1)},${Math.round((146 + dropY) * 0.5)} ${(235 - waveX * 0.3).toFixed(1)},${dropY} C232,${dropY - 16} 229,${dropY - 24} 227.5,${dropY - 40} C226,154 225,132 224.5,110 C224.2,94 224.5,86 224,79 C222.5,63 213,55 200,54 Z"
-            fill="url(#${gR})" stroke="${outline}" stroke-width="0.5" stroke-opacity="0.55"/>
-      <!-- Soft inner cheekbone-grazing strands (strictly inside skull outline) -->
-      <path d="M175,64 C172,84 173,110 168,144 C171,134 175,108 176.5,82 Z" fill="url(#${gL})" opacity="0.78"/>
-      <path d="M225,64 C228,84 227,110 232,144 C229,134 225,108 223.5,82 Z" fill="url(#${gR})" opacity="0.78"/>
-      <path d="M173.5,78 C172.5,108 ${(170.5 - waveX * 0.5).toFixed(1)},142 167,${dropY - 24} M226.5,78 C227.5,108 ${(229.5 + waveX * 0.5).toFixed(1)},142 233,${dropY - 24}" stroke="${shine}" stroke-width="2.2" fill="none" filter="url(#hairSheenBlur)" opacity="0.7"/>
-      <path d="M174.5,74 C173,106 ${(171 - waveX * 0.35).toFixed(1)},140 167,${dropY - 12} M225.5,74 C227,106 ${(229 + waveX * 0.35).toFixed(1)},140 233,${dropY - 12}" stroke="#fffef5" stroke-width="0.92" fill="none" opacity="0.8" stroke-linecap="round"/>
-      <path d="M175.5,72 C174,102 173,134 170,${dropY - 34} M224.5,72 C226,102 227,134 230,${dropY - 34}" stroke="${rootDark}" stroke-width="0.62" fill="none" opacity="0.44" stroke-linecap="round"/>
-      ${templeTwist}
-      ${halfUpBow}
-      ${naturalCrown}
-    </g>`;
+    return frontImg;
   }
 
   // -------------------- AI HAUTE COUTURE LINGERIE (NO STOCKINGS, ANATOMICAL NATURAL BRIEFS!) --------------------
@@ -893,7 +579,7 @@ window.DollRenderer = (function () {
       return renderAiGarmentOverlay('assets/ai-top-halter.png?v=2.1.0', s.c1, s.c2);
     }
     if (s.type === 'offShoulder') {
-      return renderAiGarmentOverlay('assets/ai-top-offshoulder.png?v=2.4.2', s.c1, s.c2);
+      return renderAiGarmentOverlay('assets/ai-top-offshoulder.png?v=2.5.1', s.c1, s.c2);
     }
     if (s.type === 'vneckTop') {
       return renderAiGarmentOverlay('assets/ai-top-vneck.png?v=2.1.0', s.c1, s.c2);
@@ -1025,7 +711,7 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'bolero') {
-      return renderAiGarmentOverlay('assets/ai-bolero.png?v=2.4.0', s.c1, s.c2);
+      return renderAiGarmentOverlay('assets/ai-bolero.png?v=2.5.1', s.c1, s.c2);
     }
 
     if (s.type === 'furCoat') {
@@ -1188,7 +874,7 @@ window.DollRenderer = (function () {
 
   function renderThumbnail(item, itemVariants) {
     const viewBoxes = {
-      hair: '104 6 196 244',
+      hair: '124 12 152 246',
       hairAcc: '168 20 64 42',
       glasses: '169 68 62 26',
       earrings: '166 84 68 28',
