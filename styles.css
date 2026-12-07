@@ -2445,3 +2445,59 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   background: linear-gradient(135deg, rgba(214, 64, 112, 0.2), rgba(46, 14, 34, 0.6));
   border-color: rgba(255, 128, 168, 0.55);
 }
+
+/* ==================== PERSISTENT FLOATING BLIND DATE WIDGET (BOTTOM-RIGHT, v2.6.0) ==================== */
+@keyframes blindDateFloat {
+  0%, 100% { transform: translateY(0px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 112, 178, 0.34); }
+  50% { transform: translateY(-7px); box-shadow: 0 20px 38px rgba(0, 0, 0, 0.62), 0 0 30px rgba(255, 206, 110, 0.45); }
+}
+.blind-date-floating {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 950;
+  width: min(345px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(46, 16, 56, 0.96), rgba(22, 10, 32, 0.97));
+  border: 1.8px solid rgba(255, 198, 118, 0.72);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  animation: blindDateFloat 3.6s ease-in-out infinite;
+}
+.blind-date-floating.hidden {
+  display: none;
+}
+.blind-date-floating-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.blind-date-floating-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 118, 178, 0.24);
+  border: 1px solid rgba(255, 168, 210, 0.55);
+  color: #ffd8eb;
+}
+.blind-date-floating-body {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #f4e6ff;
+  margin-bottom: 11px;
+}
+.blind-date-floating-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+body.no-anim .blind-date-floating {
+  animation: none;
+}
+

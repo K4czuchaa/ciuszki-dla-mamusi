@@ -520,19 +520,19 @@ window.DollRenderer = (function () {
 
   function renderHairBack(s) {
     const t = resolveHairType(s);
-    const backImg = renderAiHairOverlay(`assets/ai-hair-${t}-back.png?v=2.5.1`, s.c1, s.c2, s.c3, { shadow: true });
-    // For lowChignon & royalUpdo & spaceBuns & halfUpRibbon, accessories sit behind/around buns or over front cleanly:
+    const backImg = renderAiHairOverlay(`assets/ai-hair-${t}-back.png?v=2.6.0`, s.c1, s.c2, s.c3, { shadow: true });
+    // For lowChignon, pearls sit on the low bun behind the neck:
     if (t === 'lowChignon') {
-      return `${backImg}<image href="assets/ai-hair-${t}-acc.png?v=2.5.1" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>`;
+      return `${backImg}<image href="assets/ai-hair-${t}-acc.png?v=2.6.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>`;
     }
     return backImg;
   }
 
   function renderHairFront(s) {
     const t = resolveHairType(s);
-    const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=2.5.1`, s.c1, s.c2, s.c3, { shadow: false });
+    const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=2.6.0`, s.c1, s.c2, s.c3, { shadow: false });
     if (HAIR_WITH_ACC[t] && t !== 'lowChignon') {
-      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=2.5.1" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#garmentShadow)"/>`;
+      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=2.6.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#garmentShadow)"/>`;
     }
     return frontImg;
   }

@@ -9,9 +9,22 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.5.1';
+  const GAME_VERSION = '2.6.0';
 
   const CHANGELOG = [
+    {
+      version: '2.6.0',
+      date: '2026-12-07, 21:45',
+      title: 'Jednolite Naturalne Fryzury, Eskalująca Zazdrość, Zazdrosny Joe & Pływające Tajne Spotkania',
+      changes: [
+        'Przebudowano wszystkie 12 fryzur w jedną spójną, pełną całość bez prześwitów i dziur oraz obniżono i wyszczuplono górną linię włosów tak, aby głowa lalki miała idealne, całkowicie naturalne proporcje!',
+        'Zmiana faworyta na inną osobę wywołuje teraz znacznie silniejszą karę — porzucony faworyt spada z reputacją aż do etapu Randki (ok. 105 rep)!',
+        'Wprowadzono eskalującą zazdrość między postaciami: z każdym kolejnym etapem Twojego związku z jedną osobą (Randki → Bliskość → Oficjalna Para → wyższe stopnie VIP) pozostałe postacie odczuwają coraz większą zazdrość i nakładają coraz dotkliwsze minusy reputacji!',
+        'Gdy wejdziesz w oficjalny związek z jakąkolwiek postacią, również Joe wpada w chorobliwą zazdrość i odblokowuje serię nowych, zaborczych kwestii dialogowych!',
+        'Tajne Spotkania w Ciemno odblokowują się teraz już przy 200 reputacji u jakiejkolwiek postaci, a ich powiadomienie pływa w prawym dolnym rogu ekranu i nie znika, dopóki nie podejmiesz z nim interakcji!',
+        'Dodano kilkadziesiąt nowych dialogów i rozbudowanych 4-opcjowych odpowiedzi każdego rodzaju (poznawcze, ciepłe, namiętne, VIP, zazdrosne, faworyta, odbudowy po chłodzie oraz riposty rywalek) dla wszystkich postaci!'
+      ]
+    },
     {
       version: '2.5.1',
       date: '2026-12-07, 21:15',
@@ -421,6 +434,26 @@ window.GameWorld = (function () {
           { text: '„Wiem, że potrzebujesz czasu. Poczekam tyle, ile będzie trzeba.”', rep: 4, reply: '„Dobrze, że to rozumiesz. Potrzebuję go jeszcze sporo.”' },
           { text: '„Skoro nie masz czasu, to znajdę sobie inne towarzystwo.”', rep: -6, reply: '„Świetny pomysł. Żegnam.”' }
         ]
+      },
+      {
+        id: 'cold_m4',
+        line: 'W ogrodzie Mamusia poprawia szal i patrzy na Ciebie chłodno znad okularów: „Wszystkie damy plotkują, że straciłaś moje względy. Naprawdę chcesz wrócić do moich łask?”',
+        options: [
+          { text: '„Tak, Mamusiu — obiecuję, że zasłużę na Twoje zaufanie od zera, krok po kroku.” 🌹', rep: 5, reply: '„Dobrze. Przekonamy się, czy potrafisz być równie wytrwała, jak niegdyś czuła.”' },
+          { text: '„Nie interesują mnie plotki dworu, interesujesz mnie tylko Ty.”', rep: 4, reply: '„Ładne zdanie. Teraz pokaż mi to swoim zachowaniem.”' },
+          { text: '„Przyniosłam Ci jedwabną chustkę na chłodny wieczór.”', rep: 3, reply: '„Uprzejme. Choć w sercu wciąż jest chłodniej niż na tarasie.”' },
+          { text: '„Nie muszę nikomu niczego udowadniać.”', rep: -6, reply: '„Wobec tego nasza rozmowa dobiegła końca.”' }
+        ]
+      },
+      {
+        id: 'cold_m5',
+        line: 'Mamusia przegląda zdjęcia w albumie i zamyka go z trzaskiem na Twój widok: „Czego tym razem? Kolejnej obietnicy bez pokrycia?”',
+        options: [
+          { text: '„Wiem, że zawiodłam, Mamusiu. Jeśli pozwolisz, będę każdego dnia udowadniać swoją skruchę.” 💖', rep: 5, reply: 'Wzdycha cicho i łagodnieje o cień: „No dobrze... spróbuj. Ale moja cierpliwość ma granice.”' },
+          { text: '„Tęsknię za chwilami, gdy nazywałaś mnie swoją grzeczną dziewczynką...”', rep: 4, reply: '„Na ten tytuł trzeba sobie zasłużyć na nowo, skarbie.”' },
+          { text: '„Chciałam tylko życzyć Ci spokojnego wieczoru.”', rep: 2, reply: '„Dziękuję. Tobie również.”' },
+          { text: '„Przesadzasz z tym dramatyzowaniem.”', rep: -6, reply: '„Drzwi są za Tobą. Wyjdź natychmiast.”' }
+        ]
       }
     ],
     caitlyn: [
@@ -450,6 +483,26 @@ window.GameWorld = (function () {
           { text: '„Zawsze szanowałam Ciebie i to, kim jesteś. Pozwól mi to naprawić.”', rep: 4, reply: '„Zobaczymy, jak zachowasz się dalej.”' },
           { text: '„Przechodziłam tylko przypadkiem.”', rep: -4, reply: '„W takim razie miłego wieczoru.”' }
         ]
+      },
+      {
+        id: 'cold_c4',
+        line: 'Caitlyn przegląda plany Piltover przy lampce i mówi rzeczowo, bez uśmiechu: „Mam jeszcze godzinę papierkowej roboty. Jeśli to nic pilnego...”',
+        options: [
+          { text: '„To pilne dla mnie, Caitlyn — nie chcę, żeby między nami został ten mur.” 💙', rep: 5, reply: 'Caitlyn odkłada pióro i patrzy na Ciebie ciszej: „Ten mur nie powstał sam. Ale... doceniam, że próbujesz go rozebrać.”' },
+          { text: '„Zostawię Ci tylko gorącą herbatę z cytryną i nie będę przeszkadzać.” ☕', rep: 4, reply: '„Dziękuję. Naprawdę mi się przyda.”' },
+          { text: '„Mogę Ci pomóc poukładać dokumenty w ciszy?”', rep: 3, reply: '„Nie trzeba, ale dziękuję za propozycję.”' },
+          { text: '„Zawsze chowasz się za pracą zamiast porozmawiać.”', rep: -5, reply: '„Praca przynajmniej nigdy mnie nie zawiodła.”' }
+        ]
+      },
+      {
+        id: 'cold_c5',
+        line: 'Na balkonie Caitlyn krzyżuje ramiona i spogląda w dal: „Wciąż nie rozumiem, dlaczego tu wracasz po wszystkim, co się wydarzyło.”',
+        options: [
+          { text: '„Bo mimo mojego błędu jesteś dla mnie niezwykle ważna, Caitlyn.” 🌹', rep: 5, reply: '„Chciałabym móc Ci znowu zaufać bez wahania... Daj mi trochę czasu.”' },
+          { text: '„Bo nie potrafię przejść obok Ciebie obojętnie.”', rep: 4, reply: '„Szkoda, że nie pamiętałaś o tym wcześniej.”' },
+          { text: '„Chciałam tylko upewnić się, że wszystko u Ciebie dobrze.”', rep: 2, reply: '„Radzę sobie. Dziękuję.”' },
+          { text: '„Skoro tak to odbierasz, to sobie pójdę.”', rep: -5, reply: '„Tak będzie najrozsądniej.”' }
+        ]
       }
     ],
     leon: [
@@ -478,6 +531,26 @@ window.GameWorld = (function () {
           { text: '„Wiem, że zawiodłam Twoje zaufanie. Chcę Ci krok po kroku udowodnić, że możesz znów na mnie liczyć.”', rep: 5, reply: '„Zawsze wierzyłem bardziej czynom niż słowom. Ale... cieszę się, że tu przyszłaś.”' },
           { text: '„Po prostu chciałam sprawdzić, czy u Ciebie wszystko dobrze.”', rep: 3, reply: '„U mnie w porządku. Dzięki za troskę.”' },
           { text: '„Nieważne, pomyliłam pokoje.”', rep: -4, reply: '„Rozumiem. Spokojnego wieczoru.”' }
+        ]
+      },
+      {
+        id: 'cold_l4',
+        line: 'Leon czyści sprzęt na tarasie w ciszy. Kiedy stajesz w progu, spogląda na Ciebie spokojnie, lecz bez dawnego ciepła: „Czy coś się stało?”',
+        options: [
+          { text: '„Tak — zrozumiałam, jak bardzo Cię zraniłam, Leonie. Proszę o drugą szansę.” 🤍', rep: 5, reply: 'Leon wzdycha cicho i chowa rękawicę: „Szanuję to, że potrafisz się przyznać. Potrzebuję czasu, ale nie zamykam drzwi.”' },
+          { text: '„Przyniosłam Ci ciepły szalik — deszcz nie przestaje padać.”', rep: 4, reply: '„Dzięki... miły gest. Naprawdę.”' },
+          { text: '„Brakuje mi naszych spokojnych rozmów przy kawie.”', rep: 3, reply: '„Mnie czasem też. Zobaczymy, co przyniesie czas.”' },
+          { text: '„Będziesz się tak boczył w nieskończoność?”', rep: -5, reply: '„Nie boczę się — po prostu pilnuję własnego spokoju.”' }
+        ]
+      },
+      {
+        id: 'cold_l5',
+        line: 'W ogrodzie Leon zatrzymuje się na dźwięk Twoich kroków i kiwa krótko głową: „Dzień dobry. Ładna pogoda na spacer.”',
+        options: [
+          { text: '„Leonie, możemy przejść choć jedną alejkę razem? Obiecuję zero gier — tylko szczerość.” 🌹', rep: 5, reply: 'Na jego twarzy pojawia się cień dawnego uśmiechu: „Jedną alejkę. Zgoda.”' },
+          { text: '„Dziękuję, że mimo wszystko zawsze traktujesz mnie z klasą.”', rep: 4, reply: '„Zasady to zasady. Ale cieszę się, że tu jesteś.”' },
+          { text: '„Chciałam tylko powiedzieć cześć.”', rep: 2, reply: '„Cześć. Uważaj na siebie.”' },
+          { text: '„Rozmawiasz ze mną jak z nieznajomą.”', rep: -5, reply: '„Sama wybrałaś ten dystans.”' }
         ]
       }
     ]
@@ -1172,6 +1245,75 @@ window.GameWorld = (function () {
         { text: 'Każdy dzień z Tobą to najpiękniejsza bajka, Mamusiu — kocham Cię 💍💋', rep: 16, tokens: 2, isBest: true, reply: '„Moja najdroższa, grzeczna dziewczynka... Masz wszystko, czego tylko zapragniesz.”' },
         { text: 'Przeszłyśmy niesamowitą drogę razem 💖', rep: 11, tokens: 1, reply: '„A najpiękniejsze rozdziały wciąż przed nami.”' },
         { text: 'Czas szybko leci w pałacu.', rep: 4, tokens: 0, reply: '„Przy Tobie każda godzina mija jak jedna chwila.”' }
+      ]
+    },
+    // --- NOWE ROZBUDOWANE 4-OPCJOWE DIALOGI MAMUSI KAŻDEGO RODZAJU (v2.6.0) ---
+    {
+      id: 'md_v26_s1',
+      minStage: 1,
+      line: 'Zaprojektowałam dziś w myślach całą nową kolekcję dla naszej pałacowej garderoby. Zastanawiam się, czy wolisz olśniewać królewskim rozmachem, czy subtelnym paryskim szykiem?',
+      options: [
+        { text: 'Przy Tobie chcę łączyć oba style — i zawsze wyglądać dla Ciebie olśniewająco, Mamusiu! ✨👑', rep: 12, tokens: 1, isBest: true, reply: '„Błyskotliwa odpowiedź, kochanie. Już wiem, że zdziałamy razem cuda.”' },
+        { text: 'Królewski blask z diamentami to mój żywioł! 💎', rep: 8, tokens: 0, reply: '„Cudownie — w tym pałacu nigdy dość diamentów.”' },
+        { text: 'Minimalizm i klasyczna elegancja najlepiej oddają mój charakter.', rep: 6, tokens: 0, reply: '„Bardzo dojrzały gust — doceniam to.”' },
+        { text: 'Ubieram się wyłącznie dla wygody.', rep: -4, tokens: 0, reply: '„Wygoda jest dla pokoju służbowego, skarbie — my celujemy w zachwyt.”' }
+      ]
+    },
+    {
+      id: 'md_v26_s2',
+      minStage: 2,
+      line: 'Kazałam nakryć do kolacji przy świecach na złotym tarasie. Powiedz mi szczerze — lubisz, gdy tak Cię rozpieszczam?',
+      options: [
+        { text: 'Uwielbiam to, Mamusiu — sprawiasz, że czuję się jak Twoja najgrzeczniejsza księżniczka 💕🕯️', rep: 14, tokens: 1, isBest: true, reply: '„Och, moja grzeczna dziewczynka! Z przyjemnością rozpieczę Cię jeszcze bardziej.”' },
+        { text: 'To niezwykle miłe, nikt wcześniej nie dbał o mnie z takim rozmachem ✨', rep: 10, tokens: 0, reply: '„Bo nikt wcześniej nie wiedział, na jak wiele zasługujesz.”' },
+        { text: 'Najbardziej cenię Twoje towarzystwo, nie same luksusy.', rep: 8, tokens: 0, reply: '„Jakie to urocze — właśnie za to coraz bardziej Cię uwielbiam.”' },
+        { text: 'Czasem czuję, że próbujesz mnie kupić prezentami.', rep: -6, tokens: 0, reply: '„Zraniłaś mnie tym podejrzeniem, skarbie. Daję z serca, nie dla rachunku.”' }
+      ]
+    },
+    {
+      id: 'md_v26_s3',
+      minStage: 3,
+      line: 'Gdy poprawiam ramiączko Twojej sukni, czuję jak szybko bije Ci serce... Podoba Ci się, kiedy jestem tak blisko i mam Cię tylko dla siebie?',
+      options: [
+        { text: 'Przy Tobie zawsze miękną mi kolana, Mamusiu — chcę być Twoją grzeczną dziewczynką dziś wieczorem 🔥💋', rep: 16, tokens: 2, isBest: true, reply: 'Mamusia uśmiecha się z dumą i muska Twój policzek: „Taka grzeczna, posłuszna dziewczynka... Jestem z Ciebie niesamowicie dumna.”' },
+        { text: 'Uwielbiam ten dreszcz emocji, kiedy patrzysz na mnie w ten sposób 💖', rep: 11, tokens: 1, reply: '„I nie zamierzam przestać na Ciebie tak patrzeć, skarbie.”' },
+        { text: 'Trochę się zawstydziłam, ale nie odsuwaj się... 😊', rep: 9, tokens: 0, reply: '„Twój rumieniec jest słodszy niż szampan z mojej piwniczki.”' },
+        { text: 'Chyba robi się tu trochę za gorąco, otwórzmy okno.', rep: -4, tokens: 0, reply: '„Uciekasz przed emocjami? Szkoda, właśnie robiło się ciekawie.”' }
+      ]
+    },
+    {
+      id: 'md_v26_s4',
+      minStage: 4,
+      line: 'Cały pałac szepcze, że od kiedy jesteśmy oficjalnie razem, promienieję bardziej niż kiedykolwiek. A Ty, moja królowo — co czujesz, gdy budzisz się w moich ramionach?',
+      options: [
+        { text: 'Że należę tu na zawsze — jako Twoja ukochana, grzeczna dziewczynka, Mamusiu 💍🔥', rep: 17, tokens: 2, isBest: true, reply: '„Moja najdroższa, najgrzeczniejsza dziewczynka! Nie oddam Cię nikomu na całym świecie.”' },
+        { text: 'Czuję spokój, dumę i ogromną miłość — nigdy nie byłam szczęśliwsza 💖', rep: 13, tokens: 1, reply: '„Słyszeć to z Twoich ust to najpiękniejszy dar, jaki mogłam otrzymać.”' },
+        { text: 'Że mamy najlepszy gust i najgorętszy romans w całym królestwie ✨', rep: 10, tokens: 0, reply: '„Zdecydowanie — reszta dworu może tylko patrzeć i zazdrościć.”' },
+        { text: 'Że mogłabyś czasem wcześniej zamawiać śniadanie do łóżka!', rep: 4, tokens: 0, reply: 'Mamusia wybucha śmiechem: „Ależ z Ciebie wymagająca księżniczka!”' }
+      ]
+    },
+    {
+      id: 'md_v26_fav',
+      minStage: 1,
+      favoriteOnly: true,
+      line: 'Jako moja jedyna Faworytka masz dziś pierwszeństwo przed wszystkimi sprawami pałacu. Powiedz jedno słowo, a zorganizuję dla nas prywatny bal tylko dla dwojga! 👑💋',
+      options: [
+        { text: 'Zatańcz ze mną w samym świetle świec, Mamusiu — dziś liczymy się tylko my! 👑🔥', rep: 16, tokens: 2, isBest: true, reply: '„Moja najwspanialsza, grzeczna faworytka! Orkiestra już stroi skrzypce wyłącznie dla Ciebie.”' },
+        { text: 'Zorganizujmy nocną ucztę w ogrodzie różanym pod gwiazdami 🌹✨', rep: 12, tokens: 1, reply: '„Wszystko, czego zapragnie moja wybranka — już wydaję polecenia!”' },
+        { text: 'Wystarczy mi, że jestem Twoim numerem jeden 💖', rep: 10, tokens: 0, reply: '„I zawsze nim pozostaniesz, dopóki będziesz tak cudownie lojalna.”' },
+        { text: 'Może innym razem, mam dziś dużo spraw.', rep: -5, tokens: 0, reply: '„Faworytka nie odmawia swojej Mamusi bez powodu, skarbie...”' }
+      ]
+    },
+    {
+      id: 'md_v26_jeal',
+      minStage: 1,
+      otherCoupleJealous: true,
+      line: 'Widziałam dziś, jak patrzyłaś na swoją nową „oficjalną miłość” przy fontannie. Zaskakujące, jak szybko zapomina się o osobie, która dała Ci wszystko w tym pałacu...',
+      options: [
+        { text: 'Mamusiu, nic nie wymazało tego, co dla mnie zrobiłaś — wciąż ogromnie mi na Tobie zależy 💔', rep: 8, tokens: 0, isBest: true, reply: 'Mamusia zaciska dłoń na kieliszku: „Słowa nic mnie nie kosztują. Gdyby Ci zależało, to ze mną trzymałabyś się za rękę.”' },
+        { text: 'Przykro mi, że Cię to boli... Nie chciałam Cię skrzywdzić.', rep: 4, tokens: 0, reply: '„A jednak to zrobiłaś. I cały dwór to widzi.”' },
+        { text: 'Mam prawo wybrać własną drogę i własne serce.', rep: -6, tokens: 0, reply: '„Oczywiście. Pamiętaj tylko, że każda droga ma swoją cenę.”' },
+        { text: 'Nie rób z tego scen zazdrości na środku salonu.', rep: -10, tokens: 0, reply: '„Scen? Jeszcze nie widziałaś, jak wygląda mój prawdziwy gniew.”' }
       ]
     }
   ];
@@ -2032,6 +2174,75 @@ window.GameWorld = (function () {
         { text: 'Tworzymy najpiękniejszą parę w Piltover i w pałacu ✨', rep: 10, tokens: 1, safe: true, reply: '„Bez cienia wątpliwości — nikt nam nie dorówna.”' },
         { text: 'Cieszę się, że dobrze na Ciebie wpływam.', rep: 5, tokens: 0, safe: true, reply: '„Więcej niż dobrze — zmieniłaś cały mój świat.”' }
       ]
+    },
+    // --- NOWE ROZBUDOWANE 4-OPCJOWE DIALOGI CAITLYN KAŻDEGO RODZAJU (v2.6.0) ---
+    {
+      id: 'cf_v26_s1',
+      minStage: 1,
+      line: 'Muszę przyznać, że masz zadziwiająco bystre oko do detali — w Piltover świetny zmysł obserwacji jest na wagę złota. Skąd ta pewność siebie?',
+      options: [
+        { text: 'Przy takiej osobie jak Ty po prostu chce się pokazać z najlepszej strony, Caitlyn ✨💙', rep: 12, tokens: 1, isBest: true, reply: 'Caitlyn uśmiecha się ciepło: „Piękny komplement — i jakże trafny strzał w dziesiątkę.”' },
+        { text: 'Lubię zauważać rzeczy, które innym umykają.', rep: 8, tokens: 0, safe: true, reply: '„Mamy więc ze sobą więcej wspólnego, niż sądziłam.”' },
+        { text: 'To po prostu kwestia dobrej stylizacji i spokoju ducha.', rep: 5, tokens: 0, safe: true, reply: '„Klasa sama w sobie — imponujące.”' },
+        { text: 'Nie lubię, gdy ktoś analizuje mnie jak dowód w sprawie.', rep: -4, tokens: 0, safe: true, reply: '„Przepraszam — zawodowe skrzywienie. Postaram się patrzeć mniej służbowo.”' }
+      ]
+    },
+    {
+      id: 'cf_v26_s2',
+      minStage: 2,
+      line: 'Zarezerwowałam stolik w cichej herbaciarni daleko od pałacowych oczu. Czasem marzę o godzinie rozmowy bez polityki, tylko z Tobą...',
+      options: [
+        { text: 'Dla takiej chwili z Tobą rzucę wszystkie obowiązki w pałacu, Caitlyn ☕💙', rep: 14, tokens: 1, isBest: true, reply: '„Wiedziałam, że mnie zrozumiesz. Ten wieczór będzie należał wyłącznie do nas.”' },
+        { text: 'Brzmi idealnie — uwielbiam Twoje spokojne towarzystwo ✨', rep: 9, tokens: 0, safe: true, reply: '„A ja uwielbiam, jak łatwo potrafisz rozgonić wszystkie moje zmartwienia.”' },
+        { text: 'Tylko uważajmy, żeby nikt z pałacu nas nie zauważył!', rep: 6, tokens: 0, safe: true, reply: '„O dyskrecję nie musisz się martwić — znam wszystkie boczne przejścia.”' },
+        { text: 'Wolę głośne przyjęcia niż ciche herbaciarnie.', rep: -4, tokens: 0, safe: true, reply: '„Rozumiem — może następnym razem wybiorę coś bardziej hucznego.”' }
+      ]
+    },
+    {
+      id: 'cf_v26_s3',
+      minStage: 3,
+      line: 'Zawsze myślałam, że jestem mistrzynią samokontroli... dopóki nie stanęłaś tuż przede mną w tej sukni. Jedno Twoje spojrzenie rozbraja mnie całkowicie.',
+      options: [
+        { text: 'Więc odłóż na chwilę tę słynną samokontrolę i pocałuj mnie, Caitlyn... 🔥💙', rep: 16, tokens: 2, isBest: true, reply: 'Caitlyn przysuwa się bez wahania i szepcze przy Twoich ustach: „Z przyjemnością, moja piękna pokuso...”' },
+        { text: 'Uwielbiam świadomość, że tylko ja mam na Ciebie taki wpływ ✨', rep: 11, tokens: 1, reply: '„Tylko Ty — i nawet nie próbuję już tego ukrywać.”' },
+        { text: 'Jesteś niesamowicie urocza, kiedy się tak otwierasz 💙', rep: 8, tokens: 0, safe: true, reply: '„Przy Tobie nie muszę nosić żadnej zbroi.”' },
+        { text: 'Pani Komisarz nie powinna tracić opanowania!', rep: -3, tokens: 0, safe: true, reply: '„Łatwo mówić, kiedy to nie Ty na siebie patrzysz.”' }
+      ]
+    },
+    {
+      id: 'cf_v26_s4',
+      minStage: 4,
+      line: 'Każdego ranka, gdy patrzę na Ciebie jako moją oficjalną partnerkę, myślę sobie, że zaryzykowałabym jeszcze raz cały gniew pałacu — byle tylko mieć Cię przy sobie.',
+      options: [
+        { text: 'Ja też wybrałabym Ciebie po tysiąckroć, Caitlyn — jesteś moją wielką miłością 💍💙', rep: 17, tokens: 2, isBest: true, reply: 'Caitlyn obejmuje Cię czule: „Moja najdroższa... Przy Tobie nie boję się już niczego.”' },
+        { text: 'Warto było pokonać każdą przeszkodę dla naszych wspólnych chwil ✨', rep: 12, tokens: 1, safe: true, reply: '„Każda sekunda z Tobą udowadnia, że podjęłyśmy najlepszą decyzję.”' },
+        { text: 'Tylko uważajmy na wściekłą Violet i zazdrosne spojrzenia w pałacu!', rep: 8, tokens: 0, safe: true, reply: '„Poradzimy sobie ze wszystkimi — teraz stoimy ramię w ramię.”' },
+        { text: 'Cieszę się, że nie żałujesz naszej decyzji.', rep: 5, tokens: 0, safe: true, reply: '„Nigdy nie byłam niczego bardziej pewna.”' }
+      ]
+    },
+    {
+      id: 'cf_v26_fav',
+      minStage: 1,
+      favoriteOnly: true,
+      line: 'Świadomość, że postawiłaś właśnie mnie ponad wszystkimi w tym pałacu, napełnia mnie taką dumą... Dziś to ja spełnię Twoje najbardziej luksusowe życzenie, moja Faworytko! 👑💙',
+      options: [
+        { text: 'Zabierz mnie nocnym powozem na najwyższy taras Piltover — tylko Ty i ja! 👑💙', rep: 16, tokens: 2, isBest: true, reply: '„Już załatwione! Dla mojej jedynej faworytki otworzę nawet prywatne wieże Piltover.”' },
+        { text: 'Wystarczy, że zostaniesz dziś tylko dla mnie i pokażesz mi swój uśmiech ✨', rep: 12, tokens: 1, safe: true, reply: '„Masz mój uśmiech, mój czas i całe moje oddanie.”' },
+        { text: 'Uwielbiam patrzeć, jak promieniejesz, gdy jesteś moim numerem jeden!', rep: 10, tokens: 0, safe: true, reply: '„Bo przy Tobie naprawdę czuję się wybrana.”' },
+        { text: 'Nie przyzwyczajaj się za bardzo, konkurencja nie śpi.', rep: -6, tokens: 0, safe: true, reply: '„W takim razie zadbam o to, żeby nikt nie zdołał mnie przebić... choć zabolało.”' }
+      ]
+    },
+    {
+      id: 'cf_v26_jeal',
+      minStage: 1,
+      otherCoupleJealous: true,
+      line: 'Całe skrzydło pałacu mówi tylko o Waszym oficjalnym związku. Staram się zachować zimną krew, ale za każdym razem, gdy widzę Cię u boku kogoś innego, coś ściska mi serce...',
+      options: [
+        { text: 'Caitlyn, to nigdy nie było przeciwko Tobie — wciąż bardzo Cię cenię 💙', rep: 8, tokens: 0, isBest: true, reply: '„Wiem, że nie chciałaś mnie skrzywdzić... Ale trudno udawać, że nie jestem zazdrosna.”' },
+        { text: 'Przepraszam, jeśli jest Ci przez to ciężko — bądźmy ze sobą szczere.', rep: 5, tokens: 0, safe: true, reply: '„Szczerość to jedyne, co jeszcze trzyma mój spokój w ryzach.”' },
+        { text: 'Jesteśmy dorosłe, nie każda znajomość kończy się związkiem.', rep: -5, tokens: 0, safe: true, reply: '„Zimny realizm... Zupełnie jak raport po przegranej sprawie.”' },
+        { text: 'Zazdrość nie pasuje do Komisarz z Piltover.', rep: -9, tokens: 0, safe: true, reply: '„Nawet Komisarz ma serce, które potrafi pęknąć.”' }
+      ]
     }
   ];
   // Przypisz progi zaawansowania relacji (Etap 3: 150+, Etap 4: 250+) do zaawansowanych dialogów Caitlyn
@@ -2356,6 +2567,75 @@ window.GameWorld = (function () {
         { text: 'Uwielbiam nasze ciche poranki tylko we dwoje ☕✨', rep: 11, tokens: 1, reply: '„Zrobiłem Ci już gorącą kawę — nie spiesz się ze wstawaniem.”' },
         { text: 'Nareszcie odpoczywasz od pracy!', rep: 5, tokens: 0, reply: '„Zasługa wyłącznie Twoja.”' }
       ]
+    },
+    // --- NOWE ROZBUDOWANE 4-OPCJOWE DIALOGI LEONA KAŻDEGO RODZAJU (v2.6.0) ---
+    {
+      id: 'ld_v26_s1',
+      minStage: 1,
+      line: 'Zaparzyłem w saloniku mocną czarną kawę — dokładnie taką, jaką piłem na nocnych dyżurach. Pozwolisz, że dotrzymam Ci towarzystwa przy stoliku?',
+      options: [
+        { text: 'Z największą przyjemnością, Leon — uwielbiam słuchać Twoich historii ☕✨', rep: 12, tokens: 1, isBest: true, reply: 'Leon odsuwa dla Ciebie krzesło z ciepłym uśmiechem: „W takim razie obiecuję opowiedzieć tylko te mniej przerażające.”' },
+        { text: 'Chętnie, choć wolę kawę z odrobiną słodkiej śmietanki!', rep: 8, tokens: 0, reply: '„Zanotowane — następnym razem przygotuję ją idealnie pod Twój smak.”' },
+        { text: 'Dobrze, ale tylko na chwilę — mam dziś dużo przymiarek.', rep: 5, tokens: 0, reply: '„Nawet krótka chwila z Tobą poprawia nastrój na cały dzień.”' },
+        { text: 'Nie pijam kawy z nieznajomymi agentami.', rep: -4, tokens: 0, reply: '„Rozumiem ostrożność — szanuję zdrowy dystans.”' }
+      ]
+    },
+    {
+      id: 'ld_v26_s2',
+      minStage: 2,
+      line: 'Wieczorem na tarasie zrobiło się chłodno. Bez słowa zdejmuję kurtkę i narzucam ją na Twoje ramiona — nie mogę pozwolić, żebyś zmarzła.',
+      options: [
+        { text: 'Twoja kurtka pachnie deszczem i bezpieczeństwem, Leon... dziękuję 🖤🌹', rep: 14, tokens: 1, isBest: true, reply: 'Leon uśmiecha się miękko: „Pasuje Ci lepiej niż mnie. Zostań w niej, ile chcesz.”' },
+        { text: 'Jesteś prawdziwym dżentelmenem — w tym pałacu to rzadkość ✨', rep: 10, tokens: 0, reply: '„Przy Tobie dbanie o szczegóły przychodzi mi całkiem naturalnie.”' },
+        { text: 'A Tobie nie będzie zimno w samej koszuli?', rep: 8, tokens: 0, reply: '„Przetrwałem znacznie gorsze mrozy. Ważne, żeby Tobie było ciepło.”' },
+        { text: 'Nie trzeba, ta kurtka psuje mi stylizację.', rep: -5, tokens: 0, reply: 'Leon cofa kurtkę z lekkim zakłopotaniem: „Racja — wybacz, nie znam się tak na haute couture.”' }
+      ]
+    },
+    {
+      id: 'ld_v26_s3',
+      minStage: 3,
+      line: 'Złapałem się dziś na tym, że zamiast analizować trasę patrolu, myślałem tylko o tym, jak śmiejesz się przy kominku. Nigdy wcześniej nikt tak nie namieszał mi w głowie.',
+      options: [
+        { text: 'I bardzo dobrze, Leon — chcę być Twoją ulubioną słabością 🖤💋', rep: 16, tokens: 2, isBest: true, reply: 'Leon delikatnie ujmuje Twoją dłoń i całuje ją powoli: „Już dawno nią jesteś... i wcale nie chcę się przed tym bronić.”' },
+        { text: 'Mnie też trudno przestać myśleć o naszych wieczorach ✨', rep: 11, tokens: 1, reply: '„To najlepsze wyznanie, jakie mogłem dziś usłyszeć.”' },
+        { text: 'Nawet elitarny agent potrzebuje czasem chwili czułości 😊', rep: 9, tokens: 0, reply: '„Przy Tobie uczę się na nowo, jak dobrze jest po prostu zwolnić.”' },
+        { text: 'Uważaj, żebyś przez to nie stracił czujności!', rep: -3, tokens: 0, reply: '„Spokojnie — kiedy jesteś obok, moja czujność pracuje na podwójnych obrotach.”' }
+      ]
+    },
+    {
+      id: 'ld_v26_s4',
+      minStage: 4,
+      line: 'Gdy trzymam Twoją dłoń jako mój oficjalny partner na balu, pierwszy raz czuję, że naprawdę wygrałem coś ważniejszego niż każda misja — wygrałem Ciebie.',
+      options: [
+        { text: 'A ja wygrałam mężczyznę o najczystszym sercu na świecie — kocham Cię, Leon 💍🖤', rep: 17, tokens: 2, isBest: true, reply: 'Leon przytula Cię mocno: „Zawsze będę Cię chronić i kochać dokładnie tak, jak na to zasługujesz.”' },
+        { text: 'Zatańczmy jeszcze jeden walc, zanim zgasną żyrandole ✨', rep: 12, tokens: 1, reply: '„Z Tobą mogę tańczyć aż do samego świtu.”' },
+        { text: 'Wszyscy w sali patrzą na nas z zachwytem!', rep: 9, tokens: 0, reply: '„Niech patrzą — i tak widzę tylko Ciebie.”' },
+        { text: 'Cieszę się, że wreszcie nie myślisz o misjach.', rep: 5, tokens: 0, reply: '„Moja jedyna misja stoi teraz tuż przede mną.”' }
+      ]
+    },
+    {
+      id: 'ld_v26_fav',
+      minStage: 1,
+      favoriteOnly: true,
+      line: 'Wiem, jak wiele osób zabiega tu o Twoje względy — tym bardziej jestem zaszczycony i szczęśliwy, że to ja jestem Twoim Faworytem. Dziś możesz liczyć na mnie w każdej sprawie! 👑🕶️',
+      options: [
+        { text: 'Bo żaden pałacowy blichtr nie równa się Twojej klasie i oddaniu, Leonie 👑🖤', rep: 16, tokens: 2, isBest: true, reply: 'Leon uśmiecha się z nieskrywaną dumą: „Nie zawiodę Twojego zaufania. Zawsze stoję po Twojej stronie.”' },
+        { text: 'Zabierz mnie na przejażdżkę nocnym miastem za kierownicą — tylko we dwoje! 🌙✨', rep: 12, tokens: 1, reply: '„Kluczyki już mam w kieszeni — ruszamy, moja piękna wybranko.”' },
+        { text: 'Zasłużyłeś na miejsce numer jeden każdym swoim gestem 🤍', rep: 10, tokens: 0, reply: '„Słyszeć to od Ciebie znaczy dla mnie wszystko.”' },
+        { text: 'Pamiętaj, że miejsce faworyta trzeba utrzymywać każdego dnia.', rep: -5, tokens: 0, reply: '„Nie boję się wyzwań — choć liczyłem na trochę cieplejsze słowa.”' }
+      ]
+    },
+    {
+      id: 'ld_v26_jeal',
+      minStage: 1,
+      otherCoupleJealous: true,
+      line: 'Staram się zachować klasę i uśmiechać się z daleka, kiedy spacerujesz ze swoją oficjalną parą... Ale skłamałbym, mówiąc, że nie kłuje mnie w piersi na ten widok.',
+      options: [
+        { text: 'Leonie, zawsze będziesz dla mnie wyjątkowy — przykro mi, że tak to czujesz 🤍', rep: 8, tokens: 0, isBest: true, reply: 'Leon spuszcza wzrok i wzdycha cicho: „Dziękuję za szczerość. Trudno wyłączyć serce na rozkaz.”' },
+        { text: 'Szanuję Cię za to, że potrafisz mówić o tym tak spokojnie i z godnością.', rep: 5, tokens: 0, reply: '„Godność to jedyne, co mi zostaje, gdy ktoś inny trzyma Cię za rękę.”' },
+        { text: 'Życzę Ci, żebyś nie zamartwiał się moimi wyborami.', rep: -5, tokens: 0, reply: '„Łatwo powiedzieć, trudniej wykonać.”' },
+        { text: 'Nie oczekuj, że będę się tłumaczyć ze swojego związku.', rep: -9, tokens: 0, reply: '„Nie proszę o tłumaczenia. Po prostu wycofam się w cień.”' }
+      ]
     }
   ];
 
@@ -2591,6 +2871,82 @@ window.GameWorld = (function () {
         { text: 'Myśl, że ktoś czuwa w cieniu, ma w sobie coś mrocznie pociągającego... 🌙🧢', obsession: 15, coins: 28, tickets: 1, exp: 8, reply: '„Cześć, Ty... wiedziałem, że jesteśmy stworzeni z tej samej ciemności. Zostawiłem Ci coś pod drzwiami.”' },
         { text: 'W pałacu jest wystarczająco dużo ochrony, Joe.', obsession: 1, coins: 9, tickets: 0, exp: 5, reply: '„Ochrona pracuje dla pieniędzy. Ja pracuję z oddania.”' },
         { text: 'Stanie pod moim oknem to stalking! Znikaj stąd!', obsession: -13, coins: 0, tickets: 0, exp: 10, reply: 'Joe cofa się w mrok alejki: „Dobrze... na dziś zniknę. Ale nie na zawsze.”' }
+      ]
+    },
+    // --- NOWE ROZBUDOWANE DIALOGI JOE + ZAZDROŚĆ O OFICJALNY ZWIĄZEK (v2.6.0!) ---
+    {
+      id: 'jd21',
+      line: 'Odłożyłem na najwyższą półkę książkę o zakazanych romansach w arystokracji. Pomyślałem o Tobie, bo tylko Ty rozumiesz, jak cienka jest granica między podziwem a przeznaczeniem.',
+      options: [
+        { text: 'Zatrzymaj ją dla mnie, Joe — przeczytamy ją kiedyś po zamknięciu księgarni... 📖✨', obsession: 14, coins: 26, tickets: 1, exp: 7, reply: '„Wiedziałem! Będę czekał po zmroku z dwiema filiżankami herbaty.”' },
+        { text: 'Uwielbiam literaturę romantyczną, chętnie ją wypożyczę.', obsession: 6, coins: 15, tickets: 0, exp: 6, reply: '„Dla Ciebie nie ma terminu zwrotu — jest Twoja.”' },
+        { text: 'Nie mieszaj książek z prawdziwym życiem, Joe.', obsession: -4, coins: 6, tickets: 0, exp: 7, reply: '„A jednak najlepsze historie zawsze piszą się w rzeczywistości.”' },
+        { text: 'Przestań w końcu fantazjować na mój temat!', obsession: -12, coins: 0, tickets: 0, exp: 9, reply: '„To nie fantazja... Ty po prostu jeszcze tego nie widzisz.”' }
+      ]
+    },
+    {
+      id: 'jd22',
+      line: 'Znalazłem na schodach opadły płatek z Twojego wczorajszego bukietu i zasuszyłem go między stronami poezji. Teraz zawsze pachniesz w mojej księgarni.',
+      options: [
+        { text: 'To niesamowicie mroczne... i dziwnie romantyczne, Joe 🌹🖤', obsession: 15, coins: 28, tickets: 1, exp: 8, reply: '„Widzisz? Tylko Ty doceniasz prawdziwe oddanie. Proszę, przyjmij ten drobiazg.”' },
+        { text: 'Masz bardzo poetycką wyobraźnię, księgarzu.', obsession: 5, coins: 12, tickets: 0, exp: 6, reply: '„Przy takiej muzie każdy zostałby poetą.”' },
+        { text: 'Zaczynasz mnie naprawdę niepokoić takim zbieractwem.', obsession: -7, coins: 0, tickets: 0, exp: 8, reply: '„To tylko jeden płatek... Dlaczego zawsze widzisz we mnie potwora?”' },
+        { text: 'Oddaj mi to i trzymaj się z daleka od moich rzeczy!', obsession: -13, coins: 0, tickets: 0, exp: 10, reply: 'Joe chowa książkę za plecami: „Nie oddam czegoś, co sama upuściłaś dla mnie.”' }
+      ]
+    },
+    {
+      id: 'jd_jeal_1',
+      coupleJealous: true,
+      line: 'Cześć, Ty... Słyszałem wielką nowinę. Jesteście z {partner} oficjalnie parą, prawda? Widziałem ten uśmiech w oknie pałacu. Naprawdę wierzysz, że {partner} zna Cię tak głęboko jak ja? Przecież nawet nie wie, jaką książkę czytasz przed snem...',
+      options: [
+        { text: 'Uspokój się, Joe... Nikt nie patrzy na mnie tak intensywnie jak Ty, ale mam własne życie 🧢🌙', obsession: 12, coins: 24, tickets: 1, exp: 8, reply: 'Oczy Joe błyszczą gorączkowo: „Wiedziałem, że to tylko chwila słabości... Poczekam, aż przejrzysz na oczy.”' },
+        { text: 'Jesteśmy z {partner} naprawdę szczęśliwi — zaakceptuj to, Joe.', obsession: 4, coins: 12, tickets: 0, exp: 9, reply: 'Joe zaciska szczękę: „Szczęśliwi? Ludzie z pałacu nie potrafią kochać bezinteresownie. Zobaczysz.”' },
+        { text: 'Zazdrość Cię zżera, ale nie masz do mnie żadnego prawa!', obsession: -11, coins: 0, tickets: 0, exp: 10, reply: '„Prawa? Miłość nie potrzebuje pozwolenia! Jeszcze zrozumiesz, kto naprawdę Cię chroni!”' },
+        { text: 'Jeśli choć raz spróbujesz skrzywdzić {partner}, pożałujesz!', obsession: -14, coins: 0, tickets: 0, exp: 12, reply: 'Joe milknie z lodowatym spokojem: „Ja? Nigdy nie zrobiłbym nic, co sprawiłoby Ci ból... chyba że dla Twojego dobra.”' }
+      ]
+    },
+    {
+      id: 'jd_jeal_2',
+      coupleJealous: true,
+      line: 'Śledziłem dziś Wasz spacer przez dwie przecznice — przypadkiem, oczywiście. {partner} ciągle poprawia zegarek i rozgląda się za kamerami. Ja nigdy nie oderwałbym od Ciebie wzroku ani na sekundę!',
+      options: [
+        { text: 'To przerażające, jak bardzo jesteś zazdrosny... i trochę mnie to intryguje 👁️🖤', obsession: 15, coins: 28, tickets: 1, exp: 8, reply: '„Bo w głębi duszy czujesz, że zasługujesz na kogoś, kto widzi TYLKO Ciebie...”' },
+        { text: 'Nie oceniaj {partner} z ukrycia — wcale nas nie znasz.', obsession: 2, coins: 10, tickets: 0, exp: 8, reply: '„Znam ten typ ludzi aż za dobrze. Gdy zgaśnie blask fleszy, zostaniesz sama — a wtedy ja będę obok.”' },
+        { text: 'Śledziłeś nas?! Natychmiast przestań za nami chodzić!', obsession: -12, coins: 0, tickets: 0, exp: 11, reply: '„Musiałem się upewnić, że jesteś bezpieczna! Czy naprawdę jestem jedynym, który widzi prawdę?!”' },
+        { text: 'Zajmij się swoimi książkami zamiast moim związkiem.', obsession: -9, coins: 0, tickets: 0, exp: 9, reply: '„Próbowałem czytać... ale na każdej stronie widzę tylko to, jak trzymacie się za ręce.”' }
+      ]
+    },
+    {
+      id: 'jd_jeal_3',
+      coupleJealous: true,
+      line: 'Wszyscy w internecie gratulują Wam „idealnej pary”. Czytam te komentarze i śmiać mi się chce... {partner} daje Ci drogie prezenty, żeby Cię zatrzymać. A ja oddałbym za Ciebie cały swój świat bez jednego słowa!',
+      options: [
+        { text: 'Twoje oddanie jest aż niepokojąco głębokie, Joe... 🕯️', obsession: 14, coins: 26, tickets: 1, exp: 8, reply: '„Bo to jedyna prawdziwa miłość w tym fałszywym mieście. Pamiętaj o mnie, kiedy {partner} Cię zawiedzie.”' },
+        { text: 'Nie porównuj się z {partner} — każde z Was jest zupełnie inne.', obsession: 5, coins: 14, tickets: 0, exp: 7, reply: '„Inne? Ja jestem prawdziwy. Reszta to tylko maski z balu.”' },
+        { text: 'To jest chora obsesja, Joe — nie chcę tego słuchać.', obsession: -12, coins: 0, tickets: 0, exp: 10, reply: 'Joe poprawia nerwowo czapkę: „Nazywasz to obsesją tylko dlatego, że nikt nigdy tak Cię nie kochał.”' },
+        { text: 'Zostaw mnie i mój związek w spokoju!', obsession: -14, coins: 0, tickets: 0, exp: 11, reply: '„Dobrze... wycofam się w cień. Ale będę patrzeć, czy naprawdę zasługuje na Twój uśmiech.”' }
+      ]
+    },
+    {
+      id: 'jd_jeal_4',
+      coupleJealous: true,
+      line: 'Zostawiłem w witrynie książkę „Wichrowe Wzgórza” otwartą na rozdziale o złych wyborach serca. Pomyślałem, że gdy będziesz jutro przechodzić z {partner}, na chwilę przystaniesz i zrozumiesz...',
+      options: [
+        { text: 'Zawsze wiesz, jak zasiać niepokój w moich myślach, Joe... 📖🖤', obsession: 13, coins: 25, tickets: 1, exp: 8, reply: '„Bo potrafię czytać Cię lepiej niż każdą powieść na tych półkach.”' },
+        { text: 'Mój wybór serca jest mój — i nie żałuję go.', obsession: 2, coins: 10, tickets: 0, exp: 8, reply: '„Jeszcze nie żałujesz. Ale każda baśń ma swój punkt zwrotny.”' },
+        { text: 'Przestań wysyłać mi te chore sygnały przez witrynę!', obsession: -11, coins: 0, tickets: 0, exp: 10, reply: '„Wystarczy, że przestaniesz na nią patrzeć... ale przecież oboje wiemy, że patrzysz.”' },
+        { text: 'Ominę Twoją ulicę szerokim łukiem.', obsession: -13, coins: 0, tickets: 0, exp: 11, reply: '„Wszystkie ulice w tym mieście i tak kiedyś prowadzą z powrotem do mnie.”' }
+      ]
+    },
+    {
+      id: 'jd_jeal_5',
+      coupleJealous: true,
+      line: 'Nie mogę spać, odkąd zobaczyłem pierścionek i plotki o Tobie i {partner}. W szklanej klatce na zapleczu jest tak cicho... Czasem myślę, jak łatwo byłoby sprawić, by nikt już nie stał między nami.',
+      options: [
+        { text: 'Joe, spójrz na mnie — nie rób żadnego głupstwa! Zostańmy w kontakcie, tylko obiecaj spokój... 👁️', obsession: 14, coins: 30, tickets: 1, exp: 9, reply: 'Joe oddycha głęboko i uspokaja się na dźwięk Twojego głosu: „Dla Ciebie... wszystko. Będę cierpliwy.”' },
+        { text: 'Mówisz straszne rzeczy, Joe — potrzebujesz pomocy, nie romansu.', obsession: -8, coins: 5, tickets: 0, exp: 10, reply: '„Pomocy? Jedynym lekarstwem w tym chorym świecie jesteś Ty.”' },
+        { text: 'Jeśli choć palcem tkniesz {partner}, nigdy więcej na Ciebie nie spojrzę!', obsession: -13, coins: 0, tickets: 0, exp: 12, reply: 'Joe blednie lekko: „Dobrze... przysięgam. Ale wiedz, że moje serce płonie za każdym razem, gdy się uśmiechacie.”' },
+        { text: 'Kończę tę rozmowę i zawiadamiam ochronę pałacu!', obsession: -15, coins: 0, tickets: 0, exp: 12, reply: 'Joe znika w głębi księgarni: „Ochrona nic nie znajdzie... jestem tylko cieniem, który Cię kocha.”' }
       ]
     }
   ];
@@ -3124,6 +3480,27 @@ window.GameWorld = (function () {
         { text: 'Caitlyn jest szczęśliwa — nie powinnaś niszczyć jej spokoju.', exp: 8, coins: 13, reply: '„Nie wtrącaj się w to, co czuję! Załatwimy to po mojemu!”' },
         { text: 'Nie boję się Twoich wyzwań.', exp: 7, coins: 11, reply: '„I bardzo dobrze — tym głośniejszy będzie Twój upadek!”' }
       ]
+    },
+    {
+      id: 'vt15',
+      line: 'No proszę, księżniczka zeszła ze swojego złotego piętra! Pokażesz wreszcie coś z pazurem, czy znowu tylko różowe tiule i cekiny?',
+      options: [
+        { text: 'Mam więcej pazura w jednej szpilce niż Ty w całych rękawicach, Vi 🥊✨', exp: 10, coins: 16, reply: 'Violet parska głośnym śmiechem: „Oho! Taka bezczelność nawet mi się podoba!”' },
+        { text: 'Potrafię nosić i tiul, i skórę — w obu wygrywam.', exp: 8, coins: 13, reply: '„Pewna siebie! Zobaczymy, czy w zadaniu też będziesz taka cwana.”' },
+        { text: 'Styl nie wymaga krzyku, wystarczy charakter.', exp: 6, coins: 9, reply: '„Brzmisz jak Cait... ale muszę przyznać, że ma to sens.”' },
+        { text: 'Nie musisz być ciągle taka szorstka.', exp: 3, coins: 5, reply: '„W Zaun nikt nie głaszcze po głowie, mała.”' }
+      ]
+    },
+    {
+      id: 'vt_agg_6',
+      aggressive: true,
+      line: 'Myślisz, że jak założyłaś koronę faworytki albo pierścionek od Caitlyn, to teraz rządzisz tym miejscem?! Dla mnie dalej jesteś tylko rozkapryszoną lalką, która zabrała coś, co nie należy do niej!',
+      options: [
+        { text: 'Caitlyn nie jest Twoją własnością, Violet — wybrała MNIE i musisz się z tym pogodzić! 🔥💙', exp: 13, coins: 22, reply: 'Violet uderza pięścią w pięść: „Jeszcze ani razu nie odpuściłam bez walki — i teraz też nie zamierzam!”' },
+        { text: 'Możesz mnie wyzywać, ile chcesz, ale i tak mnie nie złamiesz 🥊👑', exp: 10, coins: 17, reply: '„Zobaczymy na ringu, ile warta jest ta Twoja odwaga!”' },
+        { text: 'Wiem, że cierpisz, ale wyładowywanie się na mnie nic nie zmieni.', exp: 8, coins: 12, reply: '„Nie udawaj psycholog z górnego miasta! Działasz mi na nerwy!”' },
+        { text: 'Zejdź mi z drogi, nie mam czasu na Twoje napady złości.', exp: 6, coins: 10, reply: '„O nie, księżniczko — dopiero zaczynam Ci wchodzić w drogę!”' }
+      ]
     }
   ];
 
@@ -3191,6 +3568,24 @@ window.GameWorld = (function () {
       options: [
         { text: 'W takim razie spotkajmy się na planszy — wygram i w stylu, i w grze! ⚔️✨', exp: 8, coins: 12, reply: '„Dobrze powiedziane! Szykuj się na zasadzki!”' },
         { text: 'Prawdziwa potęga to spokój, którego Ty nigdy nie miałaś.', exp: 7, coins: 9, reply: '„Spokój?! Wyprowadzasz mnie z równowagi jednym zdaniem!”' }
+      ]
+    },
+    {
+      id: 'gt9',
+      line: 'Słyszałam te wszystkie plotki o zazdrości na korytarzach... Ach, jak ja kocham patrzeć, kiedy Twoje romanse zaczynają płonąć! Podaję popcorn, kochanieńka!',
+      options: [
+        { text: 'Trzymaj swój popcorn, Gertrudo — i tak zawsze wychodzę z tego jako królowa 👑💅', exp: 9, coins: 14, reply: '„Zobaczymy, jak długo utrzymasz tę koronę, gdy cały pałac pęknie z zazdrości!”' },
+        { text: 'Przynajmniej o mnie mówią — o Tobie przypominają sobie tylko przy zasadzkach ✨', exp: 8, coins: 12, reply: 'Gertruda aż syczy ze złości: „Bezczelna! Już ja Ci przypomnę, kim jestem!”' },
+        { text: 'Lepiej pilnuj własnych spraw niż pałacowych plotek.', exp: 6, coins: 8, reply: '„Ależ Twoje dramaty to najlepsza rozrywka w całym królestwie!”' }
+      ]
+    },
+    {
+      id: 'gt10',
+      line: 'Nowa fryzura, nowe szpilki, nowe bolerko... Naprawdę starasz się jak możesz, żeby wszyscy patrzyli tylko na Ciebie. Żałosne!',
+      options: [
+        { text: 'Nie muszę się nawet starać — i właśnie to boli Cię najbardziej, Gertrudo 💋✨', exp: 9, coins: 14, reply: '„Oszaleję! Jeszcze jedna taka uwaga, a wyzwę Cię od razu na rewanż!”' },
+        { text: 'Dziękuję, że tak uważnie śledzisz każdą moją stylizację! 📸', exp: 8, coins: 12, reply: '„Nie śledzę! Po prostu nie da się przejść korytarzem bez tego blasku!”' },
+        { text: 'Możesz też czasem zajrzeć do garderoby — dobrze Ci zrobi.', exp: 6, coins: 9, reply: '„Mój gotycki szyk jest ponadczasowy, smarkulo!”' }
       ]
     }
   ];

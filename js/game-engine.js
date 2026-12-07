@@ -308,7 +308,7 @@ window.GameEngine = (function () {
   }
 
   // -------------------- RIGHT-CORNER NOTIFICATIONS (WITH OPTIONAL INTERACTIVE ACTION!) --------------------
-  function pushNotification(title, body, type = 'info', action = null) {
+  function pushNotification(title, body, type = 'info', action = null, opts = {}) {
     const entry = {
       id: 'ntf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       title,
@@ -319,7 +319,7 @@ window.GameEngine = (function () {
     };
     state.notifications.unshift(entry);
     if (state.notifications.length > 40) state.notifications.length = 40;
-    if (toastCallback) toastCallback(entry);
+    if (toastCallback && !opts.silentToast) toastCallback(entry);
     notifyChange();
   }
 
@@ -443,17 +443,27 @@ window.GameEngine = (function () {
     state.priorityChar = who;
     state.favoriteAbandoned[who] = false;
 
-    // Porzucenie dotychczasowego faworyta zmniejsza jego reputację i wywołuje rozczarowane/zazdrosne dialogi!
+    // Porzucenie dotychczasowego faworyta: MOCNY MINUS, tak aby spaść aż do poziomu Randki (~105 rep)!
     let prevLoss = 0;
     if (!opts.silentPenalty) {
-      prevLoss = prev === 'mommy' ? 18 : 14;
-      setCharRep(prev, getCharRep(prev) - prevLoss);
+      const curPrevRep = getCharRep(prev);
+      const targetRep = curPrevRep > 105 ? Math.min(curPrevRep - 45, 105) : (curPrevRep - 40);
+      prevLoss = Math.max(1, curPrevRep - targetRep);
+      setCharRep(prev, targetRep);
+      // Jeśli porzucony faworyt spadł poniżej progu 250 rep — traci oficjalny status VIP!
+      if (targetRep < 250 && state.coupleStatus && state.coupleStatus[prev] === 'vip') {
+        state.coupleStatus[prev] = 'none';
+        if (state.activeVipQuest && state.activeVipQuest.who === prev) state.activeVipQuest = null;
+      }
+      if (state.relationshipMilestones && targetRep < 150) {
+        state.relationshipMilestones[prev] = targetRep >= 100 ? 2 : 1;
+      }
       state.favoriteAbandoned[prev] = true;
       resetDialogueBagFor(prev);
       const prevName = prev === 'caitlyn' ? 'Caitlyn' : (prev === 'leon' ? 'Leon' : 'Mamusia');
       pushNotification(
-        `💔 Porzuciłaś faworyta: ${prevName} (-${prevLoss} rep)`,
-        `${prevName} czuje rozczarowanie i zazdrość po utracie Twojego Priorytetu Serca — zajrzyj na jej/jego kartę, aby zobaczyć reakcję.`,
+        `💔 Porzuciłaś faworyta: ${prevName} (-${prevLoss} rep → ${targetRep} rep)`,
+        `${prevName} jest głęboko zraniona zmianą faworyta — reputacja spadła aż do etapu Randki (${targetRep} rep)!`,
         'danger'
       );
     }
@@ -479,6 +489,119 @@ window.GameEngine = (function () {
     notifyChange();
     return { ok: true, prev, prevLoss };
   }
+  function getAnyVipPartner() {
+    if (isVipUnlocked('mommy')) return 'mommy';
+    if (state.level >= 3 && isVipUnlocked('caitlyn')) return 'caitlyn';
+    if (isLeonUnlocked() && isVipUnlocked('leon')) return 'leon';
+    return null;
+  }
+
+  function formatJoeJealousText(text, partnerKey) {
+    if (!text || !partnerKey) return text || '';
+    const forms = partnerKey === 'caitlyn'
+      ? { nom: 'Caitlyn', acc: 'Caitlyn', inst: 'Caitlyn' }
+      : (partnerKey === 'leon'
+        ? { nom: 'Leon', acc: 'Leona', inst: 'Leonem' }
+        : { nom: 'Mamusia', acc: 'Mamusię', inst: 'Mamusią' });
+    return String(text)
+      .replace(/z \{partner\}/g, `z ${forms.inst}`)
+      .replace(/(skrzywdzić|oceniaj|tkniesz) \{partner\}/g, `$1 ${forms.acc}`)
+      .replace(/\{partner\}/g, forms.nom);
+  }
+
+  // Poziom zaawansowania związku (0..5) używany do eskalacji zazdrości u pozostałych postaci!
+  function getCharacterProgressRank(who) {
+    const rep = getCharRep(who);
+    if (rep < 100) return 0;
+    if (isVipUnlocked(who)) {
+      if (rep >= 500) return 5;
+      if (rep >= 350) return 4;
+      return 3;
+    }
+    if (rep >= 150) return 2;
+    return 1;
+  }
+
+  // Oblicza eskalującą zazdrość danej postaci na podstawie najwyższego etapu relacji z INNYMI postaciami!
+  function getJealousyLevelFor(targetChar) {
+    const others = ['mommy', 'caitlyn', 'leon'].filter(k => {
+      if (k === targetChar) return false;
+      if (k === 'caitlyn' && state.level < 3) return false;
+      if (k === 'leon' && !isLeonUnlocked()) return false;
+      return true;
+    });
+    let bestRank = 0;
+    let bestRival = null;
+    others.forEach(k => {
+      const r = getCharacterProgressRank(k);
+      if (r > bestRank) { bestRank = r; bestRival = k; }
+    });
+    const labels = [
+      'Brak zazdrości',
+      'Lekka zazdrość (Etap Randki)',
+      'Wyraźna zazdrość (Etap Bliskości)',
+      'Głęboka zazdrość (Oficjalna Para VIP)',
+      'Płonąca zazdrość (Głęboki Związek VIP)',
+      'Skrajna zazdrość (Wieczna Więź VIP)'
+    ];
+    const actionPenalties = [0, 2, 4, 7, 10, 14];
+    const catchMults = [1.0, 1.25, 1.50, 1.85, 2.15, 2.50];
+    const rivalName = bestRival === 'caitlyn' ? 'Caitlyn' : (bestRival === 'leon' ? 'Leonem' : (bestRival === 'mommy' ? 'Mamusią' : ''));
+    return {
+      level: bestRank,
+      rival: bestRival,
+      rivalName,
+      label: labels[bestRank] || labels[0],
+      repPenaltyPerAction: actionPenalties[bestRank] || 0,
+      catchMult: catchMults[bestRank] || 1.0
+    };
+  }
+
+  // Fala zazdrości u pozostałych postaci przy wejściu na nowy etap relacji z `who`!
+  function applyStageJealousyWave(who, stageLabel, repPenalty) {
+    if (!repPenalty || repPenalty <= 0) return;
+    const whoInst = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
+    const affected = [];
+    ['mommy', 'caitlyn', 'leon'].forEach(other => {
+      if (other === who) return;
+      if (other === 'caitlyn' && state.level < 3) return;
+      if (other === 'leon' && !isLeonUnlocked()) return;
+      const cur = getCharRep(other);
+      if (cur > -100) {
+        const next = Math.max(-100, cur - repPenalty);
+        setCharRep(other, next);
+        resetDialogueBagFor(other);
+        const oNm = other === 'caitlyn' ? 'Caitlyn' : (other === 'leon' ? 'Leon' : 'Mamusia');
+        affected.push(`${oNm} (-${repPenalty} rep)`);
+      }
+    });
+    if (affected.length) {
+      pushNotification(
+        `🔥 Fala zazdrości w pałacu (${stageLabel})!`,
+        `Twoja coraz bliższa relacja z ${whoInst} wzbudziła zazdrość: ${affected.join(', ')}.`,
+        'danger'
+      );
+    }
+  }
+
+  // Eskalujący minus reputacji u innych postaci przy akcjach romantycznych z `who` (rośnie z każdym etapem związku!)
+  function applyRomanticRippleJealousy(who) {
+    const rank = getCharacterProgressRank(who);
+    if (rank <= 0) return;
+    const penalties = [0, 2, 4, 7, 10, 14];
+    const loss = penalties[rank] || 0;
+    if (loss <= 0) return;
+    ['mommy', 'caitlyn', 'leon'].forEach(other => {
+      if (other === who) return;
+      if (other === 'caitlyn' && state.level < 3) return;
+      if (other === 'leon' && !isLeonUnlocked()) return;
+      const cur = getCharRep(other);
+      if (cur > -100) {
+        setCharRep(other, Math.max(-100, cur - loss));
+      }
+    });
+  }
+
   function getRelationshipStage(who) {
     const rep = getCharRep(who);
     const st = window.GameWorld.getRelationshipStage(rep);
@@ -582,10 +705,37 @@ window.GameEngine = (function () {
         );
       }
 
-      // Pozostałe postacie zaczynają przejawiać większą zazdrość!
+      // Pozostałe postacie odczuwają silną zazdrość (-35 rep!) i przechodzą w zazdrosny tryb dialogowy!
+      const otherJealousAffected = [];
       ['mommy', 'caitlyn', 'leon'].filter(k => k !== who && k !== 'mommy').forEach(other => {
+        if (other === 'caitlyn' && state.level < 3) return;
+        if (other === 'leon' && !isLeonUnlocked()) return;
+        const cur = getCharRep(other);
+        setCharRep(other, Math.max(-100, cur - 35));
         resetDialogueBagFor(other);
+        otherJealousAffected.push(`${other === 'caitlyn' ? 'Caitlyn' : 'Leon'} (-35 rep)`);
       });
+      if (otherJealousAffected.length) {
+        pushNotification(
+          `🔥 Głęboka zazdrość w pałacu!`,
+          `Twój oficjalny związek z ${nm} zabolał pozostałe postacie: ${otherJealousAffected.join(', ')}.`,
+          'danger'
+        );
+      }
+
+      // JOE TAKŻE OKAZUJE ZAZDROŚĆ O TWÓJ OFICJALNY ZWIĄZEK!
+      if (isJoeUnlocked()) {
+        state.joeObsession = Math.min(100, (state.joeObsession || 0) + 10);
+        resetDialogueBagFor('joe');
+        pushNotification(
+          `👁️ Joe jest zazdrosny o Twój związek z ${nm}!`,
+          `„Cześć, Ty... Słyszałem wielką nowinę. Naprawdę myślisz, że ${nm === 'Mamusią' ? 'Mamusia' : (nm === 'Leonem' ? 'Leon' : 'Caitlyn')} zna Cię lepiej niż ja?” (+10% Obsesji Joe — nowe zazdrosne dialogi!)`,
+          'joe',
+          { type: 'goto_tab', tab: 'joe', label: '🧢 Sprawdź Joe' }
+        );
+        checkJoe100Event();
+      }
+
       if (who === 'caitlyn' && isVioletUnlocked()) {
         resetDialogueBagFor('violet');
         pushNotification(
@@ -639,6 +789,7 @@ window.GameEngine = (function () {
         if (who === 'caitlyn') state.timers.nextCaitlynDateAt = Math.min(state.timers.nextCaitlynDateAt || now, now + 8000);
         if (who === 'leon') state.timers.nextLeonDateAt = Math.min(state.timers.nextLeonDateAt || now, now + 8000);
         pushNotification(`💫 ${label} — Etap 2: Pierwsze Iskry!`, 'Odblokowałaś pierwsze zaproszenia na randki i cieplejsze rozmowy!', who === 'leon' ? 'info' : who, { type: 'goto_tab', tab: who, label: `${icon} Otwórz` });
+        applyStageJealousyWave(who, 'Etap 2: Randki', 10);
       }
       if (rawStage >= 3 && (state.relationshipMilestones[who] || 1) < 3) {
         state.relationshipMilestones[who] = 3;
@@ -655,6 +806,20 @@ window.GameEngine = (function () {
             : 'Relacja weszła w Poziom Bliskości — odblokowano bardziej osobiste rozmowy, wiadomości i komentarze na Instagramie!',
           who === 'leon' ? 'info' : who
         );
+        applyStageJealousyWave(who, 'Etap 3: Poziom Bliskości', 22);
+      }
+      // PRÓG 200 REPUTACJI U JAKIEJKOLWIEK POSTACI: ODBLOKOWANIE TAJNEGO SPOTKANIA W CIEMNO!
+      if (rep >= 200 && !state.pendingBlindDate && (state.timers.nextBlindDateAt || 0) > now + 10000) {
+        state.timers.nextBlindDateAt = now + 8000;
+      }
+      // WYŻSZE STOPNIE ZWIĄZKU VIP (350+ oraz 500+ rep) -> JESZCZE WIĘKSZA ZAZDROŚĆ U INNYCH!
+      if (isVipUnlocked(who) && rep >= 350 && (state.relationshipMilestones[who] || 4) < 5) {
+        state.relationshipMilestones[who] = 5;
+        applyStageJealousyWave(who, 'Stopień VIP II (350+ rep)', 28);
+      }
+      if (isVipUnlocked(who) && rep >= 500 && (state.relationshipMilestones[who] || 4) < 6) {
+        state.relationshipMilestones[who] = 6;
+        applyStageJealousyWave(who, 'Stopień VIP III (500+ rep)', 38);
       }
       // PRÓG 250 REPUTACJI: OFICJALNE ZAPYTANIE O ZOSTANIE PARĄ!
       if (rep >= 250 && state.coupleStatus[who] !== 'vip' && !state.pendingProposal[who]) {
@@ -725,11 +890,19 @@ window.GameEngine = (function () {
         : (who === 'joe'
           ? window.GameWorld.JOE_DIALOGUES
           : window.GameWorld.CAITLYN_FLIRTS));
+    if (who === 'joe') {
+      const allJoe = window.GameWorld.JOE_DIALOGUES || [];
+      const vipPartner = getAnyVipPartner();
+      if (vipPartner) return allJoe;
+      return allJoe.filter(d => !d.coupleJealous);
+    }
     if (who === 'mommy' || who === 'caitlyn' || who === 'leon') {
       const st = getRelationshipStage(who).stage;
       const isFav = getPriorityChar() === who;
       const isAbandoned = Boolean(state.favoriteAbandoned && state.favoriteAbandoned[who]);
       const otherVip = hasOtherVipPartner(who);
+      const jealInfo = getJealousyLevelFor(who);
+      const showJealousPool = Boolean(otherVip || jealInfo.level >= 2);
 
       // Jeśli postać została właśnie porzucona jako faworyt — natychmiast pokazuje rozczarowane/zazdrosne/smutne dialogi!
       if (isAbandoned) {
@@ -737,19 +910,18 @@ window.GameEngine = (function () {
         if (abPool.length) return abPool;
       }
 
-      // Filtruj dialogi: favoriteOnly TYLKO dla aktualnego faworyta; otherCoupleJealous TYLKO gdy masz parę z kimś innym!
+      // Filtruj dialogi: favoriteOnly TYLKO dla aktualnego faworyta; otherCoupleJealous gdy masz parę albo zaawansowaną relację z kimś innym!
       const unlocked = rawPool.filter(d => {
         if (d.abandonedOnly) return false;
         if (d.favoriteOnly && !isFav) return false;
-        if (d.otherCoupleJealous && !otherVip) return false;
+        if (d.otherCoupleJealous && !showJealousPool) return false;
         return (d.minStage || 1) <= st;
       });
       if (unlocked.length > 0) {
         const favSpecial = isFav ? unlocked.filter(d => d.favoriteOnly) : [];
-        const jealousSpecial = otherVip ? unlocked.filter(d => d.otherCoupleJealous) : [];
+        const jealousSpecial = showJealousPool ? unlocked.filter(d => d.otherCoupleJealous) : [];
         const exactStage = unlocked.filter(d => !d.favoriteOnly && !d.otherCoupleJealous && (d.minStage || 1) === st);
         let base = st === 1 ? (exactStage.length ? exactStage : unlocked) : (exactStage.length >= 5 ? exactStage : unlocked);
-        // Połącz z kwestiami faworyta i zazdrości (gdy aktywne!)
         const combinedMap = new Map();
         [...favSpecial, ...jealousSpecial, ...base].forEach(d => combinedMap.set(d.id, d));
         return Array.from(combinedMap.values());
@@ -778,6 +950,14 @@ window.GameEngine = (function () {
           bag = [pickFav, ...bag.filter(id => id !== pickFav)];
         }
       }
+      // Gdy gracz jest w oficjalnym związku — wrzuć zazdrosną kwestię Joe na sam początek nowej talii!
+      if (who === 'joe' && getAnyVipPartner()) {
+        const jJealIds = pool.filter(d => d.coupleJealous).map(d => d.id);
+        if (jJealIds.length && !jJealIds.includes(state.dialogueBags[lastKey])) {
+          const pickJ = jJealIds[cryptoRandomInt(jJealIds.length)];
+          bag = [pickJ, ...bag.filter(id => id !== pickJ)];
+        }
+      }
       if (bag.length > 1 && bag[0] === state.dialogueBags[lastKey]) {
         const swapIdx = 1 + cryptoRandomInt(bag.length - 1);
         [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
@@ -802,6 +982,20 @@ window.GameEngine = (function () {
       state.dialogueBags[curKey] = curId;
       saveState();
       found = pool.find(d => d.id === curId) || pool[0];
+    }
+    if (who === 'joe' && found && found.coupleJealous) {
+      const vp = getAnyVipPartner();
+      if (vp) {
+        return {
+          ...found,
+          line: formatJoeJealousText(found.line, vp),
+          options: (found.options || []).map(o => ({
+            ...o,
+            text: formatJoeJealousText(o.text, vp),
+            reply: formatJoeJealousText(o.reply, vp)
+          }))
+        };
+      }
     }
     return found;
   }
@@ -1606,12 +1800,14 @@ window.GameEngine = (function () {
   }
 
   function checkMommyDiscovery(contextLabel, customChance = null, rivalName = 'Caitlyn') {
-    const chance = typeof customChance === 'number' ? customChance : (0.10 + Math.random() * 0.05);
+    const jeal = getJealousyLevelFor('mommy');
+    const baseChance = 0.10 + Math.random() * 0.05 + jeal.level * 0.025;
+    const chance = typeof customChance === 'number' ? customChance : Math.min(0.40, baseChance);
     const discovered = Math.random() < chance;
     if (discovered) {
-      const repLoss = 15;
+      const repLoss = Math.round(15 * jeal.catchMult);
       state.mommyRep -= repLoss;
-      pushNotification(`WPADKA! Mamusia dowiedziała się o ${rivalName}! 😱`, `Mamusia nakryła Cię po ${contextLabel}! Tracisz -${repLoss} reputacji u Mamusi.`, 'danger');
+      pushNotification(`WPADKA! Mamusia dowiedziała się o ${rivalName}! 😱`, `Mamusia nakryła Cię po ${contextLabel}! Tracisz -${repLoss} reputacji u Mamusi${jeal.level >= 2 ? ` (zaostrzona kara: ${jeal.label})` : ''}.`, 'danger');
     } else {
       pushNotification('Sekret bezpieczny! 🤫', `Mamusia NIE dowiedziała się o Twoim spotkaniu (${contextLabel}).`, rivalName === 'Leona' ? 'info' : 'caitlyn');
     }
@@ -1619,22 +1815,22 @@ window.GameEngine = (function () {
     return discovered;
   }
 
-  // MECHANIKA NAKRYCIA NAS U LEONA (analogiczna do Mamusi — opanowany, ale zraniony dżentelmen!)
+  // MECHANIKA NAKRYCIA NAS U LEONA (analogiczna do Mamusi — kara rośnie z zazdrością o zaawansowane etapy!)
   function checkLeonDiscovery(contextLabel, customChance = null) {
     if (!isLeonUnlocked()) return false;
     const leonRep = state.leonRep || 0;
     const leonHighStake = getPriorityChar() === 'leon' || isVipUnlocked('leon');
-    // Leon zaczyna zwracać uwagę na nasze flirty po osiągnięciu 80+ rep albo gdy jest faworytem/partnerem!
     if (leonRep < 80 && !leonHighStake) return false;
-    const baseChance = leonHighStake ? (0.18 + Math.random() * 0.07) : (0.10 + Math.random() * 0.05);
-    const chance = typeof customChance === 'number' ? customChance : baseChance;
+    const jeal = getJealousyLevelFor('leon');
+    const baseChance = (leonHighStake ? (0.18 + Math.random() * 0.07) : (0.10 + Math.random() * 0.05)) + jeal.level * 0.02;
+    const chance = typeof customChance === 'number' ? customChance : Math.min(0.45, baseChance);
     const discovered = Math.random() < chance;
     if (discovered) {
-      const repLoss = leonHighStake ? 18 : 14;
+      const repLoss = Math.round((leonHighStake ? 18 : 14) * jeal.catchMult);
       state.leonRep = leonRep - repLoss;
       pushNotification(
         '🕶️ WPADKA! Leon Cię nakrył... 😔',
-        `Leon przypadkiem zobaczył Cię przy ${contextLabel}. Spojrzał chłodno i odwrócił się bez słowa... Tracisz -${repLoss} reputacji u Leona.`,
+        `Leon przypadkiem zobaczył Cię przy ${contextLabel}. Spojrzał chłodno i odwrócił się bez słowa... Tracisz -${repLoss} reputacji u Leona${jeal.level >= 2 ? ` (${jeal.label})` : ''}.`,
         'danger'
       );
       notifyChange();
@@ -1651,7 +1847,9 @@ window.GameEngine = (function () {
     const pool = [...extraMom, ...basePool];
     const dlg = pool.find(d => d.id === dialogueId);
     if (!dlg || !dlg.options[optionIdx]) return null;
-    const opt = dlg.options[optionIdx];
+    const optRaw = dlg.options[optionIdx];
+    const vp = dlg.coupleJealous ? getAnyVipPartner() : null;
+    const opt = vp ? { ...optRaw, text: formatJoeJealousText(optRaw.text, vp), reply: formatJoeJealousText(optRaw.reply, vp) } : optRaw;
     const gained = addCharacterRep(who, opt.rep, { exactRecovery: true });
     const now = getNow();
     if (who === 'mommy') {
@@ -1678,7 +1876,9 @@ window.GameEngine = (function () {
     if (isCharacterCold('mommy')) return answerColdDialogue('mommy', dialogueId, optionIdx);
     const dlg = window.GameWorld.MOMMY_DIALOGUES.find(d => d.id === dialogueId);
     if (!dlg || !dlg.options[optionIdx]) return null;
-    const opt = dlg.options[optionIdx];
+    const optRaw = dlg.options[optionIdx];
+    const vp = dlg.coupleJealous ? getAnyVipPartner() : null;
+    const opt = vp ? { ...optRaw, text: formatJoeJealousText(optRaw.text, vp), reply: formatJoeJealousText(optRaw.reply, vp) } : optRaw;
     const stage = getRelationshipStage('mommy');
     const gained = addCharacterRep('mommy', opt.rep);
     if (dlg.abandonedOnly && opt.isBest && state.favoriteAbandoned) {
@@ -1759,7 +1959,9 @@ window.GameEngine = (function () {
     if (isCharacterCold('leon')) return answerColdDialogue('leon', dialogueId, optionIdx);
     const dlg = (window.GameWorld.LEON_DIALOGUES || []).find(d => d.id === dialogueId);
     if (!dlg || !dlg.options[optionIdx]) return null;
-    const opt = dlg.options[optionIdx];
+    const optRaw = dlg.options[optionIdx];
+    const vp = dlg.coupleJealous ? getAnyVipPartner() : null;
+    const opt = vp ? { ...optRaw, text: formatJoeJealousText(optRaw.text, vp), reply: formatJoeJealousText(optRaw.reply, vp) } : optRaw;
     const stage = getRelationshipStage('leon');
     const gained = addCharacterRep('leon', opt.rep);
     if (dlg.abandonedOnly && opt.isBest && state.favoriteAbandoned) {
@@ -1801,6 +2003,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('mommy', st.roseRep || 5);
       state.timers.roseCooldownUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Mamusi 🌹', `+${gained} reputacji! Kolejna róża za 5 minut.`, 'mommy');
+      applyRomanticRippleJealousy('mommy');
       checkLeonDiscovery('wręczeniu róży Mamusi');
       notifyChange();
       return { ok: true };
@@ -1811,6 +2014,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('caitlyn', st.roseRep || 5);
       state.timers.caitlynRoseCdUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Caitlyn 💙🌹', `+${gained} reputacji z Caitlyn! Kolejna róża za 5 minut.`, 'caitlyn');
+      applyRomanticRippleJealousy('caitlyn');
       checkMommyDiscovery('wręczeniu róży Caitlyn');
       checkLeonDiscovery('wręczeniu róży Caitlyn');
       notifyChange();
@@ -1822,6 +2026,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('leon', st.roseRep || 5);
       state.timers.leonRoseCdUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś białą różę Leonowi 🤍🌹', `+${gained} reputacji u Leona! Kolejna róża za 5 minut.`, 'info');
+      applyRomanticRippleJealousy('leon');
       checkMommyDiscovery('wręczeniu białej róży Leonowi', null, 'Leona');
       notifyChange();
       return { ok: true };
@@ -1864,6 +2069,7 @@ window.GameEngine = (function () {
       state.timers.nextMommyDateAt = now + INTERVALS.MOMMY_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Randka z Mamusią: ${loc.name} 💕`, `Wspaniały wieczór! Zdobyto wyłącznie reputację: +${gained} pkt.`, 'mommy');
+      applyRomanticRippleJealousy('mommy');
       checkLeonDiscovery(`randce z Mamusią w miejscu: ${loc.name}`);
     } else if (who === 'caitlyn') {
       const gained = addCharacterRep('caitlyn', choice.rep);
@@ -1871,6 +2077,7 @@ window.GameEngine = (function () {
       state.timers.nextCaitlynDateAt = now + INTERVALS.CAITLYN_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Tajna randka z Caitlyn: ${loc.name} 💙`, `Magiczna chwila! Reputacja z Caitlyn: +${gained} pkt.`, 'caitlyn');
+      applyRomanticRippleJealousy('caitlyn');
       checkMommyDiscovery(`randce z Caitlyn w miejscu: ${loc.name}`);
       checkLeonDiscovery(`randce z Caitlyn w miejscu: ${loc.name}`);
     } else if (who === 'leon') {
@@ -1879,6 +2086,7 @@ window.GameEngine = (function () {
       state.timers.nextLeonDateAt = now + INTERVALS.LEON_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Randka z Leonem: ${loc.name} 🕶️`, `Niezwykle elegancki wieczór! Reputacja u Leona: +${gained} pkt.`, 'info');
+      applyRomanticRippleJealousy('leon');
       checkMommyDiscovery(`randce z Leonem w miejscu: ${loc.name}`, null, 'Leona');
     }
     notifyChange();
@@ -2033,7 +2241,9 @@ window.GameEngine = (function () {
   function answerJoeDialogue(dialogueId, optionIdx) {
     const dlg = window.GameWorld.JOE_DIALOGUES.find(d => d.id === dialogueId);
     if (!dlg || !dlg.options[optionIdx]) return null;
-    const opt = dlg.options[optionIdx];
+    const optRaw = dlg.options[optionIdx];
+    const vp = dlg.coupleJealous ? getAnyVipPartner() : null;
+    const opt = vp ? { ...optRaw, text: formatJoeJealousText(optRaw.text, vp), reply: formatJoeJealousText(optRaw.reply, vp) } : optRaw;
     const prevObs = state.joeObsession || 0;
     state.joeObsession = Math.max(0, Math.min(100, prevObs + (opt.obsession || 0)));
     if (opt.coins > 0) state.coins += opt.coins;
@@ -2749,32 +2959,40 @@ window.GameEngine = (function () {
       }
     }
 
-    // 6b. PEŁNIA UCZUĆ (OFICJALNA PARA VIP): TAJNE SPOTKANIE W CIEMNO (TYLKO POWIADOMIENIE + CENTRUM POWIADOMIEŃ!) & ZADANIE SPECJALNE!
+    // 6b. TAJNE SPOTKANIE W CIEMNO (ODBLOKOWYWANE JUŻ PRZY 200 REPUTACJI U JAKIEJKOLWIEK POSTACI! PŁYWA W PRAWYM DOLNYM ROGU!)
+    const blindPartners = [];
+    if ((state.mommyRep || 0) >= 200) blindPartners.push('mommy');
+    if (state.level >= 3 && (state.caitlynRep || 0) >= 200) blindPartners.push('caitlyn');
+    if (isLeonUnlocked() && (state.leonRep || 0) >= 200) blindPartners.push('leon');
+    const canBlindDate = blindPartners.length > 0;
+
+    if (canBlindDate && !state.pendingBlindDate && now >= (state.timers.nextBlindDateAt || 0)) {
+      const bds = window.GameWorld.BLIND_DATES || [];
+      if (bds.length) {
+        const picked = bds[cryptoRandomInt(bds.length)];
+        const candidates = [];
+        blindPartners.forEach(p => candidates.push(p, p));
+        if (isJoeUnlocked() && (state.joeObsession || 0) >= 40) candidates.push('joe');
+        const secretWho = candidates[cryptoRandomInt(candidates.length)] || blindPartners[0];
+        state.pendingBlindDate = { id: picked.id, secretWho, appearedAt: now };
+        // Zapisujemy w Centrum Powiadomień (bez znikającego toasta — bo trwałe pływające okienko czeka w prawym dolnym rogu!)
+        pushNotification(
+          '🎭 Tajne Spotkanie w Ciemno!',
+          `${picked.inviteTitle} — nikt nie wie, kto Cię zaprasza! Kliknij pływające powiadomienie w prawym dolnym rogu.`,
+          'info',
+          { type: 'accept_blind_date', label: '🎭 Idź na spotkanie' },
+          { silentToast: true }
+        );
+        changed = true;
+      }
+    }
+
+    // ZADANIE SPECJALNE PEŁNI UCZUĆ (tylko dla oficjalnej pary VIP 250+)
     const vipPartners = [];
     if (isVipUnlocked('mommy')) vipPartners.push('mommy');
     if (state.level >= 3 && isVipUnlocked('caitlyn')) vipPartners.push('caitlyn');
     if (isLeonUnlocked() && isVipUnlocked('leon')) vipPartners.push('leon');
     const hasVipPartner = vipPartners.length > 0;
-
-    if (hasVipPartner && !state.pendingBlindDate && now >= (state.timers.nextBlindDateAt || 0)) {
-      const bds = window.GameWorld.BLIND_DATES || [];
-      if (bds.length) {
-        const picked = bds[cryptoRandomInt(bds.length)];
-        const candidates = [];
-        vipPartners.forEach(p => candidates.push(p, p));
-        if (isJoeUnlocked() && (state.joeObsession || 0) >= 40) candidates.push('joe');
-        const secretWho = candidates[cryptoRandomInt(candidates.length)] || vipPartners[0];
-        state.pendingBlindDate = { id: picked.id, secretWho, appearedAt: now };
-        // Neutralny kolor 'info' i brak wyświetlania w zakładkach postaci — 100% tajemnicy!
-        pushNotification(
-          '🎭 Tajne Spotkanie w Ciemno!',
-          `${picked.inviteTitle} — nikt nie wie, kto Cię zaprasza! Zaakceptuj tutaj lub w Centrum Powiadomień.`,
-          'info',
-          { type: 'accept_blind_date', label: '🎭 Idź na spotkanie' }
-        );
-        changed = true;
-      }
-    }
     if (hasVipPartner && !state.activeVipQuest && now >= (state.timers.nextVipQuestAt || 0)) {
       const vqs = window.GameWorld.VIP_SPECIAL_QUESTS || [];
       if (vqs.length) {
@@ -3031,7 +3249,10 @@ window.GameEngine = (function () {
     isLeonUnlocked,
     isCharacterCold,
     isVipUnlocked,
+    getAnyVipPartner,
     hasOtherVipPartner,
+    getJealousyLevelFor,
+    formatJoeJealousText,
     isVioletFurious,
     getPriorityChar,
     canSetPriorityChar,

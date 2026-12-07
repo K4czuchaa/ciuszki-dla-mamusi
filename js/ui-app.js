@@ -1243,6 +1243,48 @@
       });
     }
     renderPhoneDrawer();
+    renderFloatingBlindDate();
+  }
+
+  // -------------------- PERSISTENT FLOATING BLIND DATE CARD (BOTTOM-RIGHT — NIE ZNIKA DO INTERAKCJI!) --------------------
+  let lastFloatingBlindKey = null;
+  function renderFloatingBlindDate() {
+    const box = document.getElementById('blind-date-floating');
+    if (!box) return;
+    const s = E.getState();
+    const pbd = s.pendingBlindDate;
+    if (!pbd) {
+      box.classList.add('hidden');
+      lastFloatingBlindKey = null;
+      return;
+    }
+    const key = `${pbd.id}_${pbd.appearedAt || 0}`;
+    if (lastFloatingBlindKey === key && !box.classList.contains('hidden')) return;
+    lastFloatingBlindKey = key;
+    const bd = (World.BLIND_DATES || []).find(b => b.id === pbd.id);
+    if (!bd) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.innerHTML = `
+      <div class="blind-date-floating-head">
+        <strong style="color:var(--gold-light);font-size:0.94rem;">🎭 Tajne Spotkanie w Ciemno!</strong>
+        <span class="blind-date-floating-badge">Anonimowe</span>
+      </div>
+      <div class="blind-date-floating-body">
+        <strong>${escapeHtml(bd.inviteTitle)}</strong><br/>
+        📍 ${escapeHtml(bd.location)} — nikt nie wie, kto Cię zaprasza! To powiadomienie pozostanie tutaj, dopóki nie zdecydujesz.
+      </div>
+      <div class="blind-date-floating-actions">
+        <button class="btn btn-rose btn-sm" id="btn-float-blind-go" style="flex:1;">🎭 Idź na spotkanie</button>
+        <button class="btn btn-ghost btn-sm" id="btn-float-blind-no">Odrzuć</button>
+      </div>
+    `;
+    box.classList.remove('hidden');
+    const goBtn = document.getElementById('btn-float-blind-go');
+    if (goBtn) goBtn.onclick = () => openBlindDateModal();
+    const noBtn = document.getElementById('btn-float-blind-no');
+    if (noBtn) noBtn.onclick = () => { E.declineBlindDate(); renderAll(); };
   }
 
   // -------------------- SMARTPHONE DRAWER (WIADOMOŚCI & PLOTKARA PAŁACOWA) --------------------
@@ -1737,6 +1779,7 @@
     const isMe = prio === who;
     const isAbandoned = Boolean(s.favoriteAbandoned && s.favoriteAbandoned[who]);
     const otherVip = E.hasOtherVipPartner(who);
+    const jeal = E.getJealousyLevelFor ? E.getJealousyLevelFor(who) : { level: 0 };
     const prioLabel = prio === 'caitlyn' ? 'Caitlyn' : (prio === 'leon' ? 'Leona' : 'Mamusię');
     const otherVipLabel = otherVip === 'caitlyn' ? 'Caitlyn' : (otherVip === 'leon' ? 'Leonem' : 'Mamusią');
 
@@ -1746,15 +1789,22 @@
         jealousyHtml = `
           <div class="cold-banner" style="border-color:rgba(255,95,135,0.65);background:rgba(120,18,48,0.34);">
             🔥❄️ <strong>Mamusia jest głęboko zraniona i zazdrosna o Twój oficjalny związek z ${otherVipLabel}!</strong>
-            Bardzo jej się to nie spodobało — będzie wobec Ciebie oschła i wymagająca, dopóki nie odzyskasz jej zaufania!
+            Bardzo jej się to nie spodobało — jej zazdrość eskaluje (<strong>${escapeHtml(jeal.label)}</strong>: -${jeal.repPenaltyPerAction} rep przy każdej romantycznej akcji z rywalem oraz x${jeal.catchMult.toFixed(2)} surowsze wpadki!).
           </div>`;
       } else {
         const nm = who === 'caitlyn' ? 'Caitlyn' : 'Leon';
         jealousyHtml = `
-          <div class="cold-banner" style="border-color:rgba(255,155,110,0.5);background:rgba(95,38,52,0.28);">
-            💔 <strong>${nm} przejawia większą zazdrość</strong> — widzi Twój oficjalny związek z ${otherVipLabel} i coraz częściej daje temu wyraz w rozmowach.
+          <div class="cold-banner" style="border-color:rgba(255,155,110,0.55);background:rgba(95,38,52,0.30);">
+            🔥💔 <strong>${nm}: ${escapeHtml(jeal.label)}!</strong> Widzi Twój oficjalny związek z ${otherVipLabel} — każda romantyczna akcja z rywalem zabiera tu <strong>-${jeal.repPenaltyPerAction} rep</strong>, a wpadki bolą <strong>x${jeal.catchMult.toFixed(2)}</strong> bardziej!
           </div>`;
       }
+    } else if (jeal.level >= 1 && jeal.rival) {
+      const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
+      jealousyHtml = `
+        <div class="cold-banner" style="border-color:rgba(255,175,115,0.45);background:rgba(82,34,48,0.24);">
+          🔥 <strong>${nm} — ${escapeHtml(jeal.label)}</strong> (z powodu Twojej bliskiej relacji z ${escapeHtml(jeal.rivalName)}):
+          każda randka lub róża dla rywala obniża tu reputację o <strong>-${jeal.repPenaltyPerAction} rep</strong>${jeal.level >= 2 ? ' i odblokowuje zazdrosne dialogi!' : '.'}
+        </div>`;
     }
 
     // Ekskluzywna sekcja dostępna WYŁĄCZNIE u aktualnego Faworyta!
@@ -1824,7 +1874,7 @@
           <div class="priority-banner">
             <div>
               <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Twój Faworyt: Mamusia (+10% rep • +15% monet & +2 💎 z zadań)</strong>
-              <div class="small-note" style="color:#ffe8f2;margin-top:2px;">Mamusia promienieje z dumy jako Twój Priorytet #1! Pamiętaj: zmiana faworyta na inną osobę obniży reputację u Mamusi (-18 rep).</div>
+              <div class="small-note" style="color:#ffe8f2;margin-top:2px;">Mamusia promienieje z dumy jako Twój Priorytet #1! Uwaga: zmiana faworyta zrzuci reputację Mamusi aż do etapu Randki (~105 rep)!</div>
             </div>
             <span class="stat-chip" style="border-color:var(--gold);color:var(--gold-light);">👑 Faworyt #1</span>
           </div>`;
@@ -1833,7 +1883,7 @@
           <div class="priority-banner wounded">
             <div>
               <strong style="color:#ffb8d0;font-size:0.95rem;">💔 Faworyzujesz obecnie ${prioLabel} — Mamusia czuje rozczarowanie i zazdrość!</strong>
-              <div class="small-note" style="color:#ffdce8;margin-top:2px;">${isAbandoned ? 'Mamusia wciąż przeżywa to, że oddałaś komuś jej miejsce. ' : ''}Jej zadania dają teraz -10% monet, a jej kwestie faworyta są zablokowane. Przywrócenie Mamusi obniży reputację u ${prioLabel} (-14 rep).</div>
+              <div class="small-note" style="color:#ffdce8;margin-top:2px;">${isAbandoned ? 'Mamusia wciąż przeżywa to, że oddałaś komuś jej miejsce. ' : ''}Jej zadania dają teraz -10% monet, a jej kwestie faworyta są zablokowane. Przywrócenie Mamusi zrzuci reputację ${prioLabel} aż do etapu Randki (~105 rep).</div>
             </div>
             <button class="btn btn-rose btn-sm" id="btn-set-prio-mommy">👑 Przywróć Mamusię</button>
           </div>`;
@@ -1848,17 +1898,16 @@
           <div class="priority-banner ${prioCls}">
             <div>
               <strong style="color:#fff;font-size:0.95rem;">👑 Twój Faworyt: ${whoName} (+10% rep • +15% monet & +2 💎 z zadań)</strong>
-              <div class="small-note" style="color:#d6ecff;margin-top:2px;">${whoName} jest pełen/pełna dumy! Masz odblokowane ekskluzywne kwestie, gest i Zadania Faworyta. Zmiana faworyta zabierze -14 rep u ${whoAcc}.</div>
+              <div class="small-note" style="color:#d6ecff;margin-top:2px;">${whoName} jest pełen/pełna dumy! Masz odblokowane ekskluzywne kwestie, gest i Zadania Faworyta. Zmiana faworyta zrzuci reputację ${whoAcc} aż do etapu Randki (~105 rep).</div>
             </div>
             <button class="btn btn-ghost btn-sm" id="btn-restore-mommy-prio">💋 Wróć do Mamusi</button>
           </div>`;
       } else if (E.canSetPriorityChar(who).ok) {
-        const dropPrev = prio === 'mommy' ? 18 : 14;
         bannerHtml = `
           <div class="priority-banner secondary ${isAbandoned ? 'wounded' : ''}">
             <div>
               <strong style="color:var(--gold-light);font-size:0.92rem;">${isAbandoned ? `💔 ${whoName} czuje smutek po utracie miejsca Faworyta!` : `⭐ Możesz wybrać ${whoAcc} na swojego Faworyta!`}</strong>
-              <div class="small-note" style="margin-top:2px;">Odblokuje to ekskluzywne dialogi, gesty, Zadania Faworyta oraz +10% rep, +15% monet i +2 💎 z zadań! (Uwaga: porzucenie ${prioLabel} zabierze -${dropPrev} rep!)</div>
+              <div class="small-note" style="margin-top:2px;">Odblokuje to ekskluzywne dialogi, gesty, Zadania Faworyta oraz +10% rep, +15% monet i +2 💎 z zadań! (Uwaga: porzucenie ${prioLabel} zrzuci jej/jego reputację aż do etapu Randki!)</div>
             </div>
             <button class="btn ${btnCls} btn-sm" id="btn-set-prio-${who}">👑 Wybierz ${whoAcc}</button>
           </div>`;
@@ -2026,7 +2075,7 @@
         })() : `
           <div class="small-note" style="margin-top:8px;">💍 Kolejne Zadanie Specjalne Pełni Uczuć pojawi się za: <strong data-live-timer="vip_next_quest">${E.formatTime(nextVipQLeft)}</strong></div>
         `}
-        <div class="small-note" style="margin-top:6px;opacity:0.85;">🎭 Anonimowe Tajne Spotkania w Ciemno pojawiają się teraz wyłącznie w powiadomieniach i Centrum Powiadomień (🔔)!</div>
+        <div class="small-note" style="margin-top:6px;opacity:0.85;">🎭 Anonimowe Tajne Spotkania w Ciemno (odblokowane już od 200 rep u dowolnej postaci!) pływają w prawym dolnym rogu ekranu i czekają na Twoją decyzję!</div>
       </div>`;
   }
 
@@ -2871,6 +2920,17 @@
           </div>
         </div>
 
+        ${(() => {
+          const vp = E.getAnyVipPartner ? E.getAnyVipPartner() : null;
+          if (!vp) return '';
+          const vpInst = vp === 'caitlyn' ? 'Caitlyn' : (vp === 'leon' ? 'Leonem' : 'Mamusią');
+          return `
+            <div class="cold-banner" style="border-color:rgba(120,230,185,0.55);background:rgba(20,56,46,0.42);margin-top:10px;">
+              🔥👁️ <strong>Joe jest chorobliwie zazdrosny o Twój oficjalny związek z ${vpInst}!</strong>
+              Śledzi Wasze wspólne wyjścia i odblokował nowe, zaborcze kwestie dialogowe poniżej...
+            </div>`;
+        })()}
+
         ${(s.joe100EventPending || obs >= 100) ? `
           <div class="joe-100-banner">
             <div>
@@ -2906,7 +2966,7 @@
         <!-- MONOLOG I ROZMOWA Z JOE -->
         <div class="dialogue-box joe-box" style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-            <strong style="color:#a6e3c8;">📖 „Cześć, Ty...” — Spotkanie z Joe</strong>
+            <strong style="color:#a6e3c8;">${dlg && dlg.coupleJealous ? '👁️🔥 Zazdrosna obsesja Joe o Twój związek' : '📖 „Cześć, Ty...” — Spotkanie z Joe'}</strong>
             <span class="small-note">Graj w jego grę po nagrody albo stawiaj granice!</span>
           </div>
           ${dlgLeft > 0 ? `
