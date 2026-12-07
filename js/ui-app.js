@@ -896,6 +896,61 @@
 
   function applyAnimationsFlag() { document.body.classList.toggle('no-anim', !E.getState().animationsEnabled); }
 
+  // -------------------- PERFORMANCE & CLICK-SAFETY CACHES (v2.6.1) --------------------
+  const lastHtmlCache = Object.create(null);
+  function setHtmlIfChanged(el, key, html) {
+    if (!el || lastHtmlCache[key] === html) return false;
+    lastHtmlCache[key] = html;
+    el.innerHTML = html;
+    return true;
+  }
+  let lastBackdropImg = null;
+  let lastBackdropBuilt = false;
+  let lastDollRenderKey = null;
+  let lastPetMountKey = null;
+  let lastEqChipsKey = null;
+  let lastStageTasksKey = null;
+  let lastNotifDrawerKey = null;
+  let lastWardrobeKey = null;
+  let lastWardrobeVariants = Object.create(null);
+
+  let isPointerDown = false;
+  let pointerDownSafetyTimer = null;
+  let pendingBgRender = false;
+  let renderQueued = false;
+  let renderQueuedPanel = false;
+  let renderQueuedForcePanel = false;
+
+  function flushPendingBgRender() {
+    if (!pendingBgRender || isPointerDown) return;
+    pendingBgRender = false;
+    scheduleRender(true, false);
+  }
+
+  function scheduleRender(includePanel = true, forcePanel = false) {
+    if (includePanel) renderQueuedPanel = true;
+    if (forcePanel) renderQueuedForcePanel = true;
+    if (renderQueued) return;
+    renderQueued = true;
+    const run = () => {
+      renderQueued = false;
+      const wantPanel = renderQueuedPanel;
+      const force = renderQueuedForcePanel;
+      renderQueuedPanel = false;
+      renderQueuedForcePanel = false;
+      renderHudAndStage();
+      if (wantPanel) {
+        const casinoBusy = activeTab === 'casino' && (wheelSpinning || horse.racing || bj.dealing);
+        const typingInput = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+        if (force || (!casinoBusy && !typingInput)) {
+          renderContentPanel(false);
+        }
+      }
+    };
+    if (typeof queueMicrotask === 'function') queueMicrotask(run);
+    else Promise.resolve().then(run);
+  }
+
   // -------------------- HUD & STAGE --------------------
   function renderHudAndStage() {
     const s = E.getState();
@@ -919,7 +974,7 @@
     const pauseBtn = document.getElementById('btn-pause');
     if (pauseBtn) {
       pauseBtn.classList.toggle('paused', Boolean(s.isPaused));
-      pauseBtn.innerHTML = s.isPaused ? '▶️ Wznów' : '⏸️ Pauza';
+      setHtmlIfChanged(pauseBtn, 'btn-pause', s.isPaused ? '▶️ Wznów' : '⏸️ Pauza');
     }
     const pauseBanner = document.getElementById('pause-banner');
     if (pauseBanner) pauseBanner.classList.toggle('hidden', !s.isPaused);
@@ -938,7 +993,10 @@
       prioLbl.textContent = `Priorytet: ${pName}`;
       prioPill.classList.toggle('caitlyn-prio', prio === 'caitlyn');
       prioPill.classList.toggle('leon-prio', prio === 'leon');
-      prioPill.onclick = () => switchTab(prio);
+      if (!prioPill.dataset.bound) {
+        prioPill.dataset.bound = '1';
+        prioPill.onclick = () => switchTab(E.getPriorityChar());
+      }
     }
 
     const prop = s.pendingProposal || {};
@@ -946,12 +1004,15 @@
     const mommyTab = document.getElementById('nav-mommy');
     if (mommyTab) {
       mommyTab.classList.toggle('is-priority', prio === 'mommy');
-      mommyTab.innerHTML = `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`;
+      setHtmlIfChanged(mommyTab, 'nav-mommy', `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`);
     }
     const caitTab = document.getElementById('nav-caitlyn');
-    caitTab.classList.toggle('is-priority', s.level >= 3 && prio === 'caitlyn');
-    caitTab.innerHTML = (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
-    document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
+    if (caitTab) {
+      caitTab.classList.toggle('is-priority', s.level >= 3 && prio === 'caitlyn');
+      setHtmlIfChanged(caitTab, 'nav-caitlyn', (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`);
+    }
+    const dotGert = document.getElementById('dot-gertruda');
+    if (dotGert) dotGert.classList.toggle('show', Boolean(s.gertrudaChallenge));
 
     // LEON S. KENNEDY — całkowicie ukryty w menu aż do Poziomu 5!
     const leonTab = document.getElementById('nav-leon');
@@ -959,14 +1020,14 @@
       const lOpen = E.isLeonUnlocked();
       leonTab.classList.toggle('hidden', !lOpen);
       leonTab.classList.toggle('is-priority', lOpen && prio === 'leon');
-      leonTab.innerHTML = `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`;
+      setHtmlIfChanged(leonTab, 'nav-leon', `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`);
     }
 
     // JOE — zablokowany dopóki gracz nie osiągnie 30 Popularności na IG LUB 4. Poziomu!
     const joeTab = document.getElementById('nav-joe');
     if (joeTab) {
       const jOpen = E.isJoeUnlocked();
-      joeTab.innerHTML = (jOpen ? '🧢 Joe' : '🔒 Joe') + ` <span class="tab-dot ${jOpen && Boolean(s.pendingJoeSighting || s.joe100EventPending) ? 'show' : ''}" id="dot-joe"></span>`;
+      setHtmlIfChanged(joeTab, 'nav-joe', (jOpen ? '🧢 Joe' : '🔒 Joe') + ` <span class="tab-dot ${jOpen && Boolean(s.pendingJoeSighting || s.joe100EventPending) ? 'show' : ''}" id="dot-joe"></span>`);
     }
 
     // TAJNA POSTAĆ VIOLET — zakładka całkowicie ukryta aż do 100 reputacji z Caitlyn!
@@ -979,16 +1040,30 @@
     }
 
     const bgObj = World.BACKDROPS.find(b => b.id === s.backdropId) || World.BACKDROPS[0];
-    document.getElementById('stage-backdrop').style.backgroundImage = `url('${bgObj.img}')`;
+    if (lastBackdropImg !== bgObj.img) {
+      lastBackdropImg = bgObj.img;
+      document.getElementById('stage-backdrop').style.backgroundImage = `url('${bgObj.img}')`;
+    }
 
     const bgBar = document.getElementById('backdrop-bar');
-    bgBar.innerHTML = World.BACKDROPS.map(b => `
-      <button class="bg-chip ${s.backdropId === b.id ? 'active' : ''}" data-bg="${b.id}">${b.icon} ${escapeHtml(b.name)}</button>`).join('');
-    bgBar.querySelectorAll('.bg-chip').forEach(btn => {
-      btn.onclick = () => { E.setBackdrop(btn.dataset.bg); renderHudAndStage(); };
-    });
+    if (!lastBackdropBuilt) {
+      lastBackdropBuilt = true;
+      bgBar.innerHTML = World.BACKDROPS.map(b => `
+        <button class="bg-chip ${s.backdropId === b.id ? 'active' : ''}" data-bg="${b.id}">${b.icon} ${escapeHtml(b.name)}</button>`).join('');
+      bgBar.querySelectorAll('.bg-chip').forEach(btn => {
+        btn.onclick = () => { E.setBackdrop(btn.dataset.bg); };
+      });
+    } else {
+      bgBar.querySelectorAll('.bg-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bg === s.backdropId);
+      });
+    }
 
-    document.getElementById('doll-mount').innerHTML = Doll.renderFullDollSvg(s.equipped, s.itemVariants);
+    const dollKey = JSON.stringify([s.equipped, s.itemVariants || {}]);
+    if (lastDollRenderKey !== dollKey) {
+      lastDollRenderKey = dollKey;
+      document.getElementById('doll-mount').innerHTML = Doll.renderFullDollSvg(s.equipped, s.itemVariants);
+    }
 
     const petMount = document.getElementById('stage-pet-mount');
     if (s.activePetId && s.ownedPets[s.activePetId]) {
@@ -997,16 +1072,21 @@
       const petEff = E.getActivePetEffect();
       const isBadPet = Boolean(pState.isSick || (petEff && (petEff.isNeglected || petEff.value < 0)));
       const badgeText = petEff ? petEff.short : (pState.isSick ? '🤒 Chory' : '✨');
-      petMount.innerHTML = `
-        <div class="stage-pet-figure ${pDef.stagePos.anim}" id="stage-pet-click"
-             style="right:${pDef.stagePos.right};bottom:${pDef.stagePos.bottom};width:${pDef.stagePos.size};"
-             title="${escapeHtml(pDef.name)} — ${escapeHtml(petEff ? petEff.desc : '')}">
-          <div class="stage-pet-badge ${isBadPet ? 'sick' : ''}">${escapeHtml(badgeText)}</div>
-          <img src="${pDef.img}" alt="${escapeHtml(pDef.name)}" />
-        </div>`;
-      const spc = document.getElementById('stage-pet-click');
-      if (spc) spc.onclick = () => switchTab('pets');
-    } else {
+      const petKey = `${s.activePetId}|${isBadPet}|${badgeText}|${petEff ? petEff.desc : ''}`;
+      if (lastPetMountKey !== petKey) {
+        lastPetMountKey = petKey;
+        petMount.innerHTML = `
+          <div class="stage-pet-figure ${pDef.stagePos.anim}" id="stage-pet-click"
+               style="right:${pDef.stagePos.right};bottom:${pDef.stagePos.bottom};width:${pDef.stagePos.size};"
+               title="${escapeHtml(pDef.name)} — ${escapeHtml(petEff ? petEff.desc : '')}">
+            <div class="stage-pet-badge ${isBadPet ? 'sick' : ''}">${escapeHtml(badgeText)}</div>
+            <img src="${pDef.img}" alt="${escapeHtml(pDef.name)}" />
+          </div>`;
+        const spc = document.getElementById('stage-pet-click');
+        if (spc) spc.onclick = () => switchTab('pets');
+      }
+    } else if (lastPetMountKey !== '') {
+      lastPetMountKey = '';
       petMount.innerHTML = '';
     }
 
@@ -1018,7 +1098,7 @@
     if (buyBtn) {
       const hasItems = Object.keys(s.equipped).length > 0;
       buyBtn.disabled = !hasItems || isPaid;
-      buyBtn.innerHTML = isPaid ? '✅ Strój kupiony' : `🛍️ Kup strój`;
+      setHtmlIfChanged(buyBtn, 'btn-buy-outfit', isPaid ? '✅ Strój kupiony' : `🛍️ Kup strój`);
     }
 
     // EQUIPPED ITEMS QUICK-REMOVE CHIPS (kliknięcie zdejmuje pojedynczy element!)
@@ -1032,7 +1112,8 @@
         taskBarRef.parentNode.insertBefore(eqListEl, taskBarRef);
       }
     }
-    if (eqListEl) {
+    if (eqListEl && lastEqChipsKey !== dollKey) {
+      lastEqChipsKey = dollKey;
       const equippedItems = Object.values(s.equipped).map(id => W.ITEM_MAP[id]).filter(Boolean);
       const catIconMap = {};
       W.CATEGORIES.forEach(c => { catIconMap[c.id] = c.icon; });
@@ -1090,6 +1171,7 @@
     // LIVE IN-WARDROBE QUEST PREVIEW (widoczne wymagania bez wychodzenia z Garderoby + wymóg kupienia stroju!)
     const bar = document.getElementById('stage-task-bar');
     const tasksSummary = [];
+    const taskKeyParts = [];
     const outfitCostNow = E.getOutfitCost();
     const nowTime = E.getNow();
     const renderStageQuestCard = (ref, kind, icon, cardCls, acceptBtnCls, submitBtnCls, submitLabel) => {
@@ -1097,6 +1179,8 @@
       const ev = E.evaluateTask(ref);
       if (!ev.def) return;
       const metCount = ev.checks.filter(c => c.met).length;
+      const needsBuy = outfitCostNow > 0 && !isPaid;
+      taskKeyParts.push(`${kind}:${ref.id}:${ref.accepted ? 1 : 0}:${ev.ready ? 1 : 0}:${needsBuy ? 1 : 0}:${ev.checks.map(c => c.met ? '1' : '0').join('')}`);
       if (!ref.accepted) {
         tasksSummary.push(`
           <div class="stage-quest-card ${cardCls} pending">
@@ -1109,7 +1193,6 @@
           </div>`);
       } else {
         const left = ref.expiresAt ? Math.max(0, Math.ceil((ref.expiresAt - nowTime) / 1000)) : 0;
-        const needsBuy = outfitCostNow > 0 && !isPaid;
         tasksSummary.push(`
           <div class="stage-quest-card ${cardCls}">
             <div class="stage-quest-head">
@@ -1144,106 +1227,118 @@
       renderStageQuestCard(s.activeFavoriteQuest, 'favorite_quest', '👑', 'story', 'btn-gold', 'btn-gold', '👑 Oddaj zadanie Faworyta');
     }
 
-    bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
-    bar.querySelectorAll('.stage-accept-btn').forEach(btn => {
-      btn.onclick = () => {
-        E.acceptTask(btn.dataset.kind);
-        if (Sfx) Sfx.playEquip();
-        renderAll();
-      };
-    });
-    bar.querySelectorAll('.stage-submit-btn').forEach(btn => {
-      btn.onclick = () => handleCompleteTask(btn.dataset.kind);
-    });
-
-    // Notification Drawer (including clear button, clickable date invites, task accepts & tab jumps!)
-    const clearNotifBtn = document.getElementById('btn-clear-notifs');
-    if (clearNotifBtn) clearNotifBtn.disabled = s.notifications.length === 0;
-    const dList = document.getElementById('notif-drawer-list');
-    if (dList) {
-      dList.innerHTML = s.notifications.length === 0
-        ? '<p class="muted">Brak powiadomień.</p>'
-        : s.notifications.map((n) => {
-          let btnHtml = '';
-          if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate) || (n.action.who === 'leon' && s.pendingLeonDate))) {
-            const dCls = n.action.who === 'caitlyn' ? 'btn-sapphire' : (n.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
-            btnHtml = `<button class="btn ${dCls} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
-          } else if (n.action && n.action.type === 'open_proposal' && s.pendingProposal && s.pendingProposal[n.action.who]) {
-            const pCls = n.action.who === 'caitlyn' ? 'btn-sapphire' : (n.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
-            btnHtml = `<button class="btn ${pCls} btn-sm drawer-open-proposal" data-who="${n.action.who}" style="margin-top:8px;">${escapeHtml(n.action.label || '💍 Otwórz wyznanie')}</button>`;
-          } else if (n.action && n.action.type === 'accept_blind_date' && s.pendingBlindDate) {
-            btnHtml = `<button class="btn btn-rose btn-sm drawer-accept-blind" style="margin-top:8px;">${escapeHtml(n.action.label || '🎭 Idź na spotkanie')}</button>`;
-          } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
-            btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
-          } else if (n.action && n.action.type === 'accept_task') {
-            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'leon' ? s.activeLeonTask : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : (n.action.kind === 'favorite_quest' ? s.activeFavoriteQuest : s.activeCaitlynTask)))));
-            if (ref && !ref.accepted) {
-              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'leon' ? 'btn-leon' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special' || n.action.kind === 'favorite_quest') ? 'btn-gold' : 'btn-rose')));
-              btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
-            }
-          } else if (n.action && n.action.type === 'goto_tab') {
-            const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'violet' ? 'btn-violet' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'leon' ? 'btn-leon' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')))));
-            btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
-          } else if (n.action && n.action.type === 'open_phone') {
-            btnHtml = `<button class="btn btn-gold btn-sm drawer-open-phone" data-subtab="${n.action.subtab || 'messages'}" style="margin-top:8px;">${escapeHtml(n.action.label || '📱 Otwórz Telefon')}</button>`;
-          }
-          return `
-            <div class="toast ${n.type}" style="animation:none;width:100%;">
-              <div style="display:flex;justify-content:space-between;gap:8px;">
-                <div class="toast-title">${escapeHtml(n.title)}</div>
-                <span class="small-note">${n.time}</span>
-              </div>
-              <div class="toast-body">${escapeHtml(n.body)}</div>
-              ${btnHtml}
-            </div>`;
-        }).join('');
-      dList.querySelectorAll('.drawer-accept-date').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          openDateModal(b.dataset.who, b.dataset.loc);
-        };
-      });
-      dList.querySelectorAll('.drawer-open-proposal').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          openProposalModal(b.dataset.who);
-        };
-      });
-      dList.querySelectorAll('.drawer-accept-blind').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          openBlindDateModal();
-        };
-      });
-      dList.querySelectorAll('.drawer-joe-100').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          openJoe100EventModal();
-        };
-      });
-      dList.querySelectorAll('.drawer-accept-task').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          E.acceptTask(b.dataset.kind);
+    const stageTasksKey = taskKeyParts.join('|');
+    if (lastStageTasksKey !== stageTasksKey) {
+      lastStageTasksKey = stageTasksKey;
+      bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
+      bar.querySelectorAll('.stage-accept-btn').forEach(btn => {
+        btn.onclick = () => {
+          E.acceptTask(btn.dataset.kind);
           if (Sfx) Sfx.playEquip();
           renderAll();
         };
       });
-      dList.querySelectorAll('.drawer-goto-tab').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          switchTab(b.dataset.tab);
-        };
-      });
-      dList.querySelectorAll('.drawer-open-phone').forEach(b => {
-        b.onclick = () => {
-          document.getElementById('notif-drawer').classList.add('hidden');
-          openPhoneDrawer(b.dataset.subtab || 'messages');
-        };
+      bar.querySelectorAll('.stage-submit-btn').forEach(btn => {
+        btn.onclick = () => handleCompleteTask(btn.dataset.kind);
       });
     }
+
+    // Notification Drawer (lazy: skip DOM rebuild when hidden!)
+    const clearNotifBtn = document.getElementById('btn-clear-notifs');
+    if (clearNotifBtn) clearNotifBtn.disabled = s.notifications.length === 0;
+    renderNotifDrawer(false);
     renderPhoneDrawer();
     renderFloatingBlindDate();
+  }
+
+  function renderNotifDrawer(force = false) {
+    const drawer = document.getElementById('notif-drawer');
+    const dList = document.getElementById('notif-drawer-list');
+    if (!drawer || !dList || drawer.classList.contains('hidden')) return;
+    const s = E.getState();
+    const nKey = `${s.notifications.length}|${s.notifications[0] ? s.notifications[0].id : ''}|${Boolean(s.pendingMommyDate)}|${Boolean(s.pendingCaitlynDate)}|${Boolean(s.pendingLeonDate)}|${Boolean(s.pendingBlindDate)}|${JSON.stringify(s.pendingProposal || {})}|${Boolean(s.joe100EventPending)}`;
+    if (!force && lastNotifDrawerKey === nKey) return;
+    lastNotifDrawerKey = nKey;
+    dList.innerHTML = s.notifications.length === 0
+      ? '<p class="muted">Brak powiadomień.</p>'
+      : s.notifications.map((n) => {
+        let btnHtml = '';
+        if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate) || (n.action.who === 'leon' && s.pendingLeonDate))) {
+          const dCls = n.action.who === 'caitlyn' ? 'btn-sapphire' : (n.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
+          btnHtml = `<button class="btn ${dCls} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
+        } else if (n.action && n.action.type === 'open_proposal' && s.pendingProposal && s.pendingProposal[n.action.who]) {
+          const pCls = n.action.who === 'caitlyn' ? 'btn-sapphire' : (n.action.who === 'leon' ? 'btn-leon' : 'btn-rose');
+          btnHtml = `<button class="btn ${pCls} btn-sm drawer-open-proposal" data-who="${n.action.who}" style="margin-top:8px;">${escapeHtml(n.action.label || '💍 Otwórz wyznanie')}</button>`;
+        } else if (n.action && n.action.type === 'accept_blind_date' && s.pendingBlindDate) {
+          btnHtml = `<button class="btn btn-rose btn-sm drawer-accept-blind" style="margin-top:8px;">${escapeHtml(n.action.label || '🎭 Idź na spotkanie')}</button>`;
+        } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
+          btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
+        } else if (n.action && n.action.type === 'accept_task') {
+          const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'leon' ? s.activeLeonTask : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : (n.action.kind === 'favorite_quest' ? s.activeFavoriteQuest : s.activeCaitlynTask)))));
+          if (ref && !ref.accepted) {
+            const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'leon' ? 'btn-leon' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special' || n.action.kind === 'favorite_quest') ? 'btn-gold' : 'btn-rose')));
+            btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
+          }
+        } else if (n.action && n.action.type === 'goto_tab') {
+          const cls = n.action.tab === 'gertruda' ? 'btn-danger' : (n.action.tab === 'violet' ? 'btn-violet' : (n.action.tab === 'joe' ? 'btn-joe' : (n.action.tab === 'caitlyn' ? 'btn-sapphire' : (n.action.tab === 'leon' ? 'btn-leon' : (n.action.tab === 'mommy' ? 'btn-rose' : 'btn-gold')))));
+          btnHtml = `<button class="btn ${cls} btn-sm drawer-goto-tab" data-tab="${n.action.tab}" style="margin-top:8px;">${escapeHtml(n.action.label || 'Otwórz')}</button>`;
+        } else if (n.action && n.action.type === 'open_phone') {
+          btnHtml = `<button class="btn btn-gold btn-sm drawer-open-phone" data-subtab="${n.action.subtab || 'messages'}" style="margin-top:8px;">${escapeHtml(n.action.label || '📱 Otwórz Telefon')}</button>`;
+        }
+        return `
+          <div class="toast ${n.type}" style="animation:none;width:100%;">
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <div class="toast-title">${escapeHtml(n.title)}</div>
+              <span class="small-note">${n.time}</span>
+            </div>
+            <div class="toast-body">${escapeHtml(n.body)}</div>
+            ${btnHtml}
+          </div>`;
+      }).join('');
+    dList.querySelectorAll('.drawer-accept-date').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openDateModal(b.dataset.who, b.dataset.loc);
+      };
+    });
+    dList.querySelectorAll('.drawer-open-proposal').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openProposalModal(b.dataset.who);
+      };
+    });
+    dList.querySelectorAll('.drawer-accept-blind').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openBlindDateModal();
+      };
+    });
+    dList.querySelectorAll('.drawer-joe-100').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openJoe100EventModal();
+      };
+    });
+    dList.querySelectorAll('.drawer-accept-task').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        E.acceptTask(b.dataset.kind);
+        if (Sfx) Sfx.playEquip();
+        renderAll();
+      };
+    });
+    dList.querySelectorAll('.drawer-goto-tab').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        switchTab(b.dataset.tab);
+      };
+    });
+    dList.querySelectorAll('.drawer-open-phone').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openPhoneDrawer(b.dataset.subtab || 'messages');
+      };
+    });
   }
 
   // -------------------- PERSISTENT FLOATING BLIND DATE CARD (BOTTOM-RIGHT — NIE ZNIKA DO INTERAKCJI!) --------------------
@@ -1300,7 +1395,7 @@
   function renderPhoneDrawer() {
     const drawer = document.getElementById('phone-drawer');
     const body = document.getElementById('phone-body');
-    if (!drawer || !body) return;
+    if (!drawer || !body || drawer.classList.contains('hidden')) return;
     const clockEl = document.getElementById('phone-clock');
     if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
 
@@ -1413,6 +1508,67 @@
     );
 
     const panel = document.getElementById('content-panel');
+    const wKey = `${activeCategory}|${s.premiumUnlocked ? 1 : 0}|${s.grandPrizeWon ? 1 : 0}|${s.diamonds >= 100 ? 1 : 0}`;
+
+    // FAST-PATH IN-PLACE PATCHING: zero innerHTML teardown when staying in same wardrobe category!
+    if (!animate && lastWardrobeKey === wKey && panel.querySelector('.wardrobe-layout')) {
+      panel.querySelectorAll('.cat-pill').forEach(pill => {
+        const cid = pill.dataset.cat;
+        pill.classList.toggle('active', activeCategory === cid);
+        if (cid !== 'premium') {
+          const hasEq = equippedCatSet.has(cid);
+          const dot = pill.querySelector('.cat-eq-dot');
+          if (hasEq && !dot) {
+            const sp = document.createElement('span');
+            sp.className = 'cat-eq-dot';
+            sp.title = 'Masz założony element z tej kategorii';
+            pill.appendChild(sp);
+          } else if (!hasEq && dot) {
+            dot.remove();
+          }
+        }
+      });
+      panel.querySelectorAll('.item-card').forEach(card => {
+        const itemId = card.dataset.item;
+        const item = W.ITEM_MAP[itemId];
+        if (!item) return;
+        const isEq = s.equipped[item.slot] === item.id;
+        card.classList.toggle('equipped', isEq);
+        const eqTag = card.querySelector('.item-equipped-tag');
+        if (isEq && !eqTag) {
+          const tag = document.createElement('span');
+          tag.className = 'item-equipped-tag';
+          tag.textContent = 'Założone';
+          card.insertBefore(tag, card.firstChild);
+        } else if (!isEq && eqTag) {
+          eqTag.remove();
+        }
+        if (item.variants && item.variants.length > 1) {
+          const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
+          if (lastWardrobeVariants[item.id] !== activeVarId) {
+            lastWardrobeVariants[item.id] = activeVarId;
+            card.querySelectorAll('.variant-dot').forEach(d => {
+              d.classList.toggle('active', d.dataset.varId === activeVarId);
+            });
+            const activeVar = item.variants.find(v => v.id === activeVarId) || item.variants[0];
+            const vn = card.querySelector('.variant-active-name');
+            if (vn && activeVar) vn.textContent = activeVar.label;
+            const tb = card.querySelector('.item-thumb-box');
+            if (tb) tb.innerHTML = Doll.renderThumbnail(item, s.itemVariants);
+          }
+        }
+      });
+      return;
+    }
+
+    lastWardrobeKey = wKey;
+    lastWardrobeVariants = Object.create(null);
+    items.forEach(it => {
+      if (it.variants && it.variants.length > 1) {
+        lastWardrobeVariants[it.id] = (s.itemVariants && s.itemVariants[it.id]) || 'default';
+      }
+    });
+
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="panel-header">
@@ -1547,7 +1703,7 @@
               return `
                 <div class="lookbook-card">
                   <div class="lookbook-preview" style="background-image:url('${bg.img}');">
-                    ${Doll.renderFullDollSvg(lk.items, lk.variants)}
+                    ${Doll.renderFullDollSvg(lk.items, lk.variants, true)}
                   </div>
                   <div class="lookbook-info">
                     <div>
@@ -3847,6 +4003,7 @@
   }
 
   function renderContentPanel(animate = false) {
+    if (activeTab !== 'wardrobe') lastWardrobeKey = null;
     if (activeTab === 'wardrobe') renderWardrobeTab(animate);
     else if (activeTab === 'lookbook') renderLookbookTab(animate);
     else if (activeTab === 'instagram') renderInstagramTab(animate);
@@ -3861,8 +4018,7 @@
   }
 
   function renderAll() {
-    renderHudAndStage();
-    renderContentPanel(false);
+    scheduleRender(true, true);
   }
 
   // -------------------- BOOTSTRAP --------------------
@@ -3874,15 +4030,33 @@
     // Preload all 6 backdrops immediately so switching backgrounds is 100% instant with ZERO appear delay!
     World.BACKDROPS.forEach(b => { const img = new Image(); img.src = b.img; });
 
+    // Pointer-down guard: background ticks NEVER destroy DOM while user is clicking (eliminates dropped clicks!)
+    window.addEventListener('pointerdown', () => {
+      isPointerDown = true;
+      if (pointerDownSafetyTimer) clearTimeout(pointerDownSafetyTimer);
+      pointerDownSafetyTimer = setTimeout(() => {
+        isPointerDown = false;
+        flushPendingBgRender();
+      }, 1500);
+    }, { capture: true, passive: true });
+    const releasePointer = () => {
+      if (pointerDownSafetyTimer) { clearTimeout(pointerDownSafetyTimer); pointerDownSafetyTimer = null; }
+      isPointerDown = false;
+      if (pendingBgRender) setTimeout(flushPendingBgRender, 0);
+    };
+    window.addEventListener('pointerup', releasePointer, { capture: true, passive: true });
+    window.addEventListener('pointercancel', releasePointer, { capture: true, passive: true });
+
     initAmbientSparkles();
     applyAnimationsFlag();
 
     E.setToastHandler(showToast);
-    E.subscribe(() => {
-      renderHudAndStage();
-      if (!(activeTab === 'casino' && (wheelSpinning || horse.racing || bj.dealing)) && document.activeElement.tagName !== 'INPUT') {
-        renderContentPanel(false);
+    E.subscribe((_state, source) => {
+      if (source === 'tick' && isPointerDown) {
+        pendingBgRender = true;
+        return;
       }
+      scheduleRender(true, false);
     });
 
     document.querySelectorAll('.nav-tab').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
@@ -3954,14 +4128,20 @@
         renderPhoneDrawer();
       };
     });
-    document.getElementById('btn-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.toggle('hidden'); };
+    document.getElementById('btn-notif-drawer').onclick = () => {
+      const nd = document.getElementById('notif-drawer');
+      if (!nd) return;
+      nd.classList.toggle('hidden');
+      if (!nd.classList.contains('hidden')) renderNotifDrawer(true);
+    };
     document.getElementById('close-notif-drawer').onclick = () => { document.getElementById('notif-drawer').classList.add('hidden'); };
     const clearNotifsBtn = document.getElementById('btn-clear-notifs');
-    if (clearNotifsBtn) clearNotifsBtn.onclick = () => { E.clearNotifications(); renderAll(); };
+    if (clearNotifsBtn) clearNotifsBtn.onclick = () => { E.clearNotifications(); renderNotifDrawer(true); renderAll(); };
     document.getElementById('modal-overlay').onclick = (e) => { if (e.target.id === 'modal-overlay') closeModal(); };
 
     E.tick();
-    renderAll();
+    renderHudAndStage();
+    renderContentPanel(false);
 
     // LIVE 1-second timer ticker — freezes cleanly when game is paused, updates all timers live across every tab!
     setInterval(() => {
@@ -4027,31 +4207,33 @@
         }
       });
 
-      // 3. Auto-clear previous dialogue reply & reveal fresh dialogue right when cooldown hits 0!
-      if (mommyDlgWasCooling && liveValues.mommy_dlg_cd <= 0) {
-        mommyDlgWasCooling = false;
-        mommyReplyFeedback = null;
-        if (activeTab === 'mommy') renderMommyTab(false);
-      }
-      if (caitlynFlirtWasCooling && liveValues.caitlyn_flirt_cd <= 0) {
-        caitlynFlirtWasCooling = false;
-        caitlynReplyFeedback = null;
-        if (activeTab === 'caitlyn') renderCaitlynTab(false);
-      }
-      if (leonDlgWasCooling && liveValues.leon_dlg_cd <= 0) {
-        leonDlgWasCooling = false;
-        leonReplyFeedback = null;
-        if (activeTab === 'leon') renderLeonTab(false);
-      }
-      if (joeDlgWasCooling && liveValues.joe_dlg_cd <= 0) {
-        joeDlgWasCooling = false;
-        joeReplyFeedback = null;
-        if (activeTab === 'joe') renderJoeTab(false);
-      }
-      if (violetTauntWasCooling && liveValues.violet_taunt_cd <= 0) {
-        violetTauntWasCooling = false;
-        violetReplyFeedback = null;
-        if (activeTab === 'violet') renderVioletTab(false);
+      // 3. Auto-clear previous dialogue reply & reveal fresh dialogue right when cooldown hits 0 (never mid-click!)
+      if (!isPointerDown) {
+        if (mommyDlgWasCooling && liveValues.mommy_dlg_cd <= 0) {
+          mommyDlgWasCooling = false;
+          mommyReplyFeedback = null;
+          if (activeTab === 'mommy') renderMommyTab(false);
+        }
+        if (caitlynFlirtWasCooling && liveValues.caitlyn_flirt_cd <= 0) {
+          caitlynFlirtWasCooling = false;
+          caitlynReplyFeedback = null;
+          if (activeTab === 'caitlyn') renderCaitlynTab(false);
+        }
+        if (leonDlgWasCooling && liveValues.leon_dlg_cd <= 0) {
+          leonDlgWasCooling = false;
+          leonReplyFeedback = null;
+          if (activeTab === 'leon') renderLeonTab(false);
+        }
+        if (joeDlgWasCooling && liveValues.joe_dlg_cd <= 0) {
+          joeDlgWasCooling = false;
+          joeReplyFeedback = null;
+          if (activeTab === 'joe') renderJoeTab(false);
+        }
+        if (violetTauntWasCooling && liveValues.violet_taunt_cd <= 0) {
+          violetTauntWasCooling = false;
+          violetReplyFeedback = null;
+          if (activeTab === 'violet') renderVioletTab(false);
+        }
       }
 
       // 4. Live Rose button cooldowns

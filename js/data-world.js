@@ -9,9 +9,20 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.6.0';
+  const GAME_VERSION = '2.6.1';
 
   const CHANGELOG = [
+    {
+      version: '2.6.1',
+      date: '2026-12-07, 22:05',
+      title: 'Błyskawiczna Reakcja Kliknięć & Optymalizacja Silnika Graficznego',
+      changes: [
+        'Usunięto problem gubienia kliknięć — zdarzenia w tle (zegary, potrzeby pupili) nie przebudowują już przycisków w trakcie wciskania myszki lub dotyku!',
+        'Usunięto ciężkie, zdublowane filtry tekstur SVG (feImage) z miniaturek Garderoby oraz warstw AI, dodano pamięć podręczną miniaturek i zlikwidowano podwójne przerysowywanie całej strony przy każdym kliknięciu.',
+        'Dodano inteligentne aktualizowanie Garderoby, lalki na scenie, pasków zakładek i zadań tylko wtedy, gdy ich zawartość faktycznie się zmieniła, oraz leniwe renderowanie zamkniętych paneli Powiadomień i Telefonu.',
+        'Zoptymalizowano zapis stanu gry (bez blokowania przeglądarki przy szybkim klikaniu ubrań i opcji).'
+      ]
+    },
     {
       version: '2.6.0',
       date: '2026-12-07, 21:45',

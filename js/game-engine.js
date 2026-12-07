@@ -296,15 +296,29 @@ window.GameEngine = (function () {
     }
   }
 
-  function saveState() {
+  let saveTimer = null;
+  let saveDirty = false;
+  function flushSaveState(force = false) {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (!force && !saveDirty) return;
+    saveDirty = false;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function saveState() {
+    saveDirty = true;
+    if (saveTimer) return;
+    saveTimer = setTimeout(() => flushSaveState(false), 180);
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('beforeunload', () => flushSaveState(false));
+    window.addEventListener('pagehide', () => flushSaveState(false));
   }
 
   function subscribe(fn) { listeners.push(fn); }
   function setToastHandler(fn) { toastCallback = fn; }
-  function notifyChange() {
+  function notifyChange(source = 'action') {
     saveState();
-    listeners.forEach(fn => fn(state));
+    listeners.forEach(fn => fn(state, source));
   }
 
   // -------------------- RIGHT-CORNER NOTIFICATIONS (WITH OPTIONAL INTERACTIVE ACTION!) --------------------
@@ -3102,17 +3116,21 @@ window.GameEngine = (function () {
       changed = true;
     }
 
-    if (changed) notifyChange();
+    if (changed) notifyChange('tick');
   }
 
   function resetGame() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    saveDirty = false;
     localStorage.removeItem(SAVE_KEY);
     state = createDefaultState();
     pushNotification('Gra zresetowana ✨', 'Rozpoczęto nową przygodę w Ciuszki dla mamusi.', 'info');
-    notifyChange();
+    flushSaveState(true);
+    notifyChange('action');
   }
 
   function exportSaveJson() {
+    flushSaveState(true);
     const payload = {
       app: 'ciuszki-dla-mamusi',
       version: window.GameWorld.GAME_VERSION,
@@ -3206,9 +3224,9 @@ window.GameEngine = (function () {
         stats: { ...def.stats, ...(incoming.stats || {}) },
         notifications: Array.isArray(incoming.notifications) ? incoming.notifications.slice(0, 40) : []
       };
-      saveState();
+      flushSaveState(true);
       pushNotification('Zapis wczytany! 💾✨', `Przywrócono postęp: Poziom ${state.level}, ${state.coins} monet, ${state.diamonds} diamentów.`, 'success');
-      notifyChange();
+      notifyChange('action');
       return { ok: true };
     } catch (err) {
       return { ok: false, msg: 'Nie udało się odczytać zapisu — sprawdź, czy plik lub kod jest kompletny.' };

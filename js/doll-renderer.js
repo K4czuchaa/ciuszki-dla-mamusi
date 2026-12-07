@@ -12,6 +12,8 @@
 
 window.DollRenderer = (function () {
   let idCounter = 0;
+  let renderingThumb = false;
+  const thumbCache = new Map();
   function uid(prefix) {
     idCounter += 1;
     return prefix + '_' + idCounter.toString(36) + '_' + Math.random().toString(36).slice(2, 5);
@@ -68,11 +70,13 @@ window.DollRenderer = (function () {
     const tB = stops.map(x => x[2].toFixed(3)).join(' ');
 
     const sp = sparkleCoords ? fairySparkles(sparkleCoords.stars, sparkleCoords.dots) : '';
-    const drop = shadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.2" flood-color="#22091b" flood-opacity="0.30"/>' : '';
+    const useShadow = shadow && !renderingThumb;
+    const drop = useShadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.2" flood-color="#22091b" flood-opacity="0.30"/>' : '';
+    const fBounds = useShadow ? 'x="-5%" y="-4%" width="110%" height="108%"' : 'x="0%" y="0%" width="100%" height="100%"';
 
     return `<g>
       <defs>
-        <filter id="${fId}" color-interpolation-filters="sRGB" x="-8%" y="-6%" width="116%" height="114%">
+        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>
           <feComponentTransfer in="SourceGraphic" result="recol">
             <feFuncR type="table" tableValues="${tR}"/>
             <feFuncG type="table" tableValues="${tG}"/>
@@ -151,11 +155,13 @@ window.DollRenderer = (function () {
     const tR = stops.map(x => x[0].toFixed(3)).join(' ');
     const tG = stops.map(x => x[1].toFixed(3)).join(' ');
     const tB = stops.map(x => x[2].toFixed(3)).join(' ');
-    const drop = shadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.1" flood-color="#361c08" flood-opacity="0.22"/>' : '';
+    const useShadow = shadow && !renderingThumb;
+    const drop = useShadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.1" flood-color="#361c08" flood-opacity="0.22"/>' : '';
+    const fBounds = useShadow ? 'x="-5%" y="-4%" width="110%" height="108%"' : 'x="0%" y="0%" width="100%" height="100%"';
 
     return `<g>
       <defs>
-        <filter id="${fId}" color-interpolation-filters="sRGB" x="-8%" y="-6%" width="116%" height="114%">
+        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>
           <feComponentTransfer in="SourceGraphic" result="recol">
             <feFuncR type="table" tableValues="${tR}"/>
             <feFuncG type="table" tableValues="${tG}"/>
@@ -202,7 +208,7 @@ window.DollRenderer = (function () {
   }
 
   function fairySparkles(stars, dots) {
-    let out = '<g filter="url(#sparkleGlow)" opacity="0.92">';
+    let out = renderingThumb ? '<g opacity="0.92">' : '<g filter="url(#sparkleGlow)" opacity="0.92">';
     (stars || []).forEach(([x, y, s]) => {
       out += `<path d="M${x},${y - s} Q${x},${y} ${x + s},${y} Q${x},${y} ${x},${y + s} Q${x},${y} ${x - s},${y} Q${x},${y} ${x},${y - s} Z" fill="#fffef5"/>`;
     });
@@ -348,66 +354,8 @@ window.DollRenderer = (function () {
       <filter id="garmentShadow" x="-14%" y="-10%" width="128%" height="124%">
         <feDropShadow dx="0" dy="3.2" stdDeviation="2.6" flood-color="#260c1f" flood-opacity="0.34"/>
       </filter>
-      <!-- AI PAINTERLY BLONDE HAIR TEXTURE COMPOSITE (full 0..400 x 0..600 bounds -> never clips!) -->
-      <filter id="aiHairTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-hair-blonde.jpg?v=1.8.0" x="120" y="0" width="160" height="420" preserveAspectRatio="xMidYMid slice" result="hTex"/>
-        <feComponentTransfer in="hTex" result="hTexSoft">
-          <feFuncA type="linear" slope="0.62"/>
-        </feComponentTransfer>
-        <feBlend in="hTexSoft" in2="SourceGraphic" mode="soft-light" result="hSoft"/>
-        <feComponentTransfer in="hTex" result="hTexCrisp">
-          <feFuncA type="linear" slope="0.22"/>
-        </feComponentTransfer>
-        <feBlend in="hTexCrisp" in2="hSoft" mode="overlay" result="hMix"/>
-        <feComposite in="hMix" in2="SourceAlpha" operator="in" result="hClip"/>
-        <feDropShadow in="hClip" dx="0" dy="3.2" stdDeviation="2.6" flood-color="#361c08" flood-opacity="0.28"/>
-      </filter>
-      <!-- AI LUXURY SILK SATIN FABRIC TEXTURE COMPOSITE (full 0..400 x 0..600 -> covers glasses, crowns, earrings, shoes & gloves!) -->
-      <filter id="aiSilkTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="sTex"/>
-        <feComponentTransfer in="sTex" result="sTexSoft">
-          <feFuncA type="linear" slope="0.46"/>
-        </feComponentTransfer>
-        <feBlend in="sTexSoft" in2="SourceGraphic" mode="soft-light" result="sMix"/>
-        <feComposite in="sMix" in2="SourceAlpha" operator="in" result="sClip"/>
-        <feDropShadow in="sClip" dx="0" dy="2.8" stdDeviation="2.2" flood-color="#260c1f" flood-opacity="0.32"/>
-      </filter>
-      <!-- AI ROYAL BROCADE & JEWELRY COUTURE TEXTURE COMPOSITE (full 0..400 x 0..600 -> covers crowns, hairAcc, earrings & necklaces!) -->
-      <filter id="aiBrocadeTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-silk-satin.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="gSilk"/>
-        <feImage href="assets/tex-royal-brocade.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="gBroc"/>
-        <feComponentTransfer in="gSilk" result="gSilkSoft">
-          <feFuncA type="linear" slope="0.42"/>
-        </feComponentTransfer>
-        <feBlend in="gSilkSoft" in2="SourceGraphic" mode="soft-light" result="gS1"/>
-        <feComponentTransfer in="gBroc" result="gBrocSoft">
-          <feFuncA type="linear" slope="0.30"/>
-        </feComponentTransfer>
-        <feBlend in="gBrocSoft" in2="gS1" mode="soft-light" result="gMix"/>
-        <feComposite in="gMix" in2="SourceAlpha" operator="in" result="gClip"/>
-        <feDropShadow in="gClip" dx="0" dy="2.8" stdDeviation="2.2" flood-color="#260c1f" flood-opacity="0.34"/>
-      </filter>
-      <!-- AI LUXURY VELVET & TAILORED COUTURE TEXTURE COMPOSITE (full 0..400 x 0..600 bounds!) -->
-      <filter id="aiVelvetTexture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="600" color-interpolation-filters="sRGB">
-        <feImage href="assets/tex-velvet.jpg?v=1.8.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid slice" result="vTex"/>
-        <feComponentTransfer in="vTex" result="vTexSoft">
-          <feFuncA type="linear" slope="0.44"/>
-        </feComponentTransfer>
-        <feBlend in="vTexSoft" in2="SourceGraphic" mode="soft-light" result="vMix"/>
-        <feComposite in="vMix" in2="SourceAlpha" operator="in" result="vClip"/>
-        <feDropShadow in="vClip" dx="0" dy="2.8" stdDeviation="2.2" flood-color="#260c1f" flood-opacity="0.32"/>
-      </filter>
-      <filter id="hairShadow" x="-16%" y="-10%" width="132%" height="126%">
-        <feDropShadow dx="0" dy="3.4" stdDeviation="2.8" flood-color="#361c08" flood-opacity="0.26"/>
-      </filter>
       <filter id="airbrushGlow" x="-30%" y="-30%" width="160%" height="160%">
         <feGaussianBlur stdDeviation="2.3"/>
-      </filter>
-      <filter id="softCrease" x="-25%" y="-25%" width="150%" height="150%">
-        <feGaussianBlur stdDeviation="1.9"/>
-      </filter>
-      <filter id="hairSheenBlur" x="-25%" y="-25%" width="150%" height="150%">
-        <feGaussianBlur stdDeviation="1.45"/>
       </filter>
       <filter id="sparkleGlow" x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="0.9" result="b"/>
@@ -446,13 +394,13 @@ window.DollRenderer = (function () {
     const lngIt = resolveItem(equipped.lingerie, itemVariants);
     if (lngIt) svg += renderLingerie(lngIt.style);
     const shoIt = resolveItem(equipped.shoes, itemVariants);
-    if (shoIt) svg += `<g filter="url(#aiSilkTexture)">${renderShoes(shoIt.style)}</g>`;
+    if (shoIt) svg += renderShoes(shoIt.style);
     // RĘKAWICZKI (slot: gloves) NA NIŻSZEJ WARSTWIE NIŻ RESZTA UBRAŃ — można je nosić razem z torebką (slot: bag) i bransoletkami (slot: handAcc)!
     const glvIt = resolveItem(equipped.gloves, itemVariants);
-    if (glvIt) svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(glvIt.style)}</g>`;
+    if (glvIt) svg += renderHandAcc(glvIt.style);
     const handItem = resolveItem(equipped.handAcc, itemVariants);
     if (handItem && handItem.style.type === 'operaGloves') {
-      svg += `<g filter="url(#aiSilkTexture)">${renderHandAcc(handItem.style)}</g>`;
+      svg += renderHandAcc(handItem.style);
     }
     const botIt = resolveItem(equipped.bottom, itemVariants);
     if (botIt) svg += renderBottom(botIt.style);
@@ -466,24 +414,24 @@ window.DollRenderer = (function () {
     if (fDressIt) svg += renderFullDress(fDressIt.style);
     const jktIt = resolveItem(equipped.jacket, itemVariants);
     if (jktIt) svg += renderJacket(jktIt.style);
-    // Torebki (slot: bag) oraz bransoletki (slot: handAcc) na wierzchu — AI couture texture!
+    // Torebki (slot: bag) oraz bransoletki (slot: handAcc) na wierzchu — natywne grafiki AI bez ciężkich podwójnych filtrów SVG!
     const bagIt = resolveItem(equipped.bag, itemVariants);
-    if (bagIt) svg += `<g filter="url(#aiVelvetTexture)">${renderHandAcc(bagIt.style)}</g>`;
+    if (bagIt) svg += renderHandAcc(bagIt.style);
     if (handItem && handItem.style.type !== 'operaGloves') {
-      svg += `<g filter="url(#aiBrocadeTexture)">${renderHandAcc(handItem.style)}</g>`;
+      svg += renderHandAcc(handItem.style);
     }
     const nckIt = resolveItem(equipped.necklace, itemVariants);
-    if (nckIt) svg += `<g filter="url(#aiBrocadeTexture)">${renderNecklace(nckIt.style)}</g>`;
+    if (nckIt) svg += renderNecklace(nckIt.style);
     const earIt = resolveItem(equipped.earrings, itemVariants);
-    if (earIt) svg += `<g filter="url(#aiBrocadeTexture)">${renderEarrings(earIt.style)}</g>`;
+    if (earIt) svg += renderEarrings(earIt.style);
     const hairIt = resolveItem(equipped.hair, itemVariants);
     if (hairIt) {
       svg += renderHairFront(hairIt.style);
     }
     const glsIt = resolveItem(equipped.glasses, itemVariants);
-    if (glsIt) svg += `<g filter="url(#aiSilkTexture)">${renderGlasses(glsIt.style)}</g>`;
+    if (glsIt) svg += renderGlasses(glsIt.style);
     const hAccIt = resolveItem(equipped.hairAcc, itemVariants);
-    if (hAccIt) svg += `<g filter="url(#aiBrocadeTexture)">${renderHairAcc(hAccIt.style)}</g>`;
+    if (hAccIt) svg += renderHairAcc(hAccIt.style);
     return svg;
   }
 
@@ -501,7 +449,7 @@ window.DollRenderer = (function () {
     const x = (400 - w) / 2;
     const y = s.imperial ? 78 : 88;
     return `
-      <g opacity="0.96" filter="url(#garmentShadow)">
+      <g opacity="0.96"${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}>
         <image href="${img}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>
       </g>`;
   }
@@ -532,7 +480,7 @@ window.DollRenderer = (function () {
     const t = resolveHairType(s);
     const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=2.6.0`, s.c1, s.c2, s.c3, { shadow: false });
     if (HAIR_WITH_ACC[t] && t !== 'lowChignon') {
-      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=2.6.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#garmentShadow)"/>`;
+      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=2.6.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}/>`;
     }
     return frontImg;
   }
@@ -551,7 +499,7 @@ window.DollRenderer = (function () {
   function renderHalterNeckBack(s) {
     const outC = darken(s.c2, 0.44);
     // Visible silk halter tie collar & flowing ribbon tails wrapping behind the nape of the neck!
-    return `<g filter="url(#garmentShadow)">
+    return `<g${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}>
       <!-- Silk band hugging the back of her neck -->
       <path d="M185,123 Q200,118 215,123 L216,131 Q200,126 184,131 Z" fill="${s.c2}" stroke="${outC}" stroke-width="1.1"/>
       <!-- Soft trailing tied silk ribbons peeking out behind the neck/shoulders -->
@@ -670,7 +618,7 @@ window.DollRenderer = (function () {
     }
 
     if (s.type === 'snowGown') {
-      const collar = `<g filter="url(#garmentShadow)">
+      const collar = `<g${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}>
         <path d="M174,142 Q156,122 179,119 L193,145 M226,142 Q244,122 221,119 L207,145" fill="#fffdf8" stroke="#c9b4a0" stroke-width="1.35"/>
       </g>`;
       const skirtAi = renderAiGarmentOverlay('assets/ai-dress-bottom.png?v=2.1.0', lighten(s.c2, 0.14), darken(s.c2, 0.20), {
@@ -681,7 +629,7 @@ window.DollRenderer = (function () {
       return collar + skirtAi + bodiceAi + slashes;
     }
 
-    const halo = s.halo ? `<ellipse cx="200" cy="360" rx="146" ry="205" fill="#e8f4ff" opacity="0.16" filter="url(#airbrushGlow)"/>` : '';
+    const halo = s.halo ? `<ellipse cx="200" cy="360" rx="146" ry="205" fill="#e8f4ff" opacity="0.16"${renderingThumb ? '' : ' filter="url(#airbrushGlow)"'}/>` : '';
     const sp = s.sparkle ? {
       stars: [[146, 342, 4.2], [254, 358, 4.2], [200, 448, 3.8], [122, 514, 3.4], [278, 518, 3.4]],
       dots: [[166, 398, 1.4], [236, 412, 1.4], [182, 488, 1.3], [220, 502, 1.3]]
@@ -703,7 +651,7 @@ window.DollRenderer = (function () {
     if (s.type === 'royalCape') {
       const trimLight = s.trim || '#fff7e8';
       return renderAiGarmentOverlay('assets/ai-royal-cape-front.png?v=2.1.0', trimLight, darken(trimLight, 0.22)) + `
-        <g filter="url(#garmentShadow)">
+        <g${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}>
           <circle cx="200" cy="158" r="6.8" fill="#ffe48c" stroke="#8a5410" stroke-width="1.4"/>
           <circle cx="200" cy="158" r="3.4" fill="${s.c1}" stroke="#fff4cc" stroke-width="0.9"/>
           ${fairySparkles([[200, 156, 3.2]], [])}
@@ -873,6 +821,11 @@ window.DollRenderer = (function () {
   }
 
   function renderThumbnail(item, itemVariants) {
+    const varId = (itemVariants && itemVariants[item.id]) || 'default';
+    const cacheKey = `${item.id}|${varId}`;
+    const cached = thumbCache.get(cacheKey);
+    if (cached) return cached;
+
     const viewBoxes = {
       hair: '124 12 152 246',
       hairAcc: '168 20 64 42',
@@ -895,10 +848,34 @@ window.DollRenderer = (function () {
     const vb = viewBoxes[item.slot] || '0 0 400 600';
     const eq = {};
     eq[item.slot] = item.id;
-    return `<svg viewBox="${vb}" class="item-thumb-svg" xmlns="http://www.w3.org/2000/svg">${SHARED_DEFS}${renderBackLayer(eq, itemVariants)}${renderFrontLayer(eq, itemVariants)}</svg>`;
+    let html;
+    renderingThumb = true;
+    try {
+      html = `<svg viewBox="${vb}" class="item-thumb-svg" xmlns="http://www.w3.org/2000/svg">${renderBackLayer(eq, itemVariants)}${renderFrontLayer(eq, itemVariants)}</svg>`;
+    } finally {
+      renderingThumb = false;
+    }
+    thumbCache.set(cacheKey, html);
+    return html;
   }
 
-  function renderFullDollSvg(equipped, itemVariants) {
+  function renderFullDollSvg(equipped, itemVariants, light = false) {
+    if (light) {
+      let backHtml, frontHtml;
+      renderingThumb = true;
+      try {
+        backHtml = renderBackLayer(equipped, itemVariants);
+        frontHtml = renderFrontLayer(equipped, itemVariants);
+      } finally {
+        renderingThumb = false;
+      }
+      return `
+        <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+          <g class="layer-back">${backHtml}</g>
+          <image href="assets/doll-base.png" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
+          <g class="layer-front">${frontHtml}</g>
+        </svg>`;
+    }
     return `
       <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
         ${SHARED_DEFS}
