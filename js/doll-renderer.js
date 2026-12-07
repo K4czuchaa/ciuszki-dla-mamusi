@@ -1069,103 +1069,30 @@ window.DollRenderer = (function () {
     });
   }
 
-  // -------------------- HAUTE COUTURE ARCHITECTURAL STILETTOS & JEWELED STRAPPY SANDALS (EXACT MEASURED FIT!) --------------------
+  // -------------------- HIGH-RES AI HAUTE COUTURE STILETTO PUMPS & STRAPPY SANDALS (EXACT MEASURED FIT!) --------------------
   function renderShoes(s) {
-    const g = uid('sh'), gSole = uid('shS');
-    const outC = darken(s.c2 || s.c1, 0.50);
-    const heelC = darken(s.c2 || s.c1, 0.62);
-    const hiC = lighten(s.c1, 0.72);
-    const trim = s.trim || '#ffe8a8';
-    const sp = s.sparkle ? fairySparkles([[184, 569, 3.6], [216, 569, 3.6]], [[179, 576, 1.0], [221, 576, 1.0], [185, 539, 0.9], [215, 539, 0.9]]) : '';
-
-    const shoeDefs = `
-      <linearGradient id="${g}" x1="0.15" y1="0" x2="0.85" y2="1">
-        <stop offset="0%" stop-color="${hiC}"/>
-        <stop offset="28%" stop-color="${s.c1}"/>
-        <stop offset="72%" stop-color="${s.c2 || darken(s.c1, 0.2)}"/>
-        <stop offset="100%" stop-color="${outC}"/>
-      </linearGradient>
-      <linearGradient id="${gSole}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${heelC}"/>
-        <stop offset="65%" stop-color="#2a0a14"/>
-        <stop offset="100%" stop-color="#9e1b38"/>
-      </linearGradient>`;
+    const trimCol = s.trim || '#ffe8a8';
+    const spCoords = s.sparkle
+      ? { stars: [[184.2, 568.5, 3.0], [215.8, 568.5, 3.0]], dots: [[179, 576, 0.9], [221, 576, 0.9]] }
+      : null;
 
     if (s.type === 'strappy') {
-      return `<g filter="url(#garmentShadow)">
-        <defs>${shoeDefs}</defs>
-        <!-- Slender architectural stiletto heels tucked neatly behind arches -->
-        <path d="M189.2,542 L192.2,568.5 L189.4,569.6 L186.8,544 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.65"/>
-        <path d="M210.8,542 L207.8,568.5 L210.6,569.6 L213.2,544 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.65"/>
-        <rect x="189.2" y="567.6" width="3.0" height="2.0" rx="0.5" fill="${trim}"/>
-        <rect x="207.8" y="567.6" width="3.0" height="2.0" rx="0.5" fill="${trim}"/>
-        <!-- Exact-fit beveled lacquer footbed (ends cleanly at y=581.5 matching measured toe tips!) -->
-        <path d="M173.2,571.5 C173,577.8 177.8,581.4 184,582 C190.2,581.4 195,577.8 194.6,571.5 Q184,576.2 173.2,571.5 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.9"/>
-        <path d="M226.8,571.5 C227,577.8 222.2,581.4 216,582 C209.8,581.4 205,577.8 205.4,571.5 Q216,576.2 226.8,571.5 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.9"/>
-        <path d="M174.5,575.5 Q184,579.6 193.5,575.5 M225.5,575.5 Q216,579.6 206.5,575.5" fill="none" stroke="${trim}" stroke-width="0.7" opacity="0.8"/>
-        <!-- Contoured satin ankle cuff aligned to measured ankles [177..193] & [207..223] -->
-        <path d="M176.8,537.5 Q185,541.8 193.2,537.5 L193,542.4 Q185,546.4 177,542.4 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.82"/>
-        <path d="M223.2,537.5 Q215,541.8 206.8,537.5 L207,542.4 Q215,546.4 223,542.4 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.82"/>
-        <rect x="174.8" y="537.4" width="3.6" height="5.0" rx="1.1" fill="${trim}" stroke="${darken(trim, 0.48)}" stroke-width="0.65"/>
-        <rect x="221.6" y="537.4" width="3.6" height="5.0" rx="1.1" fill="${trim}" stroke="${darken(trim, 0.48)}" stroke-width="0.65"/>
-        <circle cx="176.6" cy="539.9" r="0.85" fill="#ffffff"/>
-        <circle cx="223.4" cy="539.9" r="0.85" fill="#ffffff"/>
-        <!-- Crisscross crystal-edged couture instep ribbons -->
-        <path d="M177.2,542.2 C182.5,550 189,555.5 194,564.2 M192.8,542.2 C187.5,550 181,555.5 174,564.2" fill="none" stroke="${outC}" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M222.8,542.2 C217.5,550 211,555.5 206,564.2 M207.2,542.2 C212.5,550 219,555.5 226,564.2" fill="none" stroke="${outC}" stroke-width="2.8" stroke-linecap="round"/>
-        ${filigree('M177.2,542.2 C182.5,550 189,555.5 194,564.2 M192.8,542.2 C187.5,550 181,555.5 174,564.2', s.c1, 1.7)}
-        ${filigree('M222.8,542.2 C217.5,550 211,555.5 206,564.2 M207.2,542.2 C212.5,550 219,555.5 226,564.2', s.c1, 1.7)}
-        ${filigree('M177.2,542.2 C182.5,550 189,555.5 194,564.2 M192.8,542.2 C187.5,550 181,555.5 174,564.2', trim, 0.7)}
-        ${filigree('M222.8,542.2 C217.5,550 211,555.5 206,564.2 M207.2,542.2 C212.5,550 219,555.5 226,564.2', trim, 0.7)}
-        <!-- Sculpted glossy forefoot strap with central diamond pavé clasp -->
-        <path d="M172.8,564.2 Q184,558.4 195,564.2 L194.6,571.4 Q184,566.6 173.4,571.4 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.9"/>
-        <path d="M227.2,564.2 Q216,558.4 205,564.2 L205.4,571.4 Q216,566.6 226.6,571.4 Z" fill="url(#${g})" stroke="${outC}" stroke-width="0.9"/>
-        <path d="M175,565.2 Q184,561.2 193,565.2 M225,565.2 Q216,561.2 207,565.2" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.78" stroke-linecap="round"/>
-        <polygon points="184,561.4 186.8,564.8 184,568.2 181.2,564.8" fill="#fffdf8" stroke="${outC}" stroke-width="0.62"/>
-        <polygon points="216,561.4 218.8,564.8 216,568.2 213.2,564.8" fill="#fffdf8" stroke="${outC}" stroke-width="0.62"/>
-        ${sp}
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-shoes-strappy-body.png?v=2.5.0', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-strappy-trim.png?v=2.5.0', trimCol, darken(trimCol, 0.30), {
+          shadow: false,
+          sparkleCoords: spCoords
+        })}
       </g>`;
     }
 
-    // ARCHITECTURAL DESIGNER D'ORSAY STILETTO PUMPS — exact measured fit to y=582, glossy highlight, red-lacquer sole & crystal brooch!
-    return `<g filter="url(#garmentShadow)">
-      <defs>${shoeDefs}</defs>
-      <!-- Sculpted tapered stiletto heels -->
-      <path d="M189.4,543 L192.6,568.5 L189.6,570 L187,545 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.7"/>
-      <path d="M210.6,543 L207.4,568.5 L210.4,570 L213,545 Z" fill="url(#${gSole})" stroke="${outC}" stroke-width="0.7"/>
-      <rect x="189.4" y="567.8" width="3.0" height="2.0" rx="0.5" fill="${trim}"/>
-      <rect x="207.6" y="567.8" width="3.0" height="2.0" rx="0.5" fill="${trim}"/>
-      <!-- Slender ankle strap aligned to measured ankles -->
-      <path d="M177,539 Q185,543.2 193,539" fill="none" stroke="${outC}" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M177,539 Q185,543.2 193,539" fill="none" stroke="${s.c1}" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M178,538.9 Q185,542.4 192,538.9" fill="none" stroke="#ffffff" stroke-width="0.55" opacity="0.7" stroke-linecap="round"/>
-      <path d="M223,539 Q215,543.2 207,539" fill="none" stroke="${outC}" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M223,539 Q215,543.2 207,539" fill="none" stroke="${s.c1}" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M222,538.9 Q215,542.4 208,538.9" fill="none" stroke="#ffffff" stroke-width="0.55" opacity="0.7" stroke-linecap="round"/>
-      <circle cx="176.4" cy="539.4" r="1.75" fill="${trim}" stroke="${outC}" stroke-width="0.52"/>
-      <circle cx="223.6" cy="539.4" r="1.75" fill="${trim}" stroke="${outC}" stroke-width="0.52"/>
-      <!-- Sculpted pointed-almond couture pump body hugging measured foot [173..195] x [551..582.5] -->
-      <path d="M174.6,551 C176,559.5 178.8,566.8 184,568.5 C189.2,566.8 192,559.5 193.4,551
-               C195.4,559.5 195.6,569 193,575.5 C190.6,580 187.2,582.2 184,582.8
-               C180.8,582.2 177.4,580 175,575.5 C172.4,569 172.6,559.5 174.6,551 Z"
-            fill="url(#${g})" stroke="${outC}" stroke-width="1.05"/>
-      <path d="M225.4,551 C224,559.5 221.2,566.8 216,568.5 C210.8,566.8 208,559.5 206.6,551
-               C204.6,559.5 204.4,569 207,575.5 C209.4,580 212.8,582.2 216,582.8
-               C219.2,582.2 222.6,580 225,575.5 C227.6,569 227.4,559.5 225.4,551 Z"
-            fill="url(#${g})" stroke="${outC}" stroke-width="1.05"/>
-      <!-- Designer crimson-lacquer sole lip -->
-      <path d="M175,575.8 C177.6,580.4 180.8,582.6 184,583.2 C187.2,582.6 190.4,580.4 193,575.8" fill="none" stroke="#8a1834" stroke-width="1.55" stroke-linecap="round"/>
-      <path d="M225,575.8 C222.4,580.4 219.2,582.6 216,583.2 C212.8,582.6 209.6,580.4 207,575.8" fill="none" stroke="#8a1834" stroke-width="1.55" stroke-linecap="round"/>
-      <!-- Liquid-gloss patent specular reflection -->
-      <ellipse cx="181.6" cy="574" rx="3.4" ry="4.8" transform="rotate(-12 181.6 574)" fill="#ffffff" opacity="0.48" filter="url(#airbrushGlow)"/>
-      <ellipse cx="218.4" cy="574" rx="3.4" ry="4.8" transform="rotate(12 218.4 574)" fill="#ffffff" opacity="0.48" filter="url(#airbrushGlow)"/>
-      <path d="M176.6,566 Q184,571.5 191.4,566 M223.4,566 Q216,571.5 208.6,566" fill="none" stroke="#ffffff" stroke-width="1.05" opacity="0.84" stroke-linecap="round"/>
-      <!-- Faceted couture crystal brooch at vamp -->
-      <polygon points="184,565.2 187.6,569.4 184,573.6 180.4,569.4" fill="#fffdf8" stroke="${outC}" stroke-width="0.72"/>
-      <polygon points="184,566.8 186,569.4 184,572 182,569.4" fill="${hiC}" opacity="0.88"/>
-      <polygon points="216,565.2 219.6,569.4 216,573.6 212.4,569.4" fill="#fffdf8" stroke="${outC}" stroke-width="0.72"/>
-      <polygon points="216,566.8 218,569.4 216,572 214,569.4" fill="${hiC}" opacity="0.88"/>
-      ${sp}
+    return `<g>
+      ${renderAiGarmentOverlay('assets/ai-shoes-heels-sole.png?v=2.5.0', '#9e1b38', '#2a0a14', { shadow: false })}
+      ${renderAiGarmentOverlay('assets/ai-shoes-heels-body.png?v=2.5.0', s.c1, s.c2 || darken(s.c1, 0.26), { shadow: true })}
+      ${renderAiGarmentOverlay('assets/ai-shoes-heels-trim.png?v=2.5.0', trimCol, darken(trimCol, 0.28), {
+        shadow: false,
+        sparkleCoords: spCoords
+      })}
     </g>`;
   }
 
@@ -1232,30 +1159,30 @@ window.DollRenderer = (function () {
       const kind = s.type === 'royalCrown' ? 'crown' : 'tiara';
       const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#9ce8ff';
       const gemC2 = s.gem ? darken(s.gem, 0.24) : '#2e68c4';
-      const peakY = s.type === 'royalCrown' ? 27.5 : 32.5;
+      const peakY = s.type === 'royalCrown' ? 29.5 : 34.0;
       return `<g>
-        ${renderAiGarmentOverlay(`assets/ai-hairacc-${kind}-metal.png?v=2.4.5`, s.c1, s.c2 || darken(s.c1, 0.32), { shadow: true })}
-        ${renderAiGarmentOverlay(`assets/ai-hairacc-${kind}-gems.png?v=2.4.5`, gemC1, gemC2, {
+        ${renderAiGarmentOverlay(`assets/ai-hairacc-${kind}-metal.png?v=2.5.0`, s.c1, s.c2 || darken(s.c1, 0.32), { shadow: true })}
+        ${renderAiGarmentOverlay(`assets/ai-hairacc-${kind}-gems.png?v=2.5.0`, gemC1, gemC2, {
           shadow: false,
-          sparkleCoords: { stars: [[200, peakY + 2, 3.6], [187.8, peakY + 7, 2.3], [212.2, peakY + 7, 2.3]], dots: [] }
+          sparkleCoords: { stars: [[200, peakY + 2, 3.4], [189.0, peakY + 7, 2.2], [211.0, peakY + 7, 2.2]], dots: [] }
         })}
       </g>`;
     }
     if (s.type === 'bow') {
-      return renderAiGarmentOverlay('assets/ai-hairacc-bow.png?v=2.4.5', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true });
+      return renderAiGarmentOverlay('assets/ai-hairacc-bow.png?v=2.5.0', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true });
     }
     if (s.type === 'flowers') {
       return `<g>
-        ${renderAiGarmentOverlay('assets/ai-hairacc-flowers-leaves.png?v=2.4.5', '#52b872', '#1c5c34', { shadow: true })}
-        ${renderAiGarmentOverlay('assets/ai-hairacc-flowers-petals.png?v=2.4.5', s.c1, darken(s.c1, 0.26), {
+        ${renderAiGarmentOverlay('assets/ai-hairacc-flowers-leaves.png?v=2.5.0', '#52b872', '#1c5c34', { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-hairacc-flowers-petals.png?v=2.5.0', s.c1, darken(s.c1, 0.26), {
           shadow: false,
-          sparkleCoords: { stars: [[200, 38.5, 2.6]], dots: [[189, 41, 0.9], [211, 41, 0.9]] }
+          sparkleCoords: { stars: [[200, 41.0, 2.5]], dots: [[189, 43.5, 0.9], [211, 43.5, 0.9]] }
         })}
       </g>`;
     }
-    return renderAiGarmentOverlay('assets/ai-hairacc-stars.png?v=2.4.5', s.c1, darken(s.c1, 0.28), {
+    return renderAiGarmentOverlay('assets/ai-hairacc-stars.png?v=2.5.0', s.c1, darken(s.c1, 0.28), {
       shadow: true,
-      sparkleCoords: { stars: [[179.5, 48.5, 3.2], [220.5, 48.5, 3.2]], dots: [] }
+      sparkleCoords: { stars: [[181.8, 50.8, 2.9], [218.2, 50.8, 2.9]], dots: [] }
     });
   }
 

@@ -56,6 +56,9 @@
   let gertrudaRpsBag = [];
   let lastGertrudaRpsMove = null;
   let gertrudaRpsTurn = 0;
+  let gertrudaReplyFeedback = null;
+  let lastGertrudaTauntId = null;
+  let gertrudaOptOrder = [];
   function pickGertrudaRpsMove(playerMove = null) {
     if (gertrudaRpsBag.length === 0) {
       const base = ['kamien', 'papier', 'nozyce', 'kamien', 'papier', 'nozyce'];
@@ -943,11 +946,11 @@
     const mommyTab = document.getElementById('nav-mommy');
     if (mommyTab) {
       mommyTab.classList.toggle('is-priority', prio === 'mommy');
-      mommyTab.innerHTML = `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`;
+      mommyTab.innerHTML = `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`;
     }
     const caitTab = document.getElementById('nav-caitlyn');
     caitTab.classList.toggle('is-priority', s.level >= 3 && prio === 'caitlyn');
-    caitTab.innerHTML = (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
+    caitTab.innerHTML = (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
     document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
 
     // LEON S. KENNEDY — całkowicie ukryty w menu aż do Poziomu 5!
@@ -956,7 +959,7 @@
       const lOpen = E.isLeonUnlocked();
       leonTab.classList.toggle('hidden', !lOpen);
       leonTab.classList.toggle('is-priority', lOpen && prio === 'leon');
-      leonTab.innerHTML = `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`;
+      leonTab.innerHTML = `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`;
     }
 
     // JOE — zablokowany dopóki gracz nie osiągnie 30 Popularności na IG LUB 4. Poziomu!
@@ -992,12 +995,13 @@
       const pDef = World.PETS.find(p => p.id === s.activePetId);
       const pState = s.ownedPets[s.activePetId];
       const petEff = E.getActivePetEffect();
-      const badgeText = pState.isSick ? '🤒 Chory' : (petEff ? petEff.short : '✨');
+      const isBadPet = Boolean(pState.isSick || (petEff && (petEff.isNeglected || petEff.value < 0)));
+      const badgeText = petEff ? petEff.short : (pState.isSick ? '🤒 Chory' : '✨');
       petMount.innerHTML = `
         <div class="stage-pet-figure ${pDef.stagePos.anim}" id="stage-pet-click"
              style="right:${pDef.stagePos.right};bottom:${pDef.stagePos.bottom};width:${pDef.stagePos.size};"
              title="${escapeHtml(pDef.name)} — ${escapeHtml(petEff ? petEff.desc : '')}">
-          <div class="stage-pet-badge ${pState.isSick ? 'sick' : ''}">${escapeHtml(badgeText)}</div>
+          <div class="stage-pet-badge ${isBadPet ? 'sick' : ''}">${escapeHtml(badgeText)}</div>
           <img src="${pDef.img}" alt="${escapeHtml(pDef.name)}" />
         </div>`;
       const spc = document.getElementById('stage-pet-click');
@@ -1136,6 +1140,9 @@
     if (s.activeVipQuest) {
       renderStageQuestCard(s.activeVipQuest, 'vip_special', '💍', 'story', 'btn-gold', 'btn-gold', '💍 Oddaj zadanie specjalne');
     }
+    if (s.activeFavoriteQuest) {
+      renderStageQuestCard(s.activeFavoriteQuest, 'favorite_quest', '👑', 'story', 'btn-gold', 'btn-gold', '👑 Oddaj zadanie Faworyta');
+    }
 
     bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
     bar.querySelectorAll('.stage-accept-btn').forEach(btn => {
@@ -1169,9 +1176,9 @@
           } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
             btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
           } else if (n.action && n.action.type === 'accept_task') {
-            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'leon' ? s.activeLeonTask : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : s.activeCaitlynTask))));
+            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'leon' ? s.activeLeonTask : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : (n.action.kind === 'favorite_quest' ? s.activeFavoriteQuest : s.activeCaitlynTask)))));
             if (ref && !ref.accepted) {
-              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'leon' ? 'btn-leon' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special') ? 'btn-gold' : 'btn-rose')));
+              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'leon' ? 'btn-leon' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special' || n.action.kind === 'favorite_quest') ? 'btn-gold' : 'btn-rose')));
               btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
             }
           } else if (n.action && n.action.type === 'goto_tab') {
@@ -1722,64 +1729,150 @@
       </div>`;
   }
 
-  // -------------------- POMOCNIK: BANER PRIORYTETU SERCA (MAMUSIA DOMYŚLNYM PRIORYTETEM + FAWORYZOWANIE INNYCH!) --------------------
+  // -------------------- POMOCNIK: BANER PRIORYTETU SERCA, ZAZDROŚĆ, EKSKLUZYWNE PRZYWILEJE FAWORYTA & ROZSTANIE! --------------------
   function renderPriorityBanner(who, rep) {
+    const s = E.getState();
+    const now = E.getNow();
     const prio = E.getPriorityChar();
     const isMe = prio === who;
+    const isAbandoned = Boolean(s.favoriteAbandoned && s.favoriteAbandoned[who]);
+    const otherVip = E.hasOtherVipPartner(who);
     const prioLabel = prio === 'caitlyn' ? 'Caitlyn' : (prio === 'leon' ? 'Leona' : 'Mamusię');
-    if (who === 'mommy') {
-      if (isMe) {
-        return `
-          <div class="priority-banner">
-            <div>
-              <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Główny Priorytet Serca: Mamusia (+10% reputacji)</strong>
-              <div class="small-note" style="color:#ffe8f2;margin-top:2px;">Mamusia jest najważniejszą osobą w Twoim pałacowym życiu. Jeśli jednak bardzo się postarasz u innej postaci (150+ rep), możesz zdecydować się faworyzować właśnie ją!</div>
-            </div>
-            <span class="stat-chip" style="border-color:var(--gold);color:var(--gold-light);">👑 Priorytet #1</span>
+    const otherVipLabel = otherVip === 'caitlyn' ? 'Caitlyn' : (otherVip === 'leon' ? 'Leonem' : 'Mamusią');
+
+    let jealousyHtml = '';
+    if (otherVip) {
+      if (who === 'mommy') {
+        jealousyHtml = `
+          <div class="cold-banner" style="border-color:rgba(255,95,135,0.65);background:rgba(120,18,48,0.34);">
+            🔥❄️ <strong>Mamusia jest głęboko zraniona i zazdrosna o Twój oficjalny związek z ${otherVipLabel}!</strong>
+            Bardzo jej się to nie spodobało — będzie wobec Ciebie oschła i wymagająca, dopóki nie odzyskasz jej zaufania!
+          </div>`;
+      } else {
+        const nm = who === 'caitlyn' ? 'Caitlyn' : 'Leon';
+        jealousyHtml = `
+          <div class="cold-banner" style="border-color:rgba(255,155,110,0.5);background:rgba(95,38,52,0.28);">
+            💔 <strong>${nm} przejawia większą zazdrość</strong> — widzi Twój oficjalny związek z ${otherVipLabel} i coraz częściej daje temu wyraz w rozmowach.
           </div>`;
       }
-      return `
-        <div class="priority-banner wounded">
-          <div>
-            <strong style="color:#ffb8d0;font-size:0.95rem;">💔 Faworyzujesz obecnie ${prioLabel} — Mamusia czuje, że zeszła na drugi plan!</strong>
-            <div class="small-note" style="color:#ffdce8;margin-top:2px;">Mamusia wciąż jest sercem pałacu — w każdej chwili możesz przywrócić ją jako swój Główny Priorytet (+10% reputacji).</div>
+    }
+
+    // Ekskluzywna sekcja dostępna WYŁĄCZNIE u aktualnego Faworyta!
+    let favSectionHtml = '';
+    if (isMe) {
+      const favGestLeft = Math.max(0, Math.ceil(((s.timers.favoriteGestureCdUntil || 0) - now) / 1000));
+      const nextFavQLeft = Math.max(0, Math.ceil(((s.timers.nextFavoriteQuestAt || now) - now) / 1000));
+      const myFavQuest = s.activeFavoriteQuest && s.activeFavoriteQuest.who === who ? s.activeFavoriteQuest : null;
+      const cost = E.getOutfitCost();
+      const isPaid = E.isCurrentOutfitPaid();
+      const needsBuy = cost > 0 && !isPaid;
+      const btnCls = who === 'caitlyn' ? 'btn-sapphire' : (who === 'leon' ? 'btn-leon' : 'btn-rose');
+      favSectionHtml = `
+        <div class="task-card" style="margin:10px 0;border-color:var(--gold);background:linear-gradient(135deg,rgba(110,72,22,0.24),rgba(48,22,68,0.44));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Przywileje Aktywnego Faworyta</strong>
+            <button class="btn ${btnCls} btn-sm" id="btn-fav-gesture-${who}" ${favGestLeft > 0 ? 'disabled' : ''}>
+              👑 Wyjątkowy gest Faworyta ${favGestLeft > 0 ? `— ${E.formatTime(favGestLeft)}` : ''}
+            </button>
           </div>
-          <button class="btn btn-rose btn-sm" id="btn-set-prio-mommy">👑 Przywróć Mamusię</button>
+          <div class="small-note" style="color:#ffedc2;margin-bottom:8px;">
+            ✨ Aktywne premie: <strong>+10% reputacji</strong>, <strong>+15% monet i +2 💎 z każdego zadania</strong>, ekskluzywne kwestie dialogowe 👑 oraz poniższe <strong>Zadania Faworyta</strong>!
+          </div>
+          ${myFavQuest ? (() => {
+            const ev = E.evaluateTask(myFavQuest);
+            const fqCoins = E.calculateTaskReward(cost, true, who).total + 30;
+            const fqDia = ev.def.diamonds || 6;
+            const fqTok = ev.def.tokens || 1;
+            if (!myFavQuest.accepted) {
+              return `
+                <div class="task-card" style="margin:6px 0 0;border-style:dashed;border-color:var(--gold);">
+                  <div class="task-top">
+                    <div>
+                      <strong style="color:var(--gold-light);">${escapeHtml(ev.def.title)}</strong>
+                      <div class="small-note">📍 ${escapeHtml(ev.def.location)} • +${fqDia} 💎 • +${fqTok} bilet • +10 rep</div>
+                    </div>
+                    <span class="stage-quest-pending-pill">Tylko dla Faworyta</span>
+                  </div>
+                  <p class="dialogue-quote" style="font-size:0.86rem;margin:6px 0;">${escapeHtml(ev.def.intro)}</p>
+                  <button class="btn btn-gold btn-sm" id="btn-accept-fav-quest">✅ Akceptuj Zadanie Faworyta</button>
+                </div>`;
+            }
+            return `
+              <div class="task-card" style="margin:6px 0 0;border-color:var(--gold);">
+                <div class="task-top">
+                  <div>
+                    <strong style="color:var(--gold-light);">${escapeHtml(ev.def.title)}</strong>
+                    <div class="small-note">📍 ${escapeHtml(ev.def.location)}</div>
+                  </div>
+                  <span class="stat-chip">+${fqDia} 💎 • +${fqTok} ${TICKET_ICO}</span>
+                </div>
+                <ul class="story-req-list">
+                  ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+                </ul>
+                <div class="small-note" style="margin-bottom:8px;">Nagroda Faworyta: <strong>+${fqCoins}</strong> ${COIN_ICO}, <strong>+${fqDia} 💎</strong>, <strong>+${fqTok}</strong> ${TICKET_ICO}, <strong>+10 rep</strong></div>
+                ${ev.ready && needsBuy ? `<div class="small-note" style="color:#ffd98a;margin-bottom:6px;">🛍️ Kup najpierw strój w panelu po lewej („Kup strój”), zanim oddasz zadanie!</div>` : ''}
+                <button class="btn btn-gold btn-sm" id="btn-submit-fav-quest" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '👑 Oddaj Zadanie Faworyta'}</button>
+              </div>`;
+          })() : `<div class="small-note">👑 Kolejne Ekskluzywne Zadanie Faworyta pojawi się za: <strong data-live-timer="fav_next_quest">${E.formatTime(nextFavQLeft)}</strong></div>`}
         </div>`;
     }
 
-    const whoName = who === 'caitlyn' ? 'Caitlyn' : 'Leon';
-    const whoAcc = who === 'caitlyn' ? 'Caitlyn' : 'Leona';
-    const btnCls = who === 'caitlyn' ? 'btn-sapphire' : 'btn-leon';
-    const prioCls = who === 'caitlyn' ? 'caitlyn-prio' : 'leon-prio';
-    if (isMe) {
-      return `
-        <div class="priority-banner ${prioCls}">
-          <div>
-            <strong style="color:#fff;font-size:0.95rem;">👑 Faworyzujesz teraz: ${whoName} (+10% reputacji)</strong>
-            <div class="small-note" style="color:#d6ecff;margin-top:2px;">Twoje zaangażowanie się opłaciło! ${whoName} jest teraz Twoim wybranym Priorytetem Serca zamiast Mamusi.</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="btn-restore-mommy-prio">💋 Wróć do Mamusi</button>
-        </div>`;
+    let bannerHtml = '';
+    if (who === 'mommy') {
+      if (isMe) {
+        bannerHtml = `
+          <div class="priority-banner">
+            <div>
+              <strong style="color:var(--gold-light);font-size:0.95rem;">👑 Twój Faworyt: Mamusia (+10% rep • +15% monet & +2 💎 z zadań)</strong>
+              <div class="small-note" style="color:#ffe8f2;margin-top:2px;">Mamusia promienieje z dumy jako Twój Priorytet #1! Pamiętaj: zmiana faworyta na inną osobę obniży reputację u Mamusi (-18 rep).</div>
+            </div>
+            <span class="stat-chip" style="border-color:var(--gold);color:var(--gold-light);">👑 Faworyt #1</span>
+          </div>`;
+      } else {
+        bannerHtml = `
+          <div class="priority-banner wounded">
+            <div>
+              <strong style="color:#ffb8d0;font-size:0.95rem;">💔 Faworyzujesz obecnie ${prioLabel} — Mamusia czuje rozczarowanie i zazdrość!</strong>
+              <div class="small-note" style="color:#ffdce8;margin-top:2px;">${isAbandoned ? 'Mamusia wciąż przeżywa to, że oddałaś komuś jej miejsce. ' : ''}Jej zadania dają teraz -10% monet, a jej kwestie faworyta są zablokowane. Przywrócenie Mamusi obniży reputację u ${prioLabel} (-14 rep).</div>
+            </div>
+            <button class="btn btn-rose btn-sm" id="btn-set-prio-mommy">👑 Przywróć Mamusię</button>
+          </div>`;
+      }
+    } else {
+      const whoName = who === 'caitlyn' ? 'Caitlyn' : 'Leon';
+      const whoAcc = who === 'caitlyn' ? 'Caitlyn' : 'Leona';
+      const btnCls = who === 'caitlyn' ? 'btn-sapphire' : 'btn-leon';
+      const prioCls = who === 'caitlyn' ? 'caitlyn-prio' : 'leon-prio';
+      if (isMe) {
+        bannerHtml = `
+          <div class="priority-banner ${prioCls}">
+            <div>
+              <strong style="color:#fff;font-size:0.95rem;">👑 Twój Faworyt: ${whoName} (+10% rep • +15% monet & +2 💎 z zadań)</strong>
+              <div class="small-note" style="color:#d6ecff;margin-top:2px;">${whoName} jest pełen/pełna dumy! Masz odblokowane ekskluzywne kwestie, gest i Zadania Faworyta. Zmiana faworyta zabierze -14 rep u ${whoAcc}.</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-restore-mommy-prio">💋 Wróć do Mamusi</button>
+          </div>`;
+      } else if (E.canSetPriorityChar(who).ok) {
+        const dropPrev = prio === 'mommy' ? 18 : 14;
+        bannerHtml = `
+          <div class="priority-banner secondary ${isAbandoned ? 'wounded' : ''}">
+            <div>
+              <strong style="color:var(--gold-light);font-size:0.92rem;">${isAbandoned ? `💔 ${whoName} czuje smutek po utracie miejsca Faworyta!` : `⭐ Możesz wybrać ${whoAcc} na swojego Faworyta!`}</strong>
+              <div class="small-note" style="margin-top:2px;">Odblokuje to ekskluzywne dialogi, gesty, Zadania Faworyta oraz +10% rep, +15% monet i +2 💎 z zadań! (Uwaga: porzucenie ${prioLabel} zabierze -${dropPrev} rep!)</div>
+            </div>
+            <button class="btn ${btnCls} btn-sm" id="btn-set-prio-${who}">👑 Wybierz ${whoAcc}</button>
+          </div>`;
+      } else {
+        bannerHtml = `
+          <div class="priority-banner secondary">
+            <div>
+              <strong style="color:#e5d8f0;font-size:0.9rem;">👑 Obecny Faworyt: ${prio === 'mommy' ? 'Mamusia (Główny Priorytet)' : prioLabel}</strong>
+              <div class="small-note" style="margin-top:2px;">Zdobądź <strong>150 reputacji</strong> z ${who === 'caitlyn' ? 'Caitlyn' : 'Leonem'} (obecnie <strong>${rep} / 150</strong>), aby móc wybrać właśnie ${who === 'caitlyn' ? 'ją' : 'jego'} na swojego Faworyta i odblokować specjalne zadania oraz dialogi!</div>
+            </div>
+          </div>`;
+      }
     }
-    const canSwitch = E.canSetPriorityChar(who).ok;
-    if (canSwitch) {
-      return `
-        <div class="priority-banner secondary">
-          <div>
-            <strong style="color:var(--gold-light);font-size:0.92rem;">⭐ Możesz teraz faworyzować ${whoAcc}!</strong>
-            <div class="small-note" style="margin-top:2px;">Domyślnym głównym priorytetem jest Mamusia, ale osiągnęłaś już 150 reputacji — możesz przełączyć Priorytet Serca na ${whoAcc} (+10% reputacji).</div>
-          </div>
-          <button class="btn ${btnCls} btn-sm" id="btn-set-prio-${who}">⭐ Faworyzuj ${whoAcc}</button>
-        </div>`;
-    }
-    return `
-      <div class="priority-banner secondary">
-        <div>
-          <strong style="color:#e5d8f0;font-size:0.9rem;">👑 Obecny Priorytet Serca: ${prio === 'mommy' ? 'Mamusia (Główny Priorytet)' : prioLabel}</strong>
-          <div class="small-note" style="margin-top:2px;">Mamusia jest Twoim priorytetem — ale jeśli się postarasz i zdobędziesz <strong>150 reputacji</strong> z ${who === 'caitlyn' ? 'Caitlyn' : 'Leonem'} (obecnie <strong>${rep} / 150</strong>), będziesz mogła faworyzować właśnie ${who === 'caitlyn' ? 'ją' : 'jego'}!</div>
-        </div>
-      </div>`;
+    return bannerHtml + jealousyHtml + favSectionHtml;
   }
 
   function bindPriorityBannerHandlers(who) {
@@ -1794,6 +1887,40 @@
     if (restBtn) restBtn.onclick = () => {
       E.setPriorityChar('mommy');
       if (Sfx) Sfx.playEquip();
+      renderAll();
+    };
+    const fgBtn = document.getElementById(`btn-fav-gesture-${who}`);
+    if (fgBtn) fgBtn.onclick = () => {
+      const r = E.doFavoriteGesture(who);
+      if (!r.ok) E.pushNotification('Gest Faworyta', r.msg, 'info');
+      else if (Sfx) Sfx.playWin();
+      renderAll();
+    };
+    const accFq = document.getElementById('btn-accept-fav-quest');
+    if (accFq) accFq.onclick = () => { E.acceptTask('favorite_quest'); if (Sfx) Sfx.playEquip(); renderAll(); };
+    const subFq = document.getElementById('btn-submit-fav-quest');
+    if (subFq) subFq.onclick = () => handleCompleteTask('favorite_quest');
+  }
+
+  function openBreakupModal(who) {
+    const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
+    openModal(`
+      <h2 style="color:#ff8fa3;margin-bottom:8px;">💔 Zakończyć oficjalny związek z ${nm}?</h2>
+      <p class="muted" style="line-height:1.55;">
+        Zerwanie oficjalnego związku ma taki sam skutek jak odmowa wyznania uczuć:
+        reputacja spadnie od razu na <strong>-100</strong>, utracisz dostęp do przywilejów VIP tej osoby, a relacja stanie się chłodna i trudna do odbudowania aż do powrotu na <strong>0 reputacji</strong>.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+        <button class="btn btn-ghost" id="btn-cancel-breakup">Anuluj</button>
+        <button class="btn btn-rose" id="btn-confirm-breakup" style="background:linear-gradient(135deg,#c9184a,#7a0c2e);">💔 Tak, zakończ związek</button>
+      </div>
+    `);
+    const cancelBtn = document.getElementById('btn-cancel-breakup');
+    if (cancelBtn) cancelBtn.onclick = closeModal;
+    const okBtn = document.getElementById('btn-confirm-breakup');
+    if (okBtn) okBtn.onclick = () => {
+      E.breakUpWith(who);
+      closeModal();
       renderAll();
     };
   }
@@ -1837,9 +1964,14 @@
       <div class="vip-rel-card ${vipCardCls}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <strong style="color:var(--gold-light);font-size:1rem;">${tier ? `${tier.icon} Związek VIP: ${escapeHtml(tier.title)}` : '💍 Oficjalny Związek VIP'}</strong>
-          <button class="btn ${gestBtnCls} btn-sm" id="btn-vip-gesture-${who}" ${gestLeft > 0 ? 'disabled' : ''}>
-            💌 Czuły gest związku ${gestLeft > 0 ? `— ${E.formatTime(gestLeft)}` : ''}
-          </button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn ${gestBtnCls} btn-sm" id="btn-vip-gesture-${who}" ${gestLeft > 0 ? 'disabled' : ''}>
+              💌 Czuły gest związku ${gestLeft > 0 ? `— ${E.formatTime(gestLeft)}` : ''}
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-breakup-${who}" style="border-color:rgba(255,107,138,0.45);color:#ffb3c6;">
+              💔 Zakończ związek
+            </button>
+          </div>
         </div>
         ${tier ? `<div class="small-note" style="color:#ffecc2;margin-bottom:8px;">✨ Przywilej stopnia: ${escapeHtml(tier.perk)}</div>` : ''}
 
@@ -1902,6 +2034,8 @@
     bindPriorityBannerHandlers(who);
     const propBtn = document.getElementById(`btn-open-proposal-${who}`);
     if (propBtn) propBtn.onclick = () => openProposalModal(who);
+    const breakupBtn = document.getElementById(`btn-breakup-${who}`);
+    if (breakupBtn) breakupBtn.onclick = () => openBreakupModal(who);
     const gestBtn = document.getElementById(`btn-vip-gesture-${who}`);
     if (gestBtn) gestBtn.onclick = () => {
       const r = E.doVipIntimateGesture(who);
@@ -1942,12 +2076,16 @@
     const cost = E.getOutfitCost();
     const isPaid = E.isCurrentOutfitPaid();
     const needsBuy = cost > 0 && !isPaid;
-    const regRewardPreview = E.calculateTaskReward(cost, false);
-    const storyRewardPreview = E.calculateTaskReward(cost, true);
+    const regRewardPreview = E.calculateTaskReward(cost, false, 'mommy');
+    const storyRewardPreview = E.calculateTaskReward(cost, true, 'mommy');
     const pendingLoc = s.pendingMommyDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingMommyDate.locationId) : null;
-    const dlgTitle = isCold
-      ? '❄️ Zaczep Mamusię i spróbuj naprawić relację'
-      : (stage.stage === 1 ? '💬 Poznawcza rozmowa z Mamusią' : (stage.stage === 2 ? '✨ Ciepła rozmowa z Mamusią' : (stage.stage === 3 ? '🌹 Namiętna rozmowa z Mamusią' : '🔥 Pikantna rozmowa VIP z Mamusią')));
+    const dlgMoodTag = dlg && dlg.favoriteOnly
+      ? '👑 Kwestia wyłącznie dla Faworyta'
+      : (dlg && dlg.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (dlg && dlg.otherCoupleJealous ? '🔥 Zazdrość o Twój oficjalny związek' : null));
+    const dlgTitle = dlgMoodTag
+      || (isCold
+        ? '❄️ Zaczep Mamusię i spróbuj naprawić relację'
+        : (stage.stage === 1 ? '💬 Poznawcza rozmowa z Mamusią' : (stage.stage === 2 ? '✨ Ciepła rozmowa z Mamusią' : (stage.stage === 3 ? '🌹 Namiętna rozmowa z Mamusią' : '🔥 Pikantna rozmowa VIP z Mamusią'))));
 
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
@@ -2166,11 +2304,15 @@
     const cost = E.getOutfitCost();
     const isPaid = E.isCurrentOutfitPaid();
     const needsBuy = cost > 0 && !isPaid;
-    const rewardPreview = E.calculateTaskReward(cost, false);
+    const rewardPreview = E.calculateTaskReward(cost, false, 'caitlyn');
     const pendingLoc = s.pendingCaitlynDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingCaitlynDate.locationId) : null;
-    const flirtTitle = isCold
-      ? '❄️ Zaczep Caitlyn i spróbuj naprawić relację'
-      : (stage.stage === 1 ? '💬 Ostrożna rozmowa z Caitlyn' : (stage.stage === 2 ? '💫 Ciepła rozmowa z Caitlyn' : (stage.stage === 3 ? '🌹 Bliski sekret z Caitlyn' : '💙 Sekretny Podryw VIP z Caitlyn')));
+    const caitMoodTag = fl && fl.favoriteOnly
+      ? '👑 Kwestia wyłącznie dla Faworyta'
+      : (fl && fl.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (fl && fl.otherCoupleJealous ? '💔 Zazdrość o Twój związek' : null));
+    const flirtTitle = caitMoodTag
+      || (isCold
+        ? '❄️ Zaczep Caitlyn i spróbuj naprawić relację'
+        : (stage.stage === 1 ? '💬 Ostrożna rozmowa z Caitlyn' : (stage.stage === 2 ? '💫 Ciepła rozmowa z Caitlyn' : (stage.stage === 3 ? '🌹 Bliski sekret z Caitlyn' : '💙 Sekretny Podryw VIP z Caitlyn'))));
 
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
@@ -2339,11 +2481,15 @@
     const cost = E.getOutfitCost();
     const isPaid = E.isCurrentOutfitPaid();
     const needsBuy = cost > 0 && !isPaid;
-    const rewardPreview = E.calculateTaskReward(cost, false);
+    const rewardPreview = E.calculateTaskReward(cost, false, 'leon');
     const pendingLoc = s.pendingLeonDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingLeonDate.locationId) : null;
-    const dlgTitle = isCold
-      ? '❄️ Zaczep Leona i spróbuj naprawić relację'
-      : (stage.stage === 1 ? '💬 Uprzejma rozmowa z Leonem' : (stage.stage === 2 ? '✨ Dżentelmeńskie spotkanie z Leonem' : (stage.stage === 3 ? '🖤 Bliski wieczór z Leonem' : '💍 Wieczór VIP z Leonem')));
+    const leonMoodTag = dlg && dlg.favoriteOnly
+      ? '👑 Kwestia wyłącznie dla Faworyta'
+      : (dlg && dlg.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (dlg && dlg.otherCoupleJealous ? '💔 Zazdrość dżentelmena' : null));
+    const dlgTitle = leonMoodTag
+      || (isCold
+        ? '❄️ Zaczep Leona i spróbuj naprawić relację'
+        : (stage.stage === 1 ? '💬 Uprzejma rozmowa z Leonem' : (stage.stage === 2 ? '✨ Dżentelmeńskie spotkanie z Leonem' : (stage.stage === 3 ? '🖤 Bliski wieczór z Leonem' : '💍 Wieczór VIP z Leonem'))));
 
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
@@ -2495,7 +2641,15 @@
 
   function renderGertrudaTab(animate = false) {
     const s = E.getState();
-    const nextLeft = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - Date.now()) / 1000));
+    const now = E.getNow();
+    const nextLeft = Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000));
+    const tauntLeft = Math.max(0, Math.ceil(((s.timers.gertrudaTauntCdUntil || 0) - now) / 1000));
+    const gTaunt = E.getCurrentDialogue('gertruda');
+    if (tauntLeft <= 0) gertrudaReplyFeedback = null;
+    if (gTaunt && gTaunt.options && (lastGertrudaTauntId !== gTaunt.id || gertrudaOptOrder.length !== gTaunt.options.length)) {
+      gertrudaOptOrder = shuffledIndices(gTaunt.options.length, gertrudaOptOrder);
+      lastGertrudaTauntId = gTaunt.id;
+    }
     const ch = s.gertrudaChallenge;
 
     let duelHtml = '';
@@ -2544,9 +2698,40 @@
             </div>
           </div>
         </div>
+        <!-- KĄŚLIWY DIALOG Z GERTRUDĄ -->
+        <div class="dialogue-box" style="margin-top:12px;border-color:rgba(255,107,138,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <strong style="color:#ff8fa3;">💅 Złośliwa zaczepka Gertrudy</strong>
+            <span class="small-note">Odpowiedz cięto za monety i EXP</span>
+          </div>
+          ${tauntLeft > 0 ? `
+            ${gertrudaReplyFeedback ? `<div class="alert-inline">${escapeHtml(gertrudaReplyFeedback)}</div>` : ''}
+            <p class="muted">Gertruda prycha i poprawia swój płaszcz... Kolejna zaczepka za <strong>${E.formatTime(tauntLeft)}</strong>.</p>
+          ` : (gTaunt ? `
+            <p class="dialogue-quote">„${escapeHtml(gTaunt.line)}”</p>
+            <div class="dialogue-options">
+              ${gertrudaOptOrder.map(origIdx => {
+                const opt = gTaunt.options[origIdx];
+                return `<button class="dialogue-opt gertruda-taunt-opt" data-idx="${origIdx}">${escapeHtml(opt.text)}</button>`;
+              }).join('')}
+            </div>
+          ` : '')}
+        </div>
         ${duelHtml}
       </div>
     `;
+
+    panel.querySelectorAll('.gertruda-taunt-opt').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.answerGertrudaTaunt(gTaunt.id, Number(btn.dataset.idx));
+        if (res) {
+          gertrudaReplyFeedback = `Gertruda: ${res.reply}`;
+          lastGertrudaTauntId = null;
+          if (Sfx) Sfx.playCoin();
+        }
+        renderAll();
+      };
+    });
 
     panel.querySelectorAll('.ttt-cell').forEach(btn => {
       btn.onclick = () => {
@@ -2828,16 +3013,21 @@
             <!-- Brak reputacji u Violet: płaci wyłącznie diamentami i monetami -->
             <p class="muted">Zazdrosna o Caitlyn buntowniczka z Zaun. Rzuca kąśliwe uwagi, raz na godzinę wyzywa Cię na pojedynek i zleca modowe wyzwania za <strong>diamenty i monety</strong>!</p>
             <div class="rep-box">
-              <div class="stat-chip">⚡ Relacja: <strong>Zazdrosna Rywalka</strong></div>
-              <div class="stat-chip">🏆 Wygrany pojedynek: <strong>+12 💎</strong> lub <strong>+35</strong> ${COIN_ICO}</div>
+              <div class="stat-chip">${E.isVioletFurious() ? '🔥 Relacja: <strong style="color:#ff75a8;">Wściekła & Agresywna!</strong>' : '⚡ Relacja: <strong>Zazdrosna Rywalka</strong>'}</div>
+              <div class="stat-chip">🏆 Wygrany pojedynek: <strong>+${E.isVioletFurious() ? 15 : 12} 💎</strong> lub <strong>+${E.isVioletFurious() ? 45 : 35}</strong> ${COIN_ICO}</div>
             </div>
           </div>
         </div>
 
+        ${E.isVioletFurious() ? `
+          <div class="cold-banner" style="border-color:#ff4fa6;background:rgba(135,16,66,0.38);">
+            🔥🥊 <strong>TRYB FURII VIOLET!</strong> ${E.isVipUnlocked('caitlyn') ? 'Jesteś z Caitlyn w oficjalnym związku!' : 'Wybrałaś Caitlyn na swoją faworytkę!'} Violet jest wobec Ciebie znacznie bardziej niemiła i agresywna — rzuca ostrzejsze docinki, a przegrana w pojedynku kosztuje aż <strong>-35 monet</strong> (ale wygrana daje wyższe nagrody!).
+          </div>` : ''}
+
         <!-- ZŁOŚLIWY KOMENTARZ VIOLET CO 5 MINUT Z MOŻLIWOŚCIĄ ODPOWIEDZI! -->
         <div class="dialogue-box violet-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <strong style="color:#ff84c8;">🔥 Zazdrosna docinka Violet</strong>
+            <strong style="color:#ff84c8;">${E.isVioletFurious() ? '🔥 Agresywny atak słowny Violet' : '🔥 Zazdrosna docinka Violet'}</strong>
             <span class="small-note">Odpowiedz cięto, aby zgarnąć monety</span>
           </div>
           ${tauntLeft > 0 ? `
@@ -3432,14 +3622,14 @@
               <h2>🐾 Twoje Zwierzaki</h2>
               <span class="stat-chip pet-effect-chip" tabindex="0">
                 ✨ Efekt pupila:
-                <strong style="color:${activeEff ? (activeEff.isSick ? 'var(--crimson)' : 'var(--emerald)') : 'var(--text-muted)'};">
+                <strong style="color:${activeEff ? ((activeEff.isSick || activeEff.isNeglected || activeEff.value < 0) ? 'var(--crimson)' : 'var(--emerald)') : 'var(--text-muted)'};">
                   ${activeEff ? escapeHtml(activeEff.short) : 'Brak aktywnego'}
                 </strong>
                 <div class="pet-effect-popover">
                   ${activeEff ? `
                     <strong style="color:var(--gold-light);display:block;margin-bottom:4px;">🐾 ${escapeHtml(activeEff.pet.name)}</strong>
                     <div>${escapeHtml(activeEff.desc)}</div>
-                    <div class="small-note" style="margin-top:6px;color:#b7ffda;">Aktywny bonus rośnie wraz z najedzeniem i zadowoleniem pupila (najwyższy przy ≥ 85%).</div>
+                    <div class="small-note" style="margin-top:6px;color:${(activeEff.isSick || activeEff.isNeglected) ? '#ff9eb5' : '#b7ffda'};">${(activeEff.isSick || activeEff.isNeglected) ? '⚠️ Uwaga: niezadbany lub chory pupil nakłada ujemną karę! Nakarm go, pobaw się z nim lub podaj lekarstwo.' : 'Aktywny bonus rośnie wraz z najedzeniem i zadowoleniem pupila (najwyższy przy ≥ 85%, a poniżej 35% staje się ujemny!).'}</div>
                   ` : `
                     <strong style="color:var(--gold-light);display:block;margin-bottom:4px;">✨ Unikalne Efekty Pupili</strong>
                     <div>Każdy zwierzak w sklepie daje inny stały bonus (monety, EXP, reputację, zasięgi IG, szczęście w Kasynie lub diamenty za zadania)! Kup pupila i ustaw go przy lalce.</div>
@@ -3740,6 +3930,11 @@
           el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeVioletTask.expiresAt - now) / 1000)));
         }
       });
+      document.querySelectorAll('[data-task-timer="favorite_quest"]').forEach(el => {
+        if (s.activeFavoriteQuest && s.activeFavoriteQuest.accepted && s.activeFavoriteQuest.expiresAt) {
+          el.textContent = '⏱ ' + E.formatTime(Math.max(0, Math.ceil((s.activeFavoriteQuest.expiresAt - now) / 1000)));
+        }
+      });
 
       // 2. ALL waiting/cooldown timers across Mamusia, Caitlyn, Leon, Gertruda, Joe & Violet (live every second!)
       const liveValues = {
@@ -3756,10 +3951,12 @@
         joe_dlg_cd: Math.max(0, Math.ceil(((s.timers.joeDialogueCdUntil || 0) - now) / 1000)),
         joe_next_sighting: Math.max(0, Math.ceil(((s.timers.nextJoeSightingAt || now) - now) / 1000)),
         gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000)),
+        gertruda_taunt_cd: Math.max(0, Math.ceil(((s.timers.gertrudaTauntCdUntil || 0) - now) / 1000)),
         violet_next_duel: Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000)),
         violet_taunt_cd: Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000)),
         violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000)),
-        vip_next_quest: Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000))
+        vip_next_quest: Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000)),
+        fav_next_quest: Math.max(0, Math.ceil(((s.timers.nextFavoriteQuestAt || now) - now) / 1000))
       };
       const phoneClock = document.getElementById('phone-clock');
       if (phoneClock) phoneClock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -3823,6 +4020,12 @@
           const left = Math.max(0, Math.ceil(((s.timers[cdKey] || 0) - now) / 1000));
           gBtn.disabled = left > 0;
           gBtn.textContent = left > 0 ? `💌 Czuły gest związku — ${E.formatTime(left)}` : '💌 Czuły gest związku';
+        }
+        const fgBtn = document.getElementById(`btn-fav-gesture-${w}`);
+        if (fgBtn) {
+          const left = Math.max(0, Math.ceil(((s.timers.favoriteGestureCdUntil || 0) - now) / 1000));
+          fgBtn.disabled = left > 0;
+          fgBtn.textContent = left > 0 ? `👑 Gest Faworyta — ${E.formatTime(left)}` : '👑 Gest Faworyta';
         }
       });
     }, 1000);

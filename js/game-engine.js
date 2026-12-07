@@ -30,7 +30,10 @@ window.GameEngine = (function () {
     BLIND_DATE: 25 * 60 * 1000,         // Tajne Spotkanie w Ciemno co 25 minut (po zostaniu parą VIP)
     VIP_QUEST: 35 * 60 * 1000,          // Zadanie Specjalne Pełni Uczuć co 35 minut (po zostaniu parą VIP)
     VIP_GESTURE_CD: 10 * 60 * 1000,     // Czuły gest związku co 10 minut (po zostaniu parą VIP)
+    FAVORITE_QUEST: 18 * 60 * 1000,     // Ekskluzywne Zadanie Faworyta co 18 minut
+    FAVORITE_GESTURE_CD: 8 * 60 * 1000, // Wyjątkowy gest Faworyta co 8 minut
     GERTRUDA_DUEL: 3 * 60 * 1000,
+    GERTRUDA_TAUNT_CD: 3 * 60 * 1000,   // Riposta z Gertrudą co 3 minuty
     JOE_SIGHTING: 8 * 60 * 1000,        // Co 8 minut tajemnicza wizyta/podarunek od Joe (po odblokowaniu)
     VIOLET_DUEL: 60 * 60 * 1000,        // Violet wyzywa raz na godzinę!
     VIOLET_TAUNT: 5 * 60 * 1000,        // Nowa uwaga Violet pojawia się co 5 minut!
@@ -106,6 +109,7 @@ window.GameEngine = (function () {
       coupleStatus: { mommy: 'none', caitlyn: 'none', leon: 'none' },
       pendingProposal: { mommy: false, caitlyn: false, leon: false },
       priorityChar: 'mommy',
+      favoriteAbandoned: { mommy: false, caitlyn: false, leon: false },
       igProfile: { username: 'blond_ksiezniczka', avatarType: 'preset', avatarPreset: 'crown', avatarDataUrl: null },
       igPopularity: 0,
       igFollowers: 120,
@@ -136,7 +140,7 @@ window.GameEngine = (function () {
       savedOutfits: [],
       instagramPosts: [],
       usedIgCommentIds: [],
-      dialogueBags: { mommy: [], caitlyn: [], leon: [], joe: [], violet: [], currentMommyId: null, currentCaitlynId: null, currentLeonId: null, currentJoeId: null, currentVioletId: null, lastMommyId: null, lastCaitlynId: null, lastLeonId: null, lastJoeId: null, lastVioletId: null },
+      dialogueBags: { mommy: [], caitlyn: [], leon: [], joe: [], violet: [], gertruda: [], currentMommyId: null, currentCaitlynId: null, currentLeonId: null, currentJoeId: null, currentVioletId: null, currentGertrudaId: null, lastMommyId: null, lastCaitlynId: null, lastLeonId: null, lastJoeId: null, lastVioletId: null, lastGertrudaId: null },
       ownedPets: {},
       activePetId: null,
       activeMommyTask: null,
@@ -145,6 +149,7 @@ window.GameEngine = (function () {
       activeLeonTask: null,
       activeVioletTask: null,
       activeVipQuest: null,
+      activeFavoriteQuest: null,
       pendingMommyDate: null,   // { locationId, appearedAt } — automatyczne zaproszenie
       pendingCaitlynDate: null, // { locationId, appearedAt } — automatyczne zaproszenie
       pendingLeonDate: null,    // { locationId, appearedAt } — automatyczne zaproszenie
@@ -242,6 +247,7 @@ window.GameEngine = (function () {
         coupleStatus: loadedCouple,
         pendingProposal: loadedProp,
         priorityChar: (parsed.priorityChar === 'caitlyn' || parsed.priorityChar === 'leon') ? parsed.priorityChar : 'mommy',
+        favoriteAbandoned: { ...def.favoriteAbandoned, ...(parsed.favoriteAbandoned || {}) },
         igPopularity: typeof parsed.igPopularity === 'number' ? parsed.igPopularity : ((Array.isArray(parsed.instagramPosts) ? parsed.instagramPosts.length : 0) * 6),
         igFollowers: typeof parsed.igFollowers === 'number' ? parsed.igFollowers : (120 + (Array.isArray(parsed.instagramPosts) ? parsed.instagramPosts.length : 0) * 32),
         isPaused: Boolean(parsed.isPaused),
@@ -252,6 +258,7 @@ window.GameEngine = (function () {
         activeLeonTask: normTask(parsed.activeLeonTask),
         activeVioletTask: normTask(parsed.activeVioletTask),
         activeVipQuest: normTask(parsed.activeVipQuest),
+        activeFavoriteQuest: normTask(parsed.activeFavoriteQuest),
         pendingMommyDate: mRep >= 100 ? (parsed.pendingMommyDate || null) : null,
         pendingCaitlynDate: cRep >= 100 ? (parsed.pendingCaitlynDate || null) : null,
         pendingLeonDate: lRep >= 100 ? (parsed.pendingLeonDate || null) : null,
@@ -396,6 +403,13 @@ window.GameEngine = (function () {
   function isVipUnlocked(who) {
     return getCharRep(who) >= 250 && Boolean(state.coupleStatus && state.coupleStatus[who] === 'vip');
   }
+  function hasOtherVipPartner(who) {
+    const others = ['mommy', 'caitlyn', 'leon'].filter(k => k !== who);
+    return others.find(k => isVipUnlocked(k)) || null;
+  }
+  function isVioletFurious() {
+    return getPriorityChar() === 'caitlyn' || isVipUnlocked('caitlyn');
+  }
   function getPriorityChar() {
     return (state.priorityChar === 'caitlyn' || state.priorityChar === 'leon') ? state.priorityChar : 'mommy';
   }
@@ -413,20 +427,57 @@ window.GameEngine = (function () {
     }
     return { ok: false, msg: 'Nieznana postać.' };
   }
-  function setPriorityChar(who) {
+  function resetDialogueBagFor(who) {
+    if (!state.dialogueBags) return;
+    state.dialogueBags[who] = [];
+    const ckMap = { mommy: 'currentMommyId', caitlyn: 'currentCaitlynId', leon: 'currentLeonId', joe: 'currentJoeId', violet: 'currentVioletId', gertruda: 'currentGertrudaId' };
+    if (ckMap[who]) state.dialogueBags[ckMap[who]] = null;
+  }
+  function setPriorityChar(who, opts = {}) {
     const check = canSetPriorityChar(who);
     if (!check.ok) return check;
-    if (getPriorityChar() === who) return { ok: true };
+    const prev = getPriorityChar();
+    if (prev === who) return { ok: true };
+
+    if (!state.favoriteAbandoned) state.favoriteAbandoned = { mommy: false, caitlyn: false, leon: false };
     state.priorityChar = who;
+    state.favoriteAbandoned[who] = false;
+
+    // Porzucenie dotychczasowego faworyta zmniejsza jego reputację i wywołuje rozczarowane/zazdrosne dialogi!
+    let prevLoss = 0;
+    if (!opts.silentPenalty) {
+      prevLoss = prev === 'mommy' ? 18 : 14;
+      setCharRep(prev, getCharRep(prev) - prevLoss);
+      state.favoriteAbandoned[prev] = true;
+      resetDialogueBagFor(prev);
+      const prevName = prev === 'caitlyn' ? 'Caitlyn' : (prev === 'leon' ? 'Leon' : 'Mamusia');
+      pushNotification(
+        `💔 Porzuciłaś faworyta: ${prevName} (-${prevLoss} rep)`,
+        `${prevName} czuje rozczarowanie i zazdrość po utracie Twojego Priorytetu Serca — zajrzyj na jej/jego kartę, aby zobaczyć reakcję.`,
+        'danger'
+      );
+    }
+
+    // Usuń aktywne Zadanie Faworyta poprzedniej postaci i przygotuj nowe dla aktualnego faworyta!
+    if (state.activeFavoriteQuest && state.activeFavoriteQuest.who !== who) {
+      state.activeFavoriteQuest = null;
+    }
+    state.timers.nextFavoriteQuestAt = getNow() + 12 * 1000;
+    resetDialogueBagFor(who);
+
     if (who === 'mommy') {
-      pushNotification('👑 Główny Priorytet: Mamusia!', 'Mamusia znów jest na pierwszym miejscu w Twoim sercu (+10% reputacji u Mamusi).', 'mommy');
+      pushNotification('👑 Nowy Faworyt: Mamusia!', 'Mamusia promienieje z dumy! Odblokowałaś jej ekskluzywne kwestie faworyta, specjalne zadania, gest faworyta (+10% rep, +15% monet i +2 💎 z zadań).', 'mommy');
     } else if (who === 'caitlyn') {
-      pushNotification('⭐ Nowy Priorytet Serca: Caitlyn!', 'Postarałaś się i faworyzujesz teraz Caitlyn (+10% reputacji z Caitlyn). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'caitlyn');
+      pushNotification('👑 Nowy Faworyt: Caitlyn!', 'Caitlyn jest zachwycona i pełna dumy! Odblokowałaś jej ekskluzywne kwestie, Zadania Faworyta i premie (+10% rep, +15% monet, +2 💎 z zadań).', 'caitlyn');
+      if (isVioletUnlocked()) {
+        resetDialogueBagFor('violet');
+        pushNotification('🔥 Violet wpada w furię!', 'Violet dowiedziała się, że faworyzujesz Caitlyn — od teraz będzie wobec Ciebie znacznie bardziej niemiła i agresywna!', 'violet', { type: 'goto_tab', tab: 'violet', label: '🥊 Sprawdź Violet' });
+      }
     } else if (who === 'leon') {
-      pushNotification('⭐ Nowy Priorytet Serca: Leon!', 'Postarałaś się i faworyzujesz teraz Leona (+10% reputacji u Leona). Mamusia wyraźnie odczuje zmianę Twojej uwagi!', 'info');
+      pushNotification('👑 Nowy Faworyt: Leon!', 'Leon uśmiecha się z dżentelmeńską dumą! Odblokowałaś jego ekskluzywne kwestie, Zadania Faworyta i premie (+10% rep, +15% monet, +2 💎 z zadań).', 'info');
     }
     notifyChange();
-    return { ok: true };
+    return { ok: true, prev, prevLoss };
   }
   function getRelationshipStage(who) {
     const rep = getCharRep(who);
@@ -439,8 +490,8 @@ window.GameEngine = (function () {
   }
 
   // Centralna funkcja zmiany reputacji:
-  // - Gdy rep < 0 (chłodny dystans po odrzuceniu): dodatnie przyrosty są bardzo małe (~25%, min +1) aż wyjdziemy na 0!
-  // - Gdy rep >= 0: aktywny Królewski Szczeniaczek zwiększa zdobywaną reputację!
+  // - Gdy rep < 0 (chłodny dystans po odrzuceniu/rozstaniu/zdradzie): dodatnie przyrosty są bardzo małe (~25%, min +1) aż wyjdziemy na 0!
+  // - Gdy rep >= 0: aktywny Królewski Szczeniaczek zwiększa lub (gdy zaniedbany!) ZMNIEJSZA zdobywaną reputację!
   function addCharacterRep(who, rawDelta, opts = {}) {
     if (!rawDelta) return 0;
     const prev = getCharRep(who);
@@ -451,9 +502,9 @@ window.GameEngine = (function () {
       } else if (prev >= 0) {
         const eff = getActivePetEffect();
         let mult = 1;
-        if (eff && eff.type === 'rep' && eff.value > 0) mult += eff.value / 100;
-        if (who === getPriorityChar()) mult += 0.10; // +10% bonusu reputacji dla wybranego Priorytetu Serca!
-        if (mult > 1) actual = Math.max(rawDelta + 1, Math.round(rawDelta * mult));
+        if (eff && eff.type === 'rep' && eff.value !== 0) mult += eff.value / 100;
+        if (who === getPriorityChar()) mult += 0.10; // +10% bonusu reputacji dla wybranego Faworyta!
+        if (mult !== 1) actual = Math.max(1, Math.round(rawDelta * mult));
       }
     }
     const next = prev + actual;
@@ -462,16 +513,37 @@ window.GameEngine = (function () {
     if (prev < 0 && next >= 0) {
       if (!state.coupleStatus) state.coupleStatus = { mommy: 'none', caitlyn: 'none', leon: 'none' };
       if (state.coupleStatus[who] === 'rejected') state.coupleStatus[who] = 'none';
-      if (state.dialogueBags) {
-        state.dialogueBags[who] = [];
-        const ck = who === 'mommy' ? 'currentMommyId' : (who === 'caitlyn' ? 'currentCaitlynId' : 'currentLeonId');
-        state.dialogueBags[ck] = null;
-      }
+      resetDialogueBagFor(who);
       const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
       pushNotification(`🌤️ Lody z ${nm} puściły!`, 'Wróciłaś na 0 reputacji — od teraz relacja znów rozwija się w normalnym tempie!', who === 'leon' ? 'info' : who);
     }
     checkRelationshipMilestones();
     return actual;
+  }
+
+  function breakUpWith(who) {
+    if (!isVipUnlocked(who)) return { ok: false, msg: 'Nie jesteś w oficjalnym związku z tą postacią.' };
+    if (!state.coupleStatus) state.coupleStatus = { mommy: 'none', caitlyn: 'none', leon: 'none' };
+    setCharRep(who, -100);
+    state.coupleStatus[who] = 'rejected';
+    if (who === 'mommy') state.pendingMommyDate = null;
+    if (who === 'caitlyn') state.pendingCaitlynDate = null;
+    if (who === 'leon') state.pendingLeonDate = null;
+    if (state.activeVipQuest && state.activeVipQuest.who === who) state.activeVipQuest = null;
+    if (state.activeFavoriteQuest && state.activeFavoriteQuest.who === who) state.activeFavoriteQuest = null;
+    if (getPriorityChar() === who && who !== 'mommy') {
+      state.priorityChar = 'mommy';
+      if (state.favoriteAbandoned) state.favoriteAbandoned.mommy = false;
+    }
+    resetDialogueBagFor(who);
+    const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
+    pushNotification(
+      `💔 Zakończyłaś oficjalny związek z ${nm}`,
+      'Reputacja spadła na -100! Postać stała się wobec Ciebie chłodna i zraniona — dopóki nie wrócisz na 0 reputacji, działania będą dawać bardzo mało punktów.',
+      'danger'
+    );
+    notifyChange();
+    return { ok: true };
   }
 
   function resolveCoupleProposal(who, accept) {
@@ -485,11 +557,7 @@ window.GameEngine = (function () {
       state.coupleStatus[who] = 'vip';
       if (!state.relationshipMilestones) state.relationshipMilestones = { mommy: 1, caitlyn: 1, leon: 1 };
       state.relationshipMilestones[who] = 4;
-      if (state.dialogueBags) {
-        state.dialogueBags[who] = [];
-        const ck = who === 'mommy' ? 'currentMommyId' : (who === 'caitlyn' ? 'currentCaitlynId' : 'currentLeonId');
-        state.dialogueBags[ck] = null;
-      }
+      resetDialogueBagFor(who);
       state.timers.nextBlindDateAt = Math.min(state.timers.nextBlindDateAt || now, now + 8000);
       state.timers.nextVipQuestAt = Math.min(state.timers.nextVipQuestAt || now, now + 10000);
       pushNotification(
@@ -498,6 +566,36 @@ window.GameEngine = (function () {
         who === 'leon' ? 'info' : who,
         { type: 'goto_tab', tab: who, label: '💍 Zobacz Związek' }
       );
+
+      // OFICJALNY ZWIĄZEK Z KIMŚ INNYM NIŻ MAMUSIA -> MAMUSIA WPADA W CHŁÓD I ZAZDROŚĆ, REPUTACJA NA MINUS!
+      if (who !== 'mommy') {
+        state.mommyRep = Math.max(-100, Math.min(state.mommyRep - 80, -75));
+        if (state.coupleStatus.mommy === 'vip') state.coupleStatus.mommy = 'rejected';
+        state.pendingMommyDate = null;
+        if (state.activeVipQuest && state.activeVipQuest.who === 'mommy') state.activeVipQuest = null;
+        resetDialogueBagFor('mommy');
+        pushNotification(
+          `❄️💔 Mamusia jest zdruzgotana Twoim związkiem z ${nm}!`,
+          `Mamusi bardzo się to nie spodobało — jej reputacja spadła na ${state.mommyRep}! Od teraz jest dla Ciebie oschła i zazdrosna.`,
+          'danger',
+          { type: 'goto_tab', tab: 'mommy', label: '💋 Zobacz Mamusię' }
+        );
+      }
+
+      // Pozostałe postacie zaczynają przejawiać większą zazdrość!
+      ['mommy', 'caitlyn', 'leon'].filter(k => k !== who && k !== 'mommy').forEach(other => {
+        resetDialogueBagFor(other);
+      });
+      if (who === 'caitlyn' && isVioletUnlocked()) {
+        resetDialogueBagFor('violet');
+        pushNotification(
+          '🔥🥊 VIOLET JEST WŚCIEKŁA NA TWÓJ ZWIĄZEK Z CAITLYN!',
+          'Violet nie może znieść, że jesteście z Caitlyn oficjalną parą — będzie teraz wobec Ciebie znacznie bardziej niemiła i agresywna!',
+          'violet',
+          { type: 'goto_tab', tab: 'violet', label: '🥊 Sprawdź Violet' }
+        );
+      }
+
       notifyChange();
       return { ok: true, accepted: true };
     } else {
@@ -507,11 +605,7 @@ window.GameEngine = (function () {
       if (who === 'caitlyn') state.pendingCaitlynDate = null;
       if (who === 'leon') state.pendingLeonDate = null;
       if (state.activeVipQuest && state.activeVipQuest.who === who) state.activeVipQuest = null;
-      if (state.dialogueBags) {
-        state.dialogueBags[who] = [];
-        const ck = who === 'mommy' ? 'currentMommyId' : (who === 'caitlyn' ? 'currentCaitlynId' : 'currentLeonId');
-        state.dialogueBags[ck] = null;
-      }
+      resetDialogueBagFor(who);
       pushNotification(
         `💔 Odrzuciłaś wyznanie (${who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia')})`,
         'Reputacja spadła do -100! Relacja stała się chłodna — dopóki nie wyjdziesz na 0, reputacja będzie rosła bardzo powoli. Zaczepiaj i przepraszaj, aby odbudować zaufanie.',
@@ -604,39 +698,86 @@ window.GameEngine = (function () {
   }
 
   function getDialoguePoolFor(who) {
-    if ((who === 'mommy' || who === 'caitlyn' || who === 'leon') && isCharacterCold(who)) {
-      return (window.GameWorld.COLD_RECOVERY_DIALOGUES && window.GameWorld.COLD_RECOVERY_DIALOGUES[who]) || [];
+    if (who === 'gertruda') {
+      return window.GameWorld.GERTRUDA_TAUNTS || [];
     }
-    let pool = who === 'mommy'
+    if (who === 'violet') {
+      const allV = window.GameWorld.VIOLET_TAUNTS || [];
+      if (isVioletFurious()) {
+        const agg = allV.filter(t => t.aggressive);
+        return agg.length ? agg : allV;
+      }
+      return allV.filter(t => !t.aggressive);
+    }
+    if ((who === 'mommy' || who === 'caitlyn' || who === 'leon') && isCharacterCold(who)) {
+      const coldPool = (window.GameWorld.COLD_RECOVERY_DIALOGUES && window.GameWorld.COLD_RECOVERY_DIALOGUES[who]) || [];
+      // Gdy Mamusia ma ujemną rep z powodu Twojego oficjalnego związku z kimś innym — dorzuć jej oschłe zazdrosne kwestie!
+      if (who === 'mommy' && hasOtherVipPartner('mommy')) {
+        const jealousMom = (window.GameWorld.MOMMY_DIALOGUES || []).filter(d => d.otherCoupleJealous);
+        return [...jealousMom, ...coldPool];
+      }
+      return coldPool;
+    }
+    let rawPool = who === 'mommy'
       ? window.GameWorld.MOMMY_DIALOGUES
       : (who === 'leon'
         ? (window.GameWorld.LEON_DIALOGUES || [])
         : (who === 'joe'
           ? window.GameWorld.JOE_DIALOGUES
-          : (who === 'violet' ? window.GameWorld.VIOLET_TAUNTS : window.GameWorld.CAITLYN_FLIRTS)));
+          : window.GameWorld.CAITLYN_FLIRTS));
     if (who === 'mommy' || who === 'caitlyn' || who === 'leon') {
       const st = getRelationshipStage(who).stage;
-      const unlocked = pool.filter(d => (d.minStage || 1) <= st);
+      const isFav = getPriorityChar() === who;
+      const isAbandoned = Boolean(state.favoriteAbandoned && state.favoriteAbandoned[who]);
+      const otherVip = hasOtherVipPartner(who);
+
+      // Jeśli postać została właśnie porzucona jako faworyt — natychmiast pokazuje rozczarowane/zazdrosne/smutne dialogi!
+      if (isAbandoned) {
+        const abPool = rawPool.filter(d => d.abandonedOnly);
+        if (abPool.length) return abPool;
+      }
+
+      // Filtruj dialogi: favoriteOnly TYLKO dla aktualnego faworyta; otherCoupleJealous TYLKO gdy masz parę z kimś innym!
+      const unlocked = rawPool.filter(d => {
+        if (d.abandonedOnly) return false;
+        if (d.favoriteOnly && !isFav) return false;
+        if (d.otherCoupleJealous && !otherVip) return false;
+        return (d.minStage || 1) <= st;
+      });
       if (unlocked.length > 0) {
-        const exactStage = unlocked.filter(d => (d.minStage || 1) === st);
-        pool = st === 1 ? exactStage : (exactStage.length >= 5 ? exactStage : unlocked);
+        const favSpecial = isFav ? unlocked.filter(d => d.favoriteOnly) : [];
+        const jealousSpecial = otherVip ? unlocked.filter(d => d.otherCoupleJealous) : [];
+        const exactStage = unlocked.filter(d => !d.favoriteOnly && !d.otherCoupleJealous && (d.minStage || 1) === st);
+        let base = st === 1 ? (exactStage.length ? exactStage : unlocked) : (exactStage.length >= 5 ? exactStage : unlocked);
+        // Połącz z kwestiami faworyta i zazdrości (gdy aktywne!)
+        const combinedMap = new Map();
+        [...favSpecial, ...jealousSpecial, ...base].forEach(d => combinedMap.set(d.id, d));
+        return Array.from(combinedMap.values());
       }
     }
-    return pool;
+    return rawPool;
   }
 
-  // Non-repeating dialogue deck (shuffle-bag) for Mommy, Caitlyn, Leon (stage-filtered + cold recovery!), Joe & Violet!
+  // Non-repeating dialogue deck (shuffle-bag) for Mommy, Caitlyn, Leon, Joe, Violet & Gertruda!
   function drawDialogueId(who) {
     const pool = getDialoguePoolFor(who);
     if (!pool.length) return null;
     const bagKey = who;
-    const lastKeyMap = { mommy: 'lastMommyId', caitlyn: 'lastCaitlynId', leon: 'lastLeonId', joe: 'lastJoeId', violet: 'lastVioletId' };
+    const lastKeyMap = { mommy: 'lastMommyId', caitlyn: 'lastCaitlynId', leon: 'lastLeonId', joe: 'lastJoeId', violet: 'lastVioletId', gertruda: 'lastGertrudaId' };
     const lastKey = lastKeyMap[who] || 'lastMommyId';
-    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], leon: [], joe: [], violet: [], currentMommyId: null, currentCaitlynId: null, currentLeonId: null, currentJoeId: null, currentVioletId: null, lastMommyId: null, lastCaitlynId: null, lastLeonId: null, lastJoeId: null, lastVioletId: null };
+    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], leon: [], joe: [], violet: [], gertruda: [], currentMommyId: null, currentCaitlynId: null, currentLeonId: null, currentJoeId: null, currentVioletId: null, currentGertrudaId: null, lastMommyId: null, lastCaitlynId: null, lastLeonId: null, lastJoeId: null, lastVioletId: null, lastGertrudaId: null };
     const validIds = new Set(pool.map(d => d.id));
     let bag = Array.isArray(state.dialogueBags[bagKey]) ? state.dialogueBags[bagKey].filter(id => validIds.has(id)) : [];
     if (bag.length === 0) {
       bag = shuffleArrayCopy(pool.map(d => d.id));
+      // Gdy właśnie wybrano nowego faworyta, wrzuć ekskluzywną dumną kwestię faworyta na sam początek!
+      if ((who === 'mommy' || who === 'caitlyn' || who === 'leon') && getPriorityChar() === who) {
+        const favIds = pool.filter(d => d.favoriteOnly).map(d => d.id);
+        if (favIds.length && !favIds.includes(state.dialogueBags[lastKey])) {
+          const pickFav = favIds[cryptoRandomInt(favIds.length)];
+          bag = [pickFav, ...bag.filter(id => id !== pickFav)];
+        }
+      }
       if (bag.length > 1 && bag[0] === state.dialogueBags[lastKey]) {
         const swapIdx = 1 + cryptoRandomInt(bag.length - 1);
         [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
@@ -651,9 +792,9 @@ window.GameEngine = (function () {
   function getCurrentDialogue(who) {
     const pool = getDialoguePoolFor(who);
     if (!pool.length) return null;
-    const curKeyMap = { mommy: 'currentMommyId', caitlyn: 'currentCaitlynId', leon: 'currentLeonId', joe: 'currentJoeId', violet: 'currentVioletId' };
+    const curKeyMap = { mommy: 'currentMommyId', caitlyn: 'currentCaitlynId', leon: 'currentLeonId', joe: 'currentJoeId', violet: 'currentVioletId', gertruda: 'currentGertrudaId' };
     const curKey = curKeyMap[who] || 'currentMommyId';
-    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], leon: [], joe: [], violet: [], currentMommyId: null, currentCaitlynId: null, currentLeonId: null, currentJoeId: null, currentVioletId: null, lastMommyId: null, lastCaitlynId: null, lastLeonId: null, lastJoeId: null, lastVioletId: null };
+    if (!state.dialogueBags) state.dialogueBags = { mommy: [], caitlyn: [], leon: [], joe: [], violet: [], gertruda: [], currentMommyId: null, currentCaitlynId: null, currentLeonId: null, currentJoeId: null, currentVioletId: null, currentGertrudaId: null, lastMommyId: null, lastCaitlynId: null, lastLeonId: null, lastJoeId: null, lastVioletId: null, lastGertrudaId: null };
     let curId = state.dialogueBags[curKey];
     let found = pool.find(d => d.id === curId);
     if (!found) {
@@ -735,8 +876,8 @@ window.GameEngine = (function () {
   function addExp(amount) {
     if (amount <= 0) return;
     const eff = getActivePetEffect();
-    const boosted = (eff && eff.type === 'exp' && eff.value > 0)
-      ? Math.max(amount + 1, Math.round(amount * (1 + eff.value / 100)))
+    const boosted = (eff && eff.type === 'exp' && eff.value !== 0)
+      ? Math.max(1, Math.round(amount * (1 + eff.value / 100)))
       : amount;
     const wasJoeOpen = isJoeUnlocked();
     state.exp += boosted;
@@ -780,13 +921,39 @@ window.GameEngine = (function () {
     const petState = state.ownedPets[state.activePetId];
     if (!pet || !petState) return null;
     const avg = (petState.hunger + petState.happiness) / 2;
+
+    // Ujemne kary za chorego lub zaniedbanego pupila w jego konkretnej statystyce!
+    const sickPenalties = { coins: -10, exp: -12, rep: -12, ig: -18, casino: -15, diamonds: -1 };
+    const neglectPenalties = { coins: -6, exp: -8, rep: -8, ig: -12, casino: -10, diamonds: -1 };
+    const unitLabel = (val) => {
+      const sign = val >= 0 ? '+' : '';
+      if (pet.effectType === 'coins') return `${sign}${val}% monet`;
+      if (pet.effectType === 'exp') return `${sign}${val}% EXP`;
+      if (pet.effectType === 'rep') return `${sign}${val}% reputacji`;
+      if (pet.effectType === 'ig') return `${sign}${val}% IG`;
+      if (pet.effectType === 'casino') return `${sign}${val}% kasyno`;
+      return `${sign}${val} 💎 / zad.`;
+    };
+
     if (petState.isSick) {
+      const pen = sickPenalties[pet.effectType] || -8;
       return {
-        pet, petState, type: pet.effectType, value: 0, maxBonus: pet.maxBonus, isSick: true,
-        short: 'Chory pupil — brak bonusu (-5% monet)',
-        desc: `${pet.name} jest chory! Podaj lekarstwo od weterynarza, aby odzyskać jego unikalny efekt: ${pet.effectDesc}`
+        pet, petState, type: pet.effectType, value: pen, maxBonus: pet.maxBonus, isSick: true, isNeglected: true,
+        short: `🤒 Chory (${unitLabel(pen)})`,
+        desc: `${pet.name} jest chory i obniża Twoje statystyki (${unitLabel(pen)})! Podaj lekarstwo od weterynarza, aby odzyskać bonus: ${pet.effectDesc}`
       };
     }
+
+    // Jeśli zwierzak nie jest zaopiekowany (głodny, smutny lub średnia < 35%) -> ujemny bonus!
+    if (avg < 35 || petState.hunger < 25 || petState.happiness < 25) {
+      const pen = neglectPenalties[pet.effectType] || -6;
+      return {
+        pet, petState, type: pet.effectType, value: pen, maxBonus: pet.maxBonus, isSick: false, isNeglected: true,
+        short: `😢 Zaniedbany (${unitLabel(pen)})`,
+        desc: `${pet.name} jest głodny lub smutny i nakłada ujemny bonus (${unitLabel(pen)})! Nakarm go i pobaw się z nim, aby odzyskać pozytywny efekt.`
+      };
+    }
+
     let ratio = 0;
     if (avg >= 85) ratio = 1.0;
     else if (avg >= 70) ratio = 0.75;
@@ -795,24 +962,17 @@ window.GameEngine = (function () {
     const value = pet.effectType === 'diamonds'
       ? Math.floor(pet.maxBonus * ratio)
       : Math.round(pet.maxBonus * ratio);
-    let activeLabel = '';
-    if (pet.effectType === 'coins') activeLabel = `+${value}% monet`;
-    else if (pet.effectType === 'exp') activeLabel = `+${value}% EXP`;
-    else if (pet.effectType === 'rep') activeLabel = `+${value}% reputacji`;
-    else if (pet.effectType === 'ig') activeLabel = `+${value}% IG`;
-    else if (pet.effectType === 'casino') activeLabel = `+${value}% kasyno`;
-    else if (pet.effectType === 'diamonds') activeLabel = `+${value} 💎 / zad.`;
     return {
-      pet, petState, type: pet.effectType, value, maxBonus: pet.maxBonus, isSick: false,
-      short: activeLabel,
+      pet, petState, type: pet.effectType, value, maxBonus: pet.maxBonus, isSick: false, isNeglected: false,
+      short: unitLabel(value),
       desc: pet.effectDesc
     };
   }
   function getActivePetModifierPercent() {
     const eff = getActivePetEffect();
     if (!eff) return 0;
-    if (eff.isSick) return -5;
     if (eff.type === 'coins') return eff.value;
+    if (eff.isSick) return -5;
     return 0;
   }
   function getTotalCoinMultiplier() {
@@ -1039,7 +1199,7 @@ window.GameEngine = (function () {
 
     const wasJoeOpen = isJoeUnlocked();
     const eff = getActivePetEffect();
-    const igMult = (eff && eff.type === 'ig' && eff.value > 0) ? (1 + eff.value / 100) : 1;
+    const igMult = (eff && eff.type === 'ig' && eff.value !== 0) ? Math.max(0.5, 1 + eff.value / 100) : 1;
     const outfitCost = getOutfitCost();
     const popGain = Math.max(4, Math.round((5 + Math.min(7, Math.floor(outfitCost / 40))) * igMult));
     const followersGain = Math.max(12, Math.round((16 + state.level * 9 + cryptoRandomInt(26)) * igMult));
@@ -1174,6 +1334,7 @@ window.GameEngine = (function () {
     if (cm.author === 'mommy') {
       const gained = addCharacterRep('mommy', opt.rep);
       pushNotification('Odpowiedź dla Mamusi 💋', `Mamusia uwielbia Twoją odpowiedź na Instagramie! +${gained} reputacji.`, 'mommy');
+      if (opt.rep >= 8) checkLeonDiscovery('czułej odpowiedzi dla Mamusi na Instagramie', getPriorityChar() === 'leon' || isVipUnlocked('leon') ? 0.25 : 0.12);
     } else if (cm.author === 'caitlyn') {
       const gained = addCharacterRep('caitlyn', opt.rep);
       if (opt.safe || !opt.risky) {
@@ -1181,10 +1342,12 @@ window.GameEngine = (function () {
       } else {
         pushNotification('Odpowiedź dla Caitlyn 💙', `Flirt w komentarzu! +${gained} reputacji z Caitlyn.`, 'caitlyn');
         checkMommyDiscovery('publicznym flircie z Caitlyn na Instagramie', 0.50);
+        checkLeonDiscovery('publicznym flircie z Caitlyn na Instagramie', getPriorityChar() === 'leon' || isVipUnlocked('leon') ? 0.30 : 0.15);
       }
     } else if (cm.author === 'leon') {
       const gained = addCharacterRep('leon', opt.rep);
       pushNotification('Odpowiedź dla Leona 🕶️', `Leon docenił Twoją odpowiedź na Instagramie! +${gained} reputacji.`, 'info');
+      if (opt.rep >= 8) checkMommyDiscovery('flircie z Leonem na Instagramie', 0.20, 'Leona');
     } else if (cm.author === 'gertruda') {
       addExp(opt.exp || 5);
       pushNotification('Cięta riposta! 💅', `Twoja odpowiedź dla Gertrudy zebrała mnóstwo serduszek! +${opt.exp || 5} EXP.`, 'success');
@@ -1221,6 +1384,10 @@ window.GameEngine = (function () {
     if (taskRef.kind === 'leon') return (window.GameWorld.LEON_TASKS || []).find(t => t.id === taskRef.id);
     if (taskRef.kind === 'violet') return window.GameWorld.VIOLET_TASKS.find(t => t.id === taskRef.id);
     if (taskRef.kind === 'vip_special') return window.GameWorld.VIP_SPECIAL_QUESTS.find(t => t.id === taskRef.id);
+    if (taskRef.kind === 'favorite_quest') {
+      const list = (window.GameWorld.FAVORITE_EXCLUSIVE_QUESTS && window.GameWorld.FAVORITE_EXCLUSIVE_QUESTS[taskRef.who]) || [];
+      return list.find(t => t.id === taskRef.id);
+    }
     return null;
   }
 
@@ -1231,11 +1398,16 @@ window.GameEngine = (function () {
     return { ready: checks.every(c => c.met), checks, def };
   }
 
-  function calculateTaskReward(cost, isStory) {
+  function calculateTaskReward(cost, isStory, forWho = null) {
     const baseRegular = Math.min(cost, 150) + 30;
     const base = isStory ? Math.round(baseRegular * 1.5) : baseRegular;
-    const total = Math.round(base * getTotalCoinMultiplier());
-    return { base, total };
+    // Realny wpływ wyboru Faworyta na nagrody z zadań: +15% monet u Faworyta, -10% u pozostałych!
+    let favMult = 1;
+    if (forWho && (forWho === 'mommy' || forWho === 'caitlyn' || forWho === 'leon')) {
+      favMult = (getPriorityChar() === forWho) ? 1.15 : 0.90;
+    }
+    const total = Math.round(base * getTotalCoinMultiplier() * favMult);
+    return { base, total, favMult };
   }
 
   function acceptTask(kind) {
@@ -1246,6 +1418,7 @@ window.GameEngine = (function () {
     else if (kind === 'leon') ref = state.activeLeonTask;
     else if (kind === 'violet') ref = state.activeVioletTask;
     else if (kind === 'vip_special') ref = state.activeVipQuest;
+    else if (kind === 'favorite_quest') ref = state.activeFavoriteQuest;
     if (!ref) return { ok: false, msg: 'To zadanie nie jest już dostępne.' };
     if (ref.accepted) return { ok: true, already: true };
 
@@ -1269,6 +1442,8 @@ window.GameEngine = (function () {
       pushNotification('Zaakceptowano zlecenie od Violet! 🥊', `„${def ? def.title : ''}” — masz 10 minut! Nagroda: wyłącznie Diamenty i Monety.`, 'violet');
     } else if (kind === 'vip_special') {
       pushNotification('Zaakceptowano Zadanie Specjalne Pełni Uczuć! 💍✨', `„${def ? def.title : ''}” — przygotuj wyjątkową stylizację!`, ref.who === 'caitlyn' ? 'caitlyn' : (ref.who === 'leon' ? 'info' : 'mommy'));
+    } else if (kind === 'favorite_quest') {
+      pushNotification('Zaakceptowano Ekskluzywne Zadanie Faworyta! 👑', `„${def ? def.title : ''}” — przygotuj stylizację i odbierz specjalną premię Faworyta!`, ref.who === 'caitlyn' ? 'caitlyn' : (ref.who === 'leon' ? 'info' : 'mommy'));
     }
     notifyChange();
     return { ok: true };
@@ -1282,6 +1457,7 @@ window.GameEngine = (function () {
     else if (kind === 'leon') ref = state.activeLeonTask;
     else if (kind === 'violet') ref = state.activeVioletTask;
     else if (kind === 'vip_special') ref = state.activeVipQuest;
+    else if (kind === 'favorite_quest') ref = state.activeFavoriteQuest;
 
     if (!ref) return { ok: false, msg: 'Brak aktywnego zadania.' };
     if (!ref.accepted) return { ok: false, msg: 'Najpierw kliknij „Akceptuj zadanie”, aby je rozpocząć!' };
@@ -1297,14 +1473,14 @@ window.GameEngine = (function () {
 
     state.paidOutfitKey = null;
 
-    // Bonus diamentowy z Tygryska Rajsia przy każdym ukończonym zadaniu!
+    // Bonus/kara diamentowa z Tygryska Rajsia przy każdym ukończonym zadaniu!
     const petEff = getActivePetEffect();
-    const petBonusDiamonds = (petEff && petEff.type === 'diamonds' && petEff.value > 0) ? petEff.value : 0;
+    const petBonusDiamonds = (petEff && petEff.type === 'diamonds' && petEff.value !== 0) ? petEff.value : 0;
 
     // ZADANIE VIOLET: daje WYŁĄCZNIE DIAMENTY i MONETY (ZERO reputacji!)
     if (kind === 'violet') {
       const bonusCoins = Math.round((evalRes.def.coins || 70) * getTotalCoinMultiplier());
-      const diamondsWon = (evalRes.def.diamonds || 15) + petBonusDiamonds;
+      const diamondsWon = Math.max(1, (evalRes.def.diamonds || 15) + petBonusDiamonds);
       const totalCoinsReturned = cost + bonusCoins;
       state.coins += totalCoinsReturned;
       state.diamonds += diamondsWon;
@@ -1313,7 +1489,7 @@ window.GameEngine = (function () {
       state.stats.tasksCompleted += 1;
       pushNotification(
         'Zlecenie dla Violet wykonane! 🥊💎',
-        `„${evalRes.def.title}” — otrzymujesz +${diamondsWon} diamentów${petBonusDiamonds ? ` (w tym +${petBonusDiamonds} od pupila)` : ''} i +${bonusCoins} monet zysku!`,
+        `„${evalRes.def.title}” — otrzymujesz +${diamondsWon} diamentów${petBonusDiamonds > 0 ? ` (w tym +${petBonusDiamonds} od pupila)` : (petBonusDiamonds < 0 ? ` (${petBonusDiamonds} za zaniedbanego pupila!)` : '')} i +${bonusCoins} monet zysku!`,
         'violet'
       );
       addExp(24);
@@ -1321,14 +1497,39 @@ window.GameEngine = (function () {
       return { ok: true, cost, reward: totalCoinsReturned, diamondsWon, tokensWon: 0, epilogue: null };
     }
 
+    // EKSKLUZYWNE ZADANIE FAWORYTA (DOSTĘPNE TYLKO U AKTUALNEGO FAWORYTA!)
+    if (kind === 'favorite_quest') {
+      const who = (ref.who === 'caitlyn' || ref.who === 'leon') ? ref.who : 'mommy';
+      const reward = calculateTaskReward(cost, true, who);
+      const totalCoins = reward.total + 30;
+      const diamondsWon = Math.max(1, (evalRes.def.diamonds || 6) + petBonusDiamonds);
+      const tokensWon = evalRes.def.tokens || 1;
+      state.coins += totalCoins;
+      state.diamonds += diamondsWon;
+      state.tokens += tokensWon;
+      const repGained = addCharacterRep(who, 10);
+      const epilogue = { title: evalRes.def.title, location: evalRes.def.location, text: evalRes.def.epilogue, reward: totalCoins, cost, tokensWon, diamondsWon };
+      state.activeFavoriteQuest = null;
+      state.timers.nextFavoriteQuestAt = getNow() + INTERVALS.FAVORITE_QUEST;
+      state.stats.storyCompleted += 1;
+      pushNotification(
+        'Zadanie Faworyta ukończone! 👑✨',
+        `${evalRes.def.title}: +${totalCoins} monet, +${diamondsWon} 💎, +${tokensWon} bilet i +${repGained} rep!`,
+        who === 'leon' ? 'info' : who
+      );
+      addExp(28);
+      notifyChange();
+      return { ok: true, cost, reward: totalCoins, diamondsWon, tokensWon, epilogue };
+    }
+
     // ZADANIE SPECJALNE PEŁNI UCZUĆ (250+ rep i oficjalna para VIP): bogate monety + diamenty + bilety + epilog!
     if (kind === 'vip_special') {
       const who = (ref.who === 'caitlyn' || ref.who === 'leon') ? ref.who : 'mommy';
       const tier = window.GameWorld.getVipRelationshipTier(getCharRep(who));
       const tierMult = tier && tier.tier >= 2 ? 1.10 : 1.0;
-      const baseReward = calculateTaskReward(cost, true);
+      const baseReward = calculateTaskReward(cost, true, who);
       const totalCoins = Math.round(baseReward.total * tierMult) + 40;
-      const diamondsWon = (evalRes.def.diamonds || 15) + petBonusDiamonds;
+      const diamondsWon = Math.max(1, (evalRes.def.diamonds || 15) + petBonusDiamonds);
       const tokensWon = evalRes.def.tokens || 2;
       state.coins += totalCoins;
       state.diamonds += diamondsWon;
@@ -1349,11 +1550,15 @@ window.GameEngine = (function () {
     }
 
     const isStory = kind === 'mommy_story';
-    const reward = calculateTaskReward(cost, isStory);
+    const taskOwner = (kind === 'caitlyn') ? 'caitlyn' : ((kind === 'leon') ? 'leon' : 'mommy');
+    const isFavOwner = getPriorityChar() === taskOwner;
+    const reward = calculateTaskReward(cost, isStory, taskOwner);
+    const favDiamondBonus = isFavOwner ? 2 : 0;
+    const totalDiamondsWon = Math.max(0, favDiamondBonus + petBonusDiamonds);
     state.coins += reward.total;
-    if (petBonusDiamonds > 0) state.diamonds += petBonusDiamonds;
+    if (totalDiamondsWon > 0) state.diamonds += totalDiamondsWon;
 
-    const tokenChance = isStory ? 0.50 : 0.25;
+    const tokenChance = isStory ? 0.50 : (isFavOwner ? 0.35 : 0.25);
     let tokensWon = 0;
     if (Math.random() < tokenChance) {
       tokensWon = isStory ? 2 : 1;
@@ -1363,58 +1568,87 @@ window.GameEngine = (function () {
     const now = getNow();
     const expGain = 20;
     let epilogue = null;
-    const petDiaNote = petBonusDiamonds > 0 ? ` oraz +${petBonusDiamonds} 💎 od pupila` : '';
+    const diaNote = totalDiamondsWon > 0 ? ` oraz +${totalDiamondsWon} 💎${isFavOwner ? ' (premia Faworyta!)' : ''}` : '';
 
     if (kind === 'mommy_regular') {
       state.activeMommyTask = null;
       state.timers.nextMommyTaskAt = now + INTERVALS.MOMMY_TASK;
       const repGained = addCharacterRep('mommy', 5);
       state.stats.tasksCompleted += 1;
-      pushNotification('Zadanie od Mamusi wykonane! 💋', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${petDiaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'mommy');
+      pushNotification('Zadanie od Mamusi wykonane! 💋', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${diaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'mommy');
     } else if (kind === 'mommy_story') {
-      epilogue = { title: evalRes.def.title, location: evalRes.def.location, text: evalRes.def.epilogue, reward: reward.total, cost, tokensWon, diamondsWon: petBonusDiamonds };
+      epilogue = { title: evalRes.def.title, location: evalRes.def.location, text: evalRes.def.epilogue, reward: reward.total, cost, tokensWon, diamondsWon: totalDiamondsWon };
       state.activeMommyStory = null;
       state.timers.nextMommyStoryAt = now + INTERVALS.MOMMY_STORY;
       const repGained = addCharacterRep('mommy', 12);
       state.stats.storyCompleted += 1;
-      pushNotification('Zadanie Fabularne ukończone! ✨', `${evalRes.def.location}: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${petDiaNote}${tokensWon ? ` i +${tokensWon} bilety kasyna!` : ''}`, 'mommy');
+      pushNotification('Zadanie Fabularne ukończone! ✨', `${evalRes.def.location}: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${diaNote}${tokensWon ? ` i +${tokensWon} bilety kasyna!` : ''}`, 'mommy');
     } else if (kind === 'caitlyn') {
       state.activeCaitlynTask = null;
       state.timers.nextCaitlynTaskAt = now + INTERVALS.CAITLYN_TASK;
       const repGained = addCharacterRep('caitlyn', 8);
       state.stats.tasksCompleted += 1;
-      pushNotification('Zadanie od Caitlyn wykonane! 💙', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${petDiaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'caitlyn');
+      pushNotification('Zadanie od Caitlyn wykonane! 💙', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${diaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'caitlyn');
       checkMommyDiscovery('zadaniu dla Caitlyn');
+      checkLeonDiscovery('zadaniu dla Caitlyn');
     } else if (kind === 'leon') {
       state.activeLeonTask = null;
       state.timers.nextLeonTaskAt = now + INTERVALS.LEON_TASK;
       const repGained = addCharacterRep('leon', 8);
       state.stats.tasksCompleted += 1;
-      pushNotification('Zadanie od Leona wykonane! 🕶️', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${petDiaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'info');
+      pushNotification('Zadanie od Leona wykonane! 🕶️', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${diaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'info');
+      checkMommyDiscovery('zadaniu dla Leona', null, 'Leona');
     }
 
     addExp(expGain);
     notifyChange();
-    return { ok: true, cost, reward: reward.total, diamondsWon: petBonusDiamonds, tokensWon, epilogue };
+    return { ok: true, cost, reward: reward.total, diamondsWon: totalDiamondsWon, tokensWon, epilogue };
   }
 
-  function checkMommyDiscovery(contextLabel, customChance = null) {
+  function checkMommyDiscovery(contextLabel, customChance = null, rivalName = 'Caitlyn') {
     const chance = typeof customChance === 'number' ? customChance : (0.10 + Math.random() * 0.05);
     const discovered = Math.random() < chance;
     if (discovered) {
       const repLoss = 15;
       state.mommyRep -= repLoss;
-      pushNotification('WPADKA! Mamusia dowiedziała się o Caitlyn! 😱', `Mamusia nakryła Cię po ${contextLabel}! Tracisz -${repLoss} reputacji u Mamusi.`, 'danger');
+      pushNotification(`WPADKA! Mamusia dowiedziała się o ${rivalName}! 😱`, `Mamusia nakryła Cię po ${contextLabel}! Tracisz -${repLoss} reputacji u Mamusi.`, 'danger');
     } else {
-      pushNotification('Sekret bezpieczny! 🤫', 'Mamusia NIE dowiedziała się o Twoim spotkaniu z Caitlyn.', 'caitlyn');
+      pushNotification('Sekret bezpieczny! 🤫', `Mamusia NIE dowiedziała się o Twoim spotkaniu (${contextLabel}).`, rivalName === 'Leona' ? 'info' : 'caitlyn');
     }
     notifyChange();
     return discovered;
   }
 
+  // MECHANIKA NAKRYCIA NAS U LEONA (analogiczna do Mamusi — opanowany, ale zraniony dżentelmen!)
+  function checkLeonDiscovery(contextLabel, customChance = null) {
+    if (!isLeonUnlocked()) return false;
+    const leonRep = state.leonRep || 0;
+    const leonHighStake = getPriorityChar() === 'leon' || isVipUnlocked('leon');
+    // Leon zaczyna zwracać uwagę na nasze flirty po osiągnięciu 80+ rep albo gdy jest faworytem/partnerem!
+    if (leonRep < 80 && !leonHighStake) return false;
+    const baseChance = leonHighStake ? (0.18 + Math.random() * 0.07) : (0.10 + Math.random() * 0.05);
+    const chance = typeof customChance === 'number' ? customChance : baseChance;
+    const discovered = Math.random() < chance;
+    if (discovered) {
+      const repLoss = leonHighStake ? 18 : 14;
+      state.leonRep = leonRep - repLoss;
+      pushNotification(
+        '🕶️ WPADKA! Leon Cię nakrył... 😔',
+        `Leon przypadkiem zobaczył Cię przy ${contextLabel}. Spojrzał chłodno i odwrócił się bez słowa... Tracisz -${repLoss} reputacji u Leona.`,
+        'danger'
+      );
+      notifyChange();
+    }
+    return discovered;
+  }
+
   // -------------------- DIALOGUES, COLD RECOVERY, ROSES & AUTO DATE INVITATIONS --------------------
   function answerColdDialogue(who, dialogueId, optionIdx) {
-    const pool = (window.GameWorld.COLD_RECOVERY_DIALOGUES && window.GameWorld.COLD_RECOVERY_DIALOGUES[who]) || [];
+    const basePool = (window.GameWorld.COLD_RECOVERY_DIALOGUES && window.GameWorld.COLD_RECOVERY_DIALOGUES[who]) || [];
+    const extraMom = (who === 'mommy' && hasOtherVipPartner('mommy'))
+      ? (window.GameWorld.MOMMY_DIALOGUES || []).filter(d => d.otherCoupleJealous)
+      : [];
+    const pool = [...extraMom, ...basePool];
     const dlg = pool.find(d => d.id === dialogueId);
     if (!dlg || !dlg.options[optionIdx]) return null;
     const opt = dlg.options[optionIdx];
@@ -1447,6 +1681,10 @@ window.GameEngine = (function () {
     const opt = dlg.options[optionIdx];
     const stage = getRelationshipStage('mommy');
     const gained = addCharacterRep('mommy', opt.rep);
+    if (dlg.abandonedOnly && opt.isBest && state.favoriteAbandoned) {
+      state.favoriteAbandoned.mommy = false;
+      resetDialogueBagFor('mommy');
+    }
 
     const isBest = Boolean(opt.isBest || opt.tokens > 0);
     let tokensGain = 0;
@@ -1466,6 +1704,7 @@ window.GameEngine = (function () {
       if (tokensGain > 0) gifts.push(`+${tokensGain} ${tokensGain === 1 ? 'bilet' : 'bilety'} do kasyna`);
       if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
       pushNotification('Mamusia zachwycona! 💋', `+${gained} reputacji${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'mommy');
+      if (stage.stage >= 2) checkLeonDiscovery('czułej rozmowie z Mamusią');
     } else if (gained < 0) {
       pushNotification('Mamusia niezadowolona 😠', `${gained} reputacji u Mamusi.`, 'danger');
     }
@@ -1481,6 +1720,10 @@ window.GameEngine = (function () {
     const opt = fl.options[optionIdx];
     const stage = getRelationshipStage('caitlyn');
     const gained = addCharacterRep('caitlyn', opt.rep);
+    if (fl.abandonedOnly && opt.isBest && state.favoriteAbandoned) {
+      state.favoriteAbandoned.caitlyn = false;
+      resetDialogueBagFor('caitlyn');
+    }
 
     const isBest = Boolean(opt.isBest || opt.tokens > 0);
     let tokensGain = 0;
@@ -1496,7 +1739,7 @@ window.GameEngine = (function () {
     state.dialogueBags.currentCaitlynId = drawDialogueId('caitlyn');
 
     if (opt.safe) {
-      pushNotification('Rozmowa z Caitlyn 💙', `+${gained} reputacji z Caitlyn. Mamusia nic nie zauważyła!`, 'caitlyn');
+      pushNotification('Rozmowa z Caitlyn 💙', `+${gained} reputacji z Caitlyn. Nikt nic nie zauważył!`, 'caitlyn');
     } else {
       if (isBest) {
         const gifts = [];
@@ -1505,6 +1748,7 @@ window.GameEngine = (function () {
         pushNotification('Caitlyn zauroczona! 💙', `+${gained} reputacji z Caitlyn${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'caitlyn');
       }
       checkMommyDiscovery('flircie z Caitlyn');
+      checkLeonDiscovery('flircie z Caitlyn');
     }
     notifyChange();
     return opt;
@@ -1518,6 +1762,10 @@ window.GameEngine = (function () {
     const opt = dlg.options[optionIdx];
     const stage = getRelationshipStage('leon');
     const gained = addCharacterRep('leon', opt.rep);
+    if (dlg.abandonedOnly && opt.isBest && state.favoriteAbandoned) {
+      state.favoriteAbandoned.leon = false;
+      resetDialogueBagFor('leon');
+    }
 
     const isBest = Boolean(opt.isBest || opt.tokens > 0);
     let tokensGain = 0;
@@ -1537,6 +1785,7 @@ window.GameEngine = (function () {
       if (tokensGain > 0) gifts.push(`+${tokensGain} ${tokensGain === 1 ? 'bilet' : 'bilety'} do kasyna`);
       if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
       pushNotification('Leon uśmiecha się z uznaniem 🕶️', `+${gained} reputacji u Leona${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'info');
+      if (stage.stage >= 2) checkMommyDiscovery('czułej rozmowie z Leonem', null, 'Leona');
     } else if (gained < 0) {
       pushNotification('Leon zachowuje dystans 🕶️', `${gained} reputacji u Leona.`, 'danger');
     }
@@ -1552,6 +1801,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('mommy', st.roseRep || 5);
       state.timers.roseCooldownUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Mamusi 🌹', `+${gained} reputacji! Kolejna róża za 5 minut.`, 'mommy');
+      checkLeonDiscovery('wręczeniu róży Mamusi');
       notifyChange();
       return { ok: true };
     }
@@ -1562,6 +1812,7 @@ window.GameEngine = (function () {
       state.timers.caitlynRoseCdUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Caitlyn 💙🌹', `+${gained} reputacji z Caitlyn! Kolejna róża za 5 minut.`, 'caitlyn');
       checkMommyDiscovery('wręczeniu róży Caitlyn');
+      checkLeonDiscovery('wręczeniu róży Caitlyn');
       notifyChange();
       return { ok: true };
     }
@@ -1571,6 +1822,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('leon', st.roseRep || 5);
       state.timers.leonRoseCdUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś białą różę Leonowi 🤍🌹', `+${gained} reputacji u Leona! Kolejna róża za 5 minut.`, 'info');
+      checkMommyDiscovery('wręczeniu białej róży Leonowi', null, 'Leona');
       notifyChange();
       return { ok: true };
     }
@@ -1612,6 +1864,7 @@ window.GameEngine = (function () {
       state.timers.nextMommyDateAt = now + INTERVALS.MOMMY_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Randka z Mamusią: ${loc.name} 💕`, `Wspaniały wieczór! Zdobyto wyłącznie reputację: +${gained} pkt.`, 'mommy');
+      checkLeonDiscovery(`randce z Mamusią w miejscu: ${loc.name}`);
     } else if (who === 'caitlyn') {
       const gained = addCharacterRep('caitlyn', choice.rep);
       state.pendingCaitlynDate = null;
@@ -1619,12 +1872,14 @@ window.GameEngine = (function () {
       state.stats.datesHad += 1;
       pushNotification(`Tajna randka z Caitlyn: ${loc.name} 💙`, `Magiczna chwila! Reputacja z Caitlyn: +${gained} pkt.`, 'caitlyn');
       checkMommyDiscovery(`randce z Caitlyn w miejscu: ${loc.name}`);
+      checkLeonDiscovery(`randce z Caitlyn w miejscu: ${loc.name}`);
     } else if (who === 'leon') {
       const gained = addCharacterRep('leon', choice.rep);
       state.pendingLeonDate = null;
       state.timers.nextLeonDateAt = now + INTERVALS.LEON_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Randka z Leonem: ${loc.name} 🕶️`, `Niezwykle elegancki wieczór! Reputacja u Leona: +${gained} pkt.`, 'info');
+      checkMommyDiscovery(`randce z Leonem w miejscu: ${loc.name}`, null, 'Leona');
     }
     notifyChange();
     return choice;
@@ -1697,6 +1952,11 @@ window.GameEngine = (function () {
     // Jeśli na Tajnym Spotkaniu w Ciemno pojawiła się Caitlyn — dokładnie 5% szans, że Mamusia się o nim dowie!
     if (who === 'caitlyn') {
       checkMommyDiscovery('tajnym spotkaniu w ciemno z Caitlyn', 0.05);
+      checkLeonDiscovery('tajnym spotkaniu w ciemno z Caitlyn', 0.08);
+    } else if (who === 'mommy') {
+      checkLeonDiscovery('tajnym spotkaniu w ciemno z Mamusią', 0.08);
+    } else if (who === 'leon') {
+      checkMommyDiscovery('tajnym spotkaniu w ciemno z Leonem', 0.05, 'Leona');
     }
     addExp(18);
     notifyChange();
@@ -1708,6 +1968,41 @@ window.GameEngine = (function () {
     state.pendingBlindDate = null;
     state.timers.nextBlindDateAt = getNow() + INTERVALS.BLIND_DATE;
     notifyChange();
+  }
+
+  function doFavoriteGesture(who) {
+    if (getPriorityChar() !== who) return { ok: false, msg: 'Dostępne wyłącznie dla Twojego aktualnego Faworyta!' };
+    const now = getNow();
+    if (now < (state.timers.favoriteGestureCdUntil || 0)) {
+      return { ok: false, msg: `Kolejny gest Faworyta za ${formatTime(Math.ceil((state.timers.favoriteGestureCdUntil - now) / 1000))}.` };
+    }
+    const list = (window.GameWorld.FAVORITE_GESTURES && window.GameWorld.FAVORITE_GESTURES[who]) || [];
+    if (!list.length) return { ok: false, msg: 'Brak akcji faworyta.' };
+    const pick = list[cryptoRandomInt(list.length)];
+    const gained = addCharacterRep(who, pick.rep || 6);
+    state.coins += pick.coins || 25;
+    state.diamonds += pick.diamonds || 1;
+    state.timers.favoriteGestureCdUntil = now + INTERVALS.FAVORITE_GESTURE_CD;
+    pushNotification(
+      pick.title,
+      `${pick.text} (+${gained} rep, +${pick.coins || 25} monet, +${pick.diamonds || 1} 💎)`,
+      who === 'leon' ? 'info' : who
+    );
+    notifyChange();
+    return { ok: true, gesture: pick };
+  }
+
+  function answerGertrudaTaunt(tauntId, optionIdx) {
+    const tObj = (window.GameWorld.GERTRUDA_TAUNTS || []).find(t => t.id === tauntId);
+    if (!tObj || !tObj.options || !tObj.options[optionIdx]) return null;
+    const opt = tObj.options[optionIdx];
+    if (opt.coins > 0) state.coins += opt.coins;
+    state.timers.gertrudaTauntCdUntil = getNow() + INTERVALS.GERTRUDA_TAUNT_CD;
+    state.dialogueBags.currentGertrudaId = drawDialogueId('gertruda');
+    pushNotification('Cięta riposta dla Gertrudy! ⚔️', `+${opt.coins || 8} monet oraz +${opt.exp || 6} EXP!`, 'success');
+    if (opt.exp > 0) addExp(opt.exp);
+    notifyChange();
+    return opt;
   }
 
   function doVipIntimateGesture(who) {
@@ -1832,23 +2127,27 @@ window.GameEngine = (function () {
     state.timers.nextVioletDuelAt = Date.now() + INTERVALS.VIOLET_DUEL; // Kolejne wyzwanie za 1 godzinę!
     state.violetTauntIdx = ((state.violetTauntIdx || 0) + 1) % (window.GameWorld.VIOLET_TAUNTS.length || 1);
 
+    const furious = isVioletFurious();
     if (playerWon) {
       state.stats.duelsWon += 1;
+      const winDia = furious ? 15 : 12;
+      const winCoins = furious ? 45 : 35;
       if (Math.random() < 0.6) {
-        state.diamonds += 12;
-        pushNotification('Pokonałaś Violet! 🥊💎', 'Violet rzuca garść klejnotów na stół: +12 diamentów oraz +25 EXP!', 'violet');
+        state.diamonds += winDia;
+        pushNotification('Pokonałaś Violet! 🥊💎', `Violet rzuca garść klejnotów na stół: +${winDia} diamentów oraz +25 EXP!`, 'violet');
         addExp(25); notifyChange();
-        return { outcome: 'win', rewardText: '+12 Diamentów 💎 oraz +25 EXP!' };
+        return { outcome: 'win', rewardText: `+${winDia} Diamentów 💎 oraz +25 EXP!` };
       } else {
-        state.coins += 35;
-        pushNotification('Pokonałaś Violet! 🥊', '„Tym razem miałaś szczęście...” Nagroda: +35 monet oraz +25 EXP!', 'violet');
+        state.coins += winCoins;
+        pushNotification('Pokonałaś Violet! 🥊', `„Tym razem miałaś szczęście...” Nagroda: +${winCoins} monet oraz +25 EXP!`, 'violet');
         addExp(25); notifyChange();
-        return { outcome: 'win', rewardText: '+35 Monet oraz +25 EXP!' };
+        return { outcome: 'win', rewardText: `+${winCoins} Monet oraz +25 EXP!` };
       }
     } else {
-      const loss = Math.min(state.coins, 25);
-      state.coins = Math.max(0, state.coins - 25);
-      pushNotification('Violet wygrała pojedynek! 🥊', `„I tyle z pałacowej księżniczki!” Tracisz -${loss} monet.`, 'danger');
+      const penalty = furious ? 35 : 25;
+      const loss = Math.min(state.coins, penalty);
+      state.coins = Math.max(0, state.coins - penalty);
+      pushNotification('Violet wygrała pojedynek! 🥊', furious ? `„To za Caitlyn, laleczko!” Wściekła Violet zabiera -${loss} monet!` : `„I tyle z pałacowej księżniczki!” Tracisz -${loss} monet.`, 'danger');
       notifyChange();
       return { outcome: 'loss', rewardText: `Przegrana! Tracisz -${loss} monet.` };
     }
@@ -2160,7 +2459,7 @@ window.GameEngine = (function () {
 
   function getCasinoWinMult() {
     const eff = getActivePetEffect();
-    return (eff && eff.type === 'casino' && eff.value > 0) ? (1 + eff.value / 100) : 1;
+    return (eff && eff.type === 'casino' && eff.value !== 0) ? Math.max(0.5, 1 + eff.value / 100) : 1;
   }
 
   function casinoApplyBlackjackResult(result) {
@@ -2492,6 +2791,24 @@ window.GameEngine = (function () {
       }
     }
 
+    // 6c. EKSKLUZYWNE ZADANIE FAWORYTA (tylko dla aktualnego Priorytetu Serca!)
+    const curPrio = getPriorityChar();
+    if (!state.activeFavoriteQuest && now >= (state.timers.nextFavoriteQuestAt || 0)) {
+      const fPool = (window.GameWorld.FAVORITE_EXCLUSIVE_QUESTS && window.GameWorld.FAVORITE_EXCLUSIVE_QUESTS[curPrio]) || [];
+      if (fPool.length) {
+        const pick = fPool[cryptoRandomInt(fPool.length)];
+        state.activeFavoriteQuest = { kind: 'favorite_quest', who: curPrio, id: pick.id, appearedAt: now, accepted: false };
+        const pName = curPrio === 'caitlyn' ? 'Caitlyn' : (curPrio === 'leon' ? 'Leona' : 'Mamusi');
+        pushNotification(
+          `👑 Ekskluzywne Zadanie Faworyta (${pName})!`,
+          `„${pick.title}” — dostępne wyłącznie dlatego, że faworyzujesz tę postać!`,
+          curPrio === 'leon' ? 'info' : curPrio,
+          { type: 'accept_task', kind: 'favorite_quest', label: '✅ Akceptuj zadanie' }
+        );
+        changed = true;
+      }
+    }
+
     // 7. Gertruda duel
     if (!state.gertrudaChallenge && now >= state.timers.nextGertrudaAt) {
       triggerGertrudaNow();
@@ -2633,6 +2950,9 @@ window.GameEngine = (function () {
         coupleStatus: { ...def.coupleStatus, ...(incoming.coupleStatus || {}) },
         pendingProposal: { ...def.pendingProposal, ...(incoming.pendingProposal || {}) },
         priorityChar: (incoming.priorityChar === 'caitlyn' || incoming.priorityChar === 'leon') ? incoming.priorityChar : 'mommy',
+        favoriteAbandoned: { ...def.favoriteAbandoned, ...(incoming.favoriteAbandoned || {}) },
+        activeFavoriteQuest: normTask(incoming.activeFavoriteQuest),
+        dialogueBags: { ...def.dialogueBags, ...(incoming.dialogueBags || {}) },
         igPopularity: typeof incoming.igPopularity === 'number' ? incoming.igPopularity : 0,
         igFollowers: typeof incoming.igFollowers === 'number' ? incoming.igFollowers : 120,
         isPaused: false,
@@ -2711,12 +3031,17 @@ window.GameEngine = (function () {
     isLeonUnlocked,
     isCharacterCold,
     isVipUnlocked,
+    hasOtherVipPartner,
+    isVioletFurious,
     getPriorityChar,
     canSetPriorityChar,
     setPriorityChar,
+    breakUpWith,
     resolveCoupleProposal,
     getRelationshipStage,
     answerVioletTaunt,
+    answerGertrudaTaunt,
+    doFavoriteGesture,
     triggerVioletDuelNow,
     resolveVioletDuel,
     markPhoneRead,
