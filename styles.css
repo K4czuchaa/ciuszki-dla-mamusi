@@ -2076,3 +2076,107 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   border-color: rgba(255, 92, 174, 0.7);
   background: linear-gradient(145deg, rgba(72, 16, 48, 0.96), rgba(22, 10, 26, 0.96));
 }
+
+/* ==================== v2.3.0: IG PROFILE, VIP 200+ & JOE 100% EVENT ==================== */
+.ig-profile-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(255, 143, 184, 0.12), rgba(230, 184, 92, 0.1));
+  border: 1px solid var(--border-gold);
+}
+.ig-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.ig-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
+  font-size: 0.74rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.ig-preset-btn:hover {
+  border-color: var(--gold);
+  background: rgba(230, 184, 92, 0.14);
+}
+.ig-preset-btn.active {
+  border-color: var(--gold-light);
+  background: rgba(230, 184, 92, 0.24);
+  box-shadow: 0 0 12px rgba(230, 184, 92, 0.28);
+}
+.ig-preset-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  border: 1.5px solid var(--gold);
+}
+.vip-rel-card {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(230, 184, 92, 0.16), rgba(140, 32, 92, 0.34));
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 6px 24px rgba(230, 184, 92, 0.14);
+}
+.vip-rel-card.caitlyn-vip {
+  background: linear-gradient(145deg, rgba(94, 166, 255, 0.18), rgba(24, 38, 86, 0.42));
+  border-color: rgba(130, 195, 255, 0.72);
+  box-shadow: 0 6px 24px rgba(94, 166, 255, 0.16);
+}
+.vip-tiers-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.vip-tier-pill {
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--border-soft);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.vip-tier-pill.reached {
+  background: rgba(230, 184, 92, 0.2);
+  border-color: var(--gold);
+  color: #fff3cf;
+}
+.vip-tier-pill strong {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+.joe-100-banner {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(220, 38, 72, 0.26), rgba(18, 42, 38, 0.9));
+  border: 1.5px solid #ff5c7c;
+  box-shadow: 0 0 22px rgba(255, 84, 112, 0.28);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}

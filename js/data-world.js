@@ -8,9 +8,23 @@
 // Violet: Vi z serialu „Arcane” — tajna postać odblokowywana przy 100 reputacji z Caitlyn (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.2.0';
+  const GAME_VERSION = '2.3.0';
 
   const CHANGELOG = [
+    {
+      version: '2.3.0',
+      date: '2026-12-07, 12:55',
+      title: 'Zdarzenie Specjalne Joe 100%, Rozbudowana Pełnia Uczuć 200+, Tajne Spotkania, Profil IG & Balans',
+      changes: [
+        'Dodano wieloetapowe Wydarzenie Specjalne u Joe po osiągnięciu 100% obsesji — Twoje decyzje w zamkniętej księgarni prowadzą do jednego z 4 zupełnie różnych zakończeń i nagród!',
+        'Podniesiono progi etapów relacji: pierwsza randka od 75 reputacji, Poziom Bliskości i zadania fabularne od 90 reputacji, a Pełnia Uczuć VIP od 200 reputacji!',
+        'Do momentu uzyskania Poziomu Bliskości (90 reputacji) Mamusia i Caitlyn nie wysyłają już flirtujących wiadomości w Telefonie ani mocno flirciarskich komentarzy na Instagramie.',
+        'Rozbudowano relacje po osiągnięciu Pełni Uczuć (200+ reputacji): kolejne stopnie głębokiego związku, czułe gesty, Tajne Spotkania w Ciemno (nie wiesz, z kim idziesz aż do przybycia na miejsce!) oraz ekskluzywne Zadania Specjalne z diamentami i epilogami.',
+        'Na Instagramie dodano pełną edycję profilu: możesz zmienić swoją nazwę użytkownika (@nick) oraz zdjęcie profilowe (wybrać gotową ikonę, miniaturę swojej lalki albo wgrać własne zdjęcie z dysku)!',
+        'Zmniejszono reputację zdobywaną na randkach do maksymalnie 10 punktów, poprawiono losowość w pierwszych 3 ruchach pojedynku z Gertrudą (koniec ze stałymi remisami!) oraz dodano lekkie jedzenie dla zwierzaków dające +5 najedzenia.',
+        'Odświeżono portret tajemniczej postaci — ma teraz znacznie bardziej buntowniczy, uliczny charakter.'
+      ]
+    },
     {
       version: '2.2.0',
       date: '2026-12-04, 14:05',
@@ -202,65 +216,93 @@ window.GameWorld = (function () {
     { id: 'casino', name: 'Kasyno', img: 'assets/bg-casino.png?v=1.6', icon: '👑' }
   ];
 
-  // -------------------- ROZBUDOWANE ETAPY ZWIĄZKÓW (0 -> 50 -> 75 -> 100 REPUTACJI) --------------------
+  // -------------------- ROZBUDOWANE ETAPY ZWIĄZKÓW (0 -> 75 -> 90 -> 200 REPUTACJI) --------------------
   const RELATIONSHIP_STAGES = [
     {
       stage: 1,
       minRep: 0,
-      maxRep: 49,
+      maxRep: 74,
       name: 'Początek Znajomości',
       icon: '🌱',
       roseRep: 4,
       goodTickets: 0,
       goodCoins: 12,
       rewardLabel: '+12 monet za świetną odpowiedź',
-      desc: 'Dopiero się poznajecie — subtelne rozmowy i drobne gesty. Zdobądź 50 reputacji, aby odblokować pierwszą randkę!'
+      desc: 'Dopiero się poznajecie — spokojne, eleganckie rozmowy bez mocnego flirtu. Zdobądź 75 reputacji, aby odblokować pierwszą randkę!'
     },
     {
       stage: 2,
-      minRep: 50,
-      maxRep: 74,
+      minRep: 75,
+      maxRep: 89,
       name: 'Pierwsze Iskry',
       icon: '💫',
       roseRep: 5,
       goodTickets: 1,
       goodCoins: 0,
       rewardLabel: '+1 bilet kasyna za świetną odpowiedź',
-      desc: 'Odblokowano zaproszenia na randki, śmielsze rozmowy i lepsze upominki! Kolejny przełom przy 75 reputacji.'
+      desc: 'Odblokowano zaproszenia na pierwsze randki i cieplejsze rozmowy! Zdobądź 90 reputacji, aby osiągnąć Poziom Bliskości.'
     },
     {
       stage: 3,
-      minRep: 75,
-      maxRep: 99,
+      minRep: 90,
+      maxRep: 199,
       name: 'Bliska Relacja',
       icon: '🌹',
       roseRep: 6,
       goodTickets: 1,
       goodCoins: 20,
       rewardLabel: '+1 bilet i +20 monet za świetną odpowiedź',
-      desc: 'Wasza więź wyraźnie się pogłębiła! Odblokowano zadania fabularne, gorętszy flirt i bogatsze prezenty. Pełnia namiętności przy 100 reputacji!'
+      desc: 'Osiągnięto Poziom Bliskości! Odblokowano zadania fabularne, flirtujące wiadomości i komentarze na Instagramie. Pełnia Uczuć czeka przy 200 reputacji!'
     },
     {
       stage: 4,
-      minRep: 100,
+      minRep: 200,
       maxRep: Infinity,
-      name: 'Pełna Namiętność VIP',
+      name: 'Pełnia Uczuć VIP',
       icon: '🔥',
       roseRep: 6,
       goodTickets: 2,
       goodCoins: 0,
       rewardLabel: '+2 bilety kasyna za świetną odpowiedź',
-      desc: 'Najwyższy, maksymalnie zaawansowany poziom relacji — pełna pula gorących dialogów, randki, zadania fabularne i najwyższe nagrody!'
+      desc: 'Pełnia Uczuć! Odblokowano rozwijające się głębokie stopnie związku, Tajne Spotkania w Ciemno, Zadania Specjalne oraz najwyższe nagrody!'
     }
   ];
 
+  // Głębsze stopnie związku rozwijające się po osiągnięciu Pełni Uczuć (200+ reputacji!)
+  const VIP_RELATIONSHIP_TIERS = [
+    { minRep: 200, tier: 1, title: 'Oficjalna Para', icon: '💕', perk: 'Tajne Spotkania w Ciemno + Zadania Specjalne', bonusCoins: 15 },
+    { minRep: 260, tier: 2, title: 'Bratnie Dusze', icon: '💍', perk: '+10% dodatkowej premii w zadaniach specjalnych + Czułe Wyznania', bonusCoins: 25 },
+    { minRep: 330, tier: 3, title: 'Wieczna Miłość', icon: '👑', perk: 'Najwyższy status królewskiego związku + bogatsze prezenty z czułych gestów', bonusCoins: 40 }
+  ];
+
+  function getVipRelationshipTier(rep) {
+    const r = Number(rep) || 0;
+    if (r >= 330) return VIP_RELATIONSHIP_TIERS[2];
+    if (r >= 260) return VIP_RELATIONSHIP_TIERS[1];
+    if (r >= 200) return VIP_RELATIONSHIP_TIERS[0];
+    return null;
+  }
+
   function getRelationshipStage(rep) {
     const r = Number(rep) || 0;
-    if (r >= 100) return RELATIONSHIP_STAGES[3];
-    if (r >= 75) return RELATIONSHIP_STAGES[2];
-    if (r >= 50) return RELATIONSHIP_STAGES[1];
+    if (r >= 200) return RELATIONSHIP_STAGES[3];
+    if (r >= 90) return RELATIONSHIP_STAGES[2];
+    if (r >= 75) return RELATIONSHIP_STAGES[1];
     return RELATIONSHIP_STAGES[0];
   }
+
+  const VIP_INTIMATE_GESTURES = {
+    mommy: [
+      { title: 'Poranna kawa w jedwabiu ☕💋', text: 'Mamusia całuje Cię w skroń i wsuwa na Twój nadgarstek złotą bransoletkę: „Z każdym dniem kocham Cię jeszcze mocniej, moja królowo.”', rep: 6, coins: 35, diamonds: 3 },
+      { title: 'Sekretny toast na tarasie 🥂✨', text: 'Wznosicie kieliszki pod gwiazdami. Mamusia szepcze: „Cały ten pałac nic nie znaczy bez Twojego uśmiechu przy moim boku.”', rep: 6, coins: 40, diamonds: 4 },
+      { title: 'Wspólny wyjazd za miasto 🌹🔥', text: 'Mamusia rezerwuje prywatną willę na weekend wyłącznie dla Was dwóch. „Jesteś moim najpiękniejszym spełnionym marzeniem.”', rep: 7, coins: 45, diamonds: 4 }
+    ],
+    caitlyn: [
+      { title: 'Błękitna róża pod poduszką 💙🌹', text: 'Caitlyn obejmuje Cię czule w półmroku gabinetu: „Przy Tobie nie muszę już niczego ukrywać — jesteś moim bezpiecznym portem.”', rep: 6, coins: 35, diamonds: 3 },
+      { title: 'Nocny walc na dachu wieży 🌙💙', text: 'Z dala od zgiełku Piltover tańczycie w świetle księżyca. „Nigdy nie sądziłam, że ktoś skradnie mi serce tak całkowicie.”', rep: 6, coins: 40, diamonds: 4 },
+      { title: 'Obietnica na przyszłość 💍✨', text: 'Caitlyn splata swoje palce z Twoimi: „Cokolwiek przyniesie jutro, zawsze wybiorę Ciebie.”', rep: 7, coins: 45, diamonds: 4 }
+    ]
+  };
 
   const MOMMY_DIALOGUES = [
     // ETAP 1 (0–49 rep): Początek znajomości — spokojniejsze, eleganckie poznawanie się
@@ -807,9 +849,9 @@ window.GameWorld = (function () {
       sceneMommy: 'W mroku sali kinowej dłoń Mamusi delikatnie splata się z Twoją, a jej szept przy Twoim uchu jest o wiele ciekawszy niż film na ekranie...',
       sceneCaitlyn: 'Caitlyn wybrała klasyczny dramat kryminalny w kameralnym kinie. W półmroku posyła Ci dyskretne, pełne ciepła spojrzenie.',
       choices: [
-        { text: 'Przysuń się bliżej i oprzyj głowę na jej ramieniu 💕', rep: 18 },
-        { text: 'Wyszeptaj pikantny komplement w trakcie seansu 🔥', rep: 22 },
-        { text: 'Skup się na filmie i uśmiechnij się subtelnie 😊', rep: 10 }
+        { text: 'Przysuń się bliżej i oprzyj głowę na jej ramieniu 💕', rep: 8 },
+        { text: 'Wyszeptaj czuły komplement w trakcie seansu ✨', rep: 10 },
+        { text: 'Skup się na filmie i uśmiechnij się subtelnie 😊', rep: 5 }
       ]
     },
     {
@@ -817,9 +859,9 @@ window.GameWorld = (function () {
       sceneMommy: 'Blask świec odbija się w kieliszkach z różowym szampanem. Mamusia patrzy na Ciebie z zachwytem: „Przy Tobie nawet najdroższy deser nie jest dość słodki.”',
       sceneCaitlyn: 'Caitlyn zarezerwowała ukryty stolik na tarasie z widokiem na rozświetlone miasto. „Z dala od wszystkich oczu możemy wreszcie pobyć tylko we dwie.”',
       choices: [
-        { text: 'Wznieś toast za kolejne niezapomniane noce 🥂', rep: 20 },
-        { text: 'Dotknij jej dłoni ponad stołem i spójrz głęboko w oczy ✨', rep: 24 },
-        { text: 'Pochwal wykwintne menu i atmosferę 🌹', rep: 12 }
+        { text: 'Wznieś toast za kolejne wspaniałe wieczory 🥂', rep: 8 },
+        { text: 'Dotknij jej dłoni ponad stołem i spójrz głęboko w oczy ✨', rep: 10 },
+        { text: 'Pochwal wykwintne menu i atmosferę 🌹', rep: 6 }
       ]
     },
     {
@@ -827,9 +869,9 @@ window.GameWorld = (function () {
       sceneMommy: 'Flesze fotografów błyskają, gdy zasiadacie w pierwszym rzędzie. „Żadna modelka na wybiegu nie ma w sobie połowy Twojego uroku, kochanie.”',
       sceneCaitlyn: 'Caitlyn podziwia projekty w eleganckim granacie i złocie, ale co chwilę zerka w Twoją stronę z delikatnym uśmiechem.',
       choices: [
-        { text: 'Pozujcie razem przed aparatami w czułym uścisku 📸', rep: 22 },
-        { text: 'Szepnij, że najchętniej przymierzysz coś dla niej po pokazie 💋', rep: 25 },
-        { text: 'Skomentuj profesjonalnie najnowszą kolekcję 👗', rep: 12 }
+        { text: 'Pozujcie razem przed aparatami w czułym uścisku 📸', rep: 9 },
+        { text: 'Szepnij, że najchętniej przymierzysz coś dla niej po pokazie 💋', rep: 10 },
+        { text: 'Skomentuj profesjonalnie najnowszą kolekcję 👗', rep: 6 }
       ]
     },
     {
@@ -837,9 +879,9 @@ window.GameWorld = (function () {
       sceneMommy: 'Ciepły wieczorny wiatr niesie zapach róż. Mamusia zakłada Ci kosmyk blond włosów za ucho i zatrzymuje się pod świetlistą pergolą.',
       sceneCaitlyn: 'Z dala od zgiełku pałacu Caitlyn zdejmuje oficjalną maskę. Jej głos staje się cichy i czuły, gdy idziecie ramię w ramię w blasku latarni.',
       choices: [
-        { text: 'Zatrzymaj się i podaruj jej namiętny pocałunek pod księżycem 💋', rep: 25 },
-        { text: 'Spleć Wasze palce i opowiedz jej o swoich marzeniach 🌸', rep: 18 },
-        { text: 'Podziwiaj cicho gwiazdy i nocny ogród ⭐', rep: 11 }
+        { text: 'Zatrzymaj się i podaruj jej czuły pocałunek pod księżycem 💋', rep: 10 },
+        { text: 'Spleć Wasze palce i opowiedz jej o swoich marzeniach 🌸', rep: 8 },
+        { text: 'Podziwiaj cicho gwiazdy i nocny ogród ⭐', rep: 5 }
       ]
     },
     {
@@ -847,9 +889,9 @@ window.GameWorld = (function () {
       sceneMommy: 'Na samym szczycie diabelskiego młyna wagonik zatrzymuje się na chwilę, a światła całego miasta lśnią pod Waszymi stopami!',
       sceneCaitlyn: 'Caitlyn na strzelnicy bez wysiłku trafia w sam środek tarczy i z dumnym uśmiechem wręcza Ci wygraną maskotkę.',
       choices: [
-        { text: 'Wykorzystaj chwilę sam na sam na szczycie diabelskiego młyna 🎡', rep: 24 },
-        { text: 'Śmiej się beztrosko i zróbcie pamiątkowe zdjęcie 💖', rep: 18 },
-        { text: 'Kupcie razem słodką watę cukrową 🍭', rep: 12 }
+        { text: 'Wykorzystaj chwilę sam na sam na szczycie diabelskiego młyna 🎡', rep: 10 },
+        { text: 'Śmiej się beztrosko i zróbcie pamiątkowe zdjęcie 💖', rep: 8 },
+        { text: 'Kupcie razem słodką watę cukrową 🍭', rep: 6 }
       ]
     },
     {
@@ -857,9 +899,9 @@ window.GameWorld = (function () {
       sceneMommy: 'Kurtyna opada przy gromkich brawach, a Mamusia przyciąga Cię bliżej w aksamitnej loży: „Najlepszy dramat dopiero przed nami, kochanie.”',
       sceneCaitlyn: 'Caitlyn uwielbia sztukę i wyrafinowane intrygi — w przerwie spektaklu zaprasza Cię na balkon z widokiem na nocną panoramę.',
       choices: [
-        { text: 'Zostańcie na balkonie dłużej, zapominając o drugim akcie 🌙', rep: 23 },
-        { text: 'Oprzyj dłoń na jej kolanie i poślij jej uwodzicielskie spojrzenie ✨', rep: 21 },
-        { text: 'Porozmawiajcie o spektaklu przy lampce wina 🍷', rep: 13 }
+        { text: 'Zostańcie na balkonie dłużej, zapominając o drugim akcie 🌙', rep: 10 },
+        { text: 'Oprzyj dłoń na jej dłoni i poślij jej ciepłe spojrzenie ✨', rep: 8 },
+        { text: 'Porozmawiajcie o spektaklu przy lampce wina 🍷', rep: 6 }
       ]
     }
   ];
@@ -1491,6 +1533,192 @@ window.GameWorld = (function () {
     }
   ];
 
+  // -------------------- WYDARZENIE SPECJALNE U JOE PRZY 100% OBSESJI (3 ETAPY -> 4 RÓŻNE ZAKOŃCZENIA!) --------------------
+  const JOE_100_EVENT = {
+    title: '📖 Zatrzaśnięte Drzwi Księgarni — Obsesja 100%',
+    subtitle: 'Wydarzenie Specjalne • Twoje wybory zdecydują o zakończeniu',
+    steps: [
+      {
+        scene: 'Późny wieczór. Deszcz bębni o witrynę antykwariatu. Kiedy wchodzisz po obiecaną książkę, słyszysz ciche kliknięcie zamka za swoimi plecami. Joe zdejmuje czapkę z daszkiem i patrzy na Ciebie z hipnotycznym spokojem: „Cześć, Ty... Nareszcie nikt nam nie przeszkodzi. Mam na zapleczu pudełko pełne pamiątek — Twoją wstążkę, bilecik z kawiarni i każde Twoje zdjęcie. Wszystko to dla Ciebie.”',
+        options: [
+          { text: 'Zachowaj zimną krew i ukradkiem wyślij dyskretny sygnał SOS do Caitlyn na telefonie 📱', path: 'police' },
+          { text: 'Podejdź bliżej z pewnym uśmiechem: „Skoro wszystko robisz dla mnie, Joe, to teraz ja ustalam zasady.” 🖤', path: 'queen' },
+          { text: 'Odwróć jego uwagę pytaniem o rzadką książkę na górnej półce i rozejrzyj się za tylnym wyjściem 🗝️', path: 'escape' },
+          { text: 'Zastygnij w miejscu i spróbuj go uspokoić łagodnym głosem, żeby nie zrobił nic gwałtownego 🕯️', path: 'cage' }
+        ]
+      },
+      {
+        scene: 'Joe stawia przed Tobą starą drewnianą szkatułkę i podchodzi o krok bliżej. Jego głos drży od emocji: „W tym pałacu wszyscy chcą tylko Twojego blasku. Ja znam Twoje prawdziwe serce. Powiedz mi jedno — czy uciekniesz ze mną z tego miasta jeszcze dziś w nocy?”',
+        options: [
+          { text: '„Zostań tu chwilę, Joe... opowiedz mi wszystko od początku.” — graj na czas, aż usłyszysz syreny! 🚔', path: 'police' },
+          { text: '„Nigdzie nie uciekam. Oddaj mi tę szkatułkę i udowodnij, ile naprawdę jestem dla Ciebie warta.” 👑', path: 'queen' },
+          { text: 'Strąć stos ciężkich ksiąg między Was i rzuć się w stronę uchylonego okna na zapleczu! 💨', path: 'escape' },
+          { text: '„Potrzebuję chwili do namysłu, Joe... nie zamykaj mnie tu, proszę.” 😰', path: 'cage' }
+        ]
+      },
+      {
+        scene: 'Napięcie w półmroku księgarni sięga zenitu. Zegar wybija północ, a w dłoni Joe błyszczy mosiężny klucz do drzwi wejściowych. To decydująca sekunda!',
+        options: [
+          { text: 'Rozlega się huk otwieranych drzwi — krzyknij głośno i wskaż strażnikom wyjście! 🚓', path: 'police' },
+          { text: 'Wyciągnij rękę po klucz i spójrz mu prosto w oczy: „Od dziś działasz wyłącznie na moje skinienie.” 🖤', path: 'queen' },
+          { text: 'Złap klucz ze stołu, przekręć zamek i wyskocz prosto w deszczową noc! 🗝️', path: 'escape' },
+          { text: 'Przekonaj go spokojną obietnicą, że wrócisz jutro rano, byle tylko otworzył drzwi o świcie. 🕯️', path: 'cage' }
+        ]
+      }
+    ],
+    endings: {
+      police: {
+        id: 'police',
+        title: '🚓 Interwencja Straży Piltover',
+        badge: 'Zakończenie Heroiczne',
+        epilogue: 'Twój dyskretny sygnał zadziałał bezbłędnie! Do księgarni wpada oddział straży pod dowództwem czujnej Caitlyn. Joe w ostatniej sekundzie znika przez ukryte przejście między regałami, zostawiając za sobą szkatułkę z diamentami. Jesteś całkowicie bezpieczna, a jego obsesja mocno osłabła!',
+        newObsession: 20,
+        diamonds: 30,
+        coins: 120,
+        tokens: 2,
+        caitlynRep: 10,
+        exp: 40
+      },
+      queen: {
+        id: 'queen',
+        title: '🖤 Królowa Jego Obsesji',
+        badge: 'Mroczny Sojusz',
+        epilogue: 'Odwróciłaś role jak prawdziwa mistrzyni! Zafascynowany Twoją chłodną dominacją Joe bez słowa wręcza Ci klucz oraz całą zawartość antykwarycznej szkatułki z klejnotami i biletami VIP. „Dla Ciebie wszystko, moja królowo” — szepcze, otwierając przed Tobą drzwi.',
+        newObsession: 65,
+        diamonds: 25,
+        coins: 180,
+        tokens: 3,
+        caitlynRep: 0,
+        exp: 35
+      },
+      escape: {
+        id: 'escape',
+        title: '🗝️ Sprytna Ucieczka w Deszczu',
+        badge: 'Zakończenie Sprytne',
+        epilogue: 'Twoja błyskawiczna reakcja całkowicie zaskoczyła księgarza! Zanim Joe zdążył podnieść rozsypane tomy, już wybiegłaś przez zaplecze w chłodną noc, zabierając po drodze jego cenną sakiewkę z biletami i diamentami. Wracasz do pałacu z podniesioną głową!',
+        newObsession: 30,
+        diamonds: 18,
+        coins: 100,
+        tokens: 2,
+        caitlynRep: 0,
+        exp: 35
+      },
+      cage: {
+        id: 'cage',
+        title: '🕯️ Noc w Cieniu Antykwariatu',
+        badge: 'Zakończenie Napięte',
+        epilogue: 'Spędziłaś długie godziny na ostrożnej rozmowie przy świecach, aż pierwsze promienie świtu przekonały Joe, by odsunął zasuwkę. W pośpiechu zgubiłaś część monet z torebki, ale Joe wcisnął Ci w dłoń diamentową broszkę z mrożącym krew dopiskiem: „Jeszcze tu wrócisz, Ty.”',
+        newObsession: 55,
+        diamonds: 12,
+        coins: -35,
+        tokens: 1,
+        caitlynRep: 0,
+        exp: 25
+      }
+    }
+  };
+
+  // -------------------- PEŁNIA UCZUĆ 200+: TAJNE SPOTKANIA W CIEMNO & ZADANIA SPECJALNE --------------------
+  const BLIND_DATES = [
+    {
+      id: 'bd_glasshouse',
+      inviteTitle: '🎭 Tajemnicza koperta woskiem pieczętowana',
+      inviteHint: '„Czekam dziś po zmroku w Zaczarowanej Szklarni. Nie zdradzę swojego imienia — przyjdź, jeśli ufasz sercu.”',
+      location: 'Zaczarowana Szklarnia o Północy 🌿🌙',
+      scenes: {
+        mommy: 'Wśród egzotycznych orchidei i blasku świec odwraca się ku Tobie Mamusia w jedwabnej sukni: „Wiedziałam, że poznasz mój zapach jeszcze zanim wejdziesz, moja najdroższa...”',
+        caitlyn: 'Pod szklaną kopułą z widokiem na gwiazdy stoi Caitlyn z bukietem błękitnych róż: „Chciałam choć raz porwać Cię z dala od całego świata bez żadnych reguł.”',
+        joe: 'W cieniu paproci rozbłyska mała latarenka — to Joe w ciemnej czapce z daszkiem z dwoma kubkami gorącej kawy: „Cześć, Ty... Nie mogłem się oprzeć, żeby zobaczyć Cię w tym świetle.”'
+      },
+      choices: [
+        { text: 'Obejmij ją czule i oddaj się magii chwili ✨💕', rep: 10, diamonds: 8, coins: 40 },
+        { text: 'Uśmiechnij się tajemniczo i wznieście wspólny toast 🥂', rep: 8, diamonds: 6, coins: 50 },
+        { text: 'Pochwal niezwykłą scenerię tego sekretnego spotkania 🌙', rep: 6, diamonds: 5, coins: 35 }
+      ]
+    },
+    {
+      id: 'bd_penthouse_roof',
+      inviteTitle: '🎭 Anonimowe zaproszenie VIP na 40. piętro',
+      inviteHint: '„Prywatna winda zawiezie Cię prosto na taras pod gwiazdami. Szampan już się chłodzi — zgadnij, kto na Ciebie czeka.”',
+      location: 'Ukryty Taras Widokowy na 40. Piętrze 🌆✨',
+      scenes: {
+        mommy: 'Na skraju rozświetlonego tarasu Mamusia podaje Ci kieliszek różowego szampana: „Całe miasto leży u naszych stóp, ale ja patrzę tylko na Ciebie.”',
+        caitlyn: 'Caitlyn opiera się o balustradę w eleganckim wieczorowym płaszczu: „Kiedy osiągnęłyśmy taką bliskość, nie chcę już niczego odkładać na później.”',
+        joe: 'Z półmroku wyłania się Joe ze starym gramofonem grającym cichy jazz: „Wiedziałem, że przyjdziesz. Piękna noc na szczerą rozmowę.”'
+      },
+      choices: [
+        { text: 'Zatańczcie wolny taniec w blasku nocnych świateł 💃✨', rep: 10, diamonds: 9, coins: 45 },
+        { text: 'Złap jej dłoń i podziwiajcie panoramę miasta 🌃', rep: 8, diamonds: 6, coins: 45 },
+        { text: 'Podziękuj za niespodziankę z uroczym uśmiechem 😊', rep: 6, diamonds: 5, coins: 35 }
+      ]
+    },
+    {
+      id: 'bd_masquerade_box',
+      inviteTitle: '🎭 Złota maska pod drzwiami garderoby',
+      inviteHint: '„Załóż maskę i przyjdź do ukrytej loży w starej operze. Dowiesz się, kto Cię zaprosił, dopiero gdy zgasną światła.”',
+      location: 'Sekretna Loża w Starej Operze 🎭🕯️',
+      scenes: {
+        mommy: 'Gdy gasną światła, Mamusia delikatnie zdejmuje Twoją maskę i całuje Cię w dłoń: „Żadna tajemnica nie jest tak słodka jak nasza miłość.”',
+        caitlyn: 'Caitlyn zdejmuje szafirową maskę z czułym uśmiechem: „Z Tobą nawet najbardziej oficjalne miejsce zamienia się w bajkę.”',
+        joe: 'Joe uchyla czapkę w półmroku aksamitnej loży: „Cześć, Ty. Tylko my dwoje i muzyka — dokładnie jak w naszej powieści.”'
+      },
+      choices: [
+        { text: 'Zbliż się i wyszeptaj gorące wyznanie w półmroku 💋', rep: 10, diamonds: 10, coins: 40 },
+        { text: 'Śmiej się cicho z tej udanej niespodzianki 🎭', rep: 8, diamonds: 7, coins: 45 },
+        { text: 'Wsłuchaj się w muzykę u jej boku 🎻', rep: 6, diamonds: 5, coins: 35 }
+      ]
+    }
+  ];
+
+  // Ekskluzywne Zadania Specjalne Pełni Uczuć (odblokowywane przy 200+ reputacji!)
+  const VIP_SPECIAL_QUESTS = [
+    {
+      id: 'vsq_diamond_vow',
+      title: 'Diamentowa Przysięga pod Gwiazdami',
+      location: 'Kryształowy Pawilon Zakochanych 💎🌙',
+      intro: '„Nasza relacja osiągnęła Pełnię Uczuć. Przygotowałam dziś prywatną kolację z niespodzianką tylko dla nas dwóch — zachwyć mnie w królewskim blasku!”',
+      epilogue: 'W świetle setek świec wręcza Ci diamentowe puzderko i przyciąga Cię w długi, namiętny uścisk: „Od dziś nic nas nie zatrzyma. Jesteś całym moim światem.”',
+      diamonds: 15,
+      tokens: 2,
+      requirements: [
+        { label: 'Załóż kreację z Królewskiej Garderoby lub Garderoby Premium', check: eq => hasCategory(eq, 'krolewska') || hasCategory(eq, 'premium') },
+        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
+        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    },
+    {
+      id: 'vsq_velvet_night',
+      title: 'Aksamitna Noc Tylko we Dwie',
+      location: 'Prywatny Apartament Prezydencki 🥂🔥',
+      intro: '„Zarezerwowałam całe ostatnie piętro z widokiem na gwiazdy. Chcę Cię dziś widzieć w zmysłowej, luksusowej odsłonie bez żadnych świadków!”',
+      epilogue: 'Płatki róż zasypują marmurową podłogę, a muzyka gra cicho do samego rana. „Z każdym dniem coraz mocniej tracę dla Ciebie głowę...”',
+      diamonds: 14,
+      tokens: 2,
+      requirements: [
+        { label: 'Załóż bieliznę', check: eq => hasSlot(eq, 'lingerie') },
+        { label: 'Załóż rękawiczki operowe', check: eq => hasSlot(eq, 'gloves') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') },
+        { label: 'Załóż fryzurę', check: eq => hasSlot(eq, 'hair') }
+      ]
+    },
+    {
+      id: 'vsq_fairy_promise',
+      title: 'Baśniowy Bal Pełni Uczuć',
+      location: 'Złoty Ogród Lampionów 🦋✨',
+      intro: '„Dziś cały pałac świętuje nasz związek! Załóż bajkowe skrzydła wróżek, olśniewający strój galowy i dodatki godne prawdziwej królowej!”',
+      epilogue: 'Gdy wkraczacie razem pod łuk ze złotych róż, wszyscy goście wstają z miejsc. „Moja piękna, jedyna księżniczka — na zawsze.”',
+      diamonds: 16,
+      tokens: 2,
+      requirements: [
+        { label: 'Załóż Skrzydła Wróżek', check: eq => hasSlot(eq, 'wings') },
+        { label: 'Załóż strój galowy', check: eq => hasGalaOutfit(eq) },
+        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
+        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') }
+      ]
+    }
+  ];
+
   // WYMAGANIA CAITLYN: 1 rzecz na 1 wymaganie, max 4 wymagania — z wytycznymi kolorystycznymi!
   const CAITLYN_TASKS = [
     {
@@ -1690,16 +1918,22 @@ window.GameWorld = (function () {
   ];
 
   // -------------------- TELEFON: WIADOMOŚCI (SMS) & PORTAL PLOTKARSKI „PLOTKARA PAŁACOWA” --------------------
+  // Uwaga: wiadomości flirtujące od Mamusi i Caitlyn mają minRep: 90 (odblokowane dopiero od Poziomu Bliskości!)
   const PHONE_MESSAGES = [
-    { id: 'pm01', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', text: 'Skarbie, właśnie zamówiłam dostawę szampana do penthouse’u. Wpadnij niedługo w czymś naprawdę wyjątkowym! 🥂', reaction: 'Już wybieram najpiękniejszą kreację! 💖' },
-    { id: 'pm02', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', text: 'Pamiętaj, że na moim dworze reputacja otwiera każde drzwi — zaglądaj do mnie regularnie, kochanie. 👑', reaction: 'Zawsze o Tobie pamiętam, Mamusiu! ✨' },
-    { id: 'pm03', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', text: 'Widziałam Twoje ostatnie zakupy w Garderobie Królewskiej — masz absolutnie bezbłędne oko do detali! 💎', reaction: 'Uczę się od najlepszej! 😘' },
-    { id: 'pm04', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', text: 'Słyszałam od ochrony, że Gertruda znowu kręci się w pobliżu kasyna. Nie daj jej wygrać ani jednej monety! ⚔️', reaction: 'Spokojnie, obronię każdą monetę! 🛡️' },
-    { id: 'pm05', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', text: 'Mój prywatny stylista przysłał nową partię haute couture — zajrzyj do Garderoby i wypróbuj różne warianty! ✨', reaction: 'Zaraz wszystko przymierzę! 👗' },
-    { id: 'pm06', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, text: 'Dyskretna wiadomość z gabinetu: dziś wieczorem na tarasie Piltover jest wyjątkowo spokojnie... Myślę o Tobie. 💙', reaction: 'Cieszę się, że napisałaś, Caitlyn! 🌙' },
-    { id: 'pm07', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, text: 'Widziałam w raportach, że ktoś w ciemnej czapce z daszkiem znów przechodził pod Twoją kawiarnią. Zachowaj czujność.', reaction: 'Dziękuję za ostrzeżenie, Pani Komisarz! 💙' },
-    { id: 'pm08', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, text: 'Zaparzyłam świeżą herbatę Earl Grey i spojrzałam na Twoje ostatnie zdjęcie. Zdecydowanie rozjaśniasz mój dyżur. 🍵', reaction: 'Miłej służby — do zobaczenia wkrótce! ✨' },
-    { id: 'pm09', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, text: 'Pamiętaj o dyskrecji na Instagramie — Mamusia ma oczy szeroko otwarte na każdy nasz komentarz! 🤫', reaction: 'Będę bardzo ostrożna! 💙' },
+    // SPOKOJNE, NIEFLIRTUJĄCE WIADOMOŚCI (0+ rep — przed Poziomem Bliskości!)
+    { id: 'pm00', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Witaj w pałacu! Jeśli potrzebujesz inspiracji na nowe stylizacje, zajrzyj do Garderoby Królewskiej — właśnie dotarły świeże kroje. 👑', reaction: 'Dziękuję, chętnie je obejrzę! ✨' },
+    { id: 'pm02', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Pamiętaj, że na moim dworze reputacja otwiera każde drzwi — wykonuj zadania modowe, a szybko zdobędziesz uznanie. 👑', reaction: 'Z przyjemnością pokażę swój styl! ✨' },
+    { id: 'pm03', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Widziałam Twoje ostatnie zakupy w Garderobie Królewskiej — masz świetne oko do detali i kolorystyki! 💎', reaction: 'Miło to słyszeć, dziękuję! 😊' },
+    { id: 'pm04', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Słyszałam od ochrony, że Gertruda znowu kręci się w pobliżu kasyna. Nie daj jej wygrać ani jednej monety! ⚔️', reaction: 'Spokojnie, obronię każdą monetę! 🛡️' },
+    { id: 'pm05', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 0, text: 'Mój prywatny stylista przysłał nową partię haute couture — zajrzyj do Garderoby i wypróbuj różne warianty kolorystyczne! ✨', reaction: 'Zaraz wszystko przymierzę! 👗' },
+    { id: 'pm07', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Oficjalny komunikat z posterunku: ktoś w ciemnej czapce z daszkiem znów przechodził pod Twoją kawiarnią. Zachowaj czujność.', reaction: 'Dziękuję za ostrzeżenie, Pani Komisarz! 💙' },
+    { id: 'pm08', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Dzień dobry! W Piltover właśnie trwa sezon wystaw mody — Twoje stylizacje z pałacu świetnie wpisałyby się w ten klimat. 🏛️', reaction: 'Bardzo dziękuję za miłe słowo! ✨' },
+    { id: 'pm09b', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 0, text: 'Krótka przerwa na herbatę Earl Grey między raportami. Mam nadzieję, że Twój dzień w pałacu mija spokojnie! 🍵', reaction: 'Dziękuję, spokojnego dyżuru! 💙' },
+    // FLIRTUJĄCE WIADOMOŚCI (ODBLOKOWANE DOPIERO OD 90 REPUTACJI — POZIOM BLISKOŚCI!)
+    { id: 'pm01', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 90, flirty: true, text: 'Skarbie, właśnie zamówiłam dostawę szampana do penthouse’u. Wpadnij dziś wieczorem w czymś naprawdę kuszącym... 🥂🔥', reaction: 'Już wybieram najpiękniejszą kreację! 💋' },
+    { id: 'pm01b', sender: 'mommy', name: 'Mamusia 💋', avatar: 'assets/char-mommy.jpg', minRep: 90, flirty: true, text: 'Cały dzień nie mogę przestać myśleć o Twoim spojrzeniu i naszych wieczorach sam na sam... tęsknię za Tobą, złotko. 😘💖', reaction: 'Ja za Tobą jeszcze bardziej, Mamusiu! 🔥' },
+    { id: 'pm06', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 90, flirty: true, text: 'Dyskretna wiadomość z gabinetu: dziś wieczorem na tarasie Piltover jest wyjątkowo pusto... Nie mogę przestać o Tobie myśleć. 💙🌙', reaction: 'Wymknę się na spotkanie jak tylko zapadnie zmrok! 🤫' },
+    { id: 'pm09', sender: 'caitlyn', name: 'Caitlyn 💙', avatar: 'assets/char-caitlyn.jpg', minLevel: 3, minRep: 90, flirty: true, text: 'Pamiętaj o dyskrecji na Instagramie — Mamusia ma oczy szeroko otwarte, a nasze noce należą tylko do nas! 🤫💙', reaction: 'Będę bardzo ostrożna, kochanie! 💙' },
     { id: 'pm10', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Nie myśl sobie, że te Twoje nowe sukienki robią na kimś wrażenie. Następny pojedynek będzie należał do mnie! 🖤', reaction: 'Zobaczymy na arenie, Gertrudo! 💅' },
     { id: 'pm11', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Podobno przesiadujesz w kasynie przy Kole Fortuny. Zaoszczędź sobie trudu — i tak zabiorę Ci te monety! 😏', reaction: 'Najpierw musiałabyś mnie pokonać! 👑' },
     { id: 'pm12', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Kto w ogóle nosi tyle brokatu przed południem? Cały pałac musi zakładać okulary przeciwsłoneczne! 🙄', reaction: 'Po prostu nie potrafisz znieść mojego blasku! ✨' },
@@ -1909,13 +2143,41 @@ window.GameWorld = (function () {
   ];
 
   const PET_FOODS = [
+    { id: 'crumbs', name: 'Lekki Przysmak', icon: '🍪', price: 4, hunger: 5, happiness: 2, desc: '+5 najedzenia, +2 zadowolenia' },
     { id: 'berries', name: 'Królewskie Owoce', icon: '🍓', price: 10, hunger: 25, happiness: 5, desc: '+25 najedzenia, +5 zadowolenia' },
     { id: 'gourmet', name: 'Karma Królewska Gourmet', icon: '🥩', price: 18, hunger: 45, happiness: 12, desc: '+45 najedzenia, +12 zadowolenia' }
   ];
 
-  // -------------------- INSTAGRAM: 50 UNIKALNYCH KOMENTARZY (LOSUJE SIĘ TYLKO JEDEN NA POST!) --------------------
+  // PRESETY ZDJĘĆ PROFILOWYCH NA INSTAGRAMIE (+ możliwość wgrania własnego zdjęcia lub miniatury lalki!)
+  const IG_AVATAR_PRESETS = [
+    { id: 'crown', icon: '👑', label: 'Korona', bg: 'linear-gradient(135deg,#ffe294,#d44d8a)' },
+    { id: 'doll', icon: '👗', label: 'Moja Lalka', bg: 'linear-gradient(135deg,#3d2458,#1a0e29)' },
+    { id: 'heart', icon: '💖', label: 'Serce', bg: 'linear-gradient(135deg,#ff8fb8,#a82064)' },
+    { id: 'star', icon: '✨', label: 'Gwiazda', bg: 'linear-gradient(135deg,#ffd97d,#7c35c9)' },
+    { id: 'fairy', icon: '🦋', label: 'Wróżka', bg: 'linear-gradient(135deg,#78d4ff,#7c4dff)' },
+    { id: 'diamond', icon: '💎', label: 'Diament', bg: 'linear-gradient(135deg,#99f0ff,#2b6cb0)' },
+    { id: 'rose', icon: '🌹', label: 'Róża', bg: 'linear-gradient(135deg,#ff6e88,#7a1432)' }
+  ];
+
+  // -------------------- INSTAGRAM: KOMENTARZE NIEFLIRCIARSKIE (ETAP 1–2) & FLIRCIARSKIE (OD POZIOMU BLISKOŚCI >= 90 REP!) --------------------
   const IG_COMMENTS = [
-    // 22 UNIKALNE KOMENTARZE MAMUSI
+    // SPOKOJNE, MODOWE KOMENTARZE MAMUSI (ETAP 1–2: przed Poziomem Bliskości — zero mocnego flirtu!)
+    { id: 'ig_m_p1', author: 'mommy', minStage: 1, maxStage: 2, text: 'Bardzo udana stylizacja! Widać świetne wyczucie koloru i proporcji. 👑✨', replies: [{ text: 'Dziękuję, cieszę się że przypadła Ci do gustu! ✨', rep: 7 }, { text: 'Starałam się dobrać każdy detal!', rep: 5 }] },
+    { id: 'ig_m_p2', author: 'mommy', minStage: 1, maxStage: 2, text: 'Elegancki wybór na dzisiaj — bardzo stylowe zestawienie w pałacowym klimacie. 👗', replies: [{ text: 'Dziękuję za miłą opinię, Mamusiu! 🌸', rep: 7 }, { text: 'Uwielbiam klasyczną elegancję!', rep: 5 }] },
+    { id: 'ig_m_p3', author: 'mommy', minStage: 1, maxStage: 2, text: 'Pięknie dobrane dodatki i tło — zdjęcie prezentuje się jak z magazynu modowego! 📸', replies: [{ text: 'To ogromny komplement, dziękuję! ✨', rep: 7 }, { text: 'Dobrze się bawiłam przy tej sesji!', rep: 5 }] },
+    { id: 'ig_m_p4', author: 'mommy', minStage: 1, maxStage: 2, text: 'Królewska Garderoba naprawdę służy Twojemu stylowi. Tak trzymaj! 💎', replies: [{ text: 'Z Twoimi radami coraz łatwiej komponować zestawy! 👑', rep: 7 }, { text: 'Dziękuję pięknie!', rep: 5 }] },
+    { id: 'ig_m_p5', author: 'mommy', minStage: 1, maxStage: 2, text: 'Świetna harmonia kroju i fryzury. Bardzo dopracowany look! ✨', replies: [{ text: 'Dziękuję! Fryzura zajęła mi chwilę, ale było warto 😊', rep: 7 }, { text: 'Cieszę się, że wszystko współgra!', rep: 5 }] },
+    { id: 'ig_m_p6', author: 'mommy', minStage: 1, maxStage: 2, text: 'Z przyjemnością oglądam Twój profil — każda kolejna stylizacja jest coraz ciekawsza. 🌟', replies: [{ text: 'Dziękuję za wsparcie, to bardzo motywuje! 💖', rep: 7 }, { text: 'Już planuję kolejne zdjęcia!', rep: 5 }] },
+
+    // SPOKOJNE, UPRZEJME KOMENTARZE CAITLYN (ETAP 1–2: przed Poziomem Bliskości — zero flirtu i zero ryzyka!)
+    { id: 'ig_c_p1', author: 'caitlyn', minStage: 1, maxStage: 2, text: 'Bardzo elegancka i dobrze przemyślana stylizacja. Świetny gust! 💙', replies: [{ text: 'Dziękuję za miłą opinię, Caitlyn!', rep: 6, risky: false, safe: true }, { text: 'Cieszę się, że Ci się podoba!', rep: 5, risky: false, safe: true }] },
+    { id: 'ig_c_p2', author: 'caitlyn', minStage: 1, maxStage: 2, text: 'Klasa i umiar — w górnym mieście Piltover ten zestaw zebrałby mnóstwo pochwał. 🏛️', replies: [{ text: 'To wielki komplement, dziękuję pięknie!', rep: 6, risky: false, safe: true }, { text: 'Miło widzieć Cię na moim profilu!', rep: 5, risky: false, safe: true }] },
+    { id: 'ig_c_p3', author: 'caitlyn', minStage: 1, maxStage: 2, text: 'Świetne światło na tym zdjęciu i nienagannie dobrane dodatki. ✨', replies: [{ text: 'Dziękuję, zależało mi na dopracowaniu szczegółów!', rep: 6, risky: false, safe: true }, { text: 'Bardzo mi miło, dziękuję!', rep: 5, risky: false, safe: true }] },
+    { id: 'ig_c_p4', author: 'caitlyn', minStage: 1, maxStage: 2, text: 'Bardzo udany kadr — elegancki styl zawsze się obroni. 📸💙', replies: [{ text: 'Zgadzam się w stu procentach, dziękuję!', rep: 6, risky: false, safe: true }, { text: 'Dziękuję za komentarz i miłego dnia!', rep: 5, risky: false, safe: true }] },
+    { id: 'ig_c_p5', author: 'caitlyn', minStage: 1, maxStage: 2, text: 'Imponujące wyczucie mody i świetnie dobrane kolory. Brawo! ✨', replies: [{ text: 'Dziękuję bardzo, Pani Komisarz!', rep: 6, risky: false, safe: true }, { text: 'Cieszę się, że kolory dobrze zagrały!', rep: 5, risky: false, safe: true }] },
+    { id: 'ig_c_p6', author: 'caitlyn', minStage: 1, maxStage: 2, text: 'Przyjemnie zobaczyć coś tak stylowego w przerwie między obowiązkami. ☕', replies: [{ text: 'Spokojnego dyżuru i dziękuję za odwiedziny!', rep: 6, risky: false, safe: true }, { text: 'Cieszę się, że zdjęcie poprawiło Ci dzień!', rep: 5, risky: false, safe: true }] },
+
+    // 22 FLIRCIARSKIE KOMENTARZE MAMUSI (OD POZIOMU BLISKOŚCI >= 90 REP!)
     { id: 'ig01', author: 'mommy', text: 'Mój Boże, ten look rozgrzewa lepiej niż szampan... Zostaw ten strój na wieczór tylko dla mnie 💋🔥', replies: [{ text: 'Wszystko dla Ciebie, Mamusiu... już się nie przebieram 😘', rep: 10 }, { text: 'Cieszę się, że Ci się podoba! ✨', rep: 5 }] },
     { id: 'ig02', author: 'mommy', text: 'Wszyscy mogą tylko patrzeć i zazdrościć — moja najpiękniejsza blond księżniczka 👑💖', replies: [{ text: 'Przy Tobie zawsze lśnię najmocniej 💕', rep: 9 }, { text: 'Dziękuję kochanie! 🥂', rep: 5 }] },
     { id: 'ig03', author: 'mommy', text: 'Ta figura i te detale... chyba zaraz przeleję Ci premię na kolejne zakupy 💎✨', replies: [{ text: 'Odwdzięczę Ci się po stokroć tej nocy 🔥', rep: 11 }, { text: 'Zawsze wiesz, jak poprawić mi humor 💖', rep: 6 }] },
@@ -2055,13 +2317,44 @@ window.GameWorld = (function () {
     { id: 'ig73', author: 'violet', text: 'Za dużo brokatu, za mało charakteru. Za godzinę znowu sprawdzę, jak szybko się poddajesz 🥊⚔️', replies: [{ text: 'Czekam na pojedynek — przygotuj diamenty! 💎', exp: 6 }, { text: 'Zawsze jestem gotowa! 🛡️', exp: 6 }] },
     { id: 'ig74', author: 'violet', text: 'Wypielęgnowane rączki i zero zadrapań... No tak, przecież Ty tylko przebierasz się na baliki 🙄🥊', replies: [{ text: 'I świetnie na tym zarabiam 👑✨', exp: 6 }, { text: 'Przynajmniej mam nienaganny styl! 💅', exp: 6 }] }
   ];
+  // Oznacz klasyczne flirciarskie komentarze Mamusi i Caitlyn jako odblokowywane od Etapu 3 (Poziom Bliskości >= 90 rep!)
+  IG_COMMENTS.forEach((c) => {
+    if ((c.author === 'mommy' || c.author === 'caitlyn') && !c.minStage) {
+      c.minStage = 3;
+    }
+  });
 
   // -------------------- INTELIGENTNE ODPOWIEDZI POSTACI NA OPIS POSTA NA INSTAGRAMIE! --------------------
-  function buildCaptionAwareComment(author, rawCaption) {
+  function buildCaptionAwareComment(author, rawCaption, stage = 1) {
     const clean = String(rawCaption || '').trim().replace(/\s+/g, ' ');
     if (!clean) return null;
     const low = clean.toLowerCase();
     const snippet = clean.length > 52 ? clean.slice(0, 49).trim() + '...' : clean;
+    const isClose = stage >= 3;
+
+    // Przed Poziomem Bliskości (< 90 rep): Mamusia i Caitlyn reagują elegancko i przyjacielsko, bez mocnego flirtu!
+    if (!isClose && (author === 'mommy' || author === 'caitlyn')) {
+      const politeMommy = [
+        `„${snippet}” — bardzo stylowy opis i dopracowana kreacja! Świetnie sobie radzisz w pałacu. ✨👑`,
+        `Przeczytałam „${snippet}” — pięknie dobrane detale i świetny nastrój zdjęcia! 🌸`,
+        `„${snippet}” — bardzo elegancko! Z każdym kolejnym zdjęciem Twój gust zachwyca coraz bardziej. 💎`
+      ];
+      const politeCaitlyn = [
+        `„${snippet}” — świetny opis i bardzo elegancka stylizacja. Klasa sama w sobie! 💙`,
+        `Zatrzymałam się przy „${snippet}” — bardzo przemyślany zestaw, gratuluję świetnego oka do mody! ✨`,
+        `„${snippet}” — uroczy kadr i bardzo udane połączenie kolorów. Pozdrawiam z Piltover! 🏛️`
+      ];
+      const arr = author === 'mommy' ? politeMommy : politeCaitlyn;
+      const reps = author === 'mommy'
+        ? [{ text: 'Dziękuję bardzo, cieszę się że się podoba! ✨', rep: 7 }, { text: 'Uwielbiam dzielić się swoimi stylizacjami! 🌸', rep: 5 }]
+        : [{ text: 'Dziękuję za miłe słowo, Caitlyn!', rep: 6, risky: false, safe: true }, { text: 'Bardzo mi miło, pozdrawiam!', rep: 5, risky: false, safe: true }];
+      return {
+        id: 'cap_p_' + author + '_' + Date.now(),
+        author,
+        text: arr[Math.floor(Math.random() * arr.length)],
+        replies: reps
+      };
+    }
 
     const mommyReplies = [
       { text: 'Tylko przy Tobie tak się czuję, Mamusiu... 😘💋', rep: 11 },
@@ -2288,21 +2581,28 @@ window.GameWorld = (function () {
     CHANGELOG,
     BACKDROPS,
     RELATIONSHIP_STAGES,
+    VIP_RELATIONSHIP_TIERS,
+    VIP_INTIMATE_GESTURES,
     getRelationshipStage,
+    getVipRelationshipTier,
     MOMMY_DIALOGUES,
     MOMMY_TASKS,
     MOMMY_STORY_QUESTS,
     DATE_LOCATIONS,
+    BLIND_DATES,
+    VIP_SPECIAL_QUESTS,
     CAITLYN_FLIRTS,
     CAITLYN_TASKS,
     JOE_DIALOGUES,
     JOE_SIGHTINGS,
+    JOE_100_EVENT,
     VIOLET_TAUNTS,
     VIOLET_TASKS,
     PHONE_MESSAGES,
     GOSSIP_ARTICLES,
     PETS,
     PET_FOODS,
+    IG_AVATAR_PRESETS,
     IG_COMMENTS,
     buildCaptionAwareComment,
     WHEEL_SLICES,

@@ -52,10 +52,11 @@
     return arr;
   }
 
-  // Zwiększona losowość i unikalność wyborów Gertrudy w Kamień, Papier, Nożyce (talia + blokada powtórzeń!)
+  // Zwiększona losowość i brak ciągłych remisów w pierwszych 3 ruchach u Gertrudy!
   let gertrudaRpsBag = [];
   let lastGertrudaRpsMove = null;
-  function pickGertrudaRpsMove() {
+  let gertrudaRpsTurn = 0;
+  function pickGertrudaRpsMove(playerMove = null) {
     if (gertrudaRpsBag.length === 0) {
       const base = ['kamien', 'papier', 'nozyce', 'kamien', 'papier', 'nozyce'];
       for (let i = base.length - 1; i > 0; i--) {
@@ -64,7 +65,17 @@
       }
       gertrudaRpsBag = base;
     }
-    // Jeśli pierwszy ruch z talii jest taki sam jak poprzedni, z 85% szans zamień z innym w talii (unika monotonii!)
+    gertrudaRpsTurn += 1;
+    // W pierwszych 3 ruchach pojedynku pilnuj, by NIE było ciągłych remisów!
+    if (playerMove && gertrudaRpsTurn <= 3 && gertrudaRpsBag[0] === playerMove) {
+      const avoidChance = gertrudaRpsTurn === 1 ? 82 : 100;
+      if (cryptoRandInt(100) < avoidChance) {
+        const nonDrawMoves = ['kamien', 'papier', 'nozyce'].filter(m => m !== playerMove);
+        const picked = nonDrawMoves[cryptoRandInt(nonDrawMoves.length)];
+        lastGertrudaRpsMove = picked;
+        return picked;
+      }
+    }
     if (lastGertrudaRpsMove && gertrudaRpsBag[0] === lastGertrudaRpsMove && cryptoRandInt(100) < 85) {
       const altIdx = gertrudaRpsBag.findIndex(m => m !== lastGertrudaRpsMove);
       if (altIdx > 0) {
@@ -201,6 +212,18 @@
           <button class="btn btn-gold btn-sm toast-phone-btn">${escapeHtml(entry.action.label || '📱 Otwórz Telefon')}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Zamknij</button>
         </div>`;
+    } else if (entry.action && entry.action.type === 'open_joe_event') {
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn btn-joe btn-sm toast-joe-ev-btn">${escapeHtml(entry.action.label || '📖 Rozpocznij')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
+    } else if (entry.action && entry.action.type === 'accept_blind_date') {
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn btn-rose btn-sm toast-blind-btn">${escapeHtml(entry.action.label || '🎭 Idź na spotkanie')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
     }
     el.innerHTML = `<div class="toast-title">${escapeHtml(entry.title)}</div><div class="toast-body">${escapeHtml(entry.body)}</div>${actionHtml}`;
     container.prepend(el);
@@ -238,6 +261,16 @@
         el.remove();
         openPhoneDrawer(entry.action.subtab || 'messages');
       };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'open_joe_event') {
+      const je = el.querySelector('.toast-joe-ev-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (je) je.onclick = () => { el.remove(); openJoe100EventModal(); };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'accept_blind_date') {
+      const bd = el.querySelector('.toast-blind-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (bd) bd.onclick = () => { el.remove(); openBlindDateModal(); };
       if (dis) dis.onclick = () => el.remove();
     }
 
@@ -319,6 +352,7 @@
             <button class="btn btn-rose btn-sm god-act" data-kind="lvl1">⬆️ +1 Poziom</button>
             <button class="btn btn-rose btn-sm god-act" data-kind="lvl5">⬆️ +5 Poziomów</button>
             <button class="btn btn-sapphire btn-sm god-act" data-kind="rep">💖 +50 Reputacji</button>
+            <button class="btn btn-joe btn-sm god-act" data-kind="joeobs">🧢 +50 Obsesji Joe</button>
             <button class="btn btn-gold btn-sm god-act" data-kind="coins">${COIN_ICO} +500 Monet</button>
             <button class="btn btn-emerald btn-sm god-act" data-kind="diamonds">💎 +100 Diamentów</button>
             <button class="btn btn-ghost btn-sm god-act" data-kind="tickets">${TICKET_ICO} +10 Biletów</button>
@@ -470,6 +504,7 @@
         else if (k === 'lvl1') E.godAddResources({ levels: 1 });
         else if (k === 'lvl5') E.godAddResources({ levels: 5 });
         else if (k === 'rep') E.godAddResources({ rep: 50 });
+        else if (k === 'joeobs') E.godAddResources({ joeObs: 50 });
         else if (k === 'coins') E.godAddResources({ coins: 500 });
         else if (k === 'diamonds') E.godAddResources({ diamonds: 100 });
         else if (k === 'tickets') E.godAddResources({ tickets: 10 });
@@ -523,14 +558,260 @@
       <div class="rep-box">
         <div class="stat-chip">Koszt stroju: <strong>-${ep.cost}</strong> ${COIN_ICO}</div>
         <div class="stat-chip">Nagroda: <strong>+${ep.reward}</strong> ${COIN_ICO}</div>
+        ${ep.diamondsWon ? `<div class="stat-chip">Diamenty: <strong>+${ep.diamondsWon} 💎</strong></div>` : ''}
         ${ep.tokensWon ? `<div class="stat-chip">Bonus: <strong>+${ep.tokensWon}</strong> ${TICKET_ICO}</div>` : ''}
-        <div class="stat-chip">Doświadczenie: <strong>+20 EXP</strong></div>
+        <div class="stat-chip">Doświadczenie: <strong>+${ep.diamondsWon ? 30 : 20} EXP</strong></div>
       </div>
       <div style="text-align:right;margin-top:14px;">
         <button class="btn btn-gold" id="ep-ok">Wspaniale! 💖</button>
       </div>
     `);
     document.getElementById('ep-ok').onclick = closeModal;
+  }
+
+  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (3 KROKI -> 4 ZAKOŃCZENIA!) --------------------
+  function openJoe100EventModal() {
+    const ev = World.JOE_100_EVENT;
+    if (!ev) return;
+    const scores = { police: 0, queen: 0, escape: 0, cage: 0 };
+
+    function renderStep(stepIdx) {
+      const step = ev.steps[stepIdx];
+      if (!step) {
+        // Wybierz zakończenie na podstawie wyborów gracza!
+        let bestKey = 'escape';
+        let bestScore = -1;
+        Object.keys(scores).forEach(k => {
+          if (scores[k] > bestScore) { bestScore = scores[k]; bestKey = k; }
+        });
+        const ending = E.completeJoe100Event(bestKey);
+        if (!ending) { closeModal(); return; }
+        openModal(`
+          <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+              <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
+              <div>
+                <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ending.badge)}</div>
+                <h2 style="color:#fff;">${escapeHtml(ending.title)}</h2>
+              </div>
+            </div>
+            <p class="dialogue-quote">${escapeHtml(ending.epilogue)}</p>
+          </div>
+          <div class="rep-box">
+            <div class="stat-chip">👁️ Obsesja Joe: <strong>${ending.newObsession}%</strong></div>
+            ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
+            ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
+            ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
+            ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong>+${ending.caitlynRep} rep</strong></div>` : ''}
+            <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
+          </div>
+          <div style="text-align:right;margin-top:14px;">
+            <button class="btn btn-joe" id="joe-ev-done">Zamknij rozdział 🧢</button>
+          </div>
+        `);
+        document.getElementById('joe-ev-done').onclick = () => { closeModal(); renderAll(); };
+        return;
+      }
+
+      const optsOrder = shuffledIndices(step.options.length);
+      openModal(`
+        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
+            <div>
+              <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ev.subtitle)} • Krok ${stepIdx + 1} / ${ev.steps.length}</div>
+              <h2 style="color:#d6ffec;">${escapeHtml(ev.title)}</h2>
+            </div>
+          </div>
+          <p class="dialogue-quote">${escapeHtml(step.scene)}</p>
+        </div>
+        <div class="dialogue-options">
+          ${optsOrder.map(i => `<button class="dialogue-opt joe-ev-opt" data-path="${step.options[i].path}">${escapeHtml(step.options[i].text)}</button>`).join('')}
+        </div>
+      `);
+      document.querySelectorAll('.joe-ev-opt').forEach(btn => {
+        btn.onclick = () => {
+          const p = btn.dataset.path;
+          if (scores[p] !== undefined) scores[p] += 1;
+          renderStep(stepIdx + 1);
+        };
+      });
+    }
+    renderStep(0);
+  }
+
+  // -------------------- PEŁNIA UCZUĆ 200+: TAJNE SPOTKANIE W CIEMNO (NIE WIEMY Z KIM!) --------------------
+  function openBlindDateModal() {
+    const s = E.getState();
+    if (!s.pendingBlindDate) return;
+    const bd = World.BLIND_DATES.find(b => b.id === s.pendingBlindDate.id);
+    if (!bd) return;
+
+    // Faza 1: Anonimowe zaproszenie — nie wiadomo jeszcze, kto czeka na miejscu!
+    openModal(`
+      <div style="background:linear-gradient(rgba(20,10,32,0.55),rgba(14,8,24,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:20px;border:1px solid var(--gold);margin-bottom:14px;text-align:center;">
+        <div style="font-size:2.6rem;margin-bottom:8px;">🎭🕯️</div>
+        <div class="small-note" style="color:var(--gold-light);">TAJNE SPOTKANIE W CIEMNO</div>
+        <h2 style="color:#fff;margin:6px 0;">${escapeHtml(bd.inviteTitle)}</h2>
+        <div class="small-note" style="margin-bottom:10px;">📍 ${escapeHtml(bd.location)}</div>
+        <p class="dialogue-quote">${escapeHtml(bd.inviteHint)}</p>
+        <p class="small-note" style="color:#ffd8ec;">Nie wiesz, kto wysłał to zaproszenie — przekonasz się dopiero na miejscu!</p>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-rose" id="blind-reveal-btn">🎭 Wejdź i odkryj, kto czeka!</button>
+        <button class="btn btn-ghost" id="blind-cancel-btn">Później</button>
+      </div>
+    `);
+    document.getElementById('blind-cancel-btn').onclick = closeModal;
+    document.getElementById('blind-reveal-btn').onclick = () => {
+      const who = s.pendingBlindDate.secretWho || 'mommy';
+      const meta = who === 'caitlyn'
+        ? { name: 'Caitlyn', img: 'assets/char-caitlyn.jpg', color: '#99ccff' }
+        : (who === 'joe'
+          ? { name: 'Joe', img: 'assets/char-joe.jpg', color: '#a6e3c8' }
+          : { name: 'Mamusia', img: 'assets/char-mommy.jpg', color: 'var(--gold-light)' });
+      const scene = bd.scenes[who] || bd.scenes.mommy;
+      openModal(`
+        <div style="background:linear-gradient(rgba(20,10,32,0.45),rgba(14,8,24,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
+            <div>
+              <div class="small-note" style="color:var(--gold-light);">🎭 NIESPODZIANKA UJAWNIONA!</div>
+              <h2 style="color:${meta.color};">Czeka na Ciebie: ${meta.name}!</h2>
+              <div class="small-note">📍 ${escapeHtml(bd.location)}</div>
+            </div>
+          </div>
+          <p class="dialogue-quote">${escapeHtml(scene)}</p>
+        </div>
+        <div class="dialogue-options">
+          ${bd.choices.map((ch, idx) => `<button class="dialogue-opt blind-choice-btn" data-idx="${idx}">${escapeHtml(ch.text)}</button>`).join('')}
+        </div>
+      `);
+      document.querySelectorAll('.blind-choice-btn').forEach(b => {
+        b.onclick = () => {
+          E.completeBlindDate(Number(b.dataset.idx));
+          if (Sfx) Sfx.playWin();
+          closeModal();
+          renderAll();
+        };
+      });
+    };
+  }
+
+  // -------------------- INSTAGRAM: EDYTOR PROFILU (@NICK + AVATAR / WŁASNE ZDJĘCIE!) --------------------
+  function renderIgUserAvatarHtml(s, size = 34) {
+    const prof = s.igProfile || { avatarType: 'preset', avatarPreset: 'crown', avatarDataUrl: null };
+    if (prof.avatarType === 'custom' && prof.avatarDataUrl) {
+      return `<img src="${prof.avatarDataUrl}" alt="Profilowe" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:1.8px solid var(--gold);flex-shrink:0;" />`;
+    }
+    if (prof.avatarPreset === 'doll') {
+      return `<div style="width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#3d2458,#1a0e29);border:1.8px solid var(--gold);display:flex;align-items:flex-start;justify-content:center;flex-shrink:0;">
+        <div style="width:${size * 2.1}px;height:${size * 2.1}px;margin-top:-${Math.round(size * 0.12)}px;">${Doll.renderFullDollSvg(s.equipped, s.itemVariants)}</div>
+      </div>`;
+    }
+    const preset = (World.IG_AVATAR_PRESETS || []).find(p => p.id === prof.avatarPreset) || { icon: '👑', bg: 'linear-gradient(135deg,#ffe294,#d44d8a)' };
+    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${preset.bg};display:grid;place-items:center;font-size:${Math.round(size * 0.52)}px;border:1.6px solid var(--gold);flex-shrink:0;">${preset.icon}</div>`;
+  }
+
+  function openIgProfileModal() {
+    const s = E.getState();
+    const prof = s.igProfile || { username: 'blond_ksiezniczka', avatarType: 'preset', avatarPreset: 'crown', avatarDataUrl: null };
+    let pendingAvatarType = prof.avatarType || 'preset';
+    let pendingPreset = prof.avatarPreset || 'crown';
+    let pendingDataUrl = prof.avatarDataUrl || null;
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="color:var(--gold-light);">✏️ Edytuj Profil Instagrama</h2>
+        <button class="close-btn" id="igp-close">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid var(--border-gold);">
+        <div id="igp-preview-wrap">${renderIgUserAvatarHtml(s, 58)}</div>
+        <div style="flex:1;">
+          <label class="small-note" style="display:block;margin-bottom:4px;">Nazwa użytkownika na Instagramie:</label>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span style="color:var(--gold-light);font-weight:700;">@</span>
+            <input id="igp-username-input" type="text" maxlength="24" value="${escapeHtml(prof.username || 'blond_ksiezniczka')}" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.08);color:#fff;font-size:0.9rem;font-family:inherit;" />
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <strong style="font-size:0.86rem;color:var(--gold-light);display:block;margin-bottom:8px;">Wybierz zdjęcie profilowe:</strong>
+        <div class="ig-preset-grid">
+          ${(World.IG_AVATAR_PRESETS || []).map(p => `
+            <button class="ig-preset-btn ${pendingAvatarType === 'preset' && pendingPreset === p.id ? 'active' : ''}" data-preset="${p.id}">
+              <span class="ig-preset-circle" style="background:${p.bg};">${p.icon}</span>
+              <span>${escapeHtml(p.label)}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px dashed var(--border-gold);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:0.84rem;">🖼️ Własne zdjęcie profilowe</strong>
+          <div class="small-note">Wgraj dowolny obrazek z dysku — zostanie zapisany w Twoim profilu.</div>
+        </div>
+        <button class="btn btn-sapphire btn-sm" id="btn-igp-upload">⬆️ Wgraj zdjęcie</button>
+        <input type="file" id="igp-file-input" accept="image/*" style="display:none;" />
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-ghost" id="igp-cancel">Anuluj</button>
+        <button class="btn btn-rose" id="igp-save">💾 Zapisz profil</button>
+      </div>
+    `);
+
+    const refreshPreview = () => {
+      const wrap = document.getElementById('igp-preview-wrap');
+      if (!wrap) return;
+      const fakeState = { ...E.getState(), igProfile: { avatarType: pendingAvatarType, avatarPreset: pendingPreset, avatarDataUrl: pendingDataUrl } };
+      wrap.innerHTML = renderIgUserAvatarHtml(fakeState, 58);
+      document.querySelectorAll('.ig-preset-btn').forEach(b => {
+        b.classList.toggle('active', pendingAvatarType === 'preset' && b.dataset.preset === pendingPreset);
+      });
+    };
+
+    document.getElementById('igp-close').onclick = closeModal;
+    document.getElementById('igp-cancel').onclick = closeModal;
+    document.querySelectorAll('.ig-preset-btn').forEach(b => {
+      b.onclick = () => {
+        pendingAvatarType = 'preset';
+        pendingPreset = b.dataset.preset;
+        refreshPreview();
+      };
+    });
+    const fileInp = document.getElementById('igp-file-input');
+    document.getElementById('btn-igp-upload').onclick = () => fileInp.click();
+    fileInp.onchange = () => {
+      const f = fileInp.files && fileInp.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const sz = 160;
+          canvas.width = sz; canvas.height = sz;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+          pendingDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          pendingAvatarType = 'custom';
+          refreshPreview();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(f);
+    };
+    document.getElementById('igp-save').onclick = () => {
+      const uname = document.getElementById('igp-username-input').value;
+      E.updateIgProfile({ username: uname, avatarType: pendingAvatarType, avatarPreset: pendingPreset, avatarDataUrl: pendingDataUrl });
+      closeModal();
+      renderAll();
+    };
   }
 
   function applyAnimationsFlag() { document.body.classList.toggle('no-anim', !E.getState().animationsEnabled); }
@@ -562,11 +843,11 @@
     boostPill.classList.toggle('neg', totalBoost < 0);
 
     const caitTab = document.getElementById('nav-caitlyn');
-    caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate) ? 'show' : ''}" id="dot-caitlyn"></span>`;
-    document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate));
+    caitTab.innerHTML = (s.level >= 3 ? '💙 Caitlyn' : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || s.pendingBlindDate || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`;
+    document.getElementById('dot-mommy').classList.toggle('show', Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || s.pendingBlindDate || (s.activeVipQuest && s.activeVipQuest.who === 'mommy')));
     document.getElementById('dot-gertruda').classList.toggle('show', Boolean(s.gertrudaChallenge));
     const dotJoe = document.getElementById('dot-joe');
-    if (dotJoe) dotJoe.classList.toggle('show', Boolean(s.pendingJoeSighting));
+    if (dotJoe) dotJoe.classList.toggle('show', Boolean(s.pendingJoeSighting || s.joe100EventPending));
 
     // TAJNA POSTAĆ VIOLET — zakładka całkowicie ukryta aż do 100 reputacji z Caitlyn!
     const violetTab = document.getElementById('nav-violet');
@@ -728,6 +1009,9 @@
       // Nagroda za zlecenie Violet: wyłącznie diamenty i monety, bez reputacji
       renderStageQuestCard(s.activeVioletTask, 'violet', '🥊', 'violet', 'btn-violet', 'btn-violet', '🥊 Oddaj zlecenie Violet');
     }
+    if (s.activeVipQuest) {
+      renderStageQuestCard(s.activeVipQuest, 'vip_special', '💍', 'story', 'btn-gold', 'btn-gold', '💍 Oddaj zadanie specjalne');
+    }
 
     bar.innerHTML = tasksSummary.length ? tasksSummary.join('') : `<div class="small-note">Brak aktywnych zadań — przymierzaj kreacje, wrzuć fotkę na Instagrama lub odwiedź Kasyno!</div>`;
     bar.querySelectorAll('.stage-accept-btn').forEach(btn => {
@@ -752,10 +1036,14 @@
           let btnHtml = '';
           if (n.action && n.action.type === 'accept_date' && ((n.action.who === 'mommy' && s.pendingMommyDate) || (n.action.who === 'caitlyn' && s.pendingCaitlynDate))) {
             btnHtml = `<button class="btn ${n.action.who === 'caitlyn' ? 'btn-sapphire' : 'btn-rose'} btn-sm drawer-accept-date" data-who="${n.action.who}" data-loc="${n.action.locationId}" style="margin-top:8px;">${escapeHtml(n.action.label)}</button>`;
+          } else if (n.action && n.action.type === 'accept_blind_date' && s.pendingBlindDate) {
+            btnHtml = `<button class="btn btn-rose btn-sm drawer-accept-blind" style="margin-top:8px;">${escapeHtml(n.action.label || '🎭 Idź na spotkanie')}</button>`;
+          } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
+            btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
           } else if (n.action && n.action.type === 'accept_task') {
-            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'violet' ? s.activeVioletTask : s.activeCaitlynTask));
+            const ref = n.action.kind === 'mommy_regular' ? s.activeMommyTask : (n.action.kind === 'mommy_story' ? s.activeMommyStory : (n.action.kind === 'violet' ? s.activeVioletTask : (n.action.kind === 'vip_special' ? s.activeVipQuest : s.activeCaitlynTask)));
             if (ref && !ref.accepted) {
-              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'violet' ? 'btn-violet' : (n.action.kind === 'mommy_story' ? 'btn-gold' : 'btn-rose'));
+              const cls = n.action.kind === 'caitlyn' ? 'btn-sapphire' : (n.action.kind === 'violet' ? 'btn-violet' : ((n.action.kind === 'mommy_story' || n.action.kind === 'vip_special') ? 'btn-gold' : 'btn-rose'));
               btnHtml = `<button class="btn ${cls} btn-sm drawer-accept-task" data-kind="${n.action.kind}" style="margin-top:8px;">${escapeHtml(n.action.label || '✅ Akceptuj zadanie')}</button>`;
             }
           } else if (n.action && n.action.type === 'goto_tab') {
@@ -778,6 +1066,18 @@
         b.onclick = () => {
           document.getElementById('notif-drawer').classList.add('hidden');
           openDateModal(b.dataset.who, b.dataset.loc);
+        };
+      });
+      dList.querySelectorAll('.drawer-accept-blind').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          openBlindDateModal();
+        };
+      });
+      dList.querySelectorAll('.drawer-joe-100').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('notif-drawer').classList.add('hidden');
+          openJoe100EventModal();
         };
       });
       dList.querySelectorAll('.drawer-accept-task').forEach(b => {
@@ -1102,15 +1402,28 @@
     });
   }
 
-  // -------------------- TAB 3: INSTAGRAM (POSTY, SERDUSZKA, KOMENTARZE POSTACI -> REPUTACJA!) --------------------
+  // -------------------- TAB 3: INSTAGRAM (EDYCJA PROFILU, POSTY, SERDUSZKA, KOMENTARZE POSTACI!) --------------------
   function renderInstagramTab(animate = false) {
     const s = E.getState();
+    const uname = (s.igProfile && s.igProfile.username) || 'blond_ksiezniczka';
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="panel-header">
           <h2>📱 Instagram</h2>
-          <span class="small-note">Wrzucaj stylizacje, zbieraj serduszka i zdobywaj reputację za interakcje z komentarzami!</span>
+          <span class="small-note">Wrzucaj stylizacje, personalizuj profil i zdobywaj reputację za interakcje z komentarzami!</span>
+        </div>
+
+        <!-- PROFILE HEADER BAR (EDYCJA NICKU I PROFILOWEGO) -->
+        <div class="ig-profile-bar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${renderIgUserAvatarHtml(s, 48)}
+            <div>
+              <strong style="font-size:0.98rem;color:var(--gold-light);display:block;">@${escapeHtml(uname)}</strong>
+              <span class="small-note">Posty: <strong>${s.instagramPosts.length}</strong> • Edytuj swoją nazwę i zdjęcie profilowe w dowolnej chwili</span>
+            </div>
+          </div>
+          <button class="btn btn-gold btn-sm" id="btn-edit-ig-profile">✏️ Edytuj profil</button>
         </div>
 
         <!-- COMPOSER -->
@@ -1141,9 +1454,9 @@
                 <article class="ig-post">
                   <div class="ig-post-header">
                     <div style="display:flex;align-items:center;gap:9px;">
-                      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffe294,#d44d8a);display:grid;place-items:center;">👑</div>
+                      ${renderIgUserAvatarHtml(s, 34)}
                       <div>
-                        <strong style="font-size:0.9rem;">@blond_ksiezniczka</strong>
+                        <strong style="font-size:0.9rem;">@${escapeHtml(uname)}</strong>
                         <div class="small-note">${escapeHtml(bg.name)} • ${post.time}</div>
                       </div>
                     </div>
@@ -1160,7 +1473,7 @@
                       <span>❤️ <strong>${post.likes}</strong> polubień</span>
                       <span class="small-note">Lubią to: <strong>${escapeHtml(post.likedByChars.join(', '))}</strong> i fani</span>
                     </div>
-                    <p style="font-size:0.88rem;line-height:1.4;"><strong>@blond_ksiezniczka</strong> ${escapeHtml(post.caption)}</p>
+                    <p style="font-size:0.88rem;line-height:1.4;"><strong>@${escapeHtml(uname)}</strong> ${escapeHtml(post.caption)}</p>
 
                     <div class="ig-comments">
                       ${post.comments.map(cm => `
@@ -1199,6 +1512,8 @@
       </div>
     `;
 
+    const editProfBtn = document.getElementById('btn-edit-ig-profile');
+    if (editProfBtn) editProfBtn.onclick = openIgProfileModal;
     const reactCb = document.getElementById('ig-react-caption');
     if (reactCb) reactCb.onchange = () => { igReactToCaption = Boolean(reactCb.checked); };
     document.getElementById('btn-ig-publish').onclick = () => {
@@ -1218,24 +1533,24 @@
     });
   }
 
-  // -------------------- POMOCNIK: PASEK ETAPÓW ZWIĄZKU (0 -> 50 -> 75 -> 100) --------------------
+  // -------------------- POMOCNIK: PASEK ETAPÓW ZWIĄZKU (0 -> 75 -> 90 -> 200) --------------------
   function renderRelationshipRoadmap(who, rep) {
     const st = E.getRelationshipStage(who);
-    const pct = Math.max(0, Math.min(100, rep));
+    const pct = Math.max(0, Math.min(100, (rep / 200) * 100));
     const isCait = who === 'caitlyn';
     const steps = [
       { min: 0, label: '0 • Start', desc: 'Poznanie' },
-      { min: 50, label: '50 • Randki', desc: '1. Randka' },
-      { min: 75, label: '75 • Bliskość', desc: isCait ? 'Głębsza więź' : 'Fabularne' },
-      { min: 100, label: '100 • VIP', desc: 'Pełnia uczuć' }
+      { min: 75, label: '75 • Randki', desc: '1. Randka' },
+      { min: 90, label: '90 • Bliskość', desc: isCait ? 'Flirt & więź' : 'Fabularne' },
+      { min: 200, label: '200 • VIP', desc: 'Pełnia uczuć' }
     ];
     return `
       <div class="rel-roadmap ${isCait ? 'caitlyn-rel' : ''}">
         <div class="rel-head">
           <strong style="color:${isCait ? '#b0d8ff' : '#ffd0e6'};">${st.icon} Etap ${st.stage}/4: ${escapeHtml(st.name)}</strong>
-          <span class="small-note">${rep} / 100 rep</span>
+          <span class="small-note">${rep} / 200 rep</span>
         </div>
-        <div class="rel-bar-track"><div class="rel-bar-fill ${isCait ? 'caitlyn-fill' : ''}" style="width:${pct}%;"></div></div>
+        <div class="rel-bar-track"><div class="rel-bar-fill ${isCait ? 'caitlyn-fill' : ''}" style="width:${pct.toFixed(1)}%;"></div></div>
         <div class="rel-milestones">
           ${steps.map(ms => `
             <div class="rel-step ${rep >= ms.min ? 'reached' : ''}">
@@ -1245,6 +1560,118 @@
         </div>
         <div class="small-note" style="margin-top:6px;">${escapeHtml(st.desc)}</div>
       </div>`;
+  }
+
+  // -------------------- POMOCNIK: ROZBUDOWANA PEŁNIA UCZUĆ (200+ REP: STOPNIE, CZUŁY GEST, SPOTKANIA W CIEMNO, ZADANIA SPECJALNE!) --------------------
+  function renderVipRelationshipSection(who, rep) {
+    if (rep < 200) return '';
+    const s = E.getState();
+    const now = Date.now();
+    const isCait = who === 'caitlyn';
+    const tier = World.getVipRelationshipTier ? World.getVipRelationshipTier(rep) : null;
+    const tiers = World.VIP_RELATIONSHIP_TIERS || [];
+    const cdKey = isCait ? 'caitlynVipGestureCdUntil' : 'mommyVipGestureCdUntil';
+    const gestLeft = Math.max(0, Math.ceil(((s.timers[cdKey] || 0) - now) / 1000));
+    const nextBlindLeft = Math.max(0, Math.ceil(((s.timers.nextBlindDateAt || now) - now) / 1000));
+    const nextVipQLeft = Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000));
+    const blindDef = s.pendingBlindDate ? (World.BLIND_DATES || []).find(b => b.id === s.pendingBlindDate.id) : null;
+    const myVipQuest = s.activeVipQuest && s.activeVipQuest.who === who ? s.activeVipQuest : null;
+    const cost = E.getOutfitCost();
+
+    return `
+      <div class="vip-rel-card ${isCait ? 'caitlyn-vip' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="color:var(--gold-light);font-size:1rem;">${tier ? `${tier.icon} Związek VIP: ${escapeHtml(tier.title)}` : '🔥 Pełnia Uczuć VIP'}</strong>
+          <button class="btn ${isCait ? 'btn-sapphire' : 'btn-rose'} btn-sm" id="btn-vip-gesture-${who}" ${gestLeft > 0 ? 'disabled' : ''}>
+            💌 Czuły gest związku ${gestLeft > 0 ? `— ${E.formatTime(gestLeft)}` : ''}
+          </button>
+        </div>
+        ${tier ? `<div class="small-note" style="color:#ffecc2;margin-bottom:8px;">✨ Przywilej stopnia: ${escapeHtml(tier.perk)}</div>` : ''}
+
+        <div class="vip-tiers-row">
+          ${tiers.map(t => `
+            <div class="vip-tier-pill ${rep >= t.minRep ? 'reached' : ''}">
+              <strong>${t.icon} ${escapeHtml(t.title)}</strong>
+              <span>${t.minRep}+ rep</span>
+            </div>`).join('')}
+        </div>
+
+        <!-- TAJNE SPOTKANIE W CIEMNO (NIE WIADOMO Z KIM!) -->
+        ${blindDef ? `
+          <div class="invite-card" style="margin:10px 0 6px;">
+            <div>
+              <strong style="color:#fff;font-size:0.94rem;">🎭 Tajne Spotkanie w Ciemno: ${escapeHtml(blindDef.inviteTitle)}</strong>
+              <div class="small-note" style="color:#ffe2ee;">📍 ${escapeHtml(blindDef.location)} — nie wiadomo, kto czeka na Ciebie w półmroku!</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-rose btn-sm" id="btn-open-blind-date">🎭 Idź na spotkanie</button>
+              <button class="btn btn-ghost btn-sm" id="btn-decline-blind-date">Odrzuć</button>
+            </div>
+          </div>
+        ` : `
+          <div class="small-note" style="margin:8px 0 4px;">🎭 Kolejne anonimowe Tajne Spotkanie w Ciemno pojawi się za: <strong data-live-timer="blind_next_date">${E.formatTime(nextBlindLeft)}</strong></div>
+        `}
+
+        <!-- ZADANIE SPECJALNE PEŁNI UCZUĆ -->
+        ${myVipQuest ? (() => {
+          const ev = E.evaluateTask(myVipQuest);
+          const tierMult = tier && tier.tier >= 2 ? 1.10 : 1.0;
+          const vipCoinsPreview = Math.round(E.calculateTaskReward(cost, true).total * tierMult) + 40;
+          const vipDiamonds = ev.def.diamonds || 15;
+          const vipTokens = ev.def.tokens || 2;
+          if (!myVipQuest.accepted) {
+            return `
+              <div class="task-card story-card" style="margin:10px 0 0;border-style:dashed;">
+                <div class="task-top">
+                  <div>
+                    <strong style="font-size:0.98rem;color:var(--gold-light);">💍 Zadanie Specjalne: ${escapeHtml(ev.def.title)}</strong>
+                    <div class="small-note">📍 ${escapeHtml(ev.def.location)} • +${vipDiamonds} 💎 • +${vipTokens} bilety • premia monet +40</div>
+                  </div>
+                  <span class="stage-quest-pending-pill">Do akceptacji</span>
+                </div>
+                <p class="dialogue-quote" style="font-size:0.88rem;margin:6px 0;">${escapeHtml(ev.def.intro)}</p>
+                <div class="small-note" style="margin-bottom:8px;">🔒 Wymagania dotyczące stroju zostaną ujawnione dopiero po zaakceptowaniu zadania.</div>
+                <button class="btn btn-gold btn-sm" id="btn-accept-vip-quest">✅ Akceptuj zadanie</button>
+              </div>`;
+          }
+          return `
+            <div class="task-card story-card" style="margin:10px 0 0;">
+              <div class="task-top">
+                <div>
+                  <strong style="font-size:0.98rem;color:var(--gold-light);">💍 Zadanie Specjalne: ${escapeHtml(ev.def.title)}</strong>
+                  <div class="small-note">📍 ${escapeHtml(ev.def.location)}</div>
+                </div>
+                <span class="stat-chip">+${vipDiamonds} 💎 • +${vipTokens} ${TICKET_ICO}</span>
+              </div>
+              <p class="dialogue-quote" style="font-size:0.88rem;margin:6px 0;">${escapeHtml(ev.def.intro)}</p>
+              <ul class="story-req-list">
+                ${ev.checks.map(c => `<li class="story-req-item ${c.met ? 'met' : ''}">${escapeHtml(c.label)}</li>`).join('')}
+              </ul>
+              <div class="small-note" style="margin-bottom:8px;">Koszt stroju: <strong>${cost}</strong> ${COIN_ICO} → Nagroda VIP: <strong>+${vipCoinsPreview}</strong> ${COIN_ICO}, <strong>+${vipDiamonds} 💎</strong> i <strong>+${vipTokens}</strong> ${TICKET_ICO}</div>
+              <button class="btn btn-gold btn-sm" id="btn-submit-vip-quest" ${ev.ready ? '' : 'disabled'}>💍 Oddaj zadanie specjalne</button>
+            </div>`;
+        })() : `
+          <div class="small-note" style="margin-top:4px;">💍 Kolejne Zadanie Specjalne Pełni Uczuć pojawi się za: <strong data-live-timer="vip_next_quest">${E.formatTime(nextVipQLeft)}</strong></div>
+        `}
+      </div>`;
+  }
+
+  function bindVipRelationshipHandlers(who) {
+    const gestBtn = document.getElementById(`btn-vip-gesture-${who}`);
+    if (gestBtn) gestBtn.onclick = () => {
+      const r = E.doVipIntimateGesture(who);
+      if (!r.ok) E.pushNotification('Czuły gest', r.msg, 'info');
+      else if (Sfx) Sfx.playWin();
+      renderAll();
+    };
+    const openBd = document.getElementById('btn-open-blind-date');
+    if (openBd) openBd.onclick = openBlindDateModal;
+    const decBd = document.getElementById('btn-decline-blind-date');
+    if (decBd) decBd.onclick = () => { E.declineBlindDate(); renderAll(); };
+    const accVq = document.getElementById('btn-accept-vip-quest');
+    if (accVq) accVq.onclick = () => { E.acceptTask('vip_special'); if (Sfx) Sfx.playEquip(); renderAll(); };
+    const subVq = document.getElementById('btn-submit-vip-quest');
+    if (subVq) subVq.onclick = () => handleCompleteTask('vip_special');
   }
 
   // -------------------- TAB 4: SUGAR MOMMY (ETAPY ZWIĄZKU 50/75/100 + AUTO DATE + GREEN REQ BARS!) --------------------
@@ -1300,8 +1727,9 @@
         </div>
 
         ${renderRelationshipRoadmap('mommy', s.mommyRep)}
+        ${renderVipRelationshipSection('mommy', s.mommyRep)}
 
-        <!-- AUTO DATE INVITATION BANNER (OD 50 REPUTACJI!) -->
+        <!-- AUTO DATE INVITATION BANNER (OD 75 REPUTACJI!) -->
         ${pendingLoc ? `
           <div class="invite-card">
             <div>
@@ -1313,8 +1741,8 @@
               <button class="btn btn-ghost btn-sm" id="btn-decline-mommy-date">Odrzuć</button>
             </div>
           </div>
-        ` : (s.mommyRep < 50 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>50 reputacji</strong> — obecnie masz <strong>${s.mommyRep} / 50</strong>.</div>
+        ` : (s.mommyRep < 75 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza randka z Mamusią odblokuje się przy <strong>75 reputacji</strong> — obecnie masz <strong>${s.mommyRep} / 75</strong>.</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💕 Kolejne losowe zaproszenie na randkę od Mamusi nadejdzie za: <strong data-live-timer="mommy_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
@@ -1416,14 +1844,15 @@
               </div>
               <button class="btn btn-gold" id="btn-submit-mommy-story" ${ev.ready ? '' : 'disabled'}>✨ Ruszaj z Mamusią</button>
             </div>`;
-        })() : (s.mommyRep < 75 ? `
-          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>75 reputacji u Mamusi</strong> — obecnie masz <strong>${s.mommyRep} / 75</strong>.</p></div>
+        })() : (s.mommyRep < 90 ? `
+          <div class="task-card"><p class="muted">🔒 Zadania fabularne odblokują się przy <strong>90 reputacji u Mamusi</strong> — obecnie masz <strong>${s.mommyRep} / 90</strong>.</p></div>
         ` : `
           <div class="task-card"><p class="muted">Kolejne zadanie fabularne pojawi się za <strong data-live-timer="mommy_next_story">${E.formatTime(nextStoryLeft)}</strong>.</p></div>
         `)}
       </div>
     `;
 
+    bindVipRelationshipHandlers('mommy');
     const roseBtn = document.getElementById('btn-give-rose');
     if (roseBtn) roseBtn.onclick = () => { const r = E.giveRose('mommy'); if (!r.ok) E.pushNotification('Róża dla Mamusi', r.msg, 'info'); renderAll(); };
     const accDate = document.getElementById('btn-accept-mommy-date');
@@ -1499,7 +1928,7 @@
           <img src="assets/char-caitlyn.jpg" alt="Caitlyn" class="char-portrait caitlyn" />
           <div>
             <h2 style="color:#99ccff;">💙 Caitlyn</h2>
-            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Zdobywaj jej zaufanie krok po kroku — od 50 rep zaprasza na pierwsze tajne randki, przy 75 rep relacja nabiera głębi, a przy 100 rep osiąga pełnię!</p>
+            <p class="muted">Elegancka, tajemnicza i zakazana słabość. Zdobywaj jej zaufanie krok po kroku — od 75 rep zaprasza na pierwsze tajne randki, przy 90 rep osiągasz Poziom Bliskości, a przy 200 rep Pełnię Uczuć VIP!</p>
             <div class="rep-box">
               <div class="stat-chip">💙 Reputacja z Caitlyn: <strong>${s.caitlynRep}</strong></div>
               <div class="stat-chip">${stage.icon} <strong>${escapeHtml(stage.name)}</strong></div>
@@ -1515,8 +1944,9 @@
         </div>
 
         ${renderRelationshipRoadmap('caitlyn', s.caitlynRep)}
+        ${renderVipRelationshipSection('caitlyn', s.caitlynRep)}
 
-        <!-- AUTO DATE INVITATION BANNER (OD 50 REPUTACJI Z CAITLYN!) -->
+        <!-- AUTO DATE INVITATION BANNER (OD 75 REPUTACJI Z CAITLYN!) -->
         ${pendingLoc ? `
           <div class="invite-card caitlyn-inv">
             <div>
@@ -1528,8 +1958,8 @@
               <button class="btn btn-ghost btn-sm" id="btn-decline-cait-date">Odrzuć</button>
             </div>
           </div>
-        ` : (s.caitlynRep < 50 ? `
-          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>50 reputacji z Caitlyn</strong> — obecnie masz <strong>${s.caitlynRep} / 50</strong>.</div>
+        ` : (s.caitlynRep < 75 ? `
+          <div class="small-note" style="margin-bottom:10px;">🔒 Pierwsza tajna randka z Caitlyn odblokuje się przy <strong>75 reputacji z Caitlyn</strong> — obecnie masz <strong>${s.caitlynRep} / 75</strong>.</div>
         ` : `
           <div class="small-note" style="margin-bottom:10px;">💙 Kolejne losowe zaproszenie na tajną randkę od Caitlyn nadejdzie za: <strong data-live-timer="caitlyn_next_date">${E.formatTime(nextDateLeft)}</strong></div>
         `)}
@@ -1596,6 +2026,7 @@
       </div>
     `;
 
+    bindVipRelationshipHandlers('caitlyn');
     const cRose = document.getElementById('btn-give-cait-rose');
     if (cRose) cRose.onclick = () => { const r = E.giveRose('caitlyn'); if (!r.ok) E.pushNotification('Róża dla Caitlyn', r.msg, 'info'); renderAll(); };
     const accCait = document.getElementById('btn-accept-cait-date');
@@ -1629,7 +2060,10 @@
   function gertrudaAiMove(b) {
     const empty = b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
     for (const i of empty) { const copy = [...b]; copy[i] = 'O'; if (checkTttWinner(copy) === 'O') return i; }
-    if (Math.random() < 0.72) { for (const i of empty) { const copy = [...b]; copy[i] = 'X'; if (checkTttWinner(copy) === 'X') return i; } }
+    // W pierwszych 3 ruchach gracza (<=5 pól zajętych) mniej sztywnego blokowania, aby nie kończyło się ciągle remisem!
+    const movesMade = b.filter(Boolean).length;
+    const blockChance = movesMade <= 5 ? 0.42 : 0.72;
+    if (Math.random() < blockChance) { for (const i of empty) { const copy = [...b]; copy[i] = 'X'; if (checkTttWinner(copy) === 'X') return i; } }
     return empty[Math.floor(Math.random() * empty.length)];
   }
 
@@ -1705,9 +2139,10 @@
       btn.onclick = () => {
         const playerMove = btn.dataset.move;
         const labels = { kamien: '🪨 Kamień', papier: '📄 Papier', nozyce: '✂️ Nożyce' };
-        const aiMove = pickGertrudaRpsMove();
+        const aiMove = pickGertrudaRpsMove(playerMove);
         if (playerMove === aiMove) duelMsg = `Obie wybrałyście ${labels[playerMove]}! Remis — spróbuj ponownie!`;
         else {
+          gertrudaRpsTurn = 0;
           const win = (playerMove === 'kamien' && aiMove === 'nozyce') || (playerMove === 'papier' && aiMove === 'kamien') || (playerMove === 'nozyce' && aiMove === 'papier');
           const res = E.resolveGertrudaDuel(win);
           if (Sfx) (win ? Sfx.playWin() : Sfx.playLose());
@@ -1805,8 +2240,21 @@
             <div class="obs-bar" title="Poziom obsesji Joe">
               <div class="obs-fill" style="width:${obs}%;"></div>
             </div>
+            ${s.joe100LastEnding && World.JOE_100_EVENT && World.JOE_100_EVENT.endings[s.joe100LastEnding] ? `
+              <div class="small-note" style="margin-top:6px;color:#a6e3c8;">📖 Ostatnie zakończenie wydarzenia 100%: <strong>${escapeHtml(World.JOE_100_EVENT.endings[s.joe100LastEnding].badge)}</strong></div>
+            ` : ''}
           </div>
         </div>
+
+        ${(s.joe100EventPending || obs >= 100) ? `
+          <div class="joe-100-banner">
+            <div>
+              <strong style="color:#ff9bb0;font-size:0.98rem;">🚨 OBSESJA 100% — WYDARZENIE SPECJALNE: „Noc w Księgarni Mooney’s”</strong>
+              <div class="small-note" style="color:#ffe4ea;margin-top:3px;">Obsesja Joe sięgnęła zenitu! Twoje odpowiedzi w 3 scenach zdecydują o jednym z 4 zupełnie różnych zakończeń.</div>
+            </div>
+            <button class="btn btn-danger" id="btn-start-joe-100">📖 Wejdź do Księgarni</button>
+          </div>
+        ` : ''}
 
         <!-- TAJEMNICZY PODARUNEK / OBSERWACJA -->
         <h3 style="color:#a6e3c8;margin:14px 0 8px;">👁️ Ślady Obserwacji</h3>
@@ -1852,6 +2300,8 @@
       </div>
     `;
 
+    const joe100Btn = document.getElementById('btn-start-joe-100');
+    if (joe100Btn) joe100Btn.onclick = openJoe100EventModal;
     const acc = document.getElementById('btn-joe-accept');
     if (acc) acc.onclick = () => { E.resolveJoeSighting(true); if (Sfx) Sfx.playCoin(); renderAll(); };
     const rej = document.getElementById('btn-joe-reject');
@@ -1932,7 +2382,7 @@
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="char-hero">
-          <img src="assets/char-violet.jpg?v=2.2.0" alt="Violet" class="char-portrait violet" />
+          <img src="assets/char-violet.jpg?v=2.3.0" alt="Violet" class="char-portrait violet" />
           <div>
             <h2 style="color:#ff80c8;">🥊 Violet</h2>
             <!-- Brak reputacji u Violet: płaci wyłącznie diamentami i monetami -->
@@ -2045,9 +2495,10 @@
       btn.onclick = () => {
         const playerMove = btn.dataset.move;
         const labels = { kamien: '🪨 Kamień', papier: '📄 Papier', nozyce: '✂️ Nożyce' };
-        const aiMove = pickGertrudaRpsMove();
+        const aiMove = pickGertrudaRpsMove(playerMove);
         if (playerMove === aiMove) violetDuelMsg = `Obie wybrałyście ${labels[playerMove]}! Remis — spróbuj ponownie!`;
         else {
+          gertrudaRpsTurn = 0;
           const win = (playerMove === 'kamien' && aiMove === 'nozyce') || (playerMove === 'papier' && aiMove === 'kamien') || (playerMove === 'nozyce' && aiMove === 'papier');
           const res = E.resolveVioletDuel(win);
           if (Sfx) (win ? Sfx.playWin() : Sfx.playLose());
@@ -2427,6 +2878,7 @@
             <h3 style="color:var(--gold-light);margin-bottom:4px;">🎒 Ekwipunek Pupila</h3>
             <div class="small-note">Twoje zapasy jedzenia, przekąsek i lekarstw.</div>
             <div class="inv-grid">
+              <div class="inv-slot">🍪 Przysmak<strong>${inv.crumbs || 0} szt.</strong></div>
               <div class="inv-slot">🍓 Owoce<strong>${inv.berries || 0} szt.</strong></div>
               <div class="inv-slot">🥩 Gourmet<strong>${inv.gourmet || 0} szt.</strong></div>
               <div class="inv-slot">🧁 Przekąski<strong>${inv.snacks || 0} szt.</strong></div>
@@ -2471,10 +2923,11 @@
                       </div>
 
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_crumbs" ${owned.hunger >= 100 || (inv.crumbs || 0) <= 0 ? 'disabled' : ''}>🍪 Przysmak +5 • ${inv.crumbs || 0}</button>
                         <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_berries" ${owned.hunger >= 100 || (inv.berries || 0) <= 0 ? 'disabled' : ''}>🍓 Owoce • ${inv.berries || 0}</button>
                         <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_gourmet" ${owned.hunger >= 100 || (inv.gourmet || 0) <= 0 ? 'disabled' : ''}>🥩 Gourmet • ${inv.gourmet || 0}</button>
                         <button class="btn btn-rose btn-sm pet-act" data-pet="${pet.id}" data-act="play">🎾 Zabawa</button>
-                        <button class="btn btn-ghost btn-sm pet-act" data-pet="${pet.id}" data-act="pet">💖 Pogłaszcz</button>
+                        <button class="btn btn-ghost btn-sm pet-act" data-pet="${pet.id}" data-act="pet" style="grid-column:1/-1;">💖 Pogłaszcz</button>
                       </div>
                       <button class="btn btn-ghost btn-sm pet-act" data-pet="${pet.id}" data-act="treat" ${(inv.snacks || 0) <= 0 ? 'disabled' : ''}>🧁 Daj przekąskę • ${inv.snacks || 0}</button>
                       ${owned.isSick ? `<button class="btn btn-emerald btn-sm pet-act" data-pet="${pet.id}" data-act="heal">💊 Podaj lekarstwo • ${inv.medicine || 0}</button>` : ''}
@@ -2732,7 +3185,9 @@
         gertruda_next: Math.max(0, Math.ceil((s.timers.nextGertrudaAt - now) / 1000)),
         violet_next_duel: Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000)),
         violet_taunt_cd: Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000)),
-        violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000))
+        violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000)),
+        blind_next_date: Math.max(0, Math.ceil(((s.timers.nextBlindDateAt || now) - now) / 1000)),
+        vip_next_quest: Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000))
       };
       const phoneClock = document.getElementById('phone-clock');
       if (phoneClock) phoneClock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -2778,6 +3233,15 @@
         cRoseBtn.disabled = left > 0;
         cRoseBtn.textContent = left > 0 ? `🌹 Podaruj różę — ${E.formatTime(left)}` : '🌹 Podaruj różę';
       }
+      ['mommy', 'caitlyn'].forEach(w => {
+        const gBtn = document.getElementById(`btn-vip-gesture-${w}`);
+        if (gBtn) {
+          const cdKey = w === 'caitlyn' ? 'caitlynVipGestureCdUntil' : 'mommyVipGestureCdUntil';
+          const left = Math.max(0, Math.ceil(((s.timers[cdKey] || 0) - now) / 1000));
+          gBtn.disabled = left > 0;
+          gBtn.textContent = left > 0 ? `💌 Czuły gest związku — ${E.formatTime(left)}` : '💌 Czuły gest związku';
+        }
+      });
     }, 1000);
 
     if (E.shouldShowChangelog()) openChangelogModal();
