@@ -539,7 +539,7 @@
     if (!loc) return;
     const isMommy = who === 'mommy';
     const isLeon = who === 'leon';
-    const portrait = isMommy ? 'assets/char-mommy.jpg' : (isLeon ? 'assets/char-leon.jpg?v=2.4.0' : 'assets/char-caitlyn.jpg');
+    const portrait = isMommy ? 'assets/char-mommy.jpg' : (isLeon ? 'assets/char-leon.jpg?v=2.4.2' : 'assets/char-caitlyn.jpg');
     const name = isMommy ? 'Mamusia' : (isLeon ? 'Leon' : 'Caitlyn');
     const sceneText = isMommy ? loc.sceneMommy : (isLeon ? (loc.sceneLeon || loc.sceneCaitlyn) : loc.sceneCaitlyn);
 
@@ -574,7 +574,7 @@
     const prop = World.COUPLE_PROPOSALS && World.COUPLE_PROPOSALS[who];
     if (!prop) return;
     const btnCls = who === 'caitlyn' ? 'btn-sapphire' : (who === 'leon' ? 'btn-leon' : 'btn-rose');
-    const portrait = who === 'leon' ? 'assets/char-leon.jpg?v=2.4.0' : prop.portrait;
+    const portrait = who === 'leon' ? 'assets/char-leon.jpg?v=2.4.2' : prop.portrait;
 
     openModal(`
       <div style="background:linear-gradient(rgba(22,10,32,0.52),rgba(14,8,24,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:16px;padding:20px;border:1.5px solid var(--gold);margin-bottom:14px;">
@@ -743,7 +743,7 @@
       const meta = who === 'caitlyn'
         ? { name: 'Caitlyn', img: 'assets/char-caitlyn.jpg', color: '#99ccff' }
         : (who === 'leon'
-          ? { name: 'Leon', img: 'assets/char-leon.jpg?v=2.4.0', color: '#b8dafc' }
+          ? { name: 'Leon', img: 'assets/char-leon.jpg?v=2.4.2', color: '#b8dafc' }
           : (who === 'joe'
             ? { name: 'Joe', img: 'assets/char-joe.jpg', color: '#a6e3c8' }
             : { name: 'Mamusia', img: 'assets/char-mommy.jpg', color: 'var(--gold-light)' }));
@@ -2348,7 +2348,7 @@
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="char-hero">
-          <img src="assets/char-leon.jpg?v=2.4.0" alt="Leon S. Kennedy" class="char-portrait leon" />
+          <img src="assets/char-leon.jpg?v=2.4.2" alt="Leon S. Kennedy" class="char-portrait leon" />
           <div>
             <h2 style="color:#b8dafc;">🕶️ Leon S. Kennedy</h2>
             <p class="muted">Opanowany, uprzejmy i szarmancki agent specjalny z klasą prawdziwego dżentelmena. Zawsze ma parasol na deszcz, pilnuje Twojego bezpieczeństwa i krok po kroku otwiera przed Tobą serce — od 100 rep randki, od 150 rep Poziom Bliskości, a przy 250 rep oficjalne wyznanie uczuć!</p>

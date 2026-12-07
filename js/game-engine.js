@@ -973,7 +973,7 @@ window.GameEngine = (function () {
     const authorMeta = {
       mommy: { name: 'Mamusia', avatar: 'assets/char-mommy.jpg' },
       caitlyn: { name: 'Caitlyn', avatar: 'assets/char-caitlyn.jpg' },
-      leon: { name: 'Leon', avatar: 'assets/char-leon.jpg' },
+      leon: { name: 'Leon', avatar: 'assets/char-leon.jpg?v=2.4.2' },
       gertruda: { name: 'Gertruda', avatar: 'assets/char-gertruda.jpg' },
       joe: { name: 'Joe', avatar: 'assets/char-joe.jpg' },
       violet: { name: 'Violet', avatar: 'assets/char-violet.jpg' }

@@ -849,7 +849,7 @@ window.DollRenderer = (function () {
       return renderAiGarmentOverlay('assets/ai-top-halter.png?v=2.1.0', s.c1, s.c2);
     }
     if (s.type === 'offShoulder') {
-      return renderAiGarmentOverlay('assets/ai-top-offshoulder.png?v=2.4.0', s.c1, s.c2);
+      return renderAiGarmentOverlay('assets/ai-top-offshoulder.png?v=2.4.2', s.c1, s.c2);
     }
     if (s.type === 'vneckTop') {
       return renderAiGarmentOverlay('assets/ai-top-vneck.png?v=2.1.0', s.c1, s.c2);
