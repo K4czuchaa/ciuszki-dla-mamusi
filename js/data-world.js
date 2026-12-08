@@ -9,9 +9,18 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.7.0';
+  const GAME_VERSION = '2.7.1';
 
   const CHANGELOG = [
+    {
+      version: '2.7.1',
+      date: '2026-12-08, 10:55',
+      title: 'Automatyczne Ukrywanie Podstawowej Bielizny pod Luksusową Bielizną',
+      changes: [
+        'Gdy założysz dowolny komplet bielizny lub gorset z kategorii Bielizna, domyślna kremowa bielizna bazowa lalki automatycznie znika, więc koronkowe dekolty i wycięcia prezentują się czysto i naturalnie bez żadnych wystających krawędzi!',
+        'Po zdjęciu bielizny lalka natychmiast wraca do swojej domyślnej kremowej bazy.'
+      ]
+    },
     {
       version: '2.7.0',
       date: '2026-12-08, 10:45',

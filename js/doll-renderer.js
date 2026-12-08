@@ -964,6 +964,9 @@ window.DollRenderer = (function () {
   }
 
   function renderFullDollSvg(equipped, itemVariants, light = false) {
+    const baseImg = (equipped && equipped.lingerie)
+      ? 'assets/doll-base-lingerie.png?v=2.7.1'
+      : 'assets/doll-base.png';
     if (light) {
       let backHtml, frontHtml;
       renderingThumb = true;
@@ -976,7 +979,7 @@ window.DollRenderer = (function () {
       return `
         <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
           <g class="layer-back">${backHtml}</g>
-          <image href="assets/doll-base.png" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
+          <image href="${baseImg}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
           <g class="layer-front">${frontHtml}</g>
         </svg>`;
     }
@@ -984,7 +987,7 @@ window.DollRenderer = (function () {
       <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
         ${SHARED_DEFS}
         <g class="layer-back">${renderBackLayer(equipped, itemVariants)}</g>
-        <image href="assets/doll-base.png" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
+        <image href="${baseImg}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
         <g class="layer-front">${renderFrontLayer(equipped, itemVariants)}</g>
       </svg>`;
   }

@@ -4027,8 +4027,9 @@
     document.getElementById('cost-coin-ico').innerHTML = COIN_ICO;
     document.getElementById('hud-ticket-ico').innerHTML = TICKET_ICO;
 
-    // Preload all 6 backdrops immediately so switching backgrounds is 100% instant with ZERO appear delay!
+    // Preload all 6 backdrops & lingerie doll base immediately so switching is 100% instant with ZERO flicker!
     World.BACKDROPS.forEach(b => { const img = new Image(); img.src = b.img; });
+    { const lngBase = new Image(); lngBase.src = 'assets/doll-base-lingerie.png?v=2.7.1'; }
 
     // Pointer-down guard: background ticks NEVER destroy DOM while user is clicking (eliminates dropped clicks!)
     window.addEventListener('pointerdown', () => {
