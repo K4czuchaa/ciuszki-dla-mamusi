@@ -9,9 +9,21 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.8.2';
+  const GAME_VERSION = '2.9.0';
 
   const CHANGELOG = [
+    {
+      version: '2.9.0',
+      date: '2026-12-08, 12:00',
+      title: 'Królewska Ruletka w Kasynie, Nakrycie przez Caitlyn, Nowe Tajne Spotkania (od Poz. 10) & Balans Prezentów',
+      changes: [
+        'Dodano zupełnie nową grę w Kasynie: 🎯 Królewska Ruletka z animowanym europejskim kołem i wirującą kulką! Wejście kosztuje 1 bilet kasyna, a wygrane i przegrane są identyczne jak w Wyścigach Konnych (+30 / -30 monet z bonusem pupila)!',
+        'Dodano mechanikę nakrywania nas na flircie przez Caitlyn! Gdy Caitlyn nakryje Cię na czułościach z kimś innym, tracisz reputację — jeśli jednak przyłapie Cię na flircie z Mamusią, kara reputacji jest wyraźnie łagodniejsza!',
+        'Rozbudowano Tajne Spotkania w Ciemno o 5 zupełnie nowych luksusowych lokalizacji (łącznie 8 miejsc: Prywatny Jacht, Biblioteka z Kominkiem, Złota Karuzela, Galeria przy Świecach, Królewska Winnica i więcej), bogatsze dialogi dla każdej postaci oraz po 4 wybory na każde spotkanie!',
+        'Zmieniono odblokowanie Tajnych Spotkań w Ciemno — od teraz odblokowują się na 10. poziomie ogólnym (niezależnie od reputacji) i pojawiają się niespodziewanie co 15–20 minut (bez żadnego licznika odliczania)!',
+        'Lekko zmniejszono przyrost reputacji z prezentów kupowanych w Luksusowym Butiku Prezentów (+8 / +15 / +24 rep) dla jeszcze lepszego balansu rozgrywki.'
+      ]
+    },
     {
       version: '2.8.2',
       date: '2026-12-08, 11:38',
@@ -3296,7 +3308,8 @@ window.GameWorld = (function () {
       choices: [
         { text: 'Obejmij czule i oddaj się magii tej chwili ✨💕', rep: 10, diamonds: 8, coins: 40 },
         { text: 'Uśmiechnij się tajemniczo i wznieście wspólny toast 🥂', rep: 8, diamonds: 6, coins: 50 },
-        { text: 'Pochwal niezwykłą scenerię tego sekretnego spotkania 🌙', rep: 6, diamonds: 5, coins: 35 }
+        { text: 'Pochwal niezwykłą scenerię tego sekretnego spotkania 🌙', rep: 6, diamonds: 5, coins: 35 },
+        { text: 'Przyciągnij bliżej za dłoń i szepnij, że na taką niespodziankę czekałaś całą noc 🌹', rep: 9, diamonds: 9, coins: 35 }
       ]
     },
     {
@@ -3313,7 +3326,8 @@ window.GameWorld = (function () {
       choices: [
         { text: 'Zatańczcie wolny taniec w blasku nocnych świateł 💃✨', rep: 10, diamonds: 9, coins: 45 },
         { text: 'Złap za dłoń i podziwiajcie panoramę miasta 🌃', rep: 8, diamonds: 6, coins: 45 },
-        { text: 'Podziękuj za niespodziankę z uroczym uśmiechem 😊', rep: 6, diamonds: 5, coins: 35 }
+        { text: 'Podziękuj za niespodziankę z uroczym uśmiechem 😊', rep: 6, diamonds: 5, coins: 35 },
+        { text: 'Zaproponuj sekretny zakład o to, kto pierwszy straci głowę tej nocy 🔥🥂', rep: 9, diamonds: 8, coins: 55 }
       ]
     },
     {
@@ -3330,7 +3344,98 @@ window.GameWorld = (function () {
       choices: [
         { text: 'Zbliż się i wyszeptaj gorące wyznanie w półmroku 💋', rep: 10, diamonds: 10, coins: 40 },
         { text: 'Śmiej się cicho z tej udanej niespodzianki 🎭', rep: 8, diamonds: 7, coins: 45 },
-        { text: 'Wsłuchaj się w muzykę w przytulnej ciszy loży 🎻', rep: 6, diamonds: 5, coins: 35 }
+        { text: 'Wsłuchaj się w muzykę w przytulnej ciszy loży 🎻', rep: 6, diamonds: 5, coins: 35 },
+        { text: 'Nie zdejmuj jeszcze maski — podgrzej atmosferę zalotnym spojrzeniem ✨🖤', rep: 9, diamonds: 9, coins: 50 }
+      ]
+    },
+    {
+      id: 'bd_yacht_harbor',
+      inviteTitle: '🎭 Bilet na nocny rejs z jedną białą różą',
+      inviteHint: '„Na końcu złotej przystani czeka prywatny jacht z zapalonymi lampionami. Kapitan zna hasło — wejdź na pokład i odkryj, kto zorganizował ten rejs.”',
+      location: 'Prywatny Jacht w Zatoce Księżycowej 🛥️🌊',
+      scenes: {
+        mommy: 'Na rufie otoczonej jedwabnymi poduszkami Mamusia podnosi kieliszek szampana: „Wynajęłam całą zatokę, żeby nikt nie słyszał, jak bardzo Cię uwielbiam, moja królowo.”',
+        caitlyn: 'Caitlyn stoi przy sterze w rozwianym płaszczu i uśmiecha się ciepło: „W Piltover zawsze mam na sobie mundur... Tutaj na wodzie możemy być po prostu sobą.”',
+        leon: 'Leon czeka przy burcie z dwoma ciepłymi kocami i spokojnym uśmiechem: „Żadnych misji, żadnych pościgów — tylko szum fal i my. Wchodzisz na pokład?”',
+        joe: 'W blasku morskiej latarni Joe opiera się o reling z notesem w dłoni: „Morze ma w sobie spokój, który przypomina mi Ciebie, Ty. Dobrze, że przyszłaś.”'
+      },
+      choices: [
+        { text: 'Wtul się pod wspólnym kocem, patrząc na księżyc odbity w falach 🌙💕', rep: 10, diamonds: 9, coins: 45 },
+        { text: 'Zróbcie razem pamiątkowe nocne selfie na tle świateł portu 📸✨', rep: 8, diamonds: 7, coins: 55 },
+        { text: 'Oprzyj się o reling i poproś o najbardziej skryty sekret tej nocy 🌊🤫', rep: 9, diamonds: 8, coins: 40 },
+        { text: 'Wznieś toast za kolejne szalone spotkania bez świadków 🥂🛥️', rep: 7, diamonds: 6, coins: 45 }
+      ]
+    },
+    {
+      id: 'bd_velvet_library',
+      inviteTitle: '🎭 Klucz z mosiężną zawieszką i zakładka',
+      inviteHint: '„W starym skrzydle pałacu jest biblioteka, o której wie tylko garstka osób. Kominek już płonie, a na stoliku czeka gorąca czekolada.”',
+      location: 'Sekretna Biblioteka z Kominkiem o Północy 📚🔥',
+      scenes: {
+        mommy: 'Mamusia siedzi na aksamitnym szezlongu przed ogniem i wyciąga do Ciebie dłoń: „Znalazłam najcichsze miejsce w całym pałacu. Chodź tu do mnie, skarbie.”',
+        caitlyn: 'Caitlyn przegląda starą mapę gwiazd przy świetle kominka i uśmiecha się na Twój widok: „Pomyślałam, że po całym zgiełku zasługujesz na wieczór pełen spokoju i ciepła.”',
+        leon: 'Leon dokłada polano do ognia i podaje Ci kubek gorącej czekolady z cynamonem: „Czasem najlepsza kryjówka jest w samym sercu pałacu. Usiądziesz obok mnie?”',
+        joe: 'Wśród wysokich regałów pachnących starym papierem Joe uśmiecha się z iskierką w oku: „Wiedziałem, że miejsce pełne historii przyciągnie Cię jak magnes, Ty.”'
+      },
+      choices: [
+        { text: 'Usiądź tuż obok przy kominku i oprzyj głowę na ramieniu 🔥💖', rep: 10, diamonds: 9, coins: 40 },
+        { text: 'Przeczytajcie sobie na zmianę najbardziej romantyczny fragment starej księgi 📖✨', rep: 9, diamonds: 8, coins: 45 },
+        { text: 'Zanurz się w ciepłym fotelu z gorącą czekoladą i długą rozmową ☕🌙', rep: 7, diamonds: 6, coins: 50 },
+        { text: 'Zgaś jedną ze świec i zapytaj szeptem, co będzie dalej 🕯️💋', rep: 10, diamonds: 10, coins: 35 }
+      ]
+    },
+    {
+      id: 'bd_winter_carousel',
+      inviteTitle: '🎭 Pozłacany bilet na nocną karuzelę',
+      inviteHint: '„Po zamknięciu ogrodów uruchomiłam dla Ciebie starą złotą karuzelę. Tysiąc lampek świeci tylko dla nas — przyjdź przed północą.”',
+      location: 'Złota Karuzela w Śnieżnym Ogrodzie 🎠❄️',
+      scenes: {
+        mommy: 'Gdy rozbrzmiewa bajkowa melodia pozytywki, Mamusia podaje Ci dłoń w białej rękawiczce: „Zawsze chciałam podarować Ci własną baśń, moja księżniczko.”',
+        caitlyn: 'Caitlyn śmieje się lekko, trzymając dwa rożki z pieczonymi kasztanami: „Kto by pomyślał, że sztywna komisarz z Piltover wynajmie karuzelę po godzinach?”',
+        leon: 'Leon opiera się o złoconą kolumnę karuzeli i uśmiecha szczerze: „Wygląda jak kadr z filmu. Pomyślałem, że przyda Ci się chwila czystej magii bez żadnych zmartwień.”',
+        joe: 'Wśród wirujących światełek karuzeli pojawia się Joe z delikatnym uśmiechem: „Kiedy muzyka gra tylko dla Ciebie, świat na zewnątrz przestaje istnieć, prawda?”'
+      },
+      choices: [
+        { text: 'Wskocz ze śmiechem na karuzelę i pociągnij za sobą na przejażdżkę 🎠✨', rep: 10, diamonds: 8, coins: 50 },
+        { text: 'Zatrzymaj się pod kurtyną złotych lampek i skradnij słodki pocałunek 💋❄️', rep: 10, diamonds: 10, coins: 40 },
+        { text: 'Ogrzej dłonie w uścisku i posłuchaj bajkowej pozytywki 🎶💕', rep: 8, diamonds: 7, coins: 40 },
+        { text: 'Stwórzcie na śniegu wspólne życzenie, które spełni się tej zimy 🌠', rep: 7, diamonds: 6, coins: 45 }
+      ]
+    },
+    {
+      id: 'bd_candle_gallery',
+      inviteTitle: '🎭 Zaproszenie na prywatny wernisaż dla jednej osoby',
+      inviteHint: '„Królewska Galeria Sztuki jest dziś zamknięta dla świata. W sali głównej pali się sto świec, a najpiękniejsze dzieło właśnie wchodzi przez drzwi.”',
+      location: 'Zamknięta Galeria Sztuki przy Świecach 🖼️🕯️',
+      scenes: {
+        mommy: 'Pośród marmurowych rzeźb Mamusia podchodzi bezszelestnie i gładzi Twój podbródek: „Wszystkie te obrazy bledną, kiedy tylko przekraczasz próg, kochanie.”',
+        caitlyn: 'Caitlyn podziwia klasyczny portret w blasku świec i odwraca się do Ciebie z błyskiem w oku: „Wiedziałam, że docenisz ciszę tej sali. Pięknie dziś wyglądasz.”',
+        leon: 'Leon stoi przed wielkim płótnem przedstawiającym nocny ocean i kiwa głową z uśmiechem: „Nie znam się na sztuce tak jak Ty, ale wiem, co jest warte podziwiania.”',
+        joe: 'Wśród cieni posągów Joe podaje Ci białą kamelię: „Każda wielka muza zasługuje na własną galerię, Ty. Chodź, pokażę Ci coś wyjątkowego.”'
+      },
+      choices: [
+        { text: 'Przejdźcie powoli pod rękę całą salą, dzieląc się sekretami 🖼️💫', rep: 9, diamonds: 8, coins: 45 },
+        { text: 'Zaproponuj z uśmiechem, że dzisiejszego wieczoru to Wy jesteście arcydziełem 👑💋', rep: 10, diamonds: 9, coins: 45 },
+        { text: 'Zróbcie dramatyczne, kinowe zdjęcie w blasku świec 📸🕯️', rep: 8, diamonds: 7, coins: 55 },
+        { text: 'Zostańcie na aksamitnej ławce w samym środku galerii do późna 🌙', rep: 7, diamonds: 6, coins: 40 }
+      ]
+    },
+    {
+      id: 'bd_vineyard_pavilion',
+      inviteTitle: '🎭 Płatek róży i mapa do letniego pawilonu',
+      inviteHint: '„Za wzgórzem pachnącym lawendą czeka rozświetlony pawilon w królewskiej winnicy. Kolacja pod gołym niebem jest już gotowa.”',
+      location: 'Królewska Winnica pod Gwiazdami 🍷✨',
+      scenes: {
+        mommy: 'Pod pergolą oplecioną lampkami Mamusia nalewa rubinowe wino do kryształowych kieliszków: „Chciałam zabrać Cię daleko od plotek, gdzie liczymy się tylko my dwie.”',
+        caitlyn: 'Caitlyn rozkłada jedwabny szal na krześle i uśmiecha się serdecznie: „Wieczór w winnicy z dala od obowiązków... dokładnie tego nam było trzeba.”',
+        leon: 'Leon wyjmuje korek z rocznikowej butelki i spogląda na Ciebie znad świec: „Powietrze jest dziś idealne. Cieszę się, że zaryzykowałaś i przyszłaś w ciemno.”',
+        joe: 'Pod girlandą świetlików Joe odsuwa przed Tobą krzesło z dworską elegancją: „Nikt tu nie zagląda, Ty. Mamy całą noc tylko dla naszej rozmowy.”'
+      },
+      choices: [
+        { text: 'Wznieście toast za najbardziej romantyczną niespodziankę sezonu 🍷💕', rep: 10, diamonds: 9, coins: 45 },
+        { text: 'Przejdźcie boso między rozświetlonymi rzędami winorośli pod gwiazdami ✨🌿', rep: 10, diamonds: 8, coins: 40 },
+        { text: 'Zaproponuj degustację słodkich deserów i czuły flirt przy świecach 🍓💋', rep: 9, diamonds: 9, coins: 50 },
+        { text: 'Uśmiechnij się tajemniczo: „Następnym razem to ja porwę Ciebie!” 😉🌙', rep: 8, diamonds: 7, coins: 50 }
       ]
     }
   ];
@@ -4338,7 +4443,7 @@ window.GameWorld = (function () {
       rewards: { exp: 250, allRep: 15, igPop: 25, diamonds: 8 },
       rewardLabel: '+250 EXP • +15 Rep u wszystkich • +25 Pop. IG • +8 💎'
     },
-    // 2. BUTIK LUKSUSOWYCH PREZENTÓW (DLA WYBRANEJ POSTACI: MAMUSIA / CAITLYN / LEON)
+    // 2. BUTIK LUKSUSOWYCH PREZENTÓW (DLA WYBRANEJ POSTACI: MAMUSIA / CAITLYN / LEON — ZBALANSOWANA REPUTACJA!)
     {
       id: 'gift_100_roses',
       group: 'gifts',
@@ -4347,8 +4452,8 @@ window.GameWorld = (function () {
       desc: 'Olśniewający, pachnący bukiet dostarczony prosto do rąk wybranej postaci.',
       cost: 150,
       cooldownSec: 20,
-      rewards: { targetRep: 14, exp: 35 },
-      rewardLabel: '+14 Reputacji u wybranej postaci • +35 EXP'
+      rewards: { targetRep: 8, exp: 35 },
+      rewardLabel: '+8 Reputacji u wybranej postaci • +35 EXP'
     },
     {
       id: 'gift_couture_perfume',
@@ -4358,8 +4463,8 @@ window.GameWorld = (function () {
       desc: 'Unikatowy kryształowy flakon stworzony specjalnie w paryskiej perfumerii.',
       cost: 280,
       cooldownSec: 30,
-      rewards: { targetRep: 24, exp: 60 },
-      rewardLabel: '+24 Reputacji u wybranej postaci • +60 EXP'
+      rewards: { targetRep: 15, exp: 60 },
+      rewardLabel: '+15 Reputacji u wybranej postaci • +60 EXP'
     },
     {
       id: 'gift_luxury_watch',
@@ -4369,8 +4474,8 @@ window.GameWorld = (function () {
       desc: 'Ekstrawagancki prezent z najwyższej półki, który robi piorunujące wrażenie!',
       cost: 450,
       cooldownSec: 45,
-      rewards: { targetRep: 38, exp: 95, diamonds: 5 },
-      rewardLabel: '+38 Reputacji u wybranej postaci • +95 EXP • +5 💎'
+      rewards: { targetRep: 24, exp: 95, diamonds: 5 },
+      rewardLabel: '+24 Reputacji u wybranej postaci • +95 EXP • +5 💎'
     },
     // 3. KANTOR PAŁACOWY (WYMIANA MONET BEZ COOLDOWNU!)
     {

@@ -121,6 +121,19 @@
   let wheelSpinning = false;
   let wheelMsg = 'Koszt obrotu to 1 bilet kasyna. Zakręć i wygraj nagrody!';
   let horse = { selected: 'h1', racing: false, rafId: null, positions: { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0 }, msg: 'Koszt startu: 1 bilet kasyna. Wybierz jednego z 5 koni! Wygrana +30 monet, przegrana -30 monet.' };
+  const ROULETTE_NUMS = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const ROULETTE_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+  let roulette = {
+    bet: 'red',
+    spinning: false,
+    wheelAngle: 0,
+    ballAngle: 0,
+    ballRadius: 105,
+    lastNum: null,
+    lastColor: null,
+    lastWon: null,
+    msg: 'Koszt wejścia: 1 bilet kasyna. Wybierz zakład i zakręć kołem! Wygrana +30 monet, przegrana -30 monet.'
+  };
 
   let tttBoard = Array(9).fill('');
   let duelMsg = '';
@@ -644,7 +657,7 @@
           <div style="font-size:2.8rem;margin-bottom:8px;">💍💖✨</div>
           <h2 style="color:var(--gold-light);margin-bottom:8px;">Jesteście oficjalnie parą!</h2>
           <p class="dialogue-quote">${escapeHtml(prop.acceptReply)}</p>
-          <p class="small-note" style="margin:10px 0 16px;">Odblokowano Pełnię Uczuć VIP, Czułe Gesty, Zadania Specjalne oraz Tajne Spotkania w Ciemno!</p>
+          <p class="small-note" style="margin:10px 0 16px;">Odblokowano Pełnię Uczuć VIP, Czułe Gesty oraz Zadania Specjalne!</p>
           <button class="btn btn-gold" id="btn-prop-done">Wspaniale! 💖</button>
         </div>
       `);
@@ -978,7 +991,7 @@
       renderQueuedForcePanel = false;
       renderHudAndStage();
       if (wantPanel) {
-        const casinoBusy = activeTab === 'casino' && (wheelSpinning || horse.racing || bj.dealing);
+        const casinoBusy = activeTab === 'casino' && (wheelSpinning || horse.racing || bj.dealing || roulette.spinning);
         const typingInput = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
         if (force || (!casinoBusy && !typingInput)) {
           renderContentPanel(false);
@@ -2269,7 +2282,7 @@
         })() : `
           <div class="small-note" style="margin-top:8px;">💍 Kolejne Zadanie Specjalne Pełni Uczuć pojawi się za: <strong data-live-timer="vip_next_quest">${E.formatTime(nextVipQLeft)}</strong></div>
         `}
-        <div class="small-note" style="margin-top:6px;opacity:0.85;">🎭 Anonimowe Tajne Spotkania w Ciemno (odblokowane już od 200 rep u dowolnej postaci!) pływają w prawym dolnym rogu ekranu i czekają na Twoją decyzję!</div>
+        <div class="small-note" style="margin-top:6px;opacity:0.85;">🎭 Anonimowe Tajne Spotkania w Ciemno (odblokowywane od 10. poziomu ogólnego!) pływają w prawym dolnym rogu ekranu i czekają na Twoją decyzję!</div>
       </div>`;
   }
 
@@ -3124,6 +3137,81 @@
       </svg>`;
   }
 
+  function getRouletteColor(num) {
+    if (num === 0) return 'green';
+    return ROULETTE_RED.has(num) ? 'red' : 'black';
+  }
+
+  function buildRouletteSvg() {
+    const n = ROULETTE_NUMS.length;
+    const step = 360 / n;
+    let pockets = '';
+    for (let i = 0; i < n; i++) {
+      const num = ROULETTE_NUMS[i];
+      const col = num === 0 ? '#1b8a4b' : (ROULETTE_RED.has(num) ? '#b81d34' : '#181520');
+      const a1 = (i - 0.5) * step - 90;
+      const a2 = (i + 0.5) * step - 90;
+      const r1 = a1 * Math.PI / 180;
+      const r2 = a2 * Math.PI / 180;
+      const x1 = 160 + 132 * Math.cos(r1), y1 = 160 + 132 * Math.sin(r1);
+      const x2 = 160 + 132 * Math.cos(r2), y2 = 160 + 132 * Math.sin(r2);
+      const ix1 = 160 + 82 * Math.cos(r1), iy1 = 160 + 82 * Math.sin(r1);
+      const ix2 = 160 + 82 * Math.cos(r2), iy2 = 160 + 82 * Math.sin(r2);
+      const midDeg = i * step - 90;
+      const midRad = midDeg * Math.PI / 180;
+      const tx = 160 + 114 * Math.cos(midRad), ty = 160 + 114 * Math.sin(midRad);
+      pockets += `
+        <path d="M${ix1.toFixed(1)},${iy1.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)} A132,132 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} L${ix2.toFixed(1)},${iy2.toFixed(1)} A82,82 0 0,0 ${ix1.toFixed(1)},${iy1.toFixed(1)} Z"
+              fill="${col}" stroke="#e9c46a" stroke-width="0.9"/>
+        <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fff8e8" font-size="8.6" font-weight="700" text-anchor="middle" dominant-baseline="middle"
+              transform="rotate(${(i * step).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${num}</text>`;
+    }
+    const ballRad = (roulette.ballAngle - 90) * Math.PI / 180;
+    const bx = 160 + roulette.ballRadius * Math.cos(ballRad);
+    const by = 160 + roulette.ballRadius * Math.sin(ballRad);
+    return `
+      <svg class="roulette-svg" viewBox="0 0 320 320" aria-label="Koło ruletki">
+        <defs>
+          <radialGradient id="rlBowl" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#5a2335"/>
+            <stop offset="72%" stop-color="#2c101d"/>
+            <stop offset="100%" stop-color="#170811"/>
+          </radialGradient>
+          <radialGradient id="rlGold" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#fff4c4"/>
+            <stop offset="50%" stop-color="#e6b85c"/>
+            <stop offset="100%" stop-color="#8b5a14"/>
+          </radialGradient>
+          <radialGradient id="rlBall" cx="32%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="65%" stop-color="#f3eee2"/>
+            <stop offset="100%" stop-color="#aba08e"/>
+          </radialGradient>
+        </defs>
+        <!-- Mahogany outer bowl & gold rim -->
+        <circle cx="160" cy="160" r="156" fill="url(#rlBowl)" stroke="url(#rlGold)" stroke-width="5"/>
+        <circle cx="160" cy="160" r="144" fill="none" stroke="rgba(255,226,148,0.35)" stroke-width="1.4" stroke-dasharray="4 7"/>
+        <!-- Rotating wheel rotor -->
+        <g id="roulette-rotor" style="transform-origin:160px 160px;transform:rotate(${roulette.wheelAngle.toFixed(2)}deg);">
+          <circle cx="160" cy="160" r="134" fill="#1c0d17" stroke="#f0ca75" stroke-width="2.2"/>
+          ${pockets}
+          <circle cx="160" cy="160" r="82" fill="#2c1324" stroke="#f0ca75" stroke-width="2.4"/>
+          <circle cx="160" cy="160" r="64" fill="rgba(230,184,92,0.12)" stroke="rgba(255,226,148,0.45)" stroke-width="1.2"/>
+          <!-- Brass turret spokes -->
+          <line x1="160" y1="106" x2="160" y2="214" stroke="url(#rlGold)" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="106" y1="160" x2="214" y2="160" stroke="url(#rlGold)" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="160" cy="108" r="5" fill="url(#rlGold)"/>
+          <circle cx="160" cy="212" r="5" fill="url(#rlGold)"/>
+          <circle cx="108" cy="160" r="5" fill="url(#rlGold)"/>
+          <circle cx="212" cy="160" r="5" fill="url(#rlGold)"/>
+          <circle cx="160" cy="160" r="22" fill="url(#rlGold)" stroke="#6e430c" stroke-width="3"/>
+          <text x="160" y="165" text-anchor="middle" font-size="14">👑</text>
+        </g>
+        <!-- Ivory roulette ball -->
+        <circle id="roulette-ball" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6.4" fill="url(#rlBall)" stroke="rgba(60,30,15,0.45)" stroke-width="1"/>
+      </svg>`;
+  }
+
   // -------------------- TAB 6B: STALKER JOE (ODBLOKOWYWANY PRZY 30 POPULARNOŚCI NA IG LUB 4 POZIOMIE!) --------------------
   function renderJoeTab(animate = false) {
     const s = E.getState();
@@ -3512,6 +3600,44 @@
           </div>
           <div class="small-note" style="text-align:center;">Nagrody: 🏆 Grand Prize Suknia • 💎 15 Diamentów • 30 Monet • 60 Monet • 1 Bilet • 2 Puste pola</div>
         </div>`;
+    } else if (activeCasinoTab === 'roulette') {
+      const bets = [
+        { id: 'red', label: '🔴 Czerwone', cls: 'bet-red' },
+        { id: 'black', label: '⚫ Czarne', cls: 'bet-black' },
+        { id: 'even', label: '🔢 Parzyste', cls: 'bet-neutral' },
+        { id: 'odd', label: '🔢 Nieparzyste', cls: 'bet-neutral' },
+        { id: 'zero', label: '🟢 Zielone (0)', cls: 'bet-green' }
+      ];
+      const badgeCls = roulette.lastColor === 'red' ? 'red' : (roulette.lastColor === 'green' ? 'green' : 'black');
+      const colorPl = roulette.lastColor === 'red' ? 'Czerwone' : (roulette.lastColor === 'green' ? 'Zielone' : 'Czarne');
+      body = `
+        <div class="roulette-wrap">
+          <div id="wheel-confetti" class="wheel-confetti"></div>
+          <div class="roulette-stage">
+            ${buildRouletteSvg()}
+          </div>
+          ${roulette.lastNum !== null ? `
+            <div class="roulette-result-badge ${badgeCls} ${roulette.lastWon ? 'won' : ''}">
+              <span>Ostatni wynik:</span>
+              <strong>${roulette.lastNum} • ${colorPl}</strong>
+              ${roulette.lastWon !== null ? `<span>${roulette.lastWon ? '✨ TRAFIONY!' : '— pudło'}</span>` : ''}
+            </div>` : ''}
+          <div class="alert-inline" id="roulette-msg" style="text-align:center;max-width:480px;">${escapeHtml(roulette.msg)}</div>
+          <div class="roulette-bets">
+            ${bets.map(b => `
+              <button class="roulette-bet-btn ${b.cls} ${roulette.bet === b.id ? 'active' : ''}" data-rbet="${b.id}" ${roulette.spinning ? 'disabled' : ''}>
+                ${b.label}
+              </button>`).join('')}
+          </div>
+          <div class="wheel-btn-row">
+            <button class="btn btn-gold" id="btn-spin-roulette" ${roulette.spinning || s.tokens < 1 ? 'disabled' : ''}>
+              ${TICKET_ICO} Zakręć Ruletką — 1 bilet
+            </button>
+          </div>
+          <div class="small-note" style="text-align:center;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;">
+            Wejście: <strong>1 bilet</strong> ${TICKET_ICO} • Wygrana <strong>+30</strong> ${COIN_ICO} • Przegrana <strong>-30</strong> ${COIN_ICO} (nagrody jak w Wyścigach Konnych!)
+          </div>
+        </div>`;
     } else {
       body = `
         <div>
@@ -3543,11 +3669,12 @@
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="casino-banner">
           <h2 style="color:var(--gold-light);">🎰 Królewskie Kasyno</h2>
-          <p class="muted">Sprawdź swoje szczęście w Black Jacku, zakręć animowanym Kołem Fortuny lub obstaw Wyścigi Konne z 5 zawodnikami!</p>
+          <p class="muted">Sprawdź swoje szczęście w Black Jacku, zakręć animowanym Kołem Fortuny, obstaw Królewską Ruletkę lub Wyścigi Konne z 5 zawodnikami!</p>
         </div>
         <div class="sub-tabs">
           <button class="sub-tab ${activeCasinoTab === 'blackjack' ? 'active' : ''}" data-ct="blackjack">🃏 Black Jack</button>
           <button class="sub-tab ${activeCasinoTab === 'wheel' ? 'active' : ''}" data-ct="wheel">🎡 Koło Fortuny</button>
+          <button class="sub-tab ${activeCasinoTab === 'roulette' ? 'active' : ''}" data-ct="roulette">🎯 Ruletka</button>
           <button class="sub-tab ${activeCasinoTab === 'horses' ? 'active' : ''}" data-ct="horses">🏇 Wyścigi Konne</button>
         </div>
         ${body}
@@ -3793,6 +3920,114 @@
         }
       }
       requestAnimationFrame(stepWheel10);
+    };
+
+    panel.querySelectorAll('.roulette-bet-btn').forEach(b => {
+      b.onclick = () => {
+        if (roulette.spinning) return;
+        roulette.bet = b.dataset.rbet;
+        renderCasinoTab(false);
+      };
+    });
+    const spinRouletteBtn = document.getElementById('btn-spin-roulette');
+    if (spinRouletteBtn) spinRouletteBtn.onclick = () => {
+      if (roulette.spinning) return;
+      if (E.getState().tokens < 1) {
+        roulette.msg = 'Potrzebujesz 1 biletu kasyna, aby zakręcić Ruletką!';
+        renderCasinoTab(false);
+        return;
+      }
+      roulette.spinning = true;
+      const startRes = E.casinoStartRoulette();
+      if (!startRes.ok) {
+        roulette.spinning = false;
+        roulette.msg = startRes.msg;
+        renderCasinoTab(false);
+        return;
+      }
+
+      const n = ROULETTE_NUMS.length;
+      const stepDeg = 360 / n;
+      const winIdx = cryptoRandInt(n);
+      const winNum = ROULETTE_NUMS[winIdx];
+      const winColor = getRouletteColor(winNum);
+      const winColorPl = winColor === 'red' ? 'Czerwone' : (winColor === 'green' ? 'Zielone' : 'Czarne');
+
+      const startWheel = roulette.wheelAngle;
+      const wheelDelta = 360 * 4 + cryptoRandInt(360);
+      const finalWheel = startWheel + wheelDelta;
+      // Screen angle (clockwise from top) where pocket `winIdx` comes to rest:
+      const pocketRestAngle = (((winIdx * stepDeg + finalWheel) % 360) + 360) % 360;
+
+      const startBall = roulette.ballAngle;
+      const curBallMod = ((startBall % 360) + 360) % 360;
+      const ccwExtra = ((curBallMod - pocketRestAngle) + 360) % 360;
+      const ballDelta = -(360 * 6 + ccwExtra);
+      const finalBall = startBall + ballDelta;
+
+      const rotorEl = document.getElementById('roulette-rotor');
+      const ballEl = document.getElementById('roulette-ball');
+      const msgEl = document.getElementById('roulette-msg');
+      if (msgEl) msgEl.textContent = 'Pobrano 1 bilet — kulka pędzi po kole ruletki... Trzymaj kciuki! 🎯✨';
+      spinRouletteBtn.disabled = true;
+      panel.querySelectorAll('.roulette-bet-btn').forEach(btn => { btn.disabled = true; });
+
+      const duration = 3400;
+      const t0 = performance.now();
+
+      function stepRoulette(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const easedW = 1 - Math.pow(1 - p, 3.3);
+        const easedB = 1 - Math.pow(1 - p, 3.8);
+        const curW = startWheel + wheelDelta * easedW;
+        const curB = startBall + ballDelta * easedB;
+        // Ball orbits outer track (142px) and drops smoothly into the pocket ring (105px) near the end!
+        let r = 142;
+        if (p > 0.68) {
+          const dp = (p - 0.68) / 0.32;
+          const dropEase = 1 - Math.pow(1 - dp, 2.2);
+          const bounce = dp > 0.72 ? Math.sin((dp - 0.72) * Math.PI * 3.5) * 3.2 * (1 - dp) : 0;
+          r = 142 - (142 - 105) * dropEase + bounce;
+        }
+        roulette.wheelAngle = curW;
+        roulette.ballAngle = curB;
+        roulette.ballRadius = r;
+
+        if (rotorEl) rotorEl.style.transform = `rotate(${curW.toFixed(2)}deg)`;
+        if (ballEl) {
+          const rad = (curB - 90) * Math.PI / 180;
+          ballEl.setAttribute('cx', (160 + r * Math.cos(rad)).toFixed(1));
+          ballEl.setAttribute('cy', (160 + r * Math.sin(rad)).toFixed(1));
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(stepRoulette);
+        } else {
+          roulette.wheelAngle = finalWheel;
+          roulette.ballAngle = finalBall;
+          roulette.ballRadius = 105;
+          roulette.spinning = false;
+          roulette.lastNum = winNum;
+          roulette.lastColor = winColor;
+
+          let won = false;
+          if (roulette.bet === 'red') won = winColor === 'red';
+          else if (roulette.bet === 'black') won = winColor === 'black';
+          else if (roulette.bet === 'even') won = winNum !== 0 && winNum % 2 === 0;
+          else if (roulette.bet === 'odd') won = winNum % 2 === 1;
+          else if (roulette.bet === 'zero') won = winNum === 0;
+          roulette.lastWon = won;
+
+          const res = E.casinoApplyRoulette(won, winNum, winColorPl);
+          roulette.msg = won
+            ? `🏆 Wypadło ${winNum} (${winColorPl})! Twój zakład wygrywa +${res.delta} monet! ✨`
+            : `Wypadło ${winNum} (${winColorPl}). Niestety pudło: ${res.delta} monet.`;
+          if (Sfx) (won ? Sfx.playWin() : Sfx.playLose());
+          renderAll();
+          if (won) triggerWheelConfetti();
+        }
+      }
+      requestAnimationFrame(stepRoulette);
     };
 
     panel.querySelectorAll('.pick-horse-btn').forEach(b => { b.onclick = () => { horse.selected = b.dataset.h; renderCasinoTab(false); }; });

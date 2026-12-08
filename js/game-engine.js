@@ -27,7 +27,8 @@ window.GameEngine = (function () {
     LEON_TASK: 25 * 60 * 1000,          // Co 25 minut (od poziomu 5)
     LEON_TASK_DEADLINE: 10 * 60 * 1000, // 10 minut na wykonanie po akceptacji
     LEON_DATE: 30 * 60 * 1000,          // Co 30 minut (od 100 reputacji)
-    BLIND_DATE: 25 * 60 * 1000,         // Tajne Spotkanie w Ciemno co 25 minut (po zostaniu parą VIP)
+    BLIND_DATE_MIN: 15 * 60 * 1000,     // Tajne Spotkanie w Ciemno: losowo co 15-20 minut (od 10. poziomu, bez licznika w UI)
+    BLIND_DATE_MAX: 20 * 60 * 1000,
     VIP_QUEST: 35 * 60 * 1000,          // Zadanie Specjalne Pełni Uczuć co 35 minut (po zostaniu parą VIP)
     VIP_GESTURE_CD: 10 * 60 * 1000,     // Czuły gest związku co 10 minut (po zostaniu parą VIP)
     FAVORITE_QUEST: 18 * 60 * 1000,     // Ekskluzywne Zadanie Faworyta co 18 minut
@@ -46,6 +47,11 @@ window.GameEngine = (function () {
 
   function expRequiredForLevel(level) {
     return Math.round(150 * Math.pow(1.28, Math.max(0, level - 1)));
+  }
+
+  function getNextBlindDateDelay() {
+    const span = Math.max(60 * 1000, INTERVALS.BLIND_DATE_MAX - INTERVALS.BLIND_DATE_MIN);
+    return INTERVALS.BLIND_DATE_MIN + Math.floor(Math.random() * span);
   }
 
   function buildStarterPhoneMessages() {
@@ -242,7 +248,7 @@ window.GameEngine = (function () {
       const lStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(lRep).stage : 1;
       const loadedCouple = { ...def.coupleStatus, ...(parsed.coupleStatus || {}) };
       const loadedProp = { ...def.pendingProposal, ...(parsed.pendingProposal || {}) };
-      const hasAnyVip = loadedCouple.mommy === 'vip' || loadedCouple.caitlyn === 'vip' || loadedCouple.leon === 'vip';
+      const loadedLevel = typeof parsed.level === 'number' ? parsed.level : def.level;
       return {
         ...def,
         ...parsed,
@@ -265,7 +271,7 @@ window.GameEngine = (function () {
         pendingMommyDate: mRep >= 100 ? (parsed.pendingMommyDate || null) : null,
         pendingCaitlynDate: cRep >= 100 ? (parsed.pendingCaitlynDate || null) : null,
         pendingLeonDate: lRep >= 100 ? (parsed.pendingLeonDate || null) : null,
-        pendingBlindDate: hasAnyVip ? (parsed.pendingBlindDate || null) : null,
+        pendingBlindDate: loadedLevel >= 10 ? (parsed.pendingBlindDate || null) : null,
         joe100EventPending: Boolean(parsed.joe100EventPending || (parsed.joeObsession || 0) >= 100),
         joe100LastEnding: parsed.joe100LastEnding || null,
         joe100Completed: parsed.joe100Completed || 0,
@@ -698,11 +704,10 @@ window.GameEngine = (function () {
       if (!state.relationshipMilestones) state.relationshipMilestones = { mommy: 1, caitlyn: 1, leon: 1 };
       state.relationshipMilestones[who] = 4;
       resetDialogueBagFor(who);
-      state.timers.nextBlindDateAt = Math.min(state.timers.nextBlindDateAt || now, now + 8000);
       state.timers.nextVipQuestAt = Math.min(state.timers.nextVipQuestAt || now, now + 10000);
       pushNotification(
         `💍 Oficjalny Związek z ${nm}!`,
-        'Zaakceptowałaś propozycję! Odblokowano Pełnię Uczuć VIP, Zadania Specjalne, Czułe Gesty oraz Tajne Spotkania w Ciemno!',
+        'Zaakceptowałaś propozycję! Odblokowano Pełnię Uczuć VIP, Zadania Specjalne oraz Czułe Gesty!',
         who === 'leon' ? 'info' : who,
         { type: 'goto_tab', tab: who, label: '💍 Zobacz Związek' }
       );
@@ -824,10 +829,6 @@ window.GameEngine = (function () {
           who === 'leon' ? 'info' : who
         );
         applyStageJealousyWave(who, 'Etap 3: Poziom Bliskości', 22);
-      }
-      // PRÓG 200 REPUTACJI U JAKIEJKOLWIEK POSTACI: ODBLOKOWANIE TAJNEGO SPOTKANIA W CIEMNO!
-      if (rep >= 200 && !state.pendingBlindDate && (state.timers.nextBlindDateAt || 0) > now + 10000) {
-        state.timers.nextBlindDateAt = now + 8000;
       }
       // WYŻSZE STOPNIE ZWIĄZKU VIP (350+ oraz 500+ rep) -> JESZCZE WIĘKSZA ZAZDROŚĆ U INNYCH!
       if (isVipUnlocked(who) && rep >= 350 && (state.relationshipMilestones[who] || 4) < 5) {
@@ -1058,6 +1059,9 @@ window.GameEngine = (function () {
         state.timers.nextLeonTaskAt = now + 45 * 1000;
         state.timers.nextLeonDateAt = now + 45 * 1000;
       }
+      if (oldLvl < 10 && state.level >= 10) {
+        state.timers.nextBlindDateAt = now + 8000;
+      }
     }
     if (igPop !== 0) {
       state.igPopularity = Math.max(0, (state.igPopularity || 0) + igPop);
@@ -1104,6 +1108,7 @@ window.GameEngine = (function () {
       if (state.level === 3) unlocks.push('Ukryty romans z Caitlyn 💙');
       if (state.level === 4 && !wasJoeOpen) unlocks.push('Tajemniczy Księgarz Joe 🧢');
       if (state.level === 5) unlocks.push('Nowa postać: Leon S. Kennedy 🕶️');
+      if (state.level === 10) unlocks.push('Tajne Spotkania w Ciemno 🎭');
       window.GameWorld.PETS.forEach(p => {
         if (p.unlockLevel === state.level) unlocks.push(`Zwierzak: ${p.name} 🐾`);
       });
@@ -1121,6 +1126,9 @@ window.GameEngine = (function () {
         state.timers.nextLeonDateAt = getNow() + 45 * 1000;
         pushPhoneMessage('pm_leon1', true);
         pushGossipArticle('gs_leon1', true);
+      }
+      if (state.level === 10) {
+        state.timers.nextBlindDateAt = getNow() + 8000;
       }
     }
     notifyChange();
@@ -1550,7 +1558,10 @@ window.GameEngine = (function () {
     if (cm.author === 'mommy') {
       const gained = addCharacterRep('mommy', opt.rep);
       pushNotification('Odpowiedź dla Mamusi 💋', `Mamusia uwielbia Twoją odpowiedź na Instagramie! +${gained} reputacji.`, 'mommy');
-      if (opt.rep >= 8) checkLeonDiscovery('czułej odpowiedzi dla Mamusi na Instagramie', getPriorityChar() === 'leon' || isVipUnlocked('leon') ? 0.25 : 0.12);
+      if (opt.rep >= 8) {
+        checkCaitlynDiscovery('czułej odpowiedzi dla Mamusi na Instagramie', 'mommy', getPriorityChar() === 'caitlyn' || isVipUnlocked('caitlyn') ? 0.24 : 0.12);
+        checkLeonDiscovery('czułej odpowiedzi dla Mamusi na Instagramie', getPriorityChar() === 'leon' || isVipUnlocked('leon') ? 0.25 : 0.12);
+      }
     } else if (cm.author === 'caitlyn') {
       const gained = addCharacterRep('caitlyn', opt.rep);
       if (opt.safe || !opt.risky) {
@@ -1563,7 +1574,10 @@ window.GameEngine = (function () {
     } else if (cm.author === 'leon') {
       const gained = addCharacterRep('leon', opt.rep);
       pushNotification('Odpowiedź dla Leona 🕶️', `Leon docenił Twoją odpowiedź na Instagramie! +${gained} reputacji.`, 'info');
-      if (opt.rep >= 8) checkMommyDiscovery('flircie z Leonem na Instagramie', 0.20, 'Leona');
+      if (opt.rep >= 8) {
+        checkMommyDiscovery('flircie z Leonem na Instagramie', 0.20, 'Leona');
+        checkCaitlynDiscovery('flircie z Leonem na Instagramie', 'leon', getPriorityChar() === 'caitlyn' || isVipUnlocked('caitlyn') ? 0.28 : 0.15);
+      }
     } else if (cm.author === 'gertruda') {
       addExp(opt.exp || 5);
       pushNotification('Cięta riposta! 💅', `Twoja odpowiedź dla Gertrudy zebrała mnóstwo serduszek! +${opt.exp || 5} EXP.`, 'success');
@@ -1814,6 +1828,7 @@ window.GameEngine = (function () {
       state.stats.tasksCompleted += 1;
       pushNotification('Zadanie od Leona wykonane! 🕶️', `Nagroda: +${reward.total} monet, +${repGained} rep, +${expGain} EXP${diaNote}${tokensWon ? ` i +${tokensWon} bilet kasyna!` : ''}`, 'info');
       checkMommyDiscovery('zadaniu dla Leona', null, 'Leona');
+      checkCaitlynDiscovery('zadaniu dla Leona', 'leon');
     }
 
     addExp(expGain);
@@ -1839,6 +1854,39 @@ window.GameEngine = (function () {
       pushNotification('Sekret bezpieczny! 🤫', `Mamusia NIE dowiedziała się o Twoim spotkaniu (${contextLabel}).`, rivalName === 'Leona' ? 'info' : 'caitlyn');
     }
     notifyChange();
+    return discovered;
+  }
+
+  // MECHANIKA NAKRYCIA NAS U CAITLYN (v2.9.0: mniejszy minus reputacji, gdy nakryje nas na flircie z Mamusią!)
+  function checkCaitlynDiscovery(contextLabel, rivalWho = 'mommy', customChance = null) {
+    if (state.level < 3) return false;
+    const caitRep = state.caitlynRep || 0;
+    const caitHighStake = getPriorityChar() === 'caitlyn' || isVipUnlocked('caitlyn');
+    if (caitRep < 80 && !caitHighStake) return false;
+    const jeal = getJealousyLevelFor('caitlyn');
+    const isMommyRival = rivalWho === 'mommy';
+    const baseChance = isMommyRival
+      ? ((caitHighStake ? 0.14 : 0.09) + Math.random() * 0.05 + jeal.level * 0.015)
+      : ((caitHighStake ? 0.18 : 0.11) + Math.random() * 0.06 + jeal.level * 0.02);
+    const chance = typeof customChance === 'number' ? customChance : Math.min(0.42, baseChance);
+    const discovered = Math.random() < chance;
+    if (discovered) {
+      // Mniejsze minusy reputacji, gdy Caitlyn nakryje nas na flircie z Mamusią!
+      const repLoss = isMommyRival
+        ? Math.max(4, Math.round((caitHighStake ? 7 : 5) * Math.min(1.45, jeal.catchMult)))
+        : Math.round((caitHighStake ? 17 : 13) * jeal.catchMult);
+      state.caitlynRep = caitRep - repLoss;
+      pushNotification(
+        isMommyRival
+          ? '💙 WPADKA! Caitlyn nakryła Cię z Mamusią...'
+          : '💙 WPADKA! Caitlyn nakryła Cię z Leonem! 😱',
+        isMommyRival
+          ? `Caitlyn dostrzegła Cię przy ${contextLabel}. Westchnęła z lekką zazdrością, ale rozumie Waszą relację — tracisz tylko -${repLoss} reputacji z Caitlyn.`
+          : `Caitlyn zobaczyła Cię przy ${contextLabel} i jej oczy pociemniały z zazdrości! Tracisz -${repLoss} reputacji z Caitlyn${jeal.level >= 2 ? ` (${jeal.label})` : ''}.`,
+        'danger'
+      );
+      notifyChange();
+    }
     return discovered;
   }
 
@@ -1931,7 +1979,10 @@ window.GameEngine = (function () {
       if (tokensGain > 0) gifts.push(`+${tokensGain} ${tokensGain === 1 ? 'bilet' : 'bilety'} do kasyna`);
       if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
       pushNotification('Mamusia zachwycona! 💋', `+${gained} reputacji${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'mommy');
-      if (stage.stage >= 2) checkLeonDiscovery('czułej rozmowie z Mamusią');
+      if (stage.stage >= 2) {
+        checkCaitlynDiscovery('czułej rozmowie z Mamusią', 'mommy');
+        checkLeonDiscovery('czułej rozmowie z Mamusią');
+      }
     } else if (gained < 0) {
       pushNotification('Mamusia niezadowolona 😠', `${gained} reputacji u Mamusi.`, 'danger');
     }
@@ -2014,7 +2065,10 @@ window.GameEngine = (function () {
       if (tokensGain > 0) gifts.push(`+${tokensGain} ${tokensGain === 1 ? 'bilet' : 'bilety'} do kasyna`);
       if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
       pushNotification('Leon uśmiecha się z uznaniem 🕶️', `+${gained} reputacji u Leona${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'info');
-      if (stage.stage >= 2) checkMommyDiscovery('czułej rozmowie z Leonem', null, 'Leona');
+      if (stage.stage >= 2) {
+        checkMommyDiscovery('czułej rozmowie z Leonem', null, 'Leona');
+        checkCaitlynDiscovery('czułej rozmowie z Leonem', 'leon');
+      }
     } else if (gained < 0) {
       pushNotification('Leon zachowuje dystans 🕶️', `${gained} reputacji u Leona.`, 'danger');
     }
@@ -2031,6 +2085,7 @@ window.GameEngine = (function () {
       state.timers.roseCooldownUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Mamusi 🌹', `+${gained} reputacji! Kolejna róża za 5 minut.`, 'mommy');
       applyRomanticRippleJealousy('mommy');
+      checkCaitlynDiscovery('wręczeniu róży Mamusi', 'mommy');
       checkLeonDiscovery('wręczeniu róży Mamusi');
       notifyChange();
       return { ok: true };
@@ -2055,6 +2110,7 @@ window.GameEngine = (function () {
       pushNotification('Podarowałaś białą różę Leonowi 🤍🌹', `+${gained} reputacji u Leona! Kolejna róża za 5 minut.`, 'info');
       applyRomanticRippleJealousy('leon');
       checkMommyDiscovery('wręczeniu białej róży Leonowi', null, 'Leona');
+      checkCaitlynDiscovery('wręczeniu białej róży Leonowi', 'leon');
       notifyChange();
       return { ok: true };
     }
@@ -2097,6 +2153,7 @@ window.GameEngine = (function () {
       state.stats.datesHad += 1;
       pushNotification(`Randka z Mamusią: ${loc.name} 💕`, `Wspaniały wieczór! Zdobyto wyłącznie reputację: +${gained} pkt.`, 'mommy');
       applyRomanticRippleJealousy('mommy');
+      checkCaitlynDiscovery(`randce z Mamusią w miejscu: ${loc.name}`, 'mommy');
       checkLeonDiscovery(`randce z Mamusią w miejscu: ${loc.name}`);
     } else if (who === 'caitlyn') {
       const gained = addCharacterRep('caitlyn', choice.rep);
@@ -2115,6 +2172,7 @@ window.GameEngine = (function () {
       pushNotification(`Randka z Leonem: ${loc.name} 🕶️`, `Niezwykle elegancki wieczór! Reputacja u Leona: +${gained} pkt.`, 'info');
       applyRomanticRippleJealousy('leon');
       checkMommyDiscovery(`randce z Leonem w miejscu: ${loc.name}`, null, 'Leona');
+      checkCaitlynDiscovery(`randce z Leonem w miejscu: ${loc.name}`, 'leon');
     }
     notifyChange();
     return choice;
@@ -2359,7 +2417,7 @@ window.GameEngine = (function () {
     const ch = bd.choices[choiceIdx];
     const who = state.pendingBlindDate.secretWho || 'mommy';
     state.pendingBlindDate = null;
-    state.timers.nextBlindDateAt = getNow() + INTERVALS.BLIND_DATE;
+    state.timers.nextBlindDateAt = getNow() + getNextBlindDateDelay();
     state.stats.datesHad += 1;
 
     let repGained = 0;
@@ -2377,14 +2435,16 @@ window.GameEngine = (function () {
       `Niespodzianka ujawniona! Nagroda: +${ch.diamonds} diamentów, +${ch.coins} monet${who !== 'joe' ? `, +${repGained} reputacji` : ''}.`,
       who === 'leon' ? 'info' : who
     );
-    // Jeśli na Tajnym Spotkaniu w Ciemno pojawiła się Caitlyn — dokładnie 5% szans, że Mamusia się o nim dowie!
+    // Jeśli na Tajnym Spotkaniu w Ciemno pojawiła się inna postać — mała szansa na nakrycie!
     if (who === 'caitlyn') {
       checkMommyDiscovery('tajnym spotkaniu w ciemno z Caitlyn', 0.05);
       checkLeonDiscovery('tajnym spotkaniu w ciemno z Caitlyn', 0.08);
     } else if (who === 'mommy') {
+      checkCaitlynDiscovery('tajnym spotkaniu w ciemno z Mamusią', 'mommy', 0.08);
       checkLeonDiscovery('tajnym spotkaniu w ciemno z Mamusią', 0.08);
     } else if (who === 'leon') {
       checkMommyDiscovery('tajnym spotkaniu w ciemno z Leonem', 0.05, 'Leona');
+      checkCaitlynDiscovery('tajnym spotkaniu w ciemno z Leonem', 'leon', 0.08);
     }
     addExp(18);
     notifyChange();
@@ -2394,7 +2454,7 @@ window.GameEngine = (function () {
   function declineBlindDate() {
     if (!state.pendingBlindDate) return;
     state.pendingBlindDate = null;
-    state.timers.nextBlindDateAt = getNow() + INTERVALS.BLIND_DATE;
+    state.timers.nextBlindDateAt = getNow() + getNextBlindDateDelay();
     notifyChange();
   }
 
@@ -3045,6 +3105,41 @@ window.GameEngine = (function () {
     notifyChange();
   }
 
+  // -------------------- KASYNO: KRÓLEWSKA RULETKA (WEJŚCIE: 1 BILET, NAGRODY IDENTYCZNE JAK WYŚCIGI KONNE!) --------------------
+  function casinoStartRoulette() {
+    if (state.tokens < 1) {
+      return { ok: false, msg: 'Potrzebujesz 1 biletu kasyna, aby zagrać w Królewską Ruletkę!' };
+    }
+    state.tokens -= 1;
+    notifyChange();
+    return { ok: true };
+  }
+
+  function casinoApplyRoulette(won, winningNum, winningColorLabel) {
+    const mult = getCasinoWinMult();
+    if (won) {
+      const win = Math.round(30 * mult);
+      state.coins += win;
+      pushNotification(
+        'Wygrana w Ruletce! 🎯✨',
+        `Kulka zatrzymała się na ${winningNum} (${winningColorLabel}) — trafiony zakład! +${win} monet!`,
+        'success'
+      );
+      notifyChange();
+      return { won: true, delta: win };
+    } else {
+      const lost = Math.min(state.coins, 30);
+      state.coins = Math.max(0, state.coins - 30);
+      pushNotification(
+        'Przegrana w Ruletce 🎯',
+        `Kulka zatrzymała się na ${winningNum} (${winningColorLabel}). Tracisz -${lost} monet.`,
+        'danger'
+      );
+      notifyChange();
+      return { won: false, delta: -lost };
+    }
+  }
+
   // -------------------- TICK LOOP (Z OBSŁUGĄ PAUZY, SKALOWANIEM ZADAŃ, BRAMKĄ JOE, LEONEM I TAJNYMI SPOTKANIAMI!) --------------------
   function tick() {
     if (state.isPaused) return;
@@ -3181,21 +3276,14 @@ window.GameEngine = (function () {
       }
     }
 
-    // 6b. TAJNE SPOTKANIE W CIEMNO (ODBLOKOWYWANE JUŻ PRZY 200 REPUTACJI U JAKIEJKOLWIEK POSTACI! PŁYWA W PRAWYM DOLNYM ROGU!)
-    const blindPartners = [];
-    if ((state.mommyRep || 0) >= 200) blindPartners.push('mommy');
-    if (state.level >= 3 && (state.caitlynRep || 0) >= 200) blindPartners.push('caitlyn');
-    if (isLeonUnlocked() && (state.leonRep || 0) >= 200) blindPartners.push('leon');
-    const canBlindDate = blindPartners.length > 0;
-
-    if (canBlindDate && !state.pendingBlindDate && now >= (state.timers.nextBlindDateAt || 0)) {
+    // 6b. TAJNE SPOTKANIE W CIEMNO (ODBLOKOWYWANE OD 10. POZIOMU OGÓLNEGO! CO 15-20 MINUT, BEZ LICZNIKA W UI!)
+    if (state.level >= 10 && !state.pendingBlindDate && now >= (state.timers.nextBlindDateAt || 0)) {
       const bds = window.GameWorld.BLIND_DATES || [];
       if (bds.length) {
         const picked = bds[cryptoRandomInt(bds.length)];
-        const candidates = [];
-        blindPartners.forEach(p => candidates.push(p, p));
-        if (isJoeUnlocked() && (state.joeObsession || 0) >= 40) candidates.push('joe');
-        const secretWho = candidates[cryptoRandomInt(candidates.length)] || blindPartners[0];
+        const candidates = ['mommy', 'mommy', 'caitlyn', 'caitlyn', 'leon', 'leon'];
+        if (isJoeUnlocked() && (state.joeObsession || 0) >= 35) candidates.push('joe');
+        const secretWho = candidates[cryptoRandomInt(candidates.length)] || 'mommy';
         state.pendingBlindDate = { id: picked.id, secretWho, appearedAt: now };
         // Zapisujemy w Centrum Powiadomień (bez znikającego toasta — bo trwałe pływające okienko czeka w prawym dolnym rogu!)
         pushNotification(
@@ -3408,7 +3496,7 @@ window.GameEngine = (function () {
         activeVioletTask: normTask(incoming.activeVioletTask),
         activeVipQuest: normTask(incoming.activeVipQuest),
         pendingLeonDate: incoming.pendingLeonDate || null,
-        pendingBlindDate: incoming.pendingBlindDate || null,
+        pendingBlindDate: (incoming.level || 1) >= 10 ? (incoming.pendingBlindDate || null) : null,
         igProfile: { ...def.igProfile, ...(incoming.igProfile || {}) },
         joe100EventPending: Boolean(incoming.joe100EventPending || (incoming.joeObsession || 0) >= 100),
         joe100LastEnding: incoming.joe100LastEnding || null,
@@ -3543,6 +3631,8 @@ window.GameEngine = (function () {
     casinoApplyWheelMultiPrizes,
     casinoStartHorseRace,
     casinoApplyHorseRace,
+    casinoStartRoulette,
+    casinoApplyRoulette,
     pushNotification,
     clearNotifications,
     exportSaveJson,
