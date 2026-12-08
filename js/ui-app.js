@@ -1260,11 +1260,14 @@
     let cv = document.getElementById('doll-stage-canvas');
     if (!cv) {
       const mobile = isMobileOrCoarse();
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+      const baseW = mobile ? 300 : 360;
+      const baseH = mobile ? 450 : 540;
       cv = document.createElement('canvas');
       cv.id = 'doll-stage-canvas';
       cv.className = 'doll-canvas';
-      cv.width = mobile ? 480 : 560;
-      cv.height = mobile ? 720 : 840;
+      cv.width = Math.round(baseW * dpr);
+      cv.height = Math.round(baseH * dpr);
       mount.innerHTML = '';
       mount.appendChild(cv);
     }
@@ -2012,7 +2015,7 @@
                   <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
                     ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
                     ${hasVars ? '<span class="item-var-badge" title="Dostępne warianty kolorystyczne">🎨 ' + item.variants.length + '</span>' : ''}
-                    <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}><canvas class="item-thumb-canvas" width="144" height="168" data-thumb-item="${item.id}"></canvas></div>
+                    <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}><canvas class="item-thumb-canvas" width="${Math.round(140 * Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2))}" height="${Math.round(112 * Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2))}" data-thumb-item="${item.id}"></canvas></div>
                     <div class="item-name">${escapeHtml(item.name)}</div>
                     ${hasVars ? `
                       <div class="variant-dots">
@@ -4936,7 +4939,7 @@
     document.getElementById('hud-ticket-ico').innerHTML = TICKET_ICO;
 
     // Natychmiastowe wczytanie bazy lalki do pamięci Canvas + aktywnego tła
-    if (Doll.preloadBase) Doll.preloadBase('assets/doll-base.png?v=2.12.1');
+    if (Doll.preloadBase) Doll.preloadBase('assets/doll-base.png?v=2.12.3');
     const curBg = World.BACKDROPS.find(b => b.id === E.getState().backdropId) || World.BACKDROPS[0];
     if (curBg) { const img = new Image(); img.src = curBg.img; }
     const warmExtraAssets = () => {
@@ -4948,7 +4951,7 @@
         img.decoding = 'async';
         img.src = b.img;
       });
-      if (Doll.preloadBase) Doll.preloadBase('assets/doll-base-lingerie.png?v=2.12.1');
+      if (Doll.preloadBase) Doll.preloadBase('assets/doll-base-lingerie.png?v=2.12.3');
     };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(warmExtraAssets, { timeout: 3000 });
     else setTimeout(warmExtraAssets, 2200);

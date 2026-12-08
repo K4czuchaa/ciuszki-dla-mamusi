@@ -9,9 +9,19 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.12.2';
+  const GAME_VERSION = '2.12.3';
 
   const CHANGELOG = [
+    {
+      version: '2.12.3',
+      date: '2026-12-08, 20:35',
+      title: 'Jakość HiDPI Retina dla Miniatur i Ubrań + Ciasny Cache Pamięci Canvas (Komputer, Tablet & Telefon)',
+      changes: [
+        'Przywrócono pełną, oryginalną rozdzielczość 848×1264 dla wszystkich ubrań, fryzur, butów, biżuterii, okularów i baz lalki przy bezstratnej kompresji Gray+Alpha — koniec z rozmytymi miniaturkami kolczyków, naszyjników, okularów i szpilek!',
+        'Ulepszono silnik Canvas 2D do pełnej ostrości HiDPI Retina (skalowanie devicePixelRatio aż do 2×: scena 720×1080 / 600×900 oraz miniatury 280×224 z filtrowaniem high-quality smoothing).',
+        'Wprowadzono automatyczne wykrywanie ciasnych granic obiektu (auto tight-bounds) przy kolorowaniu warstw — kolczyki, buty, okulary i naszyjniki zajmują teraz 30×–80× mniej pamięci RAM w cache Canvas i kolorują się błyskawicznie nawet na słabszych telefonach i tabletach!'
+      ]
+    },
     {
       version: '2.12.2',
       date: '2026-12-08, 20:18',

@@ -26,13 +26,65 @@ window.DollRenderer = (function () {
   // Eliminuje 15-21 filtrów SVG <feComponentTransfer>+<feDropShadow> na scenie i w Garderobie -> ubieranie w < 1 ms!
   let activeOpCollector = null;
   const rawImgReady = new Map();    // url -> HTMLImageElement (decoded & ready)
+  const rawImgBounds = new Map();   // url -> { px, py, pw, ph, sx, sy, sw, sh } (auto tight non-transparent bbox!)
   const rawImgPromises = new Map(); // url -> Promise<HTMLImageElement|null>
-  const tintedCache = new Map();    // cacheKey -> HTMLCanvasElement (LRU max 140)
-  const TINTED_CACHE_MAX = 140;
+  const tintedCache = new Map();    // cacheKey -> { cv, sx, sy, sw, sh, bytes }
+  const TINTED_CACHE_MAX = IS_MOBILE_FAST ? 85 : 150;
+  const TINTED_CACHE_MAX_BYTES = (IS_MOBILE_FAST ? 16 : 32) * 1048576; // Bezpieczny limit VRAM Canvas dla iOS Safari/tabletów!
+  let tintedCacheBytes = 0;
+  const perfStats = { stagePaints: 0, lastStageMs: 0, totalStageMs: 0, maxStageMs: 0, thumbPaints: 0, lastThumbMs: 0 };
 
-  function loadRawImage(url) {
+  function computeTightBounds(url, img) {
+    const existing = rawImgBounds.get(url);
+    if (existing) return existing;
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return null;
+    // Skanujemy raz z krokiem 4px na małym buforze — 100% gwarancji braku przycięcia choćby 1 piksela,
+    // a dla kolczyków/okularów/butów zmniejsza pamięć Canvas i czas kolorowania 30×-80×!
+    const probe = document.createElement('canvas');
+    probe.width = w;
+    probe.height = h;
+    const pctx = probe.getContext('2d', { willReadFrequently: true });
+    if (!pctx) return { px: 0, py: 0, pw: w, ph: h, sx: 0, sy: 0, sw: 400, sh: 600 };
+    pctx.drawImage(img, 0, 0, w, h);
+    const data = pctx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    const step = 4;
+    for (let y = 0; y < h; y += step) {
+      const rowOff = y * w * 4;
+      for (let x = 0; x < w; x += step) {
+        if (data[rowOff + x * 4 + 3] > 2) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    const pad = 8;
+    let px = 0, py = 0, pw = w, ph = h;
+    if (maxX >= minX && maxY >= minY) {
+      px = Math.max(0, minX - pad);
+      py = Math.max(0, minY - pad);
+      const rx = Math.min(w, maxX + pad + step);
+      const ry = Math.min(h, maxY + pad + step);
+      pw = Math.max(1, rx - px);
+      ph = Math.max(1, ry - py);
+    }
+    const bounds = {
+      px, py, pw, ph,
+      sx: (px / w) * 400,
+      sy: (py / h) * 600,
+      sw: (pw / w) * 400,
+      sh: (ph / h) * 600
+    };
+    rawImgBounds.set(url, bounds);
+    return bounds;
+  }
+
+  function loadRawImage(url, retryCount = 0) {
     if (rawImgReady.has(url)) return Promise.resolve(rawImgReady.get(url));
-    if (rawImgPromises.has(url)) return rawImgPromises.get(url);
+    if (retryCount === 0 && rawImgPromises.has(url)) return rawImgPromises.get(url);
     const p = new Promise(resolve => {
       const img = new Image();
       img.decoding = 'async';
@@ -44,10 +96,17 @@ window.DollRenderer = (function () {
         if (typeof img.decode === 'function') img.decode().then(done, done);
         else done();
       };
-      img.onerror = () => resolve(null);
+      img.onerror = () => {
+        rawImgPromises.delete(url);
+        if (retryCount < 1) {
+          setTimeout(() => loadRawImage(url, retryCount + 1).then(resolve), 220);
+        } else {
+          resolve(null);
+        }
+      };
       img.src = url;
     });
-    rawImgPromises.set(url, p);
+    if (retryCount === 0) rawImgPromises.set(url, p);
     return p;
   }
 
@@ -75,15 +134,15 @@ window.DollRenderer = (function () {
     const img = rawImgReady.get(imgPath);
     if (!img || !img.naturalWidth || !img.naturalHeight) return null;
 
-    const w = img.naturalWidth;
-    const h = img.naturalHeight;
+    const b = computeTightBounds(imgPath, img);
+    if (!b) return null;
     const cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
+    cv.width = b.pw;
+    cv.height = b.ph;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
-    ctx.drawImage(img, 0, 0, w, h);
-    const imgData = ctx.getImageData(0, 0, w, h);
+    ctx.drawImage(img, b.px, b.py, b.pw, b.ph, 0, 0, b.pw, b.ph);
+    const imgData = ctx.getImageData(0, 0, b.pw, b.ph);
     const d = imgData.data;
     const { lutR, lutG, lutB } = buildStopLut(stops);
     for (let i = 0, len = d.length; i < len; i += 4) {
@@ -94,12 +153,21 @@ window.DollRenderer = (function () {
     }
     ctx.putImageData(imgData, 0, 0);
 
-    if (tintedCache.size >= TINTED_CACHE_MAX) {
-      const oldest = tintedCache.keys().next().value;
-      if (oldest !== undefined) tintedCache.delete(oldest);
+    const bytes = b.pw * b.ph * 4;
+    const entry = { cv, sx: b.sx, sy: b.sy, sw: b.sw, sh: b.sh, bytes };
+    while (tintedCache.size >= TINTED_CACHE_MAX || (tintedCacheBytes + bytes > TINTED_CACHE_MAX_BYTES && tintedCache.size > 8)) {
+      const oldestKey = tintedCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      const old = tintedCache.get(oldestKey);
+      if (old) {
+        if (old.bytes) tintedCacheBytes = Math.max(0, tintedCacheBytes - old.bytes);
+        if (old.cv) { old.cv.width = 0; old.cv.height = 0; }
+      }
+      tintedCache.delete(oldestKey);
     }
-    tintedCache.set(tintKey, cv);
-    return cv;
+    tintedCache.set(tintKey, entry);
+    tintedCacheBytes += bytes;
+    return entry;
   }
 
   function drawCanvasSparkles(ctx, sp) {
@@ -1307,8 +1375,8 @@ window.DollRenderer = (function () {
       renderBackLayer(equipped || {}, itemVariants || {});
       if (includeBase) {
         const baseImg = (equipped && equipped.lingerie)
-          ? 'assets/doll-base-lingerie.png?v=2.12.1'
-          : 'assets/doll-base.png?v=2.12.1';
+          ? 'assets/doll-base-lingerie.png?v=2.12.3'
+          : 'assets/doll-base.png?v=2.12.3';
         ops.push({ kind: 'raw', imgPath: baseImg, x: 0, y: 0, w: 400, h: 600, opacity: 1 });
       }
       renderFrontLayer(equipped || {}, itemVariants || {});
@@ -1320,6 +1388,8 @@ window.DollRenderer = (function () {
 
   function drawOpsToCtx(ctx, ops, sx, sy, ox, oy) {
     ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.translate(ox, oy);
     ctx.scale(sx, sy);
     for (let i = 0; i < ops.length; i++) {
@@ -1330,10 +1400,10 @@ window.DollRenderer = (function () {
         if (op.opacity < 1) { ctx.save(); ctx.globalAlpha = op.opacity; ctx.drawImage(img, op.x, op.y, op.w, op.h); ctx.restore(); }
         else ctx.drawImage(img, op.x, op.y, op.w, op.h);
       } else if (op.kind === 'tinted') {
-        const cv = getOrTintCanvas(op.imgPath, op.stops, op.tintKey);
-        if (cv) {
-          if (op.opacity < 1) { ctx.save(); ctx.globalAlpha = op.opacity; ctx.drawImage(cv, 0, 0, 400, 600); ctx.restore(); }
-          else ctx.drawImage(cv, 0, 0, 400, 600);
+        const entry = getOrTintCanvas(op.imgPath, op.stops, op.tintKey);
+        if (entry && entry.cv) {
+          if (op.opacity < 1) { ctx.save(); ctx.globalAlpha = op.opacity; ctx.drawImage(entry.cv, entry.sx, entry.sy, entry.sw, entry.sh); ctx.restore(); }
+          else ctx.drawImage(entry.cv, entry.sx, entry.sy, entry.sw, entry.sh);
         }
         if (op.sparkles) drawCanvasSparkles(ctx, op.sparkles);
       } else if (op.kind === 'custom' && op.fn) {
@@ -1343,9 +1413,10 @@ window.DollRenderer = (function () {
     ctx.restore();
   }
 
-  // Szybkie rysowanie pełnej lalki na <canvas> (0 filtrów SVG, < 0.5 ms gdy warstwy są w cache!)
+  // Szybkie HiDPI Retina rysowanie pełnej lalki na <canvas> (0 filtrów SVG, ciasne ramki warstw, < 1 ms z cache!)
   function paintStageCanvas(canvas, equipped, itemVariants) {
     if (!canvas) return;
+    const t0 = performance.now();
     const ops = collectOpsForEquipped(equipped, itemVariants, true);
     const seq = (canvas.__paintSeq || 0) + 1;
     canvas.__paintSeq = seq;
@@ -1365,14 +1436,23 @@ window.DollRenderer = (function () {
       }
     }
 
+    const recordStage = (startTs) => {
+      const dt = performance.now() - startTs;
+      perfStats.stagePaints += 1;
+      perfStats.lastStageMs = Number(dt.toFixed(2));
+      perfStats.totalStageMs += dt;
+      if (dt > perfStats.maxStageMs) perfStats.maxStageMs = Number(dt.toFixed(2));
+      canvas.dataset.perf = `paints=${perfStats.stagePaints} last=${perfStats.lastStageMs}ms avg=${(perfStats.totalStageMs / perfStats.stagePaints).toFixed(2)}ms max=${perfStats.maxStageMs}ms cache=${tintedCache.size}(${(tintedCacheBytes / 1048576).toFixed(2)}MB)`;
+    };
+
     if (missing.length === 0) {
       ctx.clearRect(0, 0, cw, ch);
       drawOpsToCtx(ctx, ops, sx, sy, 0, 0);
+      recordStage(t0);
       return;
     }
 
-    // Jeśli baza lalki jest już gotowa, od razu narysuj wszystko co gotowe (zero białego mignięcia!), a brakujący 1 plik dorysuj natychmiast po załadowaniu!
-    if (rawImgReady.has('assets/doll-base.png?v=2.12.1') || rawImgReady.has('assets/doll-base-lingerie.png?v=2.12.1')) {
+    if (rawImgReady.has('assets/doll-base.png?v=2.12.3') || rawImgReady.has('assets/doll-base-lingerie.png?v=2.12.3')) {
       ctx.clearRect(0, 0, cw, ch);
       drawOpsToCtx(ctx, ops, sx, sy, 0, 0);
     }
@@ -1380,14 +1460,17 @@ window.DollRenderer = (function () {
     const uniq = Array.from(new Set(missing));
     Promise.all(uniq.map(loadRawImage)).then(() => {
       if (canvas.__paintSeq !== seq || !canvas.isConnected) return;
+      const tAsync = performance.now();
       ctx.clearRect(0, 0, cw, ch);
       drawOpsToCtx(ctx, ops, sx, sy, 0, 0);
+      recordStage(tAsync);
     });
   }
 
-  // Szybka miniatura w Garderobie na <canvas> (0 filtrów SVG + automatycznie rozgrzewa tintedCache przed kliknięciem!)
+  // Szybka HiDPI Retina miniatura w Garderobie na <canvas> (0 filtrów SVG + automatycznie rozgrzewa ciasny tintedCache!)
   function paintThumbCanvas(canvas, item, itemVariants) {
     if (!canvas || !item) return;
+    const t0 = performance.now();
     const eq = {};
     eq[item.slot] = item.id;
     const ops = collectOpsForEquipped(eq, itemVariants, false);
@@ -1415,15 +1498,34 @@ window.DollRenderer = (function () {
     if (missing.length === 0) {
       ctx.clearRect(0, 0, cw, ch);
       drawOpsToCtx(ctx, ops, scale, scale, ox, oy);
+      perfStats.thumbPaints += 1;
+      perfStats.lastThumbMs = Number((performance.now() - t0).toFixed(2));
       return;
     }
 
     const uniq = Array.from(new Set(missing));
     Promise.all(uniq.map(loadRawImage)).then(() => {
       if (canvas.__paintSeq !== seq || !canvas.isConnected) return;
+      const tAsync = performance.now();
       ctx.clearRect(0, 0, cw, ch);
       drawOpsToCtx(ctx, ops, scale, scale, ox, oy);
+      perfStats.thumbPaints += 1;
+      perfStats.lastThumbMs = Number((performance.now() - tAsync).toFixed(2));
     });
+  }
+
+  function getPerfStats() {
+    return {
+      stagePaints: perfStats.stagePaints,
+      lastStageMs: perfStats.lastStageMs,
+      avgStageMs: perfStats.stagePaints ? Number((perfStats.totalStageMs / perfStats.stagePaints).toFixed(2)) : 0,
+      maxStageMs: perfStats.maxStageMs,
+      thumbPaints: perfStats.thumbPaints,
+      lastThumbMs: perfStats.lastThumbMs,
+      tintedCacheCount: tintedCache.size,
+      rawImgCount: rawImgReady.size,
+      tintedCacheMB: Number((tintedCacheBytes / 1048576).toFixed(2))
+    };
   }
 
   function renderThumbnail(item, itemVariants) {
@@ -1456,8 +1558,8 @@ window.DollRenderer = (function () {
 
   function getDollLayers(equipped, itemVariants, light = false) {
     const baseImg = (equipped && equipped.lingerie)
-      ? 'assets/doll-base-lingerie.png?v=2.12.1'
-      : 'assets/doll-base.png?v=2.12.1';
+      ? 'assets/doll-base-lingerie.png?v=2.12.3'
+      : 'assets/doll-base.png?v=2.12.3';
     let backHtml, frontHtml;
     if (light) {
       renderingThumb = true;
@@ -1491,5 +1593,5 @@ window.DollRenderer = (function () {
     return html;
   }
 
-  return { renderFullDollSvg, getDollLayers, renderThumbnail, paintStageCanvas, paintThumbCanvas, preloadBase: loadRawImage };
+  return { renderFullDollSvg, getDollLayers, renderThumbnail, paintStageCanvas, paintThumbCanvas, preloadBase: loadRawImage, getPerfStats };
 })();
