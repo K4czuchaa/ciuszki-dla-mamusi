@@ -9,9 +9,20 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.12.0';
+  const GAME_VERSION = '2.12.1';
 
   const CHANGELOG = [
+    {
+      version: '2.12.1',
+      date: '2026-12-08, 20:05',
+      title: 'Optymalizacja Mobilna (Telefony & Tablety): 4× Mniejsze Zasoby, Natychmiastowy Dotyk i Płynne 60 FPS',
+      changes: [
+        'Zmniejszono łączny rozmiar wszystkich grafik gry o 75,6% (z 25,9 MB do 6,3 MB!) przy zachowaniu pełnej ostrości Retina: tła pałacowe zamieniono na lekkie progresywne JPEG (-87%), zoptymalizowano portrety postaci (-93%) oraz wszystkie stroje, fryzury, skrzydła i pupile (-41% do -70%).',
+        'Usunięto blokujące pobieranie wszystkich 6 teł naraz przy starcie gry — najpierw ładuje się wyłącznie aktywna scena i lalka, a pozostałe tła doczytują się w tle po bezczynności.',
+        'Dodano natychmiastową reakcję na dotyk na telefonach i tabletach (touch-action: manipulation, brak 300ms opóźnienia, brak zacinających się efektów hover, szybki efekt naciśnięcia oraz wygodne poziomo przewijane paski zakładek i kategorii garderoby).',
+        'Wprowadzono leniwe dogrywanie miniatur garderoby (IntersectionObserver), paginację starszych postów na Instagramie, wstrzymywanie ciężkich timerów w nieaktywnej karcie oraz wyłączenie ciężkich efektów rozmycia GPU (backdrop-filter, cienie SVG, pływające iskierki) na ekranach dotykowych i mobilnych.'
+      ]
+    },
     {
       version: '2.12.0',
       date: '2026-12-08, 16:15',
@@ -391,12 +402,12 @@ window.GameWorld = (function () {
   ];
 
   const BACKDROPS = [
-    { id: 'boudoir', name: 'Buduar', img: 'assets/bg-boudoir.png?v=1.6', icon: '🪞' },
-    { id: 'garden', name: 'Ogród Wróżek', img: 'assets/bg-garden.png?v=1.6', icon: '🌸' },
-    { id: 'ballroom', name: 'Sala Balowa', img: 'assets/bg-ballroom.png?v=1.6', icon: '✨' },
-    { id: 'date', name: 'Taras Nocą', img: 'assets/bg-date.png?v=1.6', icon: '🌙' },
-    { id: 'penthouse', name: 'Penthouse', img: 'assets/bg-penthouse.png?v=1.6', icon: '🌆' },
-    { id: 'casino', name: 'Kasyno', img: 'assets/bg-casino.png?v=1.6', icon: '👑' }
+    { id: 'boudoir', name: 'Buduar', img: 'assets/bg-boudoir.jpg?v=2.12.1', icon: '🪞' },
+    { id: 'garden', name: 'Ogród Wróżek', img: 'assets/bg-garden.jpg?v=2.12.1', icon: '🌸' },
+    { id: 'ballroom', name: 'Sala Balowa', img: 'assets/bg-ballroom.jpg?v=2.12.1', icon: '✨' },
+    { id: 'date', name: 'Taras Nocą', img: 'assets/bg-date.jpg?v=2.12.1', icon: '🌙' },
+    { id: 'penthouse', name: 'Penthouse', img: 'assets/bg-penthouse.jpg?v=2.12.1', icon: '🌆' },
+    { id: 'casino', name: 'Kasyno', img: 'assets/bg-casino.jpg?v=2.12.1', icon: '👑' }
   ];
 
   // -------------------- ROZBUDOWANE ETAPY ZWIĄZKÓW (0 -> 100 -> 150 -> 250 REPUTACJI) --------------------

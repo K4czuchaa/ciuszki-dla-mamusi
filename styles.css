@@ -253,11 +253,15 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 /* ==================== WORKSPACE SPLIT ==================== */
 .workspace {
   display: grid;
-  grid-template-columns: 416px 1fr;
+  grid-template-columns: 416px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
-@media (max-width: 1020px) { .workspace { grid-template-columns: 1fr; } }
+.workspace > * {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 1020px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 
 /* ==================== LEFT DOLL STAGE & BACKDROP BAR ==================== */
 .stage-card {
@@ -274,7 +278,7 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   position: relative;
   width: 100%;
   height: 546px;
-  background: url('assets/bg-boudoir.png?v=1.6') center/cover no-repeat;
+  background: url('assets/bg-boudoir.jpg?v=2.12.1') center/cover no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1094,7 +1098,7 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 
 /* ==================== CASINO ==================== */
 .casino-banner {
-  background: linear-gradient(rgba(8, 28, 22, 0.72), rgba(14, 10, 24, 0.9)), url('assets/bg-casino.png?v=1.6') center/cover;
+  background: linear-gradient(rgba(8, 28, 22, 0.72), rgba(14, 10, 24, 0.9)), url('assets/bg-casino.jpg?v=2.12.1') center/cover;
   border-radius: var(--radius-md); padding: 16px; border: 1px solid var(--border-gold); margin-bottom: 14px;
 }
 .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -2749,7 +2753,39 @@ body.no-anim .blind-date-floating {
   background: linear-gradient(155deg, rgba(90, 178, 255, 0.14), rgba(44, 18, 66, 0.82));
 }
 
-/* ==================== RENDER & COMPOSITING OPTIMIZATIONS (v2.11.1) ==================== */
+/* ==================== RENDER & COMPOSITING OPTIMIZATIONS (v2.11.1 + v2.12.1 MOBILE) ==================== */
+button,
+a,
+input,
+select,
+textarea,
+.btn,
+.icon-btn,
+.nav-tab,
+.cat-pill,
+.item-card,
+.variant-dot,
+.backdrop-btn,
+.dialogue-opt,
+.curr-pill,
+.roulette-bet-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+.icon-btn:active,
+.nav-tab:active,
+.cat-pill:active,
+.item-card:active,
+.dialogue-opt:active,
+.backdrop-btn:active,
+.roulette-bet-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.05s !important;
+}
+
 .item-card,
 .lookbook-card,
 .boutique-card {
@@ -2760,8 +2796,223 @@ body.no-anim .blind-date-floating {
   content-visibility: auto;
   contain-intrinsic-size: 520px;
 }
+.modal-overlay,
+.notif-drawer,
+.phone-drawer {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 #roulette-rotor {
   will-change: transform;
+}
+
+/* ==================== MOBILE & TABLET GPU + TOUCH OPTIMIZATIONS (v2.12.1) ==================== */
+@media (hover: none), (pointer: coarse) {
+  .item-card:hover,
+  .nav-tab:hover,
+  .icon-btn:hover,
+  .curr-pill:hover,
+  .btn:hover,
+  .dialogue-opt:hover,
+  .roulette-bet-btn:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 1020px), (pointer: coarse) {
+  /* Wyłącz ciężkie filtry GPU (backdrop-filter i drop-shadow) — ogromny skok płynności na iOS Safari i Android Chrome! */
+  .top-hud,
+  .toast,
+  .modal-overlay,
+  .blind-date-floating,
+  .notif-drawer,
+  .phone-drawer {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .top-hud {
+    background: linear-gradient(135deg, rgba(46, 21, 52, 0.97), rgba(26, 11, 32, 0.98));
+    box-shadow: 0 8px 24px rgba(8, 2, 12, 0.48);
+    animation: none;
+  }
+  .modal-overlay {
+    background: rgba(10, 3, 14, 0.86);
+  }
+  .ambient-sparkles {
+    display: none !important;
+  }
+  .brand-crest,
+  .exp-fill,
+  .pet-shadow,
+  .pet-float,
+  .pet-bob,
+  .blind-date-floating,
+  .wheel-rim-lights {
+    animation: none !important;
+  }
+  .coin-svg,
+  .ticket-svg,
+  .doll-mount,
+  .roulette-stage,
+  .pet-stage-img {
+    filter: none !important;
+  }
+  .stage-card {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+  }
+  .panel-card,
+  .wardrobe-items-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .panel-enter {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px) {
+  #app {
+    padding: 8px 10px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  .top-hud {
+    padding: 10px 12px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  .brand-title {
+    font-size: 1.08rem;
+  }
+  .brand-sub {
+    font-size: 0.68rem;
+  }
+  .hud-level {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .exp-wrap {
+    flex: 1;
+    width: auto;
+  }
+  .hud-currencies {
+    width: 100%;
+    gap: 6px;
+  }
+  .curr-pill {
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  .hud-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .icon-btn {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 0.78rem;
+  }
+
+  /* Płynny, poziomo przewijany pasek zakładek głównych na telefonie/tablecie */
+  .main-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin: 10px -2px 10px;
+    gap: 6px;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 8px 13px;
+    font-size: 0.84rem;
+  }
+
+  /* Kompaktowa scena lalki, żeby nie zajmowała całego pionowego ekranu telefonu */
+  .stage-backdrop {
+    height: min(440px, 62vh);
+  }
+  .doll-mount {
+    width: min(296px, 76vw);
+    height: min(444px, 60vh);
+  }
+
+  /* Poziomy pasek kategorii garderoby zamiast 18 wierszy w pionie! */
+  .wardrobe-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .cat-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 8px;
+  }
+  .cat-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-group {
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  .cat-group + .cat-group {
+    padding-top: 0;
+    padding-left: 8px;
+    border-top: none;
+    border-left: 1px dashed rgba(255, 215, 165, 0.22);
+  }
+  .cat-group-title {
+    display: none;
+  }
+  .cat-list-vertical {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .cat-pill {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 7px 11px;
+  }
+
+  .items-grid {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 8px;
+  }
+  .item-card {
+    padding: 8px;
+  }
+  .variant-dot {
+    width: 24px;
+    height: 24px;
+  }
+  .dialogue-opt {
+    min-height: 44px;
+    padding: 11px 13px;
+  }
+  .modal-box {
+    max-height: 88vh;
+    padding: 16px;
+  }
+  .blind-date-floating {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+  }
 }
 
 

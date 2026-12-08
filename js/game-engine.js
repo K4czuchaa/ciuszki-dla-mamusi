@@ -317,21 +317,37 @@ window.GameEngine = (function () {
   }
 
   let saveTimer = null;
+  let saveIdleId = null;
   let saveDirty = false;
   function flushSaveState(force = false) {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (saveIdleId && typeof cancelIdleCallback === 'function') { cancelIdleCallback(saveIdleId); saveIdleId = null; }
     if (!force && !saveDirty) return;
     saveDirty = false;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
   }
   function saveState() {
     saveDirty = true;
-    if (saveTimer) return;
-    saveTimer = setTimeout(() => flushSaveState(false), 180);
+    if (saveTimer || saveIdleId) return;
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      if (typeof requestIdleCallback === 'function') {
+        saveIdleId = requestIdleCallback(() => {
+          saveIdleId = null;
+          flushSaveState(false);
+        }, { timeout: 1200 });
+      } else {
+        flushSaveState(false);
+      }
+    }, 450);
   }
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('beforeunload', () => flushSaveState(false));
     window.addEventListener('pagehide', () => flushSaveState(false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushSaveState(false);
+      else tick();
+    });
   }
 
   function subscribe(fn) { listeners.push(fn); }
@@ -4089,7 +4105,10 @@ window.GameEngine = (function () {
     return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
   }
 
-  setInterval(tick, 1000);
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    tick();
+  }, 1000);
 
   return {
     INTERVALS,

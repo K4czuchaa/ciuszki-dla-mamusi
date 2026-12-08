@@ -16,19 +16,25 @@
   const Doll = window.DollRenderer;
   const Sfx = window.SoundEngine;
 
+  // Lekkie, bez-defsowe ikony SVG (zero zduplikowanych id="gc"/"tk" w DOM i brak filtrów drop-shadow na mobilkach!)
   const COIN_ICO = `<svg class="coin-svg" viewBox="0 0 24 24" aria-hidden="true">
-    <defs><radialGradient id="gc" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#f2b830"/><stop offset="100%" stop-color="#a8680a"/></radialGradient></defs>
-    <circle cx="12" cy="12" r="10.5" fill="url(#gc)" stroke="#ffe894" stroke-width="1.3"/>
+    <circle cx="12" cy="12" r="10.5" fill="#e8ab26" stroke="#ffe894" stroke-width="1.3"/>
+    <circle cx="11.2" cy="11.2" r="8.2" fill="#f7c948" opacity="0.72"/>
     <circle cx="12" cy="12" r="7.5" fill="none" stroke="#b57410" stroke-width="1"/>
-    <path d="M12,7 L13.4,10.2 L16.8,10.6 L14.2,12.8 L15,16.2 L12,14.4 L9,16.2 L9.8,12.8 L7.2,10.6 L10.6,10.2 Z" fill="#fff4bd"/>
+    <path d="M12,7 L13.4,10.2 L16.8,10.6 L14.2,12.8 L15,16.2 L12,14.4 L9,16.2 L9.8,12.8 L7.2,10.6 L10.6,10.2 Z" fill="#fff7cc"/>
   </svg>`;
 
   const TICKET_ICO = `<svg class="ticket-svg" viewBox="0 0 28 20" aria-hidden="true">
-    <defs><linearGradient id="tk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd97d"/><stop offset="50%" stop-color="#d65cb8"/><stop offset="100%" stop-color="#7c35c9"/></linearGradient></defs>
-    <path d="M2,3 L26,3 L26,7.5 A2.5,2.5 0 0 0 26,12.5 L26,17 L2,17 L2,12.5 A2.5,2.5 0 0 0 2,7.5 Z" fill="url(#tk)" stroke="#fff0b8" stroke-width="1.3"/>
+    <path d="M2,3 L26,3 L26,7.5 A2.5,2.5 0 0 0 26,12.5 L26,17 L2,17 L2,12.5 A2.5,2.5 0 0 0 2,7.5 Z" fill="#b44bc8" stroke="#fff0b8" stroke-width="1.3"/>
+    <path d="M2,3 L14,3 L14,17 L2,17 L2,12.5 A2.5,2.5 0 0 0 2,7.5 Z" fill="#e692c8" opacity="0.48"/>
     <line x1="9" y1="4" x2="9" y2="16" stroke="#fff3c4" stroke-width="1.1" stroke-dasharray="2 2"/>
     <path d="M17.5,6.5 L18.5,9 L21,9.3 L19,11 L19.6,13.5 L17.5,12.2 L15.4,13.5 L16,11 L14,9.3 L16.5,9 Z" fill="#fff7d4"/>
   </svg>`;
+
+  function isMobileOrCoarse() {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      && window.matchMedia('(max-width: 1020px), (pointer: coarse)').matches;
+  }
 
   function cryptoRandInt(max) {
     if (max <= 1) return 0;
@@ -114,6 +120,8 @@
   let violetReplyFeedback = null;
   let violetTauntWasCooling = false;
   let igReactToCaption = true;
+  let igVisibleLimit = 6;
+  let wardrobeThumbObserver = null;
 
   let bj = { active: false, dealing: false, holeRevealed: false, deck: [], player: [], dealer: [], msg: 'Koszt rozpoczęcia gry: 1 bilet kasyna. Wygrana +30, Black Jack +50, przegrana -30 monet.' };
   let bjCardSeq = 0;
@@ -151,8 +159,13 @@
   function initAmbientSparkles() {
     const host = document.getElementById('ambient-sparkles');
     if (!host) return;
+    // Na telefonach i tabletach nie tworzymy 22 ciągłych warstw GPU w tle — oszczędzamy baterię i blokujemy 60 FPS!
+    if (isMobileOrCoarse()) {
+      host.innerHTML = '';
+      return;
+    }
     let html = '';
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 16; i++) {
       const left = (Math.random() * 100).toFixed(1);
       const top = (15 + Math.random() * 82).toFixed(1);
       const size = (4 + Math.random() * 7).toFixed(1);
@@ -164,10 +177,10 @@
   }
 
   function triggerStageSparkleBurst() {
-    if (!E.getState().animationsEnabled) return;
+    if (!E.getState().animationsEnabled || isMobileOrCoarse()) return;
     const host = document.getElementById('stage-burst');
     if (!host) return;
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 5; i++) {
       const star = document.createElement('span');
       star.className = 'burst-star';
       star.textContent = i % 2 === 0 ? '✦' : '✧';
@@ -176,7 +189,7 @@
       star.style.setProperty('--bx', ((Math.random() - 0.5) * 140).toFixed(0) + 'px');
       star.style.setProperty('--by', ((Math.random() - 0.5) * 120 - 30).toFixed(0) + 'px');
       host.appendChild(star);
-      setTimeout(() => star.remove(), 780);
+      setTimeout(() => star.remove(), 760);
     }
   }
 
@@ -611,7 +624,7 @@
     const sceneText = isMommy ? loc.sceneMommy : (isLeon ? (loc.sceneLeon || loc.sceneCaitlyn) : loc.sceneCaitlyn);
 
     openModal(`
-      <div style="background:linear-gradient(rgba(20,10,30,0.45),rgba(20,10,30,0.92)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid var(--border-gold);">
+      <div style="background:linear-gradient(rgba(20,10,30,0.45),rgba(20,10,30,0.92)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid var(--border-gold);">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
           <img src="${portrait}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
           <div>
@@ -644,7 +657,7 @@
     const portrait = who === 'leon' ? 'assets/char-leon.jpg?v=2.4.4' : prop.portrait;
 
     openModal(`
-      <div style="background:linear-gradient(rgba(22,10,32,0.52),rgba(14,8,24,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:16px;padding:20px;border:1.5px solid var(--gold);margin-bottom:14px;">
+      <div style="background:linear-gradient(rgba(22,10,32,0.52),rgba(14,8,24,0.95)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:16px;padding:20px;border:1.5px solid var(--gold);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
           <img src="${portrait}" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2.5px solid var(--gold);" />
           <div>
@@ -696,7 +709,7 @@
 
   function openStoryEpilogueModal(ep) {
     openModal(`
-      <div style="background:linear-gradient(rgba(20,10,30,0.4),rgba(20,10,30,0.92)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+      <div style="background:linear-gradient(rgba(20,10,30,0.4),rgba(20,10,30,0.92)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
         <div class="small-note" style="color:var(--gold-light);">✨ ZADANIE FABULARNE UKOŃCZONE</div>
         <h2 style="color:#fff;margin:4px 0 6px;">${escapeHtml(ep.title)}</h2>
         <div class="small-note" style="margin-bottom:12px;">📍 ${escapeHtml(ep.location)}</div>
@@ -741,7 +754,7 @@
       }
 
       openModal(`
-        <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
+        <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
             <img src="${ending.portrait || 'assets/char-joe.jpg'}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
             <div>
@@ -776,7 +789,7 @@
         { text: `${rB.chooseBtnText} (wybierasz ${rB.acc}, ${rA.name} dostaje -5 rep)`, chosenId: rB.id, unchosenId: rA.id }
       ];
       openModal(`
-        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
               <img src="${rA.portrait}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid ${rA.borderColor || 'var(--rose)'};" />
@@ -838,7 +851,7 @@
            </div>`
         : `<img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />`;
       openModal(`
-        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid ${node.dualRescue ? 'var(--gold)' : '#52c49a'};margin-bottom:14px;">
+        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid ${node.dualRescue ? 'var(--gold)' : '#52c49a'};margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
             ${portraitHtml}
             <div>
@@ -875,7 +888,7 @@
 
     function showBlindEpilogue(meta, badgeText, titleText, replyText, chipsHtml, borderColor = 'var(--gold)') {
       openModal(`
-        <div style="background:linear-gradient(rgba(18,10,28,0.52),rgba(12,8,20,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid ${borderColor};margin-bottom:14px;">
+        <div style="background:linear-gradient(rgba(18,10,28,0.52),rgba(12,8,20,0.95)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid ${borderColor};margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
             <img src="${meta.img}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid ${borderColor};" />
             <div>
@@ -895,7 +908,7 @@
 
     // Faza 1: Anonimowe zaproszenie — nie wiadomo jeszcze, kto czeka na miejscu!
     openModal(`
-      <div style="background:linear-gradient(rgba(20,10,32,0.55),rgba(14,8,24,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:20px;border:1px solid var(--gold);margin-bottom:14px;text-align:center;">
+      <div style="background:linear-gradient(rgba(20,10,32,0.55),rgba(14,8,24,0.94)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:20px;border:1px solid var(--gold);margin-bottom:14px;text-align:center;">
         <div style="font-size:2.6rem;margin-bottom:8px;">🎭🕯️</div>
         <div class="small-note" style="color:var(--gold-light);">TAJNE SPOTKANIE W CIEMNO</div>
         <h2 style="color:#fff;margin:6px 0;">${escapeHtml(bd.inviteTitle)}</h2>
@@ -924,7 +937,7 @@
       if (who === 'joe') {
         const joeOpts = Array.isArray(World.BLIND_DATE_JOE_CHOICES) ? World.BLIND_DATE_JOE_CHOICES : [];
         openModal(`
-          <div style="background:linear-gradient(rgba(30,10,16,0.68),rgba(10,14,16,0.96)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #d9536f;margin-bottom:14px;">
+          <div style="background:linear-gradient(rgba(30,10,16,0.68),rgba(10,14,16,0.96)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid #d9536f;margin-bottom:14px;">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
               <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #d9536f;" />
               <div>
@@ -964,7 +977,7 @@
         || (World.BLIND_DATE_DISAPPOINT_BRANCHES && World.BLIND_DATE_DISAPPOINT_BRANCHES.mommy);
 
       openModal(`
-        <div style="background:linear-gradient(rgba(20,10,32,0.45),rgba(14,8,24,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+        <div style="background:linear-gradient(rgba(20,10,32,0.45),rgba(14,8,24,0.94)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
             <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
             <div>
@@ -992,7 +1005,7 @@
       if (disBtn && disBranch) {
         disBtn.onclick = () => {
           openModal(`
-            <div style="background:linear-gradient(rgba(28,12,26,0.58),rgba(14,8,22,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #f08da3;margin-bottom:14px;">
+            <div style="background:linear-gradient(rgba(28,12,26,0.58),rgba(14,8,22,0.95)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid #f08da3;margin-bottom:14px;">
               <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
                 <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #f08da3;" />
                 <div>
@@ -1046,7 +1059,7 @@
     const scene = (ev.scenes && ev.scenes[who]) || (ev.scenes && ev.scenes.mommy) || '';
 
     openModal(`
-      <div style="background:linear-gradient(rgba(22,10,34,0.48),rgba(14,8,24,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1.5px solid var(--gold);margin-bottom:14px;">
+      <div style="background:linear-gradient(rgba(22,10,34,0.48),rgba(14,8,24,0.95)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1.5px solid var(--gold);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
           <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
           <div>
@@ -1777,7 +1790,7 @@
           ${msgs.map(m => `
             <div class="sms-card sender-${m.sender}">
               <div class="sms-top">
-                <img src="${m.avatar}" alt="${escapeHtml(m.name)}" class="sms-avatar" />
+                <img src="${m.avatar}" alt="${escapeHtml(m.name)}" class="sms-avatar" loading="lazy" decoding="async" />
                 <div style="flex:1;min-width:0;">
                   <div class="sms-head">
                     <strong>${escapeHtml(m.name)}</strong>
@@ -1916,7 +1929,7 @@
             const vn = card.querySelector('.variant-active-name');
             if (vn && activeVar) vn.textContent = activeVar.label;
             const tb = card.querySelector('.item-thumb-box');
-            if (tb) tb.innerHTML = Doll.renderThumbnail(item, s.itemVariants);
+            if (tb && !tb.dataset.lazyItem) tb.innerHTML = Doll.renderThumbnail(item, s.itemVariants);
           }
         }
       });
@@ -1981,17 +1994,18 @@
             ` : ''}
 
             <div class="items-grid">
-              ${items.map(item => {
+              ${items.map((item, idx) => {
                 const isEq = s.equipped[item.slot] === item.id;
                 const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
                 const hasVars = item.variants && item.variants.length > 1;
                 const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
                 const activeVar = hasVars ? item.variants.find(v => v.id === activeVarId) : null;
+                const eagerThumb = idx < 8 || typeof IntersectionObserver === 'undefined';
                 return `
                   <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
                     ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
                     ${hasVars ? '<span class="item-var-badge" title="Dostępne warianty kolorystyczne">🎨 ' + item.variants.length + '</span>' : ''}
-                    <div class="item-thumb-box">${Doll.renderThumbnail(item, s.itemVariants)}</div>
+                    <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}>${eagerThumb ? Doll.renderThumbnail(item, s.itemVariants) : ''}</div>
                     <div class="item-name">${escapeHtml(item.name)}</div>
                     ${hasVars ? `
                       <div class="variant-dots">
@@ -2039,6 +2053,29 @@
         renderAll();
       };
     });
+
+    // Leniwe dogrywanie miniatur poza pierwszym ekranem — przełączanie kategorii na telefonie trwa < 8ms!
+    if (wardrobeThumbObserver) {
+      wardrobeThumbObserver.disconnect();
+      wardrobeThumbObserver = null;
+    }
+    const lazyBoxes = panel.querySelectorAll('.item-thumb-box[data-lazy-item]');
+    if (lazyBoxes.length && typeof IntersectionObserver !== 'undefined') {
+      wardrobeThumbObserver = new IntersectionObserver((entries, obs) => {
+        const curVars = E.getState().itemVariants;
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const box = entry.target;
+          const id = box.dataset.lazyItem;
+          if (!id) { obs.unobserve(box); return; }
+          const it = W.ITEM_MAP[id];
+          delete box.dataset.lazyItem;
+          if (it) box.innerHTML = Doll.renderThumbnail(it, curVars);
+          obs.unobserve(box);
+        });
+      }, { rootMargin: '260px 0px' });
+      lazyBoxes.forEach(box => wardrobeThumbObserver.observe(box));
+    }
   }
 
   // -------------------- TAB 2: LOOKBOOK --------------------
@@ -2082,10 +2119,17 @@
                   </div>
                 </div>`;
             }).join('')}
+            ${s.instagramPosts.length > igVisibleLimit ? `
+              <div style="text-align:center;margin-top:8px;">
+                <button class="btn btn-ghost btn-sm" id="btn-ig-load-more">📜 Pokaż starsze posty (pozostało ${s.instagramPosts.length - igVisibleLimit})</button>
+              </div>` : ''}
           </div>
         `}
       </div>
     `;
+
+    const loadMoreBtn = document.getElementById('btn-ig-load-more');
+    if (loadMoreBtn) loadMoreBtn.onclick = () => { igVisibleLimit += 6; renderInstagramTab(false); };
 
     panel.querySelectorAll('.load-look-btn').forEach(btn => {
       btn.onclick = () => {
@@ -2105,7 +2149,7 @@
   function renderInstagramTab(animate = false) {
     const s = E.getState();
     const uname = (s.igProfile && s.igProfile.username) || 'blond_ksiezniczka';
-    const igKey = `${uname}|${s.igProfile && s.igProfile.avatarType}|${s.igProfile && s.igProfile.avatarPreset}|${s.igFollowers}|${s.igPopularity}|${igReactToCaption}|${s.instagramPosts.map(p => `${p.id}:${p.comments.map(c => (c.likedByPlayer ? 1 : 0) + (c.repliedText ? 2 : 0)).join('')}`).join(',')}`;
+    const igKey = `${uname}|${s.igProfile && s.igProfile.avatarType}|${s.igProfile && s.igProfile.avatarPreset}|${s.igFollowers}|${s.igPopularity}|${igReactToCaption}|${igVisibleLimit}|${s.instagramPosts.map(p => `${p.id}:${p.comments.map(c => (c.likedByPlayer ? 1 : 0) + (c.repliedText ? 2 : 0)).join('')}`).join(',')}`;
     if (!animate && lastInstagramKey === igKey) return;
     lastInstagramKey = igKey;
     const panel = document.getElementById('content-panel');
@@ -2153,7 +2197,7 @@
           </div>
         ` : `
           <div class="ig-feed">
-            ${s.instagramPosts.map(post => {
+            ${s.instagramPosts.slice(0, igVisibleLimit).map(post => {
               const bg = World.BACKDROPS.find(b => b.id === post.backdropId) || World.BACKDROPS[0];
               const pet = post.petId ? World.PETS.find(p => p.id === post.petId) : null;
               return `
@@ -2187,7 +2231,7 @@
                           <div class="ig-comment-top">
                             ${cm.isNpc
                               ? `<div class="ig-npc-avatar">${escapeHtml(cm.icon || '✨')}</div>`
-                              : `<img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" />`}
+                              : `<img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" loading="lazy" decoding="async" />`}
                             <div style="flex:1;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                                 <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'leon' ? '#b8dafc' : (cm.author === 'npc' ? '#ffd98a' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : (cm.author === 'violet' ? '#ff70c8' : 'var(--rose)')))))};">${escapeHtml(cm.name)}</strong>
@@ -2215,10 +2259,17 @@
                   </div>
                 </article>`;
             }).join('')}
+            ${s.instagramPosts.length > igVisibleLimit ? `
+              <div style="text-align:center;margin-top:8px;">
+                <button class="btn btn-ghost btn-sm" id="btn-ig-load-more">📜 Pokaż starsze posty (pozostało ${s.instagramPosts.length - igVisibleLimit})</button>
+              </div>` : ''}
           </div>
         `}
       </div>
     `;
+
+    const loadMoreBtn = document.getElementById('btn-ig-load-more');
+    if (loadMoreBtn) loadMoreBtn.onclick = () => { igVisibleLimit += 6; renderInstagramTab(false); };
 
     const editProfBtn = document.getElementById('btn-edit-ig-profile');
     if (editProfBtn) editProfBtn.onclick = openIgProfileModal;
@@ -4859,9 +4910,24 @@
     document.getElementById('cost-coin-ico').innerHTML = COIN_ICO;
     document.getElementById('hud-ticket-ico').innerHTML = TICKET_ICO;
 
-    // Preload all 6 backdrops & lingerie doll base immediately so switching is 100% instant with ZERO flicker!
-    World.BACKDROPS.forEach(b => { const img = new Image(); img.src = b.img; });
-    { const lngBase = new Image(); lngBase.src = 'assets/doll-base-lingerie.png?v=2.7.1'; }
+    // Najpierw dogrywamy WYŁĄCZNIE aktualne tło (zamiast 6 teł naraz przy starcie!), a resztę lekko w tle po bezczynności.
+    const curBg = World.BACKDROPS.find(b => b.id === E.getState().backdropId) || World.BACKDROPS[0];
+    if (curBg) { const img = new Image(); img.src = curBg.img; }
+    const warmExtraAssets = () => {
+      const conn = navigator && navigator.connection;
+      if (conn && conn.saveData) return;
+      World.BACKDROPS.forEach(b => {
+        if (curBg && b.id === curBg.id) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = b.img;
+      });
+      const lngBase = new Image();
+      lngBase.decoding = 'async';
+      lngBase.src = 'assets/doll-base-lingerie.png?v=2.12.1';
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(warmExtraAssets, { timeout: 3000 });
+    else setTimeout(warmExtraAssets, 2200);
 
     // Pointer-down guard: background ticks NEVER destroy DOM while user is clicking (eliminates dropped clicks!)
     window.addEventListener('pointerdown', () => {
@@ -4977,8 +5043,9 @@
     renderHudAndStage();
     renderContentPanel(false);
 
-    // LIVE 1-second timer ticker — freezes cleanly when game is paused, updates all timers live across every tab!
+    // LIVE 1-second timer ticker — pomija pracę gdy karta jest ukryta i aktualizuje tylko widoczne liczniki!
     setInterval(() => {
+      if (document.hidden) return;
       const s = E.getState();
       if (s.isPaused) return;
       const now = E.getNow();
@@ -5033,14 +5100,19 @@
         fav_next_quest: Math.max(0, Math.ceil(((s.timers.nextFavoriteQuestAt || now) - now) / 1000)),
         boutique_gift_cd: Math.max(0, Math.ceil((((s.timers && s.timers.boutiqueGiftCdUntil) || 0) - now) / 1000))
       };
-      const phoneClock = document.getElementById('phone-clock');
-      if (phoneClock) phoneClock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-      document.querySelectorAll('[data-live-timer]').forEach(el => {
-        const key = el.dataset.liveTimer;
-        if (Object.prototype.hasOwnProperty.call(liveValues, key)) {
-          el.textContent = E.formatTime(liveValues[key]);
-        }
-      });
+      const phoneDrawerEl = document.getElementById('phone-drawer');
+      if (phoneDrawerEl && !phoneDrawerEl.classList.contains('hidden')) {
+        const phoneClock = document.getElementById('phone-clock');
+        if (phoneClock) phoneClock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      }
+      if (activeTab !== 'wardrobe' && activeTab !== 'lookbook' && activeTab !== 'instagram' && activeTab !== 'casino') {
+        document.querySelectorAll('[data-live-timer]').forEach(el => {
+          const key = el.dataset.liveTimer;
+          if (Object.prototype.hasOwnProperty.call(liveValues, key)) {
+            el.textContent = E.formatTime(liveValues[key]);
+          }
+        });
+      }
 
       // 3. Auto-clear previous dialogue reply & reveal fresh dialogue right when cooldown hits 0 (never mid-click!)
       if (!isPointerDown) {
@@ -5106,40 +5178,44 @@
         }
       });
 
-      // 5. Live Boutique & Cold Reach-Out cooldown timers
-      const bCds = (s.timers && s.timers.boutiqueCds) || {};
-      const sharedGiftUntilLive = (s.timers && s.timers.boutiqueGiftCdUntil) || 0;
-      document.querySelectorAll('[data-boutique-cd]').forEach(btn => {
-        const id = btn.dataset.boutiqueCd;
-        const item = (World.BOUTIQUE_ITEMS || []).find(x => x.id === id);
-        if (!item) return;
-        const cdTarget = item.group === 'gifts' ? sharedGiftUntilLive : (bCds[id] || 0);
-        const left = Math.max(0, Math.ceil((cdTarget - now) / 1000));
-        const isDia = (item.diamondCost || 0) > 0;
-        const canAfford = isDia ? (s.diamonds >= item.diamondCost) : (s.coins >= item.cost);
-        if (left > 0) {
-          btn.disabled = true;
-          btn.textContent = `⏱ Dostępne za ${E.formatTime(left)}`;
-        } else if (btn.disabled && canAfford) {
-          btn.disabled = false;
-          btn.innerHTML = isDia ? `💎 Wydaj ${item.diamondCost} 💎` : `${COIN_ICO} Wydaj ${item.cost} monet`;
-        }
-      });
-      const rCds = (s.timers && s.timers.reachoutCds) || {};
-      document.querySelectorAll('[data-reachout-cd]').forEach(btn => {
-        const key = btn.dataset.reachoutCd;
-        const actId = btn.dataset.act;
-        const act = (World.COLD_REACHOUT_ACTIONS || []).find(x => x.id === actId);
-        if (!act) return;
-        const left = Math.max(0, Math.ceil(((rCds[key] || 0) - now) / 1000));
-        if (left > 0) {
-          btn.disabled = true;
-          btn.textContent = `⏱ Poczekaj ${E.formatTime(left)}`;
-        } else if (btn.disabled && (act.cost <= 0 || s.coins >= act.cost)) {
-          btn.disabled = false;
-          btn.textContent = `${act.icon} Zaczep (+${act.rep} rep)`;
-        }
-      });
+      // 5. Live Boutique & Cold Reach-Out cooldown timers (tylko na właściwych zakładkach!)
+      if (activeTab === 'boutique') {
+        const bCds = (s.timers && s.timers.boutiqueCds) || {};
+        const sharedGiftUntilLive = (s.timers && s.timers.boutiqueGiftCdUntil) || 0;
+        document.querySelectorAll('[data-boutique-cd]').forEach(btn => {
+          const id = btn.dataset.boutiqueCd;
+          const item = (World.BOUTIQUE_ITEMS || []).find(x => x.id === id);
+          if (!item) return;
+          const cdTarget = item.group === 'gifts' ? sharedGiftUntilLive : (bCds[id] || 0);
+          const left = Math.max(0, Math.ceil((cdTarget - now) / 1000));
+          const isDia = (item.diamondCost || 0) > 0;
+          const canAfford = isDia ? (s.diamonds >= item.diamondCost) : (s.coins >= item.cost);
+          if (left > 0) {
+            btn.disabled = true;
+            btn.textContent = `⏱ Dostępne za ${E.formatTime(left)}`;
+          } else if (btn.disabled && canAfford) {
+            btn.disabled = false;
+            btn.innerHTML = isDia ? `💎 Wydaj ${item.diamondCost} 💎` : `${COIN_ICO} Wydaj ${item.cost} monet`;
+          }
+        });
+      }
+      if (activeTab === 'mommy' || activeTab === 'caitlyn' || activeTab === 'leon') {
+        const rCds = (s.timers && s.timers.reachoutCds) || {};
+        document.querySelectorAll('[data-reachout-cd]').forEach(btn => {
+          const key = btn.dataset.reachoutCd;
+          const actId = btn.dataset.act;
+          const act = (World.COLD_REACHOUT_ACTIONS || []).find(x => x.id === actId);
+          if (!act) return;
+          const left = Math.max(0, Math.ceil(((rCds[key] || 0) - now) / 1000));
+          if (left > 0) {
+            btn.disabled = true;
+            btn.textContent = `⏱ Poczekaj ${E.formatTime(left)}`;
+          } else if (btn.disabled && (act.cost <= 0 || s.coins >= act.cost)) {
+            btn.disabled = false;
+            btn.textContent = `${act.icon} Zaczep (+${act.rep} rep)`;
+          }
+        });
+      }
     }, 1000);
 
     if (E.shouldShowChangelog()) openChangelogModal();

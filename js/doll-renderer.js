@@ -18,6 +18,9 @@ window.DollRenderer = (function () {
   const sharedFilterMap = new Map();
   let sharedFilterSeq = 0;
   let sharedFilterDefsEl = null;
+  const IS_MOBILE_FAST = (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
+    ? window.matchMedia('(max-width: 1020px), (pointer: coarse)').matches
+    : false;
 
   function ensureSharedFilterBank() {
     if (sharedFilterDefsEl && sharedFilterDefsEl.isConnected) return sharedFilterDefsEl;
@@ -113,7 +116,7 @@ window.DollRenderer = (function () {
     const tB = stops.map(x => x[2].toFixed(3)).join(' ');
 
     const sp = sparkleCoords ? fairySparkles(sparkleCoords.stars, sparkleCoords.dots) : '';
-    const useShadow = shadow && !renderingThumb;
+    const useShadow = shadow && !renderingThumb && !IS_MOBILE_FAST;
     const drop = useShadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.2" flood-color="#22091b" flood-opacity="0.30"/>' : '';
     const fBounds = useShadow ? 'x="-5%" y="-4%" width="110%" height="108%"' : 'x="0%" y="0%" width="100%" height="100%"';
     const fBody = `<feComponentTransfer in="SourceGraphic" result="recol"><feFuncR type="table" tableValues="${tR}"/><feFuncG type="table" tableValues="${tG}"/><feFuncB type="table" tableValues="${tB}"/></feComponentTransfer>${drop}`;
@@ -195,7 +198,7 @@ window.DollRenderer = (function () {
     const tR = stops.map(x => x[0].toFixed(3)).join(' ');
     const tG = stops.map(x => x[1].toFixed(3)).join(' ');
     const tB = stops.map(x => x[2].toFixed(3)).join(' ');
-    const useShadow = shadow && !renderingThumb;
+    const useShadow = shadow && !renderingThumb && !IS_MOBILE_FAST;
     const drop = useShadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.1" flood-color="#361c08" flood-opacity="0.22"/>' : '';
     const fBounds = useShadow ? 'x="-5%" y="-4%" width="110%" height="108%"' : 'x="0%" y="0%" width="100%" height="100%"';
     const fBody = `<feComponentTransfer in="SourceGraphic" result="recol"><feFuncR type="table" tableValues="${tR}"/><feFuncG type="table" tableValues="${tG}"/><feFuncB type="table" tableValues="${tB}"/></feComponentTransfer>${drop}`;
@@ -246,7 +249,7 @@ window.DollRenderer = (function () {
   }
 
   function fairySparkles(stars, dots) {
-    let out = renderingThumb ? '<g opacity="0.92">' : '<g filter="url(#sparkleGlow)" opacity="0.92">';
+    let out = (renderingThumb || IS_MOBILE_FAST) ? '<g opacity="0.92">' : '<g filter="url(#sparkleGlow)" opacity="0.92">';
     (stars || []).forEach(([x, y, s]) => {
       out += `<path d="M${x},${y - s} Q${x},${y} ${x + s},${y} Q${x},${y} ${x},${y + s} Q${x},${y} ${x - s},${y} Q${x},${y} ${x},${y - s} Z" fill="#fffef5"/>`;
     });
@@ -1010,8 +1013,8 @@ window.DollRenderer = (function () {
 
   function getDollLayers(equipped, itemVariants, light = false) {
     const baseImg = (equipped && equipped.lingerie)
-      ? 'assets/doll-base-lingerie.png?v=2.7.1'
-      : 'assets/doll-base.png';
+      ? 'assets/doll-base-lingerie.png?v=2.12.1'
+      : 'assets/doll-base.png?v=2.12.1';
     let backHtml, frontHtml;
     if (light) {
       renderingThumb = true;
