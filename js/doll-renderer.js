@@ -468,19 +468,21 @@ window.DollRenderer = (function () {
 
   function renderHairBack(s) {
     const t = resolveHairType(s);
-    const backImg = renderAiHairOverlay(`assets/ai-hair-${t}-back.png?v=2.6.0`, s.c1, s.c2, s.c3, { shadow: true });
+    const ver = (t === 'royalBraid' || t === 'twinBraids') ? '2.7.0' : '2.6.0';
+    const backImg = renderAiHairOverlay(`assets/ai-hair-${t}-back.png?v=${ver}`, s.c1, s.c2, s.c3, { shadow: true });
     // For lowChignon, pearls sit on the low bun behind the neck:
     if (t === 'lowChignon') {
-      return `${backImg}<image href="assets/ai-hair-${t}-acc.png?v=2.6.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>`;
+      return `${backImg}<image href="assets/ai-hair-${t}-acc.png?v=${ver}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>`;
     }
     return backImg;
   }
 
   function renderHairFront(s) {
     const t = resolveHairType(s);
-    const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=2.6.0`, s.c1, s.c2, s.c3, { shadow: false });
+    const ver = (t === 'royalBraid' || t === 'twinBraids') ? '2.7.0' : '2.6.0';
+    const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=${ver}`, s.c1, s.c2, s.c3, { shadow: false });
     if (HAIR_WITH_ACC[t] && t !== 'lowChignon') {
-      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=2.6.0" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}/>`;
+      return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=${ver}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}/>`;
     }
     return frontImg;
   }
@@ -703,17 +705,28 @@ window.DollRenderer = (function () {
     });
   }
 
-  // -------------------- HIGH-RES AI HAUTE COUTURE STILETTO PUMPS & STRAPPY SANDALS (EXACT MEASURED FIT!) --------------------
+  // -------------------- HIGH-RES AI HAUTE COUTURE STILETTO PUMPS, STRAPPY SANDALS & SILK BOW STILETTOS (v2.7.0!) --------------------
   function renderShoes(s) {
     const trimCol = s.trim || '#ffe8a8';
     const spCoords = s.sparkle
-      ? { stars: [[184.2, 568.5, 3.0], [215.8, 568.5, 3.0]], dots: [[179, 576, 0.9], [221, 576, 0.9]] }
+      ? { stars: [[184.2, 569.5, 3.0], [215.8, 569.5, 3.0]], dots: [[179, 576, 0.9], [221, 576, 0.9]] }
       : null;
 
     if (s.type === 'strappy') {
       return `<g>
-        ${renderAiGarmentOverlay('assets/ai-shoes-strappy-body.png?v=2.5.0', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true })}
-        ${renderAiGarmentOverlay('assets/ai-shoes-strappy-trim.png?v=2.5.0', trimCol, darken(trimCol, 0.30), {
+        ${renderAiGarmentOverlay('assets/ai-shoes-strappy-body.png?v=2.7.0', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-strappy-trim.png?v=2.7.0', trimCol, darken(trimCol, 0.30), {
+          shadow: false,
+          sparkleCoords: spCoords
+        })}
+      </g>`;
+    }
+
+    if (s.type === 'bowHeels') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-shoes-heels-sole.png?v=2.7.0', '#9e1b38', '#2a0a14', { shadow: false })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-bow-body.png?v=2.7.0', s.c1, s.c2 || darken(s.c1, 0.26), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-bow-trim.png?v=2.7.0', trimCol, darken(trimCol, 0.28), {
           shadow: false,
           sparkleCoords: spCoords
         })}
@@ -721,19 +734,46 @@ window.DollRenderer = (function () {
     }
 
     return `<g>
-      ${renderAiGarmentOverlay('assets/ai-shoes-heels-sole.png?v=2.5.0', '#9e1b38', '#2a0a14', { shadow: false })}
-      ${renderAiGarmentOverlay('assets/ai-shoes-heels-body.png?v=2.5.0', s.c1, s.c2 || darken(s.c1, 0.26), { shadow: true })}
-      ${renderAiGarmentOverlay('assets/ai-shoes-heels-trim.png?v=2.5.0', trimCol, darken(trimCol, 0.28), {
+      ${renderAiGarmentOverlay('assets/ai-shoes-heels-sole.png?v=2.7.0', '#9e1b38', '#2a0a14', { shadow: false })}
+      ${renderAiGarmentOverlay('assets/ai-shoes-heels-body.png?v=2.7.0', s.c1, s.c2 || darken(s.c1, 0.26), { shadow: true })}
+      ${renderAiGarmentOverlay('assets/ai-shoes-heels-trim.png?v=2.7.0', trimCol, darken(trimCol, 0.28), {
         shadow: false,
         sparkleCoords: spCoords
       })}
     </g>`;
   }
 
-  // -------------------- HIGH-RES AI HAUTE JOAILLERIE: NECKLACES, EARRINGS, GLASSES & HAIR ACC (EXACT MEASURED FIT!) --------------------
+  // -------------------- HIGH-RES AI HAUTE JOAILLERIE: NECKLACES, EARRINGS, GLASSES & HAIR ACC (v2.7.0!) --------------------
   function renderNecklace(s) {
     const gemC1 = s.gem ? lighten(s.gem, 0.20) : '#ffffff';
     const gemC2 = s.gem ? darken(s.gem, 0.24) : '#b8d8f0';
+    if (s.type === 'royalCollar') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-necklace-collar-metal.png?v=2.7.0', s.c1, darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-necklace-collar-gem.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 145.8, 3.2], [194.2, 143.6, 2.0], [205.8, 143.6, 2.0]], dots: [] }
+        })}
+      </g>`;
+    }
+    if (s.type === 'layeredChain') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-necklace-layered-metal.png?v=2.7.0', s.c1, darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-necklace-layered-gem.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 138.2, 2.4], [200, 145.6, 2.8]], dots: [] }
+        })}
+      </g>`;
+    }
+    if (s.type === 'butterfly') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-necklace-butterfly-metal.png?v=2.7.0', s.c1, darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-necklace-butterfly-gem.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 141.6, 2.8]], dots: [[197, 139.8, 0.8], [203, 139.8, 0.8]] }
+        })}
+      </g>`;
+    }
     if (s.type === 'choker') {
       return `<g>
         ${renderAiGarmentOverlay('assets/ai-necklace-choker-band.png?v=2.4.5', s.c1, darken(s.c1, 0.28), { shadow: true })}
@@ -760,6 +800,35 @@ window.DollRenderer = (function () {
   }
 
   function renderEarrings(s) {
+    const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#ffffff';
+    const gemC2 = s.gem ? darken(s.gem, 0.24) : '#a8d8f8';
+    if (s.type === 'chandelier') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-earrings-chandelier-metal.png?v=2.7.0', s.c1, darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-earrings-chandelier-gem.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[175.8, 106.5, 2.4], [224.2, 106.5, 2.4]], dots: [] }
+        })}
+      </g>`;
+    }
+    if (s.type === 'hearts') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-earrings-hearts-metal.png?v=2.7.0', s.c1, darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-earrings-hearts-gem.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[175.8, 102.6, 2.2], [224.2, 102.6, 2.2]], dots: [] }
+        })}
+      </g>`;
+    }
+    if (s.type === 'celestial') {
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-earrings-celestial-metal.png?v=2.7.0', s.c1, darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-earrings-celestial-gem.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[176.4, 108.4, 2.3], [223.6, 108.4, 2.3]], dots: [] }
+        })}
+      </g>`;
+    }
     if (s.type === 'hoops') {
       return renderAiGarmentOverlay('assets/ai-earrings-hoops.png?v=2.4.5', s.c1, darken(s.c1, 0.30), {
         shadow: true,
@@ -769,8 +838,6 @@ window.DollRenderer = (function () {
     if (s.type === 'pearls') {
       return renderAiGarmentOverlay('assets/ai-earrings-pearls.png?v=2.4.5', s.c1, darken(s.c1, 0.18), { shadow: true });
     }
-    const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#ffffff';
-    const gemC2 = s.gem ? darken(s.gem, 0.24) : '#a8d8f8';
     return `<g>
       ${renderAiGarmentOverlay('assets/ai-earrings-drop-metal.png?v=2.4.5', s.c1, darken(s.c1, 0.30), { shadow: true })}
       ${renderAiGarmentOverlay('assets/ai-earrings-drop-gem.png?v=2.4.5', gemC1, gemC2, {
@@ -781,14 +848,51 @@ window.DollRenderer = (function () {
   }
 
   function renderGlasses(s) {
-    const kind = s.type === 'heart' ? 'heart' : (s.type === 'catEye' ? 'cateye' : 'diva');
+    let kind = 'diva';
+    let ver = '2.4.5';
+    if (s.type === 'heart') kind = 'heart';
+    else if (s.type === 'catEye') kind = 'cateye';
+    else if (s.type === 'aviator') { kind = 'aviator'; ver = '2.7.0'; }
+    else if (s.type === 'roundGlam') { kind = 'round'; ver = '2.7.0'; }
+    else if (s.type === 'butterflyFrame') { kind = 'butterfly'; ver = '2.7.0'; }
     return `<g>
-      ${renderAiLensOverlay(`assets/ai-glasses-${kind}-lens.png?v=2.4.5`, s.lens)}
-      ${renderAiGarmentOverlay(`assets/ai-glasses-${kind}-frame.png?v=2.4.5`, s.frame, darken(s.frame, 0.28), { shadow: true })}
+      ${renderAiLensOverlay(`assets/ai-glasses-${kind}-lens.png?v=${ver}`, s.lens)}
+      ${renderAiGarmentOverlay(`assets/ai-glasses-${kind}-frame.png?v=${ver}`, s.frame, darken(s.frame, 0.28), { shadow: true })}
     </g>`;
   }
 
   function renderHairAcc(s) {
+    if (s.type === 'pearlHeadband') {
+      const pearlC1 = s.trim || '#fffaf5';
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-hairacc-headband-body.png?v=2.7.0', s.c1, s.c2 || darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-hairacc-headband-pearls.png?v=2.7.0', pearlC1, darken(pearlC1, 0.16), {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 41.2, 2.6]], dots: [] }
+        })}
+      </g>`;
+    }
+    if (s.type === 'beret') {
+      const pinC1 = s.trim || '#fff2c2';
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-hairacc-beret-body.png?v=2.7.0', s.c1, s.c2 || darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-hairacc-beret-pin.png?v=2.7.0', pinC1, darken(pinC1, 0.26), {
+          shadow: false,
+          sparkleCoords: { stars: [[211.6, 48.2, 2.5]], dots: [] }
+        })}
+      </g>`;
+    }
+    if (s.type === 'haloCrown') {
+      const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#b5f0ff';
+      const gemC2 = s.gem ? darken(s.gem, 0.24) : '#3888e0';
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-hairacc-halo-metal.png?v=2.7.0', s.c1, s.c2 || darken(s.c1, 0.30), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-hairacc-halo-gems.png?v=2.7.0', gemC1, gemC2, {
+          shadow: false,
+          sparkleCoords: { stars: [[200, 23.0, 3.2], [200, 41.4, 2.8], [190.5, 42.8, 2.0], [209.5, 42.8, 2.0]], dots: [] }
+        })}
+      </g>`;
+    }
     if (s.type === 'tiara' || s.type === 'royalCrown') {
       const kind = s.type === 'royalCrown' ? 'crown' : 'tiara';
       const gemC1 = s.gem ? lighten(s.gem, 0.22) : '#9ce8ff';
@@ -828,10 +932,10 @@ window.DollRenderer = (function () {
 
     const viewBoxes = {
       hair: '124 12 152 246',
-      hairAcc: '168 20 64 42',
+      hairAcc: '164 16 72 48',
       glasses: '169 68 62 26',
-      earrings: '166 84 68 28',
-      necklace: '176 122 48 46',
+      earrings: '166 88 68 28',
+      necklace: '176 122 48 42',
       top: '132 114 136 148',
       dressTop: '132 136 136 122',
       jacket: '112 118 176 202',

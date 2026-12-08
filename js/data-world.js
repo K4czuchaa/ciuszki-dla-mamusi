@@ -9,9 +9,22 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.6.1';
+  const GAME_VERSION = '2.7.0';
 
   const CHANGELOG = [
+    {
+      version: '2.7.0',
+      date: '2026-12-08, 10:45',
+      title: 'Połączone Warkocze, Buty AI Haute Couture & 23 Nowe Dodatki, Biżuteria i Okulary!',
+      changes: [
+        'Połączono fryzury z warkoczami (Królewski Warkocz z Kwiatami oraz Dwa Delikatne Warkoczyki Wróżki) płynnie i naturalnie z głową — włosy spływają teraz jedną spójną, jedwabistą linią zza uszu i karku wprost w sploty bez żadnych przerw!',
+        'Całkowicie przebudowano buty do jakości AI haute couture: rzeźbione szpilki w szpic z kryształową klamrą i lakierowaną podeszwą, delikatne sandałki z podwójnymi paskami wysadzanymi kryształkami oraz 3 zupełnie nowe pary satynowych szpilek z przestrzenną jedwabną kokardą!',
+        'Dodano 5 nowych modeli okularów haute couture (złote i czarne awiatorki, okrągłe okulary retro glamour oraz motylkowe okulary Dior z wariantami kolorystycznymi)!',
+        'Dodano 5 nowych luksusowych naszyjników (cesarska kolia galowa z 7 klejnotami, trzywarstwowy naszyjnik kaskadowy oraz kryształowy motyl wróżki z wariantami)!',
+        'Dodano 5 nowych modeli kolczyków haute joaillerie (kryształowe żyrandole balowe, rzeźbione serca z rubinem oraz gwiezdno-księżycowe kolczyki nocne)!',
+        'Dodano 5 nowych dodatków na głowę (aksamitna opaska z perłami, paryski beret haute couture z broszką oraz olśniewająca Aureola Bogini Gwiazd)!'
+      ]
+    },
     {
       version: '2.6.1',
       date: '2026-12-07, 22:05',

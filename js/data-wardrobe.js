@@ -224,6 +224,24 @@ window.GameWardrobe = (function () {
     { id: 'gls_sapphire_diva', category: 'okulary', slot: 'glasses', name: 'Szafirowe okulary Piltover VIP', price: 12, tags: ['niebieski', 'elegancki', 'formalny'], style: { type: 'oversized', frame: '#e6be60', lens: 'rgba(32,96,195,0.48)' } },
     { id: 'gls_amethyst_cateye', category: 'okulary', slot: 'glasses', name: 'Ametystowe kocie okulary z połyskiem', price: 11, tags: ['fioletowy', 'romantyczny', 'wieczorowy'], style: { type: 'catEye', frame: '#d9a6ff', lens: 'rgba(118,46,178,0.48)' } },
     { id: 'gls_emerald_glam', category: 'okulary', slot: 'glasses', name: 'Szmaragdowe okulary w złotej oprawie', price: 12, tags: ['zielony', 'zloty', 'elegancki'], style: { type: 'oversized', frame: '#f0c65e', lens: 'rgba(22,135,88,0.48)' } },
+    // +5 NOWYCH MODELI OKULARÓW HAUTE COUTURE (AWIATORKI, RETRO OKRĄGŁE, MOTYLKOWE!)
+    { id: 'gls_aviator_gold', category: 'okulary', slot: 'glasses', name: 'Luksusowe złote awiatorki couture', price: 13, tags: ['zloty', 'elegancki', 'casual', 'seksowny'], style: { type: 'aviator', frame: '#f5cc66', lens: 'rgba(42,22,48,0.62)' }, variants: [
+      { id: 'default', label: 'Złoto & Noc', swatch: '#d9a441' },
+      { id: 'rose', label: 'Różane Szkła', swatch: '#ff8fb8', style: { frame: '#ffc2d6', lens: 'rgba(214,68,128,0.48)' }, tags: ['rozowy'] },
+      { id: 'sapphire', label: 'Szafirowy Blask', swatch: '#3574db', style: { frame: '#f0c862', lens: 'rgba(32,96,205,0.52)' }, tags: ['niebieski'] }
+    ] },
+    { id: 'gls_aviator_noir', category: 'okulary', slot: 'glasses', name: 'Czarne awiatorki agentki VIP', price: 13, tags: ['czarny', 'wieczorowy', 'seksowny'], style: { type: 'aviator', frame: '#241c2b', lens: 'rgba(14,10,20,0.74)' } },
+    { id: 'gls_round_retro', category: 'okulary', slot: 'glasses', name: 'Okrągłe okulary retro glamour', price: 12, tags: ['fioletowy', 'romantyczny', 'casual'], style: { type: 'roundGlam', frame: '#ffa6c4', lens: 'rgba(148,66,214,0.46)' }, variants: [
+      { id: 'default', label: 'Ametystowe', swatch: '#b064f0' },
+      { id: 'amber', label: 'Bursztynowe Złoto', swatch: '#e6a838', style: { frame: '#f2c860', lens: 'rgba(186,112,24,0.48)' }, tags: ['zloty'] },
+      { id: 'blush', label: 'Różowy Kwarc', swatch: '#ff9ec4', style: { frame: '#ffd1e3', lens: 'rgba(235,104,158,0.44)' }, tags: ['rozowy'] }
+    ] },
+    { id: 'gls_butterfly_dior', category: 'okulary', slot: 'glasses', name: 'Okulary motylkowe Haute Couture', price: 14, tags: ['niebieski', 'bialy', 'elegancki', 'wieczorowy'], style: { type: 'butterflyFrame', frame: '#eef7ff', lens: 'rgba(34,98,205,0.54)' }, variants: [
+      { id: 'default', label: 'Perłowy Błękit', swatch: '#6eb5ff' },
+      { id: 'noir', label: 'Czarny Diament', swatch: '#22182b', style: { frame: '#2a1f36', lens: 'rgba(16,10,24,0.72)' }, tags: ['czarny'] },
+      { id: 'ruby', label: 'Rubinowy Glamour', swatch: '#d9224e', style: { frame: '#f2c45a', lens: 'rgba(210,26,72,0.54)' }, tags: ['czerwony'] }
+    ] },
+    { id: 'gls_butterfly_rose', category: 'okulary', slot: 'glasses', name: 'Różane okulary motylkowe ze złotem', price: 13, tags: ['rozowy', 'zloty', 'romantyczny', 'elegancki'], style: { type: 'butterflyFrame', frame: '#f2c862', lens: 'rgba(235,96,154,0.48)' } },
 
     // ======================== 10. DODATKI NA RĘKĘ (OSOBNE SLOTY: gloves + bag + handAcc -> MOŻNA NOSIĆ RAZEM!) ========================
     { id: 'hnd_opera_gloves', category: 'dodatki_reka', slot: 'gloves', name: 'Satynowe rękawiczki operowe', price: 13, tags: ['ksiezniczka', 'elegancki', 'bialy', 'balowy'], style: { type: 'operaGloves', c1: '#ffffff', c2: '#e0d6eb', trim: '#ffe6a3' } },
@@ -249,6 +267,24 @@ window.GameWardrobe = (function () {
     { id: 'nck_noir_choker', category: 'naszyjniki', slot: 'necklace', name: 'Czarny gotycki choker z rubinem', price: 15, tags: ['czarny', 'seksowny', 'wieczorowy'], style: { type: 'choker', c1: '#261b2e', gem: '#e61c4b', royalDrop: true } },
     { id: 'nck_champagne_pearls', category: 'naszyjniki', slot: 'necklace', name: 'Naszyjnik z szampańskich pereł', price: 13, tags: ['zloty', 'elegancki', 'formalny'], style: { type: 'pearls', c1: '#ffecc7' } },
     { id: 'nck_amethyst_fairy', category: 'naszyjniki', slot: 'necklace', name: 'Ametystowy wisiorek wróżki', price: 15, tags: ['fioletowy', 'ksiezniczka', 'romantyczny'], style: { type: 'pendant', c1: '#e6c2ff', gem: '#a84dff' } },
+    // +5 NOWYCH NASZYJNIKÓW HAUTE JOAILLERIE (KOLIA CESARSKA, KASKADOWY 3-WARSTWOWY, MOTYL WRÓŻKI!)
+    { id: 'nck_royal_collar_ruby', category: 'naszyjniki', slot: 'necklace', name: 'Cesarska kolia galowa z klejnotami', price: 18, tags: ['czerwony', 'zloty', 'balowy', 'ksiezniczka', 'wieczorowy'], style: { type: 'royalCollar', c1: '#ffe694', gem: '#e61c54' }, variants: [
+      { id: 'default', label: 'Rubinowa', swatch: '#e62253' },
+      { id: 'emerald', label: 'Szmaragdowa', swatch: '#22a86b', style: { c1: '#ffe694', gem: '#1ec478' }, tags: ['zielony'] },
+      { id: 'diamond', label: 'Diamentowa', swatch: '#e6f5ff', style: { c1: '#f2f8ff', gem: '#a8ecff' }, tags: ['bialy'] }
+    ] },
+    { id: 'nck_royal_collar_sapphire', category: 'naszyjniki', slot: 'necklace', name: 'Szafirowa kolia arystokratki', price: 18, tags: ['niebieski', 'balowy', 'elegancki', 'ksiezniczka'], style: { type: 'royalCollar', c1: '#f2f8ff', gem: '#2e74e8' } },
+    { id: 'nck_layered_celestial', category: 'naszyjniki', slot: 'necklace', name: 'Trzywarstwowy naszyjnik kaskadowy', price: 16, tags: ['zloty', 'elegancki', 'casual', 'wieczorowy'], style: { type: 'layeredChain', c1: '#ffe694', gem: '#7cd8ff' }, variants: [
+      { id: 'default', label: 'Złoto & Błękit', swatch: '#f2c860' },
+      { id: 'rosegold', label: 'Różane Złoto', swatch: '#ff9ec4', style: { c1: '#ffc4d8', gem: '#ff6ea8' }, tags: ['rozowy'] },
+      { id: 'platinum', label: 'Platynowy', swatch: '#eaf4ff', style: { c1: '#f0f7ff', gem: '#c9efff' }, tags: ['bialy'] }
+    ] },
+    { id: 'nck_butterfly_amethyst', category: 'naszyjniki', slot: 'necklace', name: 'Kryształowy naszyjnik motyl wróżki', price: 16, tags: ['fioletowy', 'ksiezniczka', 'romantyczny'], style: { type: 'butterfly', c1: '#ffec99', gem: '#b566ff' }, variants: [
+      { id: 'default', label: 'Ametystowy', swatch: '#b566ff' },
+      { id: 'rose', label: 'Różany Motyl', swatch: '#ff8fb8', style: { c1: '#ffe694', gem: '#ff6ba8' }, tags: ['rozowy'] },
+      { id: 'sky', label: 'Błękitny Motyl', swatch: '#7cc8ff', style: { c1: '#f0f7ff', gem: '#5cb8ff' }, tags: ['niebieski'] }
+    ] },
+    { id: 'nck_butterfly_gold', category: 'naszyjniki', slot: 'necklace', name: 'Złoty naszyjnik z diamentowym motylem', price: 17, tags: ['zloty', 'bialy', 'ksiezniczka', 'elegancki'], style: { type: 'butterfly', c1: '#ffe694', gem: '#fff6d4' } },
 
     // ======================== 12. KOLCZYKI (+5 NOWYCH) ========================
     { id: 'ear_crystal_drop', category: 'kolczyki', slot: 'earrings', name: 'Kryształowe kolczyki łezki', price: 9, tags: ['elegancki', 'ksiezniczka', 'wieczorowy'], style: { type: 'drop', c1: '#ffffff', gem: '#b5eeff' } },
@@ -261,6 +297,23 @@ window.GameWardrobe = (function () {
     { id: 'ear_sapphire_drops', category: 'kolczyki', slot: 'earrings', name: 'Szafirowe kolczyki Piltover', price: 10, tags: ['niebieski', 'elegancki', 'formalny'], style: { type: 'drop', c1: '#ffe28a', gem: '#2e74e8' } },
     { id: 'ear_amethyst_drops', category: 'kolczyki', slot: 'earrings', name: 'Ametystowe kryształki wieczorowe', price: 10, tags: ['fioletowy', 'romantyczny', 'wieczorowy'], style: { type: 'drop', c1: '#f2e0ff', gem: '#a84dff' } },
     { id: 'ear_silver_hoops', category: 'kolczyki', slot: 'earrings', name: 'Platynowe koła z blaskiem', price: 9, tags: ['bialy', 'casual', 'elegancki'], style: { type: 'hoops', c1: '#e8f4ff' } },
+    // +5 NOWYCH KOLCZYKÓW HAUTE JOAILLERIE (ŻYRANDOLE BALOWE, SERCA, KSIĘŻYC I GWIAZDA!)
+    { id: 'ear_chandelier_diamond', category: 'kolczyki', slot: 'earrings', name: 'Kryształowe żyrandole balowe', price: 12, tags: ['bialy', 'balowy', 'ksiezniczka', 'wieczorowy', 'elegancki'], style: { type: 'chandelier', c1: '#f2f8ff', gem: '#b8f0ff' }, variants: [
+      { id: 'default', label: 'Diamentowe', swatch: '#e6f7ff' },
+      { id: 'rose', label: 'Różowe Kryształy', swatch: '#ff8fb8', style: { c1: '#ffe694', gem: '#ff6ba8' }, tags: ['rozowy'] },
+      { id: 'emerald', label: 'Szmaragdowe', swatch: '#22a86b', style: { c1: '#ffe694', gem: '#1ec478' }, tags: ['zielony'] }
+    ] },
+    { id: 'ear_chandelier_ruby', category: 'kolczyki', slot: 'earrings', name: 'Rubinowe żyrandole królewskie', price: 12, tags: ['czerwony', 'zloty', 'balowy', 'wieczorowy'], style: { type: 'chandelier', c1: '#ffe694', gem: '#e61c54' } },
+    { id: 'ear_hearts_ruby', category: 'kolczyki', slot: 'earrings', name: 'Złote kolczyki serca z rubinem', price: 11, tags: ['czerwony', 'romantyczny', 'seksowny', 'zloty'], style: { type: 'hearts', c1: '#ffe28a', gem: '#eb2458' }, variants: [
+      { id: 'default', label: 'Rubinowe Serce', swatch: '#e62253' },
+      { id: 'pink', label: 'Różowy Kwarc', swatch: '#ff9ec4', style: { c1: '#ffd4e3', gem: '#ff70ae' }, tags: ['rozowy'] },
+      { id: 'sapphire', label: 'Szafirowe Serce', swatch: '#3574db', style: { c1: '#eef7ff', gem: '#2e74e8' }, tags: ['niebieski'] }
+    ] },
+    { id: 'ear_celestial_gold', category: 'kolczyki', slot: 'earrings', name: 'Gwiezdno-księżycowe kolczyki nocne', price: 11, tags: ['zloty', 'niebieski', 'romantyczny', 'wieczorowy'], style: { type: 'celestial', c1: '#ffec99', gem: '#8fe6ff' }, variants: [
+      { id: 'default', label: 'Złoty Księżyc', swatch: '#f5cc66' },
+      { id: 'silver', label: 'Srebrna Noc', swatch: '#dfefff', style: { c1: '#edf6ff', gem: '#70b8ff' }, tags: ['bialy'] }
+    ] },
+    { id: 'ear_celestial_amethyst', category: 'kolczyki', slot: 'earrings', name: 'Ametystowe kolczyki księżycowej wróżki', price: 11, tags: ['fioletowy', 'ksiezniczka', 'romantyczny'], style: { type: 'celestial', c1: '#ffe694', gem: '#b566ff' } },
 
     // ======================== 13. BUTY (+5 NOWYCH) ========================
     { id: 'sho_glass_slippers', category: 'buty', slot: 'shoes', name: 'Szklane pantofelki Kopciuszka', price: 16, tags: ['ksiezniczka', 'niebieski', 'balowy', 'elegancki'], style: { type: 'heels', c1: '#d9f4ff', c2: '#89ccf0', sparkle: true } },
@@ -274,6 +327,14 @@ window.GameWardrobe = (function () {
     { id: 'sho_lavender_pumps', category: 'buty', slot: 'shoes', name: 'Lawendowe satynowe szpilki wróżki', price: 15, tags: ['fioletowy', 'romantyczny', 'ksiezniczka'], style: { type: 'heels', c1: '#e0bdff', c2: '#894ac4', sparkle: true } },
     { id: 'sho_emerald_strappy', category: 'buty', slot: 'shoes', name: 'Szmaragdowe sandałki na szpilce', price: 15, tags: ['zielony', 'elegancki', 'wieczorowy'], style: { type: 'strappy', c1: '#269e66', c2: '#0c4228', trim: '#ffe28a', sparkle: false } },
     { id: 'sho_rose_strappy', category: 'buty', slot: 'shoes', name: 'Różowe sandałki z brokatowymi paskami', price: 15, tags: ['rozowy', 'seksowny', 'romantyczny'], style: { type: 'strappy', c1: '#ff9ec4', c2: '#c94c82', trim: '#fff4d4', sparkle: true } },
+    // +3 NOWE SZPILKI HAUTE COUTURE Z JEDWABNĄ KOKARDĄ!
+    { id: 'sho_paris_bow_pink', category: 'buty', slot: 'shoes', name: 'Satynowe szpilki z kokardą Haute Couture', price: 17, tags: ['rozowy', 'ksiezniczka', 'elegancki', 'romantyczny'], style: { type: 'bowHeels', c1: '#ffb8d4', c2: '#cc5286', trim: '#fff0bf', sparkle: true }, variants: [
+      { id: 'default', label: 'Różany Jedwab', swatch: '#ff9ec4' },
+      { id: 'champagne', label: 'Szampańskie', swatch: '#f5d27a', style: { c1: '#fff0bf', c2: '#cc9436', trim: '#ffffff' }, tags: ['zloty'] },
+      { id: 'noir', label: 'Czarny Aksamit', swatch: '#261c2e', style: { c1: '#352740', c2: '#0f0a14', trim: '#ffe494' }, tags: ['czarny'] }
+    ] },
+    { id: 'sho_ruby_bow', category: 'buty', slot: 'shoes', name: 'Rubinowe szpilki z jedwabną kokardą', price: 17, tags: ['czerwony', 'seksowny', 'wieczorowy', 'elegancki'], style: { type: 'bowHeels', c1: '#e62452', c2: '#7a0a24', trim: '#ffe694', sparkle: true } },
+    { id: 'sho_pearl_bow', category: 'buty', slot: 'shoes', name: 'Ślubne perłowe czółenka z kokardą', price: 17, tags: ['bialy', 'ksiezniczka', 'balowy', 'elegancki'], style: { type: 'bowHeels', c1: '#ffffff', c2: '#d5def2', trim: '#ffe8a8', sparkle: true } },
 
     // ======================== 14. DODATKI DO WŁOSÓW (+5 NOWYCH) ========================
     { id: 'hacc_diamond_tiara', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Diamentowa tiara księżniczki', price: 16, tags: ['ksiezniczka', 'elegancki', 'balowy'], style: { type: 'tiara', c1: '#fff4c2', c2: '#d9a441', gem: '#8fe6ff' } },
@@ -286,6 +347,24 @@ window.GameWardrobe = (function () {
     { id: 'hacc_lilac_flowers', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Wianek z lawendowych kwiatów', price: 13, tags: ['fioletowy', 'romantyczny', 'ksiezniczka'], style: { type: 'flowers', c1: '#d9adff', c2: '#fff099' } },
     { id: 'hacc_crystal_pins', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Diamentowe spinki gwiazdki', price: 11, tags: ['bialy', 'wieczorowy', 'elegancki'], style: { type: 'stars', c1: '#d9f4ff' } },
     { id: 'hacc_noir_bow', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Czarna jedwabna kokarda paryska', price: 12, tags: ['czarny', 'formalny', 'elegancki'], style: { type: 'bow', c1: '#35293d', c2: '#120c17' } },
+    // +5 NOWYCH DODATKÓW NA GŁOWĘ HAUTE COUTURE (OPASKA Z PERŁAMI, PARYSKI BERET, AUREOLA BOGINI GWIAZD!)
+    { id: 'hacc_velvet_headband', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Królewska opaska aksamitna z perłami', price: 14, tags: ['czerwony', 'elegancki', 'formalny', 'ksiezniczka'], style: { type: 'pearlHeadband', c1: '#d9264d', c2: '#6e0a22', trim: '#fffaf5' }, variants: [
+      { id: 'default', label: 'Rubinowy Aksamit', swatch: '#d9264d' },
+      { id: 'noir', label: 'Czarny Aksamit', swatch: '#241c2b', style: { c1: '#32263d', c2: '#0e0914', trim: '#fffaf5' }, tags: ['czarny'] },
+      { id: 'blush', label: 'Pudrowy Róż', swatch: '#ffa6cc', style: { c1: '#ffbad6', c2: '#c95c8a', trim: '#fffdf8' }, tags: ['rozowy'] }
+    ] },
+    { id: 'hacc_emerald_headband', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Szmaragdowa opaska z perłami', price: 14, tags: ['zielony', 'elegancki', 'formalny'], style: { type: 'pearlHeadband', c1: '#22a366', c2: '#0c4529', trim: '#fffaf5' } },
+    { id: 'hacc_paris_beret', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Paryski beret Haute Couture z broszką', price: 15, tags: ['czarny', 'casual', 'formalny', 'elegancki'], style: { type: 'beret', c1: '#352740', c2: '#100818', trim: '#fff2c2' }, variants: [
+      { id: 'default', label: 'Paryska Czerń', swatch: '#261c2e' },
+      { id: 'crimson', label: 'Szkarłatny Szyk', swatch: '#d6224b', style: { c1: '#d9264d', c2: '#6b0a20', trim: '#fff2c2' }, tags: ['czerwony'] },
+      { id: 'cream', label: 'Kremowa Perła', swatch: '#fff6e8', style: { c1: '#fff9f0', c2: '#d9ccb8', trim: '#ffe085' }, tags: ['bialy'] }
+    ] },
+    { id: 'hacc_rose_beret', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Różowy beret z perłową broszką', price: 15, tags: ['rozowy', 'romantyczny', 'casual'], style: { type: 'beret', c1: '#ffa8cc', c2: '#c95084', trim: '#fff9e6' } },
+    { id: 'hacc_halo_goddess', category: 'dodatki_wlosy', slot: 'hairAcc', name: 'Aureola Bogini Gwiazd', price: 19, tags: ['zloty', 'ksiezniczka', 'balowy', 'wieczorowy'], style: { type: 'haloCrown', c1: '#ffec99', c2: '#c4881e', gem: '#b5f0ff' }, variants: [
+      { id: 'default', label: 'Słoneczne Złoto', swatch: '#f5cc66' },
+      { id: 'platinum', label: 'Platynowy Blask', swatch: '#e6f4ff', style: { c1: '#f2f8ff', c2: '#98b8db', gem: '#a8f0ff' }, tags: ['bialy'] },
+      { id: 'rosegold', label: 'Różane Złoto', swatch: '#ff9ec4', style: { c1: '#ffd4e2', c2: '#c9688a', gem: '#ff80b8' }, tags: ['rozowy'] }
+    ] },
 
     // ======================== 15. SKRZYDŁA WRÓŻEK (+5 NOWYCH W JAKOŚCI AI!) ========================
     { id: 'wng_barbie_rose', category: 'skrzydla', slot: 'wings', name: 'Skrzydła Różowej Wróżki', price: 24, tags: ['skrzydla', 'rozowy', 'wrozka', 'ksiezniczka'], style: { type: 'fairySecret', img: 'assets/wings-rose.png', c1: '#ffb3df', c2: '#ff5eb8', c3: '#ffe8a8', vein: '#fff5fb' } },
