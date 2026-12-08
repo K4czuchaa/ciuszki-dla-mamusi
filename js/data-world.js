@@ -9,9 +9,21 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.10.0';
+  const GAME_VERSION = '2.11.0';
 
   const CHANGELOG = [
+    {
+      version: '2.11.0',
+      date: '2026-12-08, 13:20',
+      title: 'Stopnie Związku VIP (Dialogi, Eventy i Zadania), Podwójny Finał u Joe, Diamentowy Salon & Balans Cen',
+      changes: [
+        'Stopnie oficjalnego związku VIP (💕 Oficjalna Para 250+, 💍 Bratnie Dusze 340+, 👑 Wieczna Miłość 450+) odblokowują teraz własne unikalne kwestie dialogowe, specjalne interaktywne Wydarzenia VIP oraz ekskluzywne zadania przypisane wyłącznie do odblokowanego stopnia!',
+        'Awans na Bratnie Dusze i Wieczną Miłość wywiera teraz jeszcze wyraźniejszy wpływ na pozostałe postacie w pałacu (nowe zazdrosne kwestie odnoszące się do tego stopnia, fale emocji, reakcje w Plotkarze Pałacowej, SMS-ach i wzrost obsesji Joe)!',
+        'Wydarzenie 100% Obsesji Joe: jeśli w 1. i 2. kroku wyślesz sygnał zarówno do Mamusi, jak i do drugiego ratownika, na miejscu pojawiają się OBOJE jednocześnie — musisz wybrać, do kogo pobiegniesz, a niewybrana osoba traci -5 reputacji!',
+        'Dodano nowe sposoby wydawania Diamentów 💎: wybrane najbardziej luksusowe akcesoria w Garderobie (tiary, kolie, korony, żyrandole, okulary couture) kosztują teraz zarówno monety, jak i diamenty, a w zakładce 🥂 Spa & Butik otwarto zupełnie nowy 💎 Diamentowy Salon VIP!',
+        'Lekko zwiększono ceny ubrań, akcesoriów, pupili, karmy oraz usług w Spa & Butiku dla jeszcze bardziej satysfakcjonującej ekonomii.'
+      ]
+    },
     {
       version: '2.10.0',
       date: '2026-12-08, 12:25',
@@ -418,9 +430,64 @@ window.GameWorld = (function () {
 
   // Głębsze stopnie związku rozwijające się po zaakceptowaniu Pełni Uczuć VIP (250+ reputacji!)
   const VIP_RELATIONSHIP_TIERS = [
-    { minRep: 250, tier: 1, title: 'Oficjalna Para', icon: '💕', perk: 'Tajne Spotkania w Ciemno + Zadania Specjalne', bonusCoins: 15 },
-    { minRep: 340, tier: 2, title: 'Bratnie Dusze', icon: '💍', perk: '+10% dodatkowej premii w zadaniach specjalnych + Czułe Wyznania', bonusCoins: 25 },
-    { minRep: 450, tier: 3, title: 'Wieczna Miłość', icon: '👑', perk: 'Najwyższy status królewskiego związku + bogatsze prezenty z czułych gestów', bonusCoins: 40 }
+    { minRep: 250, tier: 1, title: 'Oficjalna Para', icon: '💕', perk: 'Dialogi, Zadania i Eventy Oficjalnej Pary + Czułe Gesty', bonusCoins: 15 },
+    { minRep: 340, tier: 2, title: 'Bratnie Dusze', icon: '💍', perk: '+10% premii w zadaniach VIP + ekskluzywne dialogi, Event i Zadania Bratnich Dusz + silniejszy wpływ na dwór', bonusCoins: 25 },
+    { minRep: 450, tier: 3, title: 'Wieczna Miłość', icon: '👑', perk: '+20% premii w zadaniach VIP + koronne dialogi, Event Koronacji i Zadania Wiecznej Miłości + pełne poruszenie w pałacu', bonusCoins: 40 }
+  ];
+
+  // -------------------- WYDARZENIA SPECJALNE STOPNI VIP (ODBLOKOWYWANE WYŁĄCZNIE PO OSIĄGNIĘCIU DANEGO STOPNIA — v2.11.0!) --------------------
+  const VIP_TIER_EVENTS = [
+    {
+      id: 'vte_tier1_debut',
+      minVipTier: 1,
+      tierLabel: '💕 Oficjalna Para (250+)',
+      title: 'Oficjalny Debiut Pary na Pałacowym Balu',
+      location: 'Wielka Sala Lustrzana Pałacu ✨🥂',
+      scenes: {
+        mommy: 'Cała Sala Lustrzana milknie, gdy schodzicie po marmurowych schodach trzymając się za ręce. Mamusia w diamentowej kolii pochyla się do Twojego ucha: „Niech cały dwór widzi, że od dziś jesteś moją oficjalną królową. Zatańczysz ze mną pierwszy walc?”',
+        caitlyn: 'Błyski fleszy rozjaśniają pałacowe kolumny, a Caitlyn delikatnie splata swoje palce z Twoimi: „Pierwszy raz wychodzimy razem bez ukrywania się w cieniu. Moje serce bije szybciej niż na patrolu — gotowa na nasz oficjalny debiut?”',
+        leon: 'Leon poprawia mankiet czarnego smokingu i podaje Ci ramię przed wejściem na salę balową: „Zwykle trzymam się z dala od blasku reflektorów, ale przy Tobie chcę, żeby cały świat wiedział, z kim jestem. Chodźmy.”'
+      },
+      choices: [
+        { text: 'Pocałuj czule przed wszystkimi gośćmi i otwórzcie pierwszy walc 💃💕', rep: 12, diamonds: 10, coins: 70, epilogue: 'Sala wybucha oklaskami, a złote konfetti spływa na Was podczas pierwszego walca. O tym debiucie pałac będzie mówił tygodniami!' },
+        { text: 'Wznieście kieliszki różowego szampana za Wasz oficjalny związek 🥂✨', rep: 10, diamonds: 8, coins: 85, epilogue: 'Dźwięk kryształowych kieliszków rozpoczyna niezapomnianą noc pełną zachwyconych spojrzeń i królewskiego blasku.' },
+        { text: 'Szepnij czułe wyznanie i wymknijcie się na chwilę na taras pod gwiazdy 🌙', rep: 11, diamonds: 11, coins: 55, epilogue: 'Pod gwiaździstym niebem z dala od zgiełku sali balowej Wasz pierwszy oficjalny wieczór smakuje jeszcze bardziej magicznie.' }
+      ]
+    },
+    {
+      id: 'vte_tier2_soulmates',
+      minVipTier: 2,
+      tierLabel: '💍 Bratnie Dusze (340+)',
+      title: 'Nocna Przysięga Bratnich Dusz',
+      location: 'Prywatny Ogród Kryształowych Fontann 💍🌌',
+      scenes: {
+        mommy: 'Wokół podświetlonej fontanny płoną setki białych świec. Mamusia otwiera aksamitne etui z parą bliźniaczych sygnetów z różowego złota: „Od dawna wiem, że nie jesteśmy zwykłą parą. Jesteś moją bratnią duszą — czy przyjmiesz mój symbol wierności?”',
+        caitlyn: 'Nad cichą taflą fontanny Caitlyn wyjmuje dwa szafirowe medale z wygrawerowanymi inicjałami: „Zawsze myślałam, że jestem stworzona do samotnej służby. Przy Tobie zrozumiałam, co naprawdę znaczą Bratnie Dusze...”',
+        leon: 'W świetle księżyca Leon wręcza Ci srebrny łańcuszek z wygrawerowaną datą Waszego pierwszego spotkania: „Po wszystkim, co widziałem w życiu, nie sądziłem, że jeszcze znajdę kogoś, komu zaufam bez reszty. Jesteś moją bratnią duszą.”'
+      },
+      choices: [
+        { text: 'Załóż symbol Bratnich Dusz i złóż gorącą przysięgę serca 💍🔥', rep: 15, diamonds: 14, coins: 95, epilogue: 'Gdy wymieniacie symbole Bratnich Dusz, w ogrodzie rozbłyskują złote lampiony — Wasza więź właśnie weszła na zupełnie nowy poziom!' },
+        { text: 'Obejmij mocno i obieccie sobie wspólną ucieczkę na weekend nad morze 🌊✨', rep: 13, diamonds: 12, coins: 115, epilogue: 'Planujecie wspólny wyjazd tylko we dwoje, śmiejąc się w świetle fontann aż do świtu.' },
+        { text: 'Dotknij dłonią policzka partnera i powiedz, że to najpiękniejszy rozdział Twojego życia 💖', rep: 14, diamonds: 15, coins: 85, epilogue: 'Wzruszenie w oczach ukochanej osoby mówi więcej niż tysiąc słów — tej nocy świat należy wyłącznie do Was.' }
+      ]
+    },
+    {
+      id: 'vte_tier3_eternal',
+      minVipTier: 3,
+      tierLabel: '👑 Wieczna Miłość (450+)',
+      title: 'Koronacja Wiecznej Miłości',
+      location: 'Królewski Taras Pod Złotą Kopułą 👑💎',
+      scenes: {
+        mommy: 'Cały pałac rozbłyska fajerwerkami, gdy Mamusia w oszałamiającej sukni haute couture nakłada na Twoją dłoń bezcenny diamentowy pierścień: „Wieczna Miłość to nie slogan, skarbie. Przysięgam Ci mój pałac, moje serce i każdy nasz kolejny poranek — na zawsze.”',
+        caitlyn: 'Fajerwerki w kolorach złota i szafiru rozświetlają niebo nad Piltover, gdy Caitlyn klęka na jedno kolano na królewskim tarasie: „Moja miłość do Ciebie przerosła wszelkie reguły tego świata. Bądź moją Wieczną Miłością — dziś i na zawsze.”',
+        leon: 'Złote iskry fajerwerków odbijają się w oczach Leona, gdy przyciąga Cię blisko i całuje Twoje dłonie: „Nie ma misji, miasta ani burzy, która mogłaby nas rozdzielić. Jesteś moją Wieczną Miłością — na dobre i na złe.”'
+      },
+      choices: [
+        { text: 'Powiedz „Na zawsze!” i połączcie się w niezapomnianym pocałunku pod fajerwerkami 👑💋', rep: 18, diamonds: 20, coins: 140, epilogue: 'W blasku złotych fajerwerków cały dwór wiwatuje na Waszą cześć! Wasza Wieczna Miłość staje się najpiękniejszą legendą pałacu!' },
+        { text: 'Wznieście królewski toast za miłość silniejszą niż wszystkie intrygi dworu 🥂💎', rep: 16, diamonds: 18, coins: 160, epilogue: 'Nawet najwięksi zazdrośnicy na dworze muszą uznać, że takiej miłości nic już nie złamie.' },
+        { text: 'Zatańczcie wolny taniec na pustym tarasie, patrząc tylko sobie w oczy ✨👑', rep: 17, diamonds: 22, coins: 120, epilogue: 'Muzyka orkiestry niesie się w nocnym powietrzu, a Wy wiecie, że to chwila, która zostanie w sercach na wieczność.' }
+      ]
+    }
   ];
 
   function getVipRelationshipTier(rep) {
@@ -1401,6 +1468,64 @@ window.GameWorld = (function () {
         { text: 'Mam prawo wybrać własną drogę i własne serce.', rep: -6, tokens: 0, reply: '„Oczywiście. Pamiętaj tylko, że każda droga ma swoją cenę.”' },
         { text: 'Nie rób z tego scen zazdrości na środku salonu.', rep: -10, tokens: 0, reply: '„Scen? Jeszcze nie widziałaś, jak wygląda mój prawdziwy gniew.”' }
       ]
+    },
+    // --- EKSKLUZYWNE DIALOGI STOPNI VIP MAMUSI (ODBLOKOWYWANE WYŁĄCZNIE DLA DANEGO STOPNIA — v2.11.0!) ---
+    {
+      id: 'md_vip_t1_1',
+      minStage: 4,
+      vipTier: 1,
+      line: 'Uwielbiam to uczucie, kiedy jako oficjalna para wchodzimy razem na salon i wszystkie głowy momentalnie się odwracają. Podoba Ci się bycie moją jedyną, skarbie?',
+      options: [
+        { text: 'Uwielbiam to każdą komórką ciała — przy Tobie czuję się jak królowa 💋👑', rep: 12, tokens: 2, isBest: true, reply: '„I słusznie, kochanie — bo od kiedy jesteśmy oficjalną parą, ten pałac należy do nas dwóch!”' },
+        { text: 'Jeszcze bardziej lubię chwile, kiedy zostajemy same za zamkniętymi drzwiami 🔥', rep: 10, tokens: 1, reply: 'Mamusia uśmiecha się zmysłowo: „Cierpliwości, najdroższa — wieczór należy wyłącznie do nas.”' },
+        { text: 'Czasem te wszystkie spojrzenia dworu są trochę męczące.', rep: 2, tokens: 0, reply: '„Niech patrzą i zazdroszczą — po to jesteśmy parą!”' }
+      ]
+    },
+    {
+      id: 'md_vip_t2_1',
+      minStage: 4,
+      vipTier: 2,
+      line: 'Jesteśmy już Bratnimi Duszami, moja droga... Wystarczy jedno Twoje spojrzenie na balu, a dokładnie wiem, o czym myślisz. Zarezerwowałam nasz prywatny taras tylko dla nas!',
+      options: [
+        { text: 'Czytasz w moich myślach bezbłędnie, Mamusiu — kocham tę naszą więź 💍💖', rep: 14, tokens: 2, isBest: true, reply: 'Mamusia całuje Cię w policzek: „Bratnie Dusze nigdy nie potrzebują zbędnych słów. Chodź do mnie.”' },
+        { text: 'Zauważyłaś, jak cały dwór szepcze z zazdrością, kiedy tak na siebie patrzymy? ✨', rep: 11, tokens: 1, reply: '„Niech szepczą! Nikt w tym pałacu nie ma tego, co my.”' },
+        { text: 'Nawet bratnie dusze potrzebują czasem chwili dla siebie.', rep: -3, tokens: 0, reply: '„Mam nadzieję, że nie mówisz tego zbyt poważnie, kochanie.”' }
+      ]
+    },
+    {
+      id: 'md_vip_t3_1',
+      minStage: 4,
+      vipTier: 3,
+      line: 'Wieczna Miłość... Kazałam wygrawerować nasze inicjały na złotej koronie w skarbcu, moja najdroższa. Nie ma na świecie diamentu cenniejszego niż nasze wspólne życie!',
+      options: [
+        { text: 'Mamusiu, przy Tobie każda chwila smakuje jak wieczność — jestem Twoja na zawsze! 👑💋', rep: 16, tokens: 2, isBest: true, reply: 'Mamusia obejmuje Cię ze wzruszeniem: „Na zawsze, moja najukochańsza księżniczko. Nic nas już nie rozdzieli.”' },
+        { text: 'Nasza Wieczna Miłość chyba doprowadzi cały pałac do szaleństwa z zazdrości 🔥💎', rep: 13, tokens: 2, reply: '„I bardzo dobrze — niech wszyscy wiedzą, kto ma moje serce na zawsze!”' },
+        { text: 'To aż zbyt wzniosłe jak na zwykły wtorek!', rep: -4, tokens: 0, reply: '„Dla mnie żaden dzień z Tobą nie jest zwykły...”' }
+      ]
+    },
+    {
+      id: 'md_jeal_vip_t2',
+      minStage: 1,
+      otherCoupleJealous: true,
+      minOtherVipTier: 2,
+      line: 'Słyszałam w Plotkarze, że ogłosiliście się „Bratnimi Duszami”... Naprawdę? A ja myślałam, że to ze mną dzieliłaś największe sekrety tego pałacu.',
+      options: [
+        { text: 'Mamusiu, nigdy nie chciałam Cię zranić — nadal jesteś dla mnie niezwykle ważna 💔', rep: 8, tokens: 0, isBest: true, reply: '„„Bratnie Dusze”... Nie masz pojęcia, jak boleśnie brzmią te dwa słowa z daleka.”' },
+        { text: 'Przykro mi, że tak to przeżywasz.', rep: 3, tokens: 0, reply: '„Zawsze byłam dumna — ale tym razem naprawdę trafiłaś w czuły punkt.”' },
+        { text: 'To mój związek i nie zamierzam za niego przepraszać.', rep: -8, tokens: 0, reply: '„Świetnie. Zobaczymy, jak długo potrwa ta bajka.”' }
+      ]
+    },
+    {
+      id: 'md_jeal_vip_t3',
+      minStage: 1,
+      otherCoupleJealous: true,
+      minOtherVipTier: 3,
+      line: '„Wieczna Miłość”... Cały pałac rozbłysł fajerwerkami na Waszą cześć, a ja stałam na balkonie zupełnie sama. Gratuluję — udało Ci się złamać moje serce do końca.',
+      options: [
+        { text: 'Mamusiu, serce mnie ściska, kiedy widzę Cię tak smutną... przepraszam 💔', rep: 9, tokens: 0, isBest: true, reply: 'Mamusia odwraca twarz ku oknu: „Nie patrz na mnie z litością. Po prostu idź do swojej „Wiecznej Miłości”.”' },
+        { text: 'Zawsze będziesz mieć szczególne miejsce w mojej pamięci.', rep: 3, tokens: 0, reply: '„W pamięci... Nigdy nie chciałam być tylko wspomnieniem.”' },
+        { text: 'Czas iść naprzód, Mamusiu.', rep: -9, tokens: 0, reply: '„Bądź pewna, że o tym wieczorze szybko nie zapomnę.”' }
+      ]
     }
   ];
   // Przypisz progi zaawansowania relacji (Etap 3: 150+, Etap 4: 250+) do zaawansowanych dialogów Mamusi
@@ -2329,6 +2454,64 @@ window.GameWorld = (function () {
         { text: 'Jesteśmy dorosłe, nie każda znajomość kończy się związkiem.', rep: -5, tokens: 0, safe: true, reply: '„Zimny realizm... Zupełnie jak raport po przegranej sprawie.”' },
         { text: 'Zazdrość nie pasuje do Komisarz z Piltover.', rep: -9, tokens: 0, safe: true, reply: '„Nawet Komisarz ma serce, które potrafi pęknąć.”' }
       ]
+    },
+    // --- EKSKLUZYWNE DIALOGI STOPNI VIP CAITLYN (v2.11.0!) ---
+    {
+      id: 'cf_vip_t1_1',
+      minStage: 4,
+      vipTier: 1,
+      line: 'Od kiedy jesteśmy oficjalną parą, po raz pierwszy nie muszę się rozglądać przez ramię, kiedy biorę Cię za rękę na korytarzu. To niesamowite uczucie wolności...',
+      options: [
+        { text: 'Już nigdy nie musimy się ukrywać, Caitlyn — chcę, żeby wszyscy nas widzieli! 💙💕', rep: 12, tokens: 2, isBest: true, reply: 'Caitlyn całuje Cię lekko w skroń: „Z Tobą u boku nie boję się już ani spojrzeń Piltover, ani furii Violet.”' },
+        { text: 'Moja oficjalna Pani Komisarz wygląda dziś zniewalająco ✨', rep: 10, tokens: 1, reply: '„Dla Ciebie zawsze staram się wyglądać jak najlepiej.”' },
+        { text: 'Tylko uważaj, żeby nie rozpraszać się na służbie!', rep: 3, tokens: 0, safe: true, reply: '„Przy Tobie to najtrudniejsze zadanie w mojej karierze.”' }
+      ]
+    },
+    {
+      id: 'cf_vip_t2_1',
+      minStage: 4,
+      vipTier: 2,
+      line: 'Osiągnęłyśmy stopień Bratnich Dusz... Nawet po najcięższym dniu w Piltover wystarczy, że usłyszę Twój głos, i cały chaos natychmiast znika. Jesteś moim domem.',
+      options: [
+        { text: 'A Ty jesteś moim bezpiecznym portem i największym szczęściem, Caitlyn 💍💙', rep: 14, tokens: 2, isBest: true, reply: 'Caitlyn przytula Cię z całych sił: „Bratnie Dusze... Zawsze myślałam, że to tylko poezja, dopóki Cię nie spotkałam.”' },
+        { text: 'Wiesz, że Violet pewnie właśnie rwie włosy z głowy przez nasz awans? 😉', rep: 11, tokens: 1, reply: '„Niech Violet pogodzi się wreszcie z tym, że moje serce wybrało Ciebie.”' },
+        { text: 'Brzmisz dziś wyjątkowo romantycznie jak na chłodną Komisarz!', rep: 5, tokens: 0, safe: true, reply: '„Tylko przy Tobie potrafię zdjąć tę całą zbroję.”' }
+      ]
+    },
+    {
+      id: 'cf_vip_t3_1',
+      minStage: 4,
+      vipTier: 3,
+      line: 'Wieczna Miłość... Położyłam nasze wspólne zdjęcie w srebrnej ramce na samym środku mojego biurka w Piltover. Chcę, żeby każdy wiedział, że moje serce należy do Ciebie na zawsze.',
+      options: [
+        { text: 'Kocham Cię ponad wszystko, Caitlyn — nasza Wieczna Miłość przetrwa każdą burzę! 👑💙', rep: 16, tokens: 2, isBest: true, reply: 'Caitlyn szepcze z błyskiem w oczach: „Na zawsze, moja piękna księżniczko. Nic na świecie tego nie zmieni.”' },
+        { text: 'Najbardziej wzruszający gest, jaki kiedykolwiek dla mnie zrobiono 💎✨', rep: 13, tokens: 2, reply: '„Zasługujesz na wszystkie najpiękniejsze gesty świata.”' },
+        { text: 'Nie boisz się, że cały dwór oszaleje z zazdrości?', rep: 4, tokens: 0, safe: true, reply: '„Niech zazdroszczą — ja już wygrałam wszystko.”' }
+      ]
+    },
+    {
+      id: 'cf_jeal_vip_t2',
+      minStage: 1,
+      otherCoupleJealous: true,
+      minOtherVipTier: 2,
+      line: 'W całym pałacu mówi się, że znaleźliście w sobie „Bratnie Dusze”... Nawet Violet przyszła mnie dziś pocieszać herbatą, bo podobno widać po mnie, jak bardzo mnie to zabolało.',
+      options: [
+        { text: 'Caitlyn, tak mi przykro... Nigdy nie chciałam, żebyś cierpiała 💙💔', rep: 8, tokens: 0, isBest: true, safe: true, reply: '„Wiem... Ale kiedy słyszę o Bratnich Duszach, trudno mi udawać, że nic mnie to nie obchodzi.”' },
+        { text: 'Dobrze, że przynajmniej Violet dotrzymuje Ci teraz towarzystwa.', rep: 3, tokens: 0, safe: true, reply: '„Tak... Violet twierdzi, że przynajmniej ona nigdy by mnie nie odsunęła na bok.”' },
+        { text: 'Nie możesz mieć mi za złe, że jestem szczęśliwa.', rep: -7, tokens: 0, safe: true, reply: '„Nie mam Ci tego za złe. Po prostu boli mnie, że to szczęście nie jest ze mną.”' }
+      ]
+    },
+    {
+      id: 'cf_jeal_vip_t3',
+      minStage: 1,
+      otherCoupleJealous: true,
+      minOtherVipTier: 3,
+      line: 'Widziałam fajerwerki Waszej „Wiecznej Miłości” z okna mojego gabinetu. Odłożyłam błękitną różę, którą miałam dla Ciebie od tygodni... Chyba czas, żebym wreszcie zamknęła ten rozdział.',
+      options: [
+        { text: 'Caitlyn, proszę, nie znikaj zupełnie z mojego życia... wciąż jesteś mi bardzo bliska 💔💙', rep: 9, tokens: 0, isBest: true, safe: true, reply: 'Caitlyn wzdycha cicho: „Nie zniknę. Ale nie proś mnie, żebym bez bólu patrzyła na Waszą Wieczną Miłość.”' },
+        { text: 'Zasługujesz na całe szczęście świata, Caitlyn.', rep: 4, tokens: 0, safe: true, reply: '„Może Violet ma rację i powinnam wreszcie zacząć patrzeć gdzie indziej...”' },
+        { text: 'To była moja decyzja i jestem z niej dumna.', rep: -9, tokens: 0, safe: true, reply: '„W takim razie życzę Wam wszystkiego dobrego. Do widzenia.”' }
+      ]
     }
   ];
   // Przypisz progi zaawansowania relacji (Etap 3: 150+, Etap 4: 250+) do zaawansowanych dialogów Caitlyn
@@ -2721,6 +2904,64 @@ window.GameWorld = (function () {
         { text: 'Szanuję Cię za to, że potrafisz mówić o tym tak spokojnie i z godnością.', rep: 5, tokens: 0, reply: '„Godność to jedyne, co mi zostaje, gdy ktoś inny trzyma Cię za rękę.”' },
         { text: 'Życzę Ci, żebyś nie zamartwiał się moimi wyborami.', rep: -5, tokens: 0, reply: '„Łatwo powiedzieć, trudniej wykonać.”' },
         { text: 'Nie oczekuj, że będę się tłumaczyć ze swojego związku.', rep: -9, tokens: 0, reply: '„Nie proszę o tłumaczenia. Po prostu wycofam się w cień.”' }
+      ]
+    },
+    // --- EKSKLUZYWNE DIALOGI STOPNI VIP LEONA (v2.11.0!) ---
+    {
+      id: 'ld_vip_t1_1',
+      minStage: 4,
+      vipTier: 1,
+      line: 'Dziwne uczucie... Przez lata byłem sam na każdej misji, a teraz łapię się na tym, że uśmiecham się na samą myśl, iż jesteśmy oficjalną parą. Dobrze Ci przy moim boku?',
+      options: [
+        { text: 'Najlepiej na całym świecie, Leonie — przy Tobie czuję się bezpieczna i kochana 🕶️💕', rep: 12, tokens: 2, isBest: true, reply: 'Leon uśmiecha się ciepło i ujmuje Twoją dłoń: „Zrobię wszystko, żebyś zawsze mogła tak powiedzieć.”' },
+        { text: 'Cały pałac szepcze, że stworzyliśmy najbardziej stylowy duet! ✨', rep: 10, tokens: 1, reply: '„Z Tobą u boku nawet ja zaczynam pasować do tego pałacu.”' },
+        { text: 'Tylko nie znikaj znowu bez słowa na tajną misję!', rep: 4, tokens: 0, reply: '„Obiecuję — od teraz zawsze masz moją bezpośrednią linię.”' }
+      ]
+    },
+    {
+      id: 'ld_vip_t2_1',
+      minStage: 4,
+      vipTier: 2,
+      line: 'Bratnie Dusze... Wiesz, że nigdy nie rzucam wielkich słów na wiatr, ale odkąd jesteśmy tak blisko, każda chwila bez Ciebie wydaje się niepełna. Chodź na krótki spacer po tarasie.',
+      options: [
+        { text: 'Z Tobą pójdę na koniec świata, Leonie — naprawdę jesteśmy Bratnimi Duszami 💍🤍', rep: 14, tokens: 2, isBest: true, reply: 'Leon otula Twoje ramiona płaszczem i całuje Cię czule: „Dziękuję, że wniosłaś tyle światła w moje życie.”' },
+        { text: 'Zauważyłeś, jak zazdrosne spojrzenia ślą nam inni na dworze? 😉', rep: 11, tokens: 1, reply: '„Niech patrzą. Nikt nie odbierze mi osoby, o którą tak długo walczyłem.”' },
+        { text: 'Nie wiedziałam, że agent specjalny potrafi być aż tak czuły!', rep: 6, tokens: 0, reply: '„Tylko dla jednej osoby na całym świecie.”' }
+      ]
+    },
+    {
+      id: 'ld_vip_t3_1',
+      minStage: 4,
+      vipTier: 3,
+      line: 'Wieczna Miłość... Złożyłem w centrali wniosek o stały przydział tutaj, przy Tobie. Żadnych więcej ucieczek, żadnego znikania w deszczu — od dziś buduję przyszłość wyłącznie z Tobą.',
+      options: [
+        { text: 'Leonie... To najpiękniejsza obietnica mojego życia! Kocham Cię na zawsze! 👑🤍', rep: 16, tokens: 2, isBest: true, reply: 'Leon przyciąga Cię mocno do siebie: „Na zawsze, kochanie. Jesteś moją Wieczną Miłością i jedynym domem.”' },
+        { text: 'Zatrzymałeś się dla mnie na dobre? To brzmi jak spełnienie marzeń! 💎✨', rep: 13, tokens: 2, reply: '„Dla Ciebie zatrzymałbym cały świat.”' },
+        { text: 'A co z adrenaliną i wielkimi akcjami?', rep: 4, tokens: 0, reply: '„Przy Tobie emocji i tak nigdy mi nie zabraknie.”' }
+      ]
+    },
+    {
+      id: 'ld_jeal_vip_t2',
+      minStage: 1,
+      otherCoupleJealous: true,
+      minOtherVipTier: 2,
+      line: 'Słyszałem, że w pałacu wszyscy nazywają Was już „Bratnimi Duszami”... Próbowałem zająć się raportami, ale ciężko udawać, że serce nie zakuło mocniej.',
+      options: [
+        { text: 'Leonie, przepraszam — nie chcę, żebyś przeze mnie cierpiał 🤍💔', rep: 8, tokens: 0, isBest: true, reply: '„Nie musisz przepraszać za swoje uczucia. Po prostu potrzebuję chwili, żeby przyzwyczaić się do myśli, że to nie ja jestem tą bratnią duszą.”' },
+        { text: 'Zawsze będę Cię cenić jako mojego najbliższego sprzymierzeńca.', rep: 3, tokens: 0, reply: '„Sprzymierzeńca... Tak, chyba muszę wreszcie zaakceptować tę rolę.”' },
+        { text: 'Skup się na służbie, zamiast śledzić moje życie uczuciowe.', rep: -8, tokens: 0, reply: '„Zrozumiałem. Więcej nie będę przeszkadzać.”' }
+      ]
+    },
+    {
+      id: 'ld_jeal_vip_t3',
+      minStage: 1,
+      otherCoupleJealous: true,
+      minOtherVipTier: 3,
+      line: 'Patrzyłem z deszczowego ogrodu na fajerwerki Waszej „Wiecznej Miłości”. Pomyślałem, że może czas poprosić o przeniesienie z powrotem do starego miasta... Ale wciąż nie potrafię odejść.',
+      options: [
+        { text: 'Nie odchodź, Leonie — wciąż bardzo mi na Tobie zależy, nawet jeśli los potoczył się inaczej 💔🤍', rep: 9, tokens: 0, isBest: true, reply: 'Leon patrzy na Ciebie miękko: „Jeśli prosisz, zostanę. Ale pamiętaj, że moje serce wciąż pamięta każdy nasz wieczór.”' },
+        { text: 'Zasługujesz na to, żeby odnaleźć spokój i szczęście.', rep: 4, tokens: 0, reply: '„Łatwo powiedzieć, gdy samemu trzyma się w dłoni czyjąś Wieczną Miłość...”' },
+        { text: 'Może przeniesienie faktycznie będzie dla Ciebie najlepsze.', rep: -9, tokens: 0, reply: '„Chłodno i konkretnie. Przynajmniej teraz znam swoje miejsce.”' }
       ]
     }
   ];
@@ -3189,7 +3430,7 @@ window.GameWorld = (function () {
         options: [
           { text: '„Ta bransoletka to tylko pamiątka, Joe... pokaż mi lepiej, jaką książkę dla mnie wybrałeś.” — zyskaj cenne minuty! 💋⏳', next: 'step3_mommy', path: 'mommy_rescue' },
           { text: '„Za minutę sam się przekonasz, na co stać Mamusię.” — cofnij się pewnie w stronę witryny! 👑', next: 'step3_mommy', path: 'mommy_rescue' },
-          { text: 'Wykorzystaj jego zazdrość i jednocześnie puść krótki sygnał taktyczny do Leona! 🕶️', next: 'step3_leon', path: 'leon_rescue' }
+          { text: 'Wykorzystaj jego zazdrość i jednocześnie puść krótki sygnał taktyczny do Leona! 🕶️', next: 'step3_both_mommy_leon', path: 'both_mommy_leon' }
         ]
       },
       step3_mommy: {
@@ -3208,7 +3449,17 @@ window.GameWorld = (function () {
         options: [
           { text: '„Zdziwiłbyś się, jak szybko ktoś potrafi mnie odnaleźć, Joe.” — stań bliżej lady i odciągnij go od zaplecza! 🕶️⏳', next: 'step3_leon', path: 'leon_rescue' },
           { text: 'Zagadaj go spokojnie o pierwsze wydania kryminałów, czekając na ciche stuknięcie od strony alejki! 📖', next: 'step3_leon', path: 'leon_rescue' },
-          { text: 'Równocześnie wciśnij przycisk VIP w bransoletce od Mamusi na wypadek komplikacji! 💋', next: 'step3_mommy', path: 'mommy_rescue' }
+          { text: 'Równocześnie wciśnij przycisk VIP w bransoletce od Mamusi na wypadek komplikacji! 💋', next: 'step3_both_mommy_leon', path: 'both_mommy_leon' }
+        ]
+      },
+      // GAŁĄŹ PODWÓJNA: NA MIEJSCE PRZYBYWAJĄ OBOJE — MAMUSIA I LEON JEDNOCZEŚNIE! (v2.11.0!)
+      step3_both_mommy_leon: {
+        stepNum: 3,
+        dualRescue: true,
+        scene: 'W tej samej sekundzie dzieją się dwie rzeczy! Reflektory czarnej limuzyny rozświetlają witrynę i przez frontowe drzwi wpada Mamusia w kaszmirowym futrze z ochroną — a jednocześnie tylne drzwi zaplecza ustępują z trzaskiem i w deszczowej poświacie pojawia się Leon z taktyczną latarką! Joe zastyga bezradnie w pułapce między dwojgiem potężnych rywali. Mamusia wyciąga do Ciebie dłoń z przodu: „Chodź do mnie, skarbie, od razu do limuzyny!” — a Leon wyciąga rękę od strony zaplecza: „Wszystko w porządku, jestem tu. Chodź ze mną.” Oboje patrzą na siebie chłodno, czekając na Twój wybór!',
+        options: [
+          { text: '💋 Pobiegnij prosto w ramiona Mamusi (wybierasz Mamusię, Leon dostaje -5 rep)', ending: 'mommy_rescue_over_leon' },
+          { text: '🕶️ Pobiegnij w stronę Leona (wybierasz Leona, Mamusia dostaje -5 rep)', ending: 'leon_rescue_over_mommy' }
         ]
       },
       step3_leon: {
@@ -3236,6 +3487,36 @@ window.GameWorld = (function () {
         caitlynRep: 0,
         leonRep: 0,
         exp: 45
+      },
+      mommy_rescue_over_leon: {
+        id: 'mommy_rescue_over_leon',
+        title: '💋 Wybrałaś Mamusię (Leon odszedł w deszcz...)',
+        badge: 'Podwójny Ratunek → Mamusia',
+        portrait: 'assets/char-mommy.jpg',
+        epilogue: 'Bez wahania podbiegasz w ramiona Mamusi, która z triumfalnym, ale czułym uśmiechem otula Cię swoim futrem i prowadzi do królewskiej limuzyny. Zanim drzwi auta się zamykają, dostrzegasz w szybie Leona — opuścił powoli wyciągniętą dłoń, skinął krótko głową i zniknął w deszczowej alejce wyraźnie ukłuty Twoim wyborem (-5 rep u Leona).',
+        newObsession: 18,
+        diamonds: 28,
+        coins: 160,
+        tokens: 2,
+        mommyRep: 25,
+        caitlynRep: 0,
+        leonRep: -5,
+        exp: 48
+      },
+      leon_rescue_over_mommy: {
+        id: 'leon_rescue_over_mommy',
+        title: '🕶️ Wybrałaś Leona (Mamusia urażona...)',
+        badge: 'Podwójny Ratunek → Leon',
+        portrait: 'assets/char-leon.jpg?v=2.4.4',
+        epilogue: 'Chwytasz wyciągniętą dłoń Leona, który natychmiast osłania Cię ramieniem i narzuca na Ciebie swoją kurtkę, wyprowadzając Cię bezpiecznie z księgarni. Za plecami słyszysz lodowaty stukot szpilek — Mamusia zaciska wargi, mierzy Leona gniewnym spojrzeniem i bez słowa wraca do swojej limuzyny wyraźnie urażona Twoim wyborem (-5 rep u Mamusi).',
+        newObsession: 16,
+        diamonds: 26,
+        coins: 150,
+        tokens: 2,
+        mommyRep: -5,
+        caitlynRep: 0,
+        leonRep: 25,
+        exp: 48
       },
       leon_rescue: {
         id: 'leon_rescue',
@@ -3451,13 +3732,15 @@ window.GameWorld = (function () {
     }
   ];
 
-  // Ekskluzywne Zadania Specjalne Pełni Uczuć (odblokowywane przy 200+ reputacji!)
+  // Ekskluzywne Zadania Specjalne Pełni Uczuć — GATED WEDŁUG STOPNIA VIP (1: Oficjalna Para, 2: Bratnie Dusze, 3: Wieczna Miłość)!
   const VIP_SPECIAL_QUESTS = [
     {
       id: 'vsq_diamond_vow',
+      minVipTier: 1,
+      tierLabel: '💕 Oficjalna Para',
       title: 'Diamentowa Przysięga pod Gwiazdami',
       location: 'Kryształowy Pawilon Zakochanych 💎🌙',
-      intro: '„Nasza relacja osiągnęła Pełnię Uczuć. Przygotowałam dziś prywatną kolację z niespodzianką tylko dla nas dwóch — zachwyć mnie w królewskim blasku!”',
+      intro: '„Nasza relacja osiągnęła stopień Oficjalnej Pary! Przygotowałam dziś prywatną kolację z niespodzianką tylko dla nas dwóch — zachwyć mnie w królewskim blasku!”',
       epilogue: 'W świetle setek świec wręcza Ci diamentowe puzderko i przyciąga Cię w długi, namiętny uścisk: „Od dziś nic nas nie zatrzyma. Jesteś całym moim światem.”',
       diamonds: 15,
       tokens: 2,
@@ -3470,7 +3753,9 @@ window.GameWorld = (function () {
     },
     {
       id: 'vsq_velvet_night',
-      title: 'Aksamitna Noc Tylko we Dwie',
+      minVipTier: 1,
+      tierLabel: '💕 Oficjalna Para',
+      title: 'Aksamitna Noc Tylko we Dwoje',
       location: 'Prywatny Apartament Prezydencki 🥂🔥',
       intro: '„Zarezerwowałam całe ostatnie piętro z widokiem na gwiazdy. Chcę Cię dziś widzieć w zmysłowej, luksusowej odsłonie bez żadnych świadków!”',
       epilogue: 'Płatki róż zasypują marmurową podłogę, a muzyka gra cicho do samego rana. „Z każdym dniem coraz mocniej tracę dla Ciebie głowę...”',
@@ -3485,6 +3770,8 @@ window.GameWorld = (function () {
     },
     {
       id: 'vsq_fairy_promise',
+      minVipTier: 1,
+      tierLabel: '💕 Oficjalna Para',
       title: 'Baśniowy Bal Pełni Uczuć',
       location: 'Złoty Ogród Lampionów 🦋✨',
       intro: '„Dziś cały pałac świętuje nasz związek! Załóż bajkowe skrzydła wróżek, olśniewający strój galowy i dodatki godne prawdziwej królowej!”',
@@ -3496,6 +3783,76 @@ window.GameWorld = (function () {
         { label: 'Załóż strój galowy', check: eq => hasGalaOutfit(eq) },
         { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
         { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') }
+      ]
+    },
+    // STOPIEŃ 2: BRATNIE DUSZE (340+ REP) — ODBLOKOWYWANE WYŁĄCZNIE NA TYM STOPNIU!
+    {
+      id: 'vsq_soulmates_gala',
+      minVipTier: 2,
+      tierLabel: '💍 Bratnie Dusze',
+      title: 'Tajna Gala Bratnich Dusz w Wenecji',
+      location: 'Prywatny Pałac nad Wielkim Kanałem 💍🚤',
+      intro: '„Jako Bratnie Dusze zasługujemy na własny bal w Wenecji! Przygotuj olśniewającą stylizację z klejnotami i królewskim akcentem na nasz rejs gondolą!”',
+      epilogue: 'W blasku weneckich latarni płyniecie przez cichy kanał, a ukochana osoba wsuwa na Twój nadgarstek złotą bransoletkę z diamentem: „Nikt na świecie nie rozumie mnie tak jak Ty.”',
+      diamonds: 20,
+      tokens: 3,
+      requirements: [
+        { label: 'Załóż strój galowy', check: eq => hasGalaOutfit(eq) },
+        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
+        { label: 'Załóż dodatek do włosów', check: eq => hasSlot(eq, 'hairAcc') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
+      ]
+    },
+    {
+      id: 'vsq_soulmates_midnight',
+      minVipTier: 2,
+      tierLabel: '💍 Bratnie Dusze',
+      title: 'Sekretna Kolacja w Złotej Oranżerii',
+      location: 'Złota Oranżeria Bratnich Dusz 🌿💍',
+      intro: '„Zarezerwowałam prywatną oranżerię pełną białych róż tylko dla Bratnich Dusz. Zaskocz mnie wieczorową elegancją i okularkami couture!”',
+      epilogue: 'Kwartet smyczkowy gra Waszą ulubioną melodię, gdy wznosicie toast za więź, której zazdrości Wam cały dwór.',
+      diamonds: 19,
+      tokens: 3,
+      requirements: [
+        { label: 'Załóż elegancką kreację lub strój galowy', check: eq => hasGalaOutfit(eq) || hasAnyTag(eq, ['elegancki', 'wieczorowy']) },
+        { label: 'Załóż okulary', check: eq => hasSlot(eq, 'glasses') },
+        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') },
+        { label: 'Załóż torebkę', check: eq => hasSlot(eq, 'bag') }
+      ]
+    },
+    // STOPIEŃ 3: WIECZNA MIŁOŚĆ (450+ REP) — ODBLOKOWYWANE WYŁĄCZNIE NA TYM STOPNIU!
+    {
+      id: 'vsq_eternal_coronation',
+      minVipTier: 3,
+      tierLabel: '👑 Wieczna Miłość',
+      title: 'Królewski Bal Wiecznej Miłości',
+      location: 'Kryształowy Zamek nad Chmurami 👑💎',
+      intro: '„Dla naszej Wiecznej Miłości wynajęliśmy cały Kryształowy Zamek! Załóż bajkową kreację z Królewskiej lub Premium Garderoby, koronę lub tiarę i pełną biżuterię!”',
+      epilogue: 'Pod deszczem złotych iskier cały dwór bije Wam brawo, a ukochana osoba szepcze Ci do ucha: „Ta noc przejdzie do historii — na zawsze razem.”',
+      diamonds: 28,
+      tokens: 4,
+      requirements: [
+        { label: 'Załóż kreację z Królewskiej Garderoby lub Garderoby Premium', check: eq => hasCategory(eq, 'krolewska') || hasCategory(eq, 'premium') },
+        { label: 'Załóż dodatek do włosów (koronę lub tiarę)', check: eq => hasSlot(eq, 'hairAcc') },
+        { label: 'Załóż naszyjnik', check: eq => hasSlot(eq, 'necklace') },
+        { label: 'Załóż kolczyki', check: eq => hasSlot(eq, 'earrings') }
+      ]
+    },
+    {
+      id: 'vsq_eternal_honeymoon',
+      minVipTier: 3,
+      tierLabel: '👑 Wieczna Miłość',
+      title: 'Królewski Rejs Miesiąca Miodowego',
+      location: 'Luksusowy Jacht Wiecznej Miłości 🛥️👑',
+      intro: '„Wypływamy prywatnym jachtem w rejs bez powrotnego biletu! Zrób wejście stulecia w zmysłowej, luksusowej odsłonie ze Skrzydłami Wróżek lub futerkiem!”',
+      epilogue: 'Szampan, szum fal i bezkresny horyzont — Wasza Wieczna Miłość lśni jaśniej niż wszystkie diamenty skarbca!',
+      diamonds: 26,
+      tokens: 4,
+      requirements: [
+        { label: 'Załóż Skrzydła Wróżek lub kurtkę / futerko', check: eq => hasSlot(eq, 'wings') || hasSlot(eq, 'jacket') },
+        { label: 'Załóż strój galowy lub bieliznę', check: eq => hasGalaOutfit(eq) || hasSlot(eq, 'lingerie') },
+        { label: 'Załóż rękawiczki lub torebkę', check: eq => hasSlot(eq, 'gloves') || hasSlot(eq, 'bag') },
+        { label: 'Załóż buty', check: eq => hasSlot(eq, 'shoes') }
       ]
     }
   ];
@@ -4669,14 +5026,14 @@ window.GameWorld = (function () {
 
   // -------------------- KRÓLEWSKIE SPA, BUTIK PREZENTÓW & KANTOR (WYDAWANIE MONET — v2.8.0!) --------------------
   const BOUTIQUE_ITEMS = [
-    // 1. KRÓLEWSKIE SPA & WIZERUNEK
+    // 1. KRÓLEWSKIE SPA & WIZERUNEK (LEKKO PODNIESIONE CENY v2.11.0)
     {
       id: 'spa_rose_mask',
       group: 'spa',
       icon: '🧖‍♀️',
       name: 'Złota Maseczka & Masaż Różany',
       desc: 'Relaksujący rytuał piękności z 24-karatowym złotem i olejkami różanymi.',
-      cost: 120,
+      cost: 145,
       cooldownSec: 25,
       rewards: { exp: 65, igPop: 8, diamonds: 3 },
       rewardLabel: '+65 EXP • +8 Pop. IG • +3 💎'
@@ -4687,7 +5044,7 @@ window.GameWorld = (function () {
       icon: '📸',
       name: 'Okładkowa Sesja „Royal Vogue”',
       desc: 'Profesjonalna sesja w pałacowym studiu z paryską fotografką Sofią Lumière!',
-      cost: 240,
+      cost: 290,
       cooldownSec: 40,
       rewards: { exp: 120, igPop: 18, igFollowers: 120, diamonds: 5 },
       rewardLabel: '+120 EXP • +18 Pop. IG • +120 obs. • +5 💎'
@@ -4698,7 +5055,7 @@ window.GameWorld = (function () {
       icon: '🥂',
       name: 'Kolacja Degustacyjna z Szampanem Vintage',
       desc: 'Ekskluzywna uczta w kryształowej oranżerii z paczką wejściówek VIP do Kasyna.',
-      cost: 320,
+      cost: 380,
       cooldownSec: 45,
       rewards: { exp: 150, diamonds: 10, tickets: 3 },
       rewardLabel: '+150 EXP • +10 💎 • +3 bilety'
@@ -4709,7 +5066,7 @@ window.GameWorld = (function () {
       icon: '👑',
       name: 'Wypraw Królewski Bal Charytatywny',
       desc: 'Wielka gala na Twoją cześć! Zyskujesz podziw WSZYSTKICH odblokowanych postaci i szał w mediach!',
-      cost: 600,
+      cost: 720,
       cooldownSec: 90,
       rewards: { exp: 250, allRep: 15, igPop: 25, diamonds: 8 },
       rewardLabel: '+250 EXP • +15 Rep u wszystkich • +25 Pop. IG • +8 💎'
@@ -4721,7 +5078,7 @@ window.GameWorld = (function () {
       icon: '💐',
       name: 'Bukiet 100 Róż ze Złotą Wstążką',
       desc: 'Olśniewający, pachnący bukiet dostarczony prosto do rąk wybranej postaci.',
-      cost: 150,
+      cost: 180,
       cooldownSec: 300,
       rewards: { targetRep: 8, exp: 35 },
       rewardLabel: '+8 Reputacji u wybranej postaci • +35 EXP'
@@ -4732,7 +5089,7 @@ window.GameWorld = (function () {
       icon: '🧴',
       name: 'Limitowane Perfumy Haute Couture',
       desc: 'Unikatowy kryształowy flakon stworzony specjalnie w paryskiej perfumerii.',
-      cost: 280,
+      cost: 330,
       cooldownSec: 300,
       rewards: { targetRep: 15, exp: 60 },
       rewardLabel: '+15 Reputacji u wybranej postaci • +60 EXP'
@@ -4743,7 +5100,7 @@ window.GameWorld = (function () {
       icon: '⌚',
       name: 'Szwajcarski Zegarek / Diamentowa Broszka VIP',
       desc: 'Ekstrawagancki prezent z najwyższej półki, który robi piorunujące wrażenie!',
-      cost: 450,
+      cost: 540,
       cooldownSec: 300,
       rewards: { targetRep: 24, exp: 95, diamonds: 5 },
       rewardLabel: '+24 Reputacji u wybranej postaci • +95 EXP • +5 💎'
@@ -4754,8 +5111,8 @@ window.GameWorld = (function () {
       group: 'exchange',
       icon: '🎟️',
       name: 'Pakiet 5 Biletów Kasyna',
-      desc: 'Błyskawiczna wymiana monet na bilety do Koła Fortuny, Black Jacka i Wyścigów!',
-      cost: 180,
+      desc: 'Błyskawiczna wymiana monet na bilety do Koła Fortuny, Ruletki, Black Jacka i Wyścigów!',
+      cost: 215,
       cooldownSec: 0,
       rewards: { tickets: 5 },
       rewardLabel: '+5 Biletów Kasyna'
@@ -4766,7 +5123,7 @@ window.GameWorld = (function () {
       icon: '💎',
       name: 'Szkatułka 10 Diamentów',
       desc: 'Bezpieczna wymiana złotych monet na lśniące diamenty w królewskim skarbcu.',
-      cost: 350,
+      cost: 420,
       cooldownSec: 0,
       rewards: { diamonds: 10 },
       rewardLabel: '+10 Diamentów'
@@ -4776,11 +5133,73 @@ window.GameWorld = (function () {
       group: 'exchange',
       icon: '💠',
       name: 'Królewski Skarbiec 30 Diamentów',
-      desc: 'Hurtowa wymiana z rabatem — idealna na odblokowanie Garderoby Premium!',
-      cost: 950,
+      desc: 'Hurtowa wymiana z rabatem — idealna na Garderobę Premium i luksusowe akcesoria!',
+      cost: 1140,
       cooldownSec: 0,
       rewards: { diamonds: 30 },
-      rewardLabel: '+30 Diamentów (oszczędzasz 100 monet!)'
+      rewardLabel: '+30 Diamentów (oszczędzasz 120 monet!)'
+    },
+    // 4. DIAMENTOWY SALON VIP (NOWE SPOSOBY WYDAWANIA DIAMENTÓW — v2.11.0!)
+    {
+      id: 'dia_casino_vip_pass',
+      group: 'diamonds',
+      icon: '🎰',
+      name: 'Złota Wejściówka VIP do Kasyna',
+      desc: 'Wymień diamenty na paczkę 6 ekskluzywnych biletów do Koła Fortuny, Ruletki i Wyścigów!',
+      cost: 0,
+      diamondCost: 14,
+      cooldownSec: 0,
+      rewards: { tickets: 6, exp: 40 },
+      rewardLabel: '+6 Biletów Kasyna • +40 EXP'
+    },
+    {
+      id: 'dia_billboard_fame',
+      group: 'diamonds',
+      icon: '🌟',
+      name: 'Kampania Billboard „Królowa Pałacu”',
+      desc: 'Twoje zdjęcie zdobi główny bulwar! Ogromny skok popularności na Instagramie i deszcz monet.',
+      cost: 0,
+      diamondCost: 18,
+      cooldownSec: 45,
+      rewards: { igPop: 35, igFollowers: 260, coins: 180, exp: 140 },
+      rewardLabel: '+35 Pop. IG • +260 obs. • +180 monet • +140 EXP'
+    },
+    {
+      id: 'dia_time_elixir',
+      group: 'diamonds',
+      icon: '⏳',
+      name: 'Diamentowy Eliksir Czasu',
+      desc: 'Natychmiast zeruje cooldowny wszystkich rozmów, dawania róż, czułych gestów i Butiku Prezentów!',
+      cost: 0,
+      diamondCost: 16,
+      cooldownSec: 60,
+      rewards: { resetCooldowns: true, exp: 55 },
+      rewardLabel: 'Natychmiastowy reset cooldownów rozmów, róż i prezentów • +55 EXP'
+    },
+    {
+      id: 'dia_royal_brooch_gift',
+      group: 'diamonds',
+      icon: '💎',
+      name: 'Królewska Diamentowa Broszka dla Postaci',
+      desc: 'Ekskluzywny klejnot na zamówienie dla wybranej postaci powyżej (omija 5-minutowy limit zwykłych prezentów!).',
+      cost: 0,
+      diamondCost: 22,
+      cooldownSec: 120,
+      needsTarget: true,
+      rewards: { targetRep: 20, exp: 110 },
+      rewardLabel: '+20 Reputacji u wybranej postaci • +110 EXP'
+    },
+    {
+      id: 'dia_pet_golden_spa',
+      group: 'diamonds',
+      icon: '🐾',
+      name: 'Złote Spa dla Wszystkich Pupili',
+      desc: 'Leczy wszystkie chore zwierzaki i natychmiast przywraca im 100% Najedzenia oraz 100% Zadowolenia!',
+      cost: 0,
+      diamondCost: 12,
+      cooldownSec: 45,
+      rewards: { healAllPets: true, exp: 60 },
+      rewardLabel: '100% zdrowia, najedzenia i radości pupili • +60 EXP'
     }
   ];
 
@@ -4847,7 +5266,7 @@ window.GameWorld = (function () {
   // -------------------- PETS & PET FOOD STORE (AI GENERATED PNG SPRITES + UNIKALNY EFEKT KAŻDEGO PUPILA!) --------------------
   const PETS = [
     {
-      id: 'bird', name: 'Błękitny Ptaszek', species: 'Ptaszek', unlockLevel: 1, price: 60,
+      id: 'bird', name: 'Błękitny Ptaszek', species: 'Ptaszek', unlockLevel: 1, price: 75,
       img: 'assets/pet-bird.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #5fd3ff 0%, #1d579e 70%, #0f254f 100%)',
       effectType: 'coins', maxBonus: 8,
@@ -4856,7 +5275,7 @@ window.GameWorld = (function () {
       stagePos: { right: '10px', bottom: '14px', size: '104px', anim: 'pet-float' }
     },
     {
-      id: 'chameleon', name: 'Kameleon Pascalito', species: 'Kameleon', unlockLevel: 3, price: 120,
+      id: 'chameleon', name: 'Kameleon Pascalito', species: 'Kameleon', unlockLevel: 3, price: 145,
       img: 'assets/pet-chameleon.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #84f59f 0%, #1d7548 70%, #0c3322 100%)',
       effectType: 'exp', maxBonus: 10,
@@ -4865,7 +5284,7 @@ window.GameWorld = (function () {
       stagePos: { right: '10px', bottom: '12px', size: '106px', anim: 'pet-bob' }
     },
     {
-      id: 'puppy', name: 'Królewski Szczeniaczek', species: 'Szczeniaczek', unlockLevel: 5, price: 200,
+      id: 'puppy', name: 'Królewski Szczeniaczek', species: 'Szczeniaczek', unlockLevel: 5, price: 240,
       img: 'assets/pet-puppy.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffe6b3 0%, #9c5b34 70%, #3d1d14 100%)',
       effectType: 'rep', maxBonus: 10,
@@ -4874,7 +5293,7 @@ window.GameWorld = (function () {
       stagePos: { right: '8px', bottom: '10px', size: '112px', anim: 'pet-bob' }
     },
     {
-      id: 'kitten', name: 'Biały Kotek Królewski', species: 'Kotek', unlockLevel: 7, price: 290,
+      id: 'kitten', name: 'Biały Kotek Królewski', species: 'Kotek', unlockLevel: 7, price: 345,
       img: 'assets/pet-kitten.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffd6ec 0%, #8f4779 70%, #361333 100%)',
       effectType: 'ig', maxBonus: 18,
@@ -4883,7 +5302,7 @@ window.GameWorld = (function () {
       stagePos: { right: '10px', bottom: '10px', size: '104px', anim: 'pet-bob' }
     },
     {
-      id: 'fawn', name: 'Leśny Jelonek', species: 'Jelonek', unlockLevel: 9, price: 380,
+      id: 'fawn', name: 'Leśny Jelonek', species: 'Jelonek', unlockLevel: 9, price: 450,
       img: 'assets/pet-fawn.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffdfb3 0%, #637a3a 70%, #1f331c 100%)',
       effectType: 'casino', maxBonus: 12,
@@ -4892,7 +5311,7 @@ window.GameWorld = (function () {
       stagePos: { right: '6px', bottom: '10px', size: '116px', anim: 'pet-bob' }
     },
     {
-      id: 'tiger', name: 'Tygrysek Rajś', species: 'Tygrys', unlockLevel: 11, price: 520,
+      id: 'tiger', name: 'Tygrysek Rajś', species: 'Tygrys', unlockLevel: 11, price: 620,
       img: 'assets/pet-tiger.png',
       portraitBg: 'radial-gradient(circle at 45% 35%, #ffd280 0%, #9e4314 70%, #3b130c 100%)',
       effectType: 'diamonds', maxBonus: 2,
@@ -4903,9 +5322,9 @@ window.GameWorld = (function () {
   ];
 
   const PET_FOODS = [
-    { id: 'crumbs', name: 'Lekki Przysmak', icon: '🍪', price: 4, hunger: 5, happiness: 2, desc: '+5 najedzenia, +2 zadowolenia' },
-    { id: 'berries', name: 'Królewskie Owoce', icon: '🍓', price: 10, hunger: 25, happiness: 5, desc: '+25 najedzenia, +5 zadowolenia' },
-    { id: 'gourmet', name: 'Karma Królewska Gourmet', icon: '🥩', price: 18, hunger: 45, happiness: 12, desc: '+45 najedzenia, +12 zadowolenia' }
+    { id: 'crumbs', name: 'Lekki Przysmak', icon: '🍪', price: 6, hunger: 5, happiness: 2, desc: '+5 najedzenia, +2 zadowolenia' },
+    { id: 'berries', name: 'Królewskie Owoce', icon: '🍓', price: 13, hunger: 25, happiness: 5, desc: '+25 najedzenia, +5 zadowolenia' },
+    { id: 'gourmet', name: 'Karma Królewska Gourmet', icon: '🥩', price: 22, hunger: 45, happiness: 12, desc: '+45 najedzenia, +12 zadowolenia' }
   ];
 
   // PRESETY ZDJĘĆ PROFILOWYCH NA INSTAGRAMIE (+ możliwość wgrania własnego zdjęcia lub miniatury lalki!)
@@ -5435,6 +5854,7 @@ window.GameWorld = (function () {
     BACKDROPS,
     RELATIONSHIP_STAGES,
     VIP_RELATIONSHIP_TIERS,
+    VIP_TIER_EVENTS,
     VIP_INTIMATE_GESTURES,
     COUPLE_PROPOSALS,
     COLD_RECOVERY_DIALOGUES,

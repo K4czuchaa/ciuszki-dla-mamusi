@@ -251,6 +251,12 @@
           <button class="btn btn-rose btn-sm toast-blind-btn">${escapeHtml(entry.action.label || '🎭 Idź na spotkanie')}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
+    } else if (entry.action && entry.action.type === 'open_vip_event') {
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn btn-gold btn-sm toast-vip-ev-btn">${escapeHtml(entry.action.label || '💍 Wydarzenie VIP')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
     }
     el.innerHTML = `<div class="toast-title">${escapeHtml(entry.title)}</div><div class="toast-body">${escapeHtml(entry.body)}</div>${actionHtml}`;
     container.prepend(el);
@@ -306,6 +312,11 @@
       const bd = el.querySelector('.toast-blind-btn');
       const dis = el.querySelector('.toast-dismiss-btn');
       if (bd) bd.onclick = () => { el.remove(); openBlindDateModal(); };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'open_vip_event') {
+      const ve = el.querySelector('.toast-vip-ev-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (ve) ve.onclick = () => { el.remove(); openVipEventModal(); };
       if (dis) dis.onclick = () => el.remove();
     }
 
@@ -725,9 +736,9 @@
           ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
           ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
           ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
-          ${ending.mommyRep ? `<div class="stat-chip">💋 Mamusia: <strong>+${ending.mommyRep} rep</strong></div>` : ''}
-          ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong>+${ending.caitlynRep} rep</strong></div>` : ''}
-          ${ending.leonRep ? `<div class="stat-chip">🕶️ Leon: <strong>+${ending.leonRep} rep</strong></div>` : ''}
+          ${ending.mommyRep ? `<div class="stat-chip">💋 Mamusia: <strong style="color:${ending.mommyRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.mommyRep > 0 ? '+' : ''}${ending.mommyRep} rep</strong></div>` : ''}
+          ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong style="color:${ending.caitlynRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.caitlynRep > 0 ? '+' : ''}${ending.caitlynRep} rep</strong></div>` : ''}
+          ${ending.leonRep ? `<div class="stat-chip">🕶️ Leon: <strong style="color:${ending.leonRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.leonRep > 0 ? '+' : ''}${ending.leonRep} rep</strong></div>` : ''}
           <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
         </div>
         <div style="text-align:right;margin-top:14px;">
@@ -741,13 +752,19 @@
       const node = ev.nodes[nodeId];
       if (!node) { showEnding('escape'); return; }
       const optsOrder = shuffledIndices(node.options.length);
+      const portraitHtml = node.dualRescue
+        ? `<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+             <img src="assets/char-mommy.jpg" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--rose);" />
+             <img src="assets/char-leon.jpg?v=2.4.4" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #7ab8ff;" />
+           </div>`
+        : `<img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />`;
       openModal(`
-        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
+        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid ${node.dualRescue ? 'var(--gold)' : '#52c49a'};margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-            <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
+            ${portraitHtml}
             <div>
-              <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ev.subtitle)} • Krok ${node.stepNum || 1} / 3</div>
-              <h2 style="color:#d6ffec;">${escapeHtml(ev.title)}</h2>
+              <div class="small-note" style="color:${node.dualRescue ? 'var(--gold-light)' : '#a6e3c8'};">${node.dualRescue ? '⚡ PODWÓJNA ODSIECZ: MAMUSIA & LEON NA MIEJSCU!' : escapeHtml(ev.subtitle)} • Krok ${node.stepNum || 1} / 3</div>
+              <h2 style="color:${node.dualRescue ? '#fff' : '#d6ffec'};">${node.dualRescue ? '💋 Mamusia i 🕶️ Leon w drzwiach księgarni!' : escapeHtml(ev.title)}</h2>
             </div>
           </div>
           <p class="dialogue-quote">${escapeHtml(node.scene)}</p>
@@ -827,6 +844,63 @@
         };
       });
     };
+  }
+
+  // -------------------- WYDARZENIE SPECJALNE STOPNIA VIP (OFICJALNA PARA / BRATNIE DUSZE / WIECZNA MIŁOŚĆ — v2.11.0!) --------------------
+  function openVipEventModal() {
+    const s = E.getState();
+    const pve = s.pendingVipEvent;
+    if (!pve) return;
+    const ev = (World.VIP_TIER_EVENTS || []).find(e => e.id === pve.id);
+    if (!ev) return;
+    const who = pve.who || 'mommy';
+    const meta = who === 'caitlyn'
+      ? { name: 'Caitlyn', img: 'assets/char-caitlyn.jpg', color: '#99ccff' }
+      : (who === 'leon'
+        ? { name: 'Leon', img: 'assets/char-leon.jpg?v=2.4.4', color: '#b8dafc' }
+        : { name: 'Mamusia', img: 'assets/char-mommy.jpg', color: 'var(--gold-light)' });
+    const scene = (ev.scenes && ev.scenes[who]) || (ev.scenes && ev.scenes.mommy) || '';
+
+    openModal(`
+      <div style="background:linear-gradient(rgba(22,10,34,0.48),rgba(14,8,24,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1.5px solid var(--gold);margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);" />
+          <div>
+            <div class="small-note" style="color:var(--gold-light);">✨ WYDARZENIE VIP • ${escapeHtml(ev.tierLabel)}</div>
+            <h2 style="color:${meta.color};">${escapeHtml(ev.title)}</h2>
+            <div class="small-note">📍 ${escapeHtml(ev.location)}</div>
+          </div>
+        </div>
+        <p class="dialogue-quote">${escapeHtml(scene)}</p>
+      </div>
+      <div class="dialogue-options">
+        ${ev.choices.map((ch, idx) => `<button class="dialogue-opt vip-ev-choice-btn" data-idx="${idx}">${escapeHtml(ch.text)}</button>`).join('')}
+      </div>
+    `);
+
+    document.querySelectorAll('.vip-ev-choice-btn').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.completeVipEvent(Number(btn.dataset.idx));
+        if (!res) { closeModal(); return; }
+        if (Sfx) Sfx.playWin();
+        openModal(`
+          <div style="text-align:center;padding:8px 4px;">
+            <div style="font-size:2.4rem;margin-bottom:6px;">💍✨👑</div>
+            <div class="small-note" style="color:var(--gold-light);">${escapeHtml(res.ev.tierLabel)}</div>
+            <h2 style="color:${meta.color};margin:4px 0 10px;">${escapeHtml(res.ev.title)}</h2>
+            <p class="dialogue-quote">${escapeHtml(res.choice.epilogue || '')}</p>
+            <div class="rep-box" style="justify-content:center;margin:12px 0;">
+              <div class="stat-chip">💖 Reputacja: <strong>+${res.repGained}</strong></div>
+              <div class="stat-chip">💎 Diamenty: <strong>+${res.choice.diamonds || 0}</strong></div>
+              <div class="stat-chip">${COIN_ICO} Monety: <strong>+${res.choice.coins || 0}</strong></div>
+              <div class="stat-chip">✨ <strong>+25 EXP</strong></div>
+            </div>
+            <button class="btn btn-gold" id="vip-ev-close">Cudownie! 💖</button>
+          </div>
+        `);
+        document.getElementById('vip-ev-close').onclick = () => { closeModal(); renderAll(); };
+      };
+    });
   }
 
   // -------------------- INSTAGRAM: EDYTOR PROFILU (@NICK + AVATAR / WŁASNE ZDJĘCIE!) --------------------
@@ -1141,7 +1215,18 @@
       petMount.innerHTML = '';
     }
 
+    const stageDiaCost = E.getOutfitDiamondCost ? E.getOutfitDiamondCost() : 0;
     document.getElementById('outfit-cost').textContent = E.getOutfitCost();
+    const diaCostEl = document.getElementById('outfit-dia-cost');
+    if (diaCostEl) {
+      if (stageDiaCost > 0) {
+        diaCostEl.textContent = `+ ${stageDiaCost} 💎`;
+        diaCostEl.classList.remove('hidden');
+      } else {
+        diaCostEl.textContent = '';
+        diaCostEl.classList.add('hidden');
+      }
+    }
     const isPaid = E.isCurrentOutfitPaid();
     const paidBadge = document.getElementById('outfit-paid-badge');
     if (paidBadge) paidBadge.classList.toggle('hidden', !isPaid);
@@ -1224,13 +1309,14 @@
     const tasksSummary = [];
     const taskKeyParts = [];
     const outfitCostNow = E.getOutfitCost();
+    const outfitDiaCostNow = E.getOutfitDiamondCost ? E.getOutfitDiamondCost() : 0;
     const nowTime = E.getNow();
     const renderStageQuestCard = (ref, kind, icon, cardCls, acceptBtnCls, submitBtnCls, submitLabel) => {
       if (!ref) return;
       const ev = E.evaluateTask(ref);
       if (!ev.def) return;
       const metCount = ev.checks.filter(c => c.met).length;
-      const needsBuy = outfitCostNow > 0 && !isPaid;
+      const needsBuy = (outfitCostNow > 0 || outfitDiaCostNow > 0) && !isPaid;
       taskKeyParts.push(`${kind}:${ref.id}:${ref.accepted ? 1 : 0}:${ev.ready ? 1 : 0}:${needsBuy ? 1 : 0}:${ev.checks.map(c => c.met ? '1' : '0').join('')}`);
       if (!ref.accepted) {
         tasksSummary.push(`
@@ -1307,7 +1393,7 @@
     const dList = document.getElementById('notif-drawer-list');
     if (!drawer || !dList || drawer.classList.contains('hidden')) return;
     const s = E.getState();
-    const nKey = `${s.notifications.length}|${s.notifications[0] ? s.notifications[0].id : ''}|${Boolean(s.pendingMommyDate)}|${Boolean(s.pendingCaitlynDate)}|${Boolean(s.pendingLeonDate)}|${Boolean(s.pendingBlindDate)}|${JSON.stringify(s.pendingProposal || {})}|${Boolean(s.joe100EventPending)}`;
+    const nKey = `${s.notifications.length}|${s.notifications[0] ? s.notifications[0].id : ''}|${Boolean(s.pendingMommyDate)}|${Boolean(s.pendingCaitlynDate)}|${Boolean(s.pendingLeonDate)}|${Boolean(s.pendingBlindDate)}|${Boolean(s.pendingVipEvent)}|${JSON.stringify(s.pendingProposal || {})}|${Boolean(s.joe100EventPending)}`;
     if (!force && lastNotifDrawerKey === nKey) return;
     lastNotifDrawerKey = nKey;
     dList.innerHTML = s.notifications.length === 0
@@ -1322,6 +1408,8 @@
           btnHtml = `<button class="btn ${pCls} btn-sm drawer-open-proposal" data-who="${n.action.who}" style="margin-top:8px;">${escapeHtml(n.action.label || '💍 Otwórz wyznanie')}</button>`;
         } else if (n.action && n.action.type === 'accept_blind_date' && s.pendingBlindDate) {
           btnHtml = `<button class="btn btn-rose btn-sm drawer-accept-blind" style="margin-top:8px;">${escapeHtml(n.action.label || '🎭 Idź na spotkanie')}</button>`;
+        } else if (n.action && n.action.type === 'open_vip_event' && s.pendingVipEvent) {
+          btnHtml = `<button class="btn btn-gold btn-sm drawer-open-vip-ev" style="margin-top:8px;">${escapeHtml(n.action.label || '💍 Wydarzenie VIP')}</button>`;
         } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
           btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
         } else if (n.action && n.action.type === 'accept_task') {
@@ -1362,6 +1450,12 @@
       b.onclick = () => {
         document.getElementById('notif-drawer').classList.add('hidden');
         openBlindDateModal();
+      };
+    });
+    dList.querySelectorAll('.drawer-open-vip-ev').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openVipEventModal();
       };
     });
     dList.querySelectorAll('.drawer-joe-100').forEach(b => {
@@ -1692,7 +1786,7 @@
                       </div>
                       <div class="variant-active-name">${escapeHtml(activeVar ? activeVar.label : item.variants[0].label)}</div>` : ''}
                     <div class="item-price">
-                      ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}`}
+                      ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}${item.diamondPrice ? ` <span class="dia-price-tag">+ 💎 ${item.diamondPrice}</span>` : ''}`}
                     </div>
                   </div>`;
               }).join('')}
@@ -2240,10 +2334,26 @@
             </div>`).join('')}
         </div>
 
+        <!-- WYDARZENIE SPECJALNE STOPNIA VIP (OFICJALNA PARA / BRATNIE DUSZE / WIECZNA MIŁOŚĆ!) -->
+        ${s.pendingVipEvent && s.pendingVipEvent.who === who ? (() => {
+          const vipEv = (World.VIP_TIER_EVENTS || []).find(e => e.id === s.pendingVipEvent.id);
+          if (!vipEv) return '';
+          return `
+            <div class="invite-card" style="margin:10px 0;border-color:var(--gold);background:linear-gradient(135deg,rgba(230,184,92,0.22),rgba(196,64,132,0.22));">
+              <div>
+                <div class="small-note" style="color:var(--gold-light);">✨ WYDARZENIE STOPNIA: ${escapeHtml(vipEv.tierLabel)}</div>
+                <strong style="color:#fff;font-size:0.96rem;">💍 ${escapeHtml(vipEv.title)}</strong>
+                <div class="small-note">📍 ${escapeHtml(vipEv.location)}</div>
+              </div>
+              <button class="btn btn-gold btn-sm" id="btn-open-vip-ev-${who}">✨ Rozpocznij Event</button>
+            </div>`;
+        })() : ''}
+
         <!-- ZADANIE SPECJALNE PEŁNI UCZUĆ -->
         ${myVipQuest ? (() => {
           const ev = E.evaluateTask(myVipQuest);
-          const tierMult = tier && tier.tier >= 2 ? 1.10 : 1.0;
+          const tierNum = E.getActiveVipTier ? E.getActiveVipTier(who) : 1;
+          const tierMult = tierNum >= 3 ? 1.20 : (tierNum >= 2 ? 1.10 : 1.0);
           const vipCoinsPreview = Math.round(E.calculateTaskReward(cost, true).total * tierMult) + 40;
           const vipDiamonds = ev.def.diamonds || 15;
           const vipTokens = ev.def.tokens || 2;
@@ -2293,6 +2403,8 @@
     if (propBtn) propBtn.onclick = () => openProposalModal(who);
     const breakupBtn = document.getElementById(`btn-breakup-${who}`);
     if (breakupBtn) breakupBtn.onclick = () => openBreakupModal(who);
+    const vipEvBtn = document.getElementById(`btn-open-vip-ev-${who}`);
+    if (vipEvBtn) vipEvBtn.onclick = () => openVipEventModal();
     const gestBtn = document.getElementById(`btn-vip-gesture-${who}`);
     if (gestBtn) gestBtn.onclick = () => {
       const r = E.doVipIntimateGesture(who);
@@ -4303,11 +4415,11 @@
             <p class="small-note">Przekąski dla zadowolenia oraz lekarstwa w razie choroby pupila.</p>
             <div class="vet-item-row">
               <div><strong style="font-size:0.86rem;">🧁 Przekąski</strong><div class="small-note">W ekwipunku: <strong>${inv.snacks || 0} szt.</strong></div></div>
-              <button class="btn btn-gold btn-sm" id="btn-buy-snack">${COIN_ICO} 15</button>
+              <button class="btn btn-gold btn-sm" id="btn-buy-snack">${COIN_ICO} 18</button>
             </div>
             <div class="vet-item-row">
               <div><strong style="font-size:0.86rem;">💊 Lekarstwo</strong><div class="small-note">W ekwipunku: <strong>${inv.medicine || 0} szt.</strong></div></div>
-              <button class="btn btn-emerald btn-sm" id="btn-buy-med">${COIN_ICO} 35</button>
+              <button class="btn btn-emerald btn-sm" id="btn-buy-med">${COIN_ICO} 42</button>
             </div>
           </div>
         </div>
@@ -4346,6 +4458,7 @@
     const spaItems = items.filter(i => i.group === 'spa');
     const giftItems = items.filter(i => i.group === 'gifts');
     const exchItems = items.filter(i => i.group === 'exchange');
+    const diaItems = items.filter(i => i.group === 'diamonds');
 
     const sharedGiftUntil = (s.timers && s.timers.boutiqueGiftCdUntil) || 0;
     const sharedGiftLeft = Math.max(0, Math.ceil((sharedGiftUntil - now) / 1000));
@@ -4353,7 +4466,9 @@
     const renderCard = (item, btnCls, extraCardCls = '') => {
       const cdUntil = item.group === 'gifts' ? sharedGiftUntil : (cds[item.id] || 0);
       const left = Math.max(0, Math.ceil((cdUntil - now) / 1000));
-      const cantAfford = s.coins < item.cost;
+      const isDia = (item.diamondCost || 0) > 0;
+      const cantAfford = isDia ? (s.diamonds < item.diamondCost) : (s.coins < item.cost);
+      const buyLabel = isDia ? `💎 Wydaj ${item.diamondCost} 💎` : `${COIN_ICO} Wydaj ${item.cost} monet`;
       return `
         <div class="boutique-card ${extraCardCls}">
           <div>
@@ -4369,7 +4484,7 @@
           <button class="btn ${btnCls} btn-sm boutique-buy-btn"
                   data-bid="${item.id}" data-boutique-cd="${item.id}"
                   ${left > 0 || cantAfford ? 'disabled' : ''}>
-            ${left > 0 ? `⏱ Dostępne za ${E.formatTime(left)}` : `${COIN_ICO} Wydaj ${item.cost} monet`}
+            ${left > 0 ? `⏱ Dostępne za ${E.formatTime(left)}` : buyLabel}
           </button>
         </div>`;
     };
@@ -4378,8 +4493,8 @@
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="panel-header">
-          <h2>🥂 Królewskie Spa &amp; Butik Prezentów</h2>
-          <span class="small-note">Masz obecnie <strong style="color:var(--gold-light);">${s.coins} monet</strong> — rozpieszczaj siebie, obdarowuj bliskich i wymieniaj złoto na diamenty!</span>
+          <h2>🥂 Królewskie Spa, Butik &amp; Salon Diamentów</h2>
+          <span class="small-note">Masz <strong style="color:var(--gold-light);">${s.coins} monet</strong> oraz <strong style="color:#a8ecff;">${s.diamonds} 💎</strong> — rozpieszczaj siebie, obdarowuj bliskich i korzystaj z Salonu Diamentów!</span>
         </div>
 
         <div class="boutique-section">
@@ -4414,9 +4529,19 @@
           </div>
         </div>
 
+        <div class="boutique-section">
+          <div class="boutique-section-head">
+            <h3>💎 Diamentowy Salon VIP (Wydawaj Diamenty!)</h3>
+            <span class="small-note">Ekskluzywne usługi za 💎: bilety VIP, kampania IG, reset cooldownów, diamentowa broszka i złote Spa dla pupili!</span>
+          </div>
+          <div class="boutique-grid">
+            ${diaItems.map(i => renderCard(i, 'btn-sapphire', 'diamond-salon')).join('')}
+          </div>
+        </div>
+
         <div class="boutique-section" style="margin-bottom:0;">
           <div class="boutique-section-head">
-            <h3>💎 Kantor Pałacowy (Natychmiastowa Wymiana Monet)</h3>
+            <h3>🏦 Kantor Pałacowy (Natychmiastowa Wymiana Monet)</h3>
             <span class="small-note">Bez limitów czasu — wymieniaj nadwyżki monet na Diamenty i Bilety Kasyna!</span>
           </div>
           <div class="boutique-grid">
@@ -4744,12 +4869,14 @@
         if (!item) return;
         const cdTarget = item.group === 'gifts' ? sharedGiftUntilLive : (bCds[id] || 0);
         const left = Math.max(0, Math.ceil((cdTarget - now) / 1000));
+        const isDia = (item.diamondCost || 0) > 0;
+        const canAfford = isDia ? (s.diamonds >= item.diamondCost) : (s.coins >= item.cost);
         if (left > 0) {
           btn.disabled = true;
           btn.textContent = `⏱ Dostępne za ${E.formatTime(left)}`;
-        } else if (btn.disabled && s.coins >= item.cost) {
+        } else if (btn.disabled && canAfford) {
           btn.disabled = false;
-          btn.innerHTML = `${COIN_ICO} Wydaj ${item.cost} monet`;
+          btn.innerHTML = isDia ? `💎 Wydaj ${item.diamondCost} 💎` : `${COIN_ICO} Wydaj ${item.cost} monet`;
         }
       });
       const rCds = (s.timers && s.timers.reachoutCds) || {};

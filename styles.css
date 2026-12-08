@@ -2720,5 +2720,31 @@ body.no-anim .blind-date-floating {
   cursor: not-allowed;
 }
 
+/* ==================== DIAMOND ACCESSORIES & DIAMOND SALON (v2.11.0) ==================== */
+.dia-price-tag {
+  color: #9be8ff;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.outfit-dia-cost {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(84, 198, 255, 0.18);
+  border: 1px solid rgba(132, 224, 255, 0.5);
+  color: #b5f0ff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.outfit-dia-cost.hidden {
+  display: none;
+}
+.boutique-card.diamond-salon {
+  border-color: rgba(130, 220, 255, 0.55);
+  background: linear-gradient(155deg, rgba(90, 178, 255, 0.14), rgba(44, 18, 66, 0.82));
+}
+
+
 
 
