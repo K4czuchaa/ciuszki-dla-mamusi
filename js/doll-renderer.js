@@ -506,7 +506,7 @@ window.DollRenderer = (function () {
 
   function renderHairBack(s) {
     const t = resolveHairType(s);
-    const ver = (t === 'royalBraid' || t === 'twinBraids') ? '2.7.0' : '2.6.0';
+    const ver = (t === 'royalBraid' || t === 'twinBraids') ? '2.12.0' : '2.6.0';
     const backImg = renderAiHairOverlay(`assets/ai-hair-${t}-back.png?v=${ver}`, s.c1, s.c2, s.c3, { shadow: true });
     // For lowChignon, pearls sit on the low bun behind the neck:
     if (t === 'lowChignon') {
@@ -517,7 +517,7 @@ window.DollRenderer = (function () {
 
   function renderHairFront(s) {
     const t = resolveHairType(s);
-    const ver = (t === 'royalBraid' || t === 'twinBraids') ? '2.7.0' : '2.6.0';
+    const ver = (t === 'royalBraid' || t === 'twinBraids') ? '2.12.0' : '2.6.0';
     const frontImg = renderAiHairOverlay(`assets/ai-hair-${t}-front.png?v=${ver}`, s.c1, s.c2, s.c3, { shadow: false });
     if (HAIR_WITH_ACC[t] && t !== 'lowChignon') {
       return `${frontImg}<image href="assets/ai-hair-${t}-acc.png?v=${ver}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"${renderingThumb ? '' : ' filter="url(#garmentShadow)"'}/>`;

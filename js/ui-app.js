@@ -716,14 +716,30 @@
     document.getElementById('ep-ok').onclick = closeModal;
   }
 
-  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (ROZGAŁĘZIONE SCENY I WYBORY WG 1. ODPOWIEDZI!) --------------------
+  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (UNIWERSALNA PODWÓJNA ODSIECZ DLA WSZYSTKICH POSTACI — v2.12.0!) --------------------
   function openJoe100EventModal() {
     const ev = World.JOE_100_EVENT;
     if (!ev || !ev.nodes) return;
+    const allRescuers = Array.isArray(World.JOE_100_RESCUERS) ? World.JOE_100_RESCUERS : [];
+    const unlockedRescuers = E.getUnlockedJoeRescuers ? E.getUnlockedJoeRescuers() : allRescuers;
 
-    function showEnding(endingKey) {
-      const ending = E.completeJoe100Event(endingKey);
+    function showEnding(endingKey, dualChoice = null) {
+      const ending = E.completeJoe100Event(endingKey, dualChoice);
       if (!ending) { closeModal(); return; }
+      const repChips = [];
+      if (ending.repDeltas && typeof ending.repDeltas === 'object') {
+        Object.entries(ending.repDeltas).forEach(([charId, val]) => {
+          if (!val) return;
+          const rDef = allRescuers.find(r => r.id === charId);
+          const lbl = rDef ? `${rDef.icon} ${rDef.name}` : charId;
+          repChips.push(`<div class="stat-chip">${lbl}: <strong style="color:${val < 0 ? '#ff8fa3' : 'inherit'};">${val > 0 ? '+' : ''}${val} rep</strong></div>`);
+        });
+      } else {
+        if (ending.mommyRep) repChips.push(`<div class="stat-chip">💋 Mamusia: <strong style="color:${ending.mommyRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.mommyRep > 0 ? '+' : ''}${ending.mommyRep} rep</strong></div>`);
+        if (ending.caitlynRep) repChips.push(`<div class="stat-chip">💙 Caitlyn: <strong style="color:${ending.caitlynRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.caitlynRep > 0 ? '+' : ''}${ending.caitlynRep} rep</strong></div>`);
+        if (ending.leonRep) repChips.push(`<div class="stat-chip">🕶️ Leon: <strong style="color:${ending.leonRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.leonRep > 0 ? '+' : ''}${ending.leonRep} rep</strong></div>`);
+      }
+
       openModal(`
         <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
@@ -740,9 +756,7 @@
           ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
           ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
           ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
-          ${ending.mommyRep ? `<div class="stat-chip">💋 Mamusia: <strong style="color:${ending.mommyRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.mommyRep > 0 ? '+' : ''}${ending.mommyRep} rep</strong></div>` : ''}
-          ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong style="color:${ending.caitlynRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.caitlynRep > 0 ? '+' : ''}${ending.caitlynRep} rep</strong></div>` : ''}
-          ${ending.leonRep ? `<div class="stat-chip">🕶️ Leon: <strong style="color:${ending.leonRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.leonRep > 0 ? '+' : ''}${ending.leonRep} rep</strong></div>` : ''}
+          ${repChips.join('')}
           <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
         </div>
         <div style="text-align:right;margin-top:14px;">
@@ -752,10 +766,71 @@
       document.getElementById('joe-ev-done').onclick = () => { closeModal(); renderAll(); };
     }
 
+    function renderDualRescueNode(firstId, secondId) {
+      const rA = allRescuers.find(r => r.id === firstId);
+      const rB = allRescuers.find(r => r.id === secondId);
+      if (!rA || !rB) { showEnding('escape'); return; }
+      const sceneText = `W tej samej sekundzie dzieją się dwie rzeczy! ${rA.arrivalLine} A chwilę później: ${rB.arrivalLine} Joe zastyga bezradnie w pułapce między dwojgiem potężnych rywali. ${rA.handLine} — a jednocześnie ${rB.handLine} Oboje patrzą na siebie chłodno, czekając na Twój wybór!`;
+      const dualOpts = [
+        { text: `${rA.chooseBtnText} (wybierasz ${rA.acc}, ${rB.name} dostaje -5 rep)`, chosenId: rA.id, unchosenId: rB.id },
+        { text: `${rB.chooseBtnText} (wybierasz ${rB.acc}, ${rA.name} dostaje -5 rep)`, chosenId: rB.id, unchosenId: rA.id }
+      ];
+      openModal(`
+        <div style="background:linear-gradient(rgba(10,20,20,0.58),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <img src="${rA.portrait}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid ${rA.borderColor || 'var(--rose)'};" />
+              <img src="${rB.portrait}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid ${rB.borderColor || '#7ab8ff'};" />
+            </div>
+            <div>
+              <div class="small-note" style="color:var(--gold-light);">⚡ PODWÓJNA ODSIECZ: ${escapeHtml(rA.name.toUpperCase())} &amp; ${escapeHtml(rB.name.toUpperCase())} NA MIEJSCU! • Krok 3 / 3</div>
+              <h2 style="color:#fff;">${rA.icon} ${escapeHtml(rA.name)} i ${rB.icon} ${escapeHtml(rB.name)} w drzwiach księgarni!</h2>
+            </div>
+          </div>
+          <p class="dialogue-quote">${escapeHtml(sceneText)}</p>
+        </div>
+        <div class="dialogue-options">
+          ${dualOpts.map((opt, idx) => `<button class="dialogue-opt joe-dual-opt" data-idx="${idx}">${escapeHtml(opt.text)}</button>`).join('')}
+        </div>
+      `);
+      document.querySelectorAll('.joe-dual-opt').forEach(btn => {
+        btn.onclick = () => {
+          const picked = dualOpts[Number(btn.dataset.idx)];
+          if (!picked) return;
+          showEnding(null, { chosenId: picked.chosenId, unchosenId: picked.unchosenId });
+        };
+      });
+    }
+
     function renderNode(nodeId) {
       const node = ev.nodes[nodeId];
       if (!node) { showEnding('escape'); return; }
-      const optsOrder = shuffledIndices(node.options.length);
+
+      // Buduj dynamiczną listę opcji — dla KROKU 2 każdego ratownika dodajemy możliwość jednoczesnego wezwania KAŻDEGO innego odblokowanego ratownika!
+      const effectiveOptions = [];
+      const currentRescuer = allRescuers.find(r => r.step2Node === nodeId);
+
+      node.options.forEach(opt => {
+        // W Kroku 1 ukryj opcje ratowników, których gracz jeszcze nie odblokował (np. Leon przed poz. 5, Caitlyn przed poz. 3)
+        if (nodeId === 'step1' && opt.next) {
+          const targetR = allRescuers.find(r => r.step2Node === opt.next);
+          if (targetR && !unlockedRescuers.some(u => u.id === targetR.id)) return;
+        }
+        effectiveOptions.push(opt);
+      });
+
+      // Uniwersalna podwójna odsiecz: dowolna para odblokowanych ratowników (obecnych i przyszłych!)
+      if (currentRescuer) {
+        unlockedRescuers.forEach(otherR => {
+          if (otherR.id === currentRescuer.id) return;
+          effectiveOptions.push({
+            text: otherR.callOptionText,
+            dualPair: [currentRescuer.id, otherR.id]
+          });
+        });
+      }
+
+      const optsOrder = shuffledIndices(effectiveOptions.length);
       const portraitHtml = node.dualRescue
         ? `<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
              <img src="assets/char-mommy.jpg" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--rose);" />
@@ -774,14 +849,15 @@
           <p class="dialogue-quote">${escapeHtml(node.scene)}</p>
         </div>
         <div class="dialogue-options">
-          ${optsOrder.map(i => `<button class="dialogue-opt joe-ev-opt" data-idx="${i}">${escapeHtml(node.options[i].text)}</button>`).join('')}
+          ${optsOrder.map(i => `<button class="dialogue-opt joe-ev-opt" data-idx="${i}">${escapeHtml(effectiveOptions[i].text)}</button>`).join('')}
         </div>
       `);
       document.querySelectorAll('.joe-ev-opt').forEach(btn => {
         btn.onclick = () => {
-          const chosen = node.options[Number(btn.dataset.idx)];
+          const chosen = effectiveOptions[Number(btn.dataset.idx)];
           if (!chosen) return;
-          if (chosen.ending) showEnding(chosen.ending);
+          if (chosen.dualPair) renderDualRescueNode(chosen.dualPair[0], chosen.dualPair[1]);
+          else if (chosen.ending) showEnding(chosen.ending);
           else if (chosen.next) renderNode(chosen.next);
           else showEnding(chosen.path || 'escape');
         };
@@ -790,12 +866,32 @@
     renderNode(ev.startNode || 'step1');
   }
 
-  // -------------------- PEŁNIA UCZUĆ 200+: TAJNE SPOTKANIE W CIEMNO (NIE WIEMY Z KIM!) --------------------
+  // -------------------- TAJNE SPOTKANIE W CIEMNO (Z ROZGAŁĘZIENIEM ROZCZAROWANIA & PRZERAŻAJĄCĄ WERSJĄ JOE — v2.12.0!) --------------------
   function openBlindDateModal() {
     const s = E.getState();
     if (!s.pendingBlindDate) return;
     const bd = World.BLIND_DATES.find(b => b.id === s.pendingBlindDate.id);
     if (!bd) return;
+
+    function showBlindEpilogue(meta, badgeText, titleText, replyText, chipsHtml, borderColor = 'var(--gold)') {
+      openModal(`
+        <div style="background:linear-gradient(rgba(18,10,28,0.52),rgba(12,8,20,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid ${borderColor};margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="${meta.img}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid ${borderColor};" />
+            <div>
+              <div class="small-note" style="color:${meta.color};">${escapeHtml(badgeText)}</div>
+              <h2 style="color:#fff;">${escapeHtml(titleText)}</h2>
+            </div>
+          </div>
+          <p class="dialogue-quote">${escapeHtml(replyText)}</p>
+        </div>
+        <div class="rep-box">${chipsHtml}</div>
+        <div style="text-align:right;margin-top:14px;">
+          <button class="btn btn-rose" id="blind-epilogue-done">Zamknij</button>
+        </div>
+      `);
+      document.getElementById('blind-epilogue-done').onclick = () => { closeModal(); renderAll(); };
+    }
 
     // Faza 1: Anonimowe zaproszenie — nie wiadomo jeszcze, kto czeka na miejscu!
     openModal(`
@@ -820,9 +916,53 @@
         : (who === 'leon'
           ? { name: 'Leon', img: 'assets/char-leon.jpg?v=2.4.4', color: '#b8dafc' }
           : (who === 'joe'
-            ? { name: 'Joe', img: 'assets/char-joe.jpg', color: '#a6e3c8' }
+            ? { name: 'Joe', img: 'assets/char-joe.jpg', color: '#ff9ea8' }
             : { name: 'Mamusia', img: 'assets/char-mommy.jpg', color: 'var(--gold-light)' }));
       const scene = bd.scenes[who] || bd.scenes.mommy;
+
+      // SPECJALNA WERSJA DLA JOE: ZERO flirciarskich, radosnych ani romantycznych opcji — wyłącznie przerażenie, niepokój i niezadowolenie!
+      if (who === 'joe') {
+        const joeOpts = Array.isArray(World.BLIND_DATE_JOE_CHOICES) ? World.BLIND_DATE_JOE_CHOICES : [];
+        openModal(`
+          <div style="background:linear-gradient(rgba(30,10,16,0.68),rgba(10,14,16,0.96)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #d9536f;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+              <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #d9536f;" />
+              <div>
+                <div class="small-note" style="color:#ff9ea8;">⚠️ NIEPOKOJĄCA PUŁAPKA! TO NIE BYŁA ROMANTYCZNA NIESPODZIANKA...</div>
+                <h2 style="color:#ffd6dc;">W cieniu stoi: Joe! 😨</h2>
+                <div class="small-note">📍 ${escapeHtml(bd.location)}</div>
+              </div>
+            </div>
+            <p class="dialogue-quote">${escapeHtml(scene)}</p>
+            <div class="small-note" style="color:#ffb8c2;margin-top:6px;">Przeszywa Cię zimny dreszcz — to on podłożył to anonimowe zaproszenie...</div>
+          </div>
+          <div class="dialogue-options">
+            ${joeOpts.map((ch, idx) => `<button class="dialogue-opt blind-joe-btn" data-idx="${idx}">${escapeHtml(ch.text)}</button>`).join('')}
+          </div>
+        `);
+        document.querySelectorAll('.blind-joe-btn').forEach(b => {
+          b.onclick = () => {
+            const ch = joeOpts[Number(b.dataset.idx)];
+            if (!ch) return;
+            const res = E.completeBlindDate(null, { kind: 'joe_scared', ...ch });
+            if (Sfx && Sfx.playAlert) Sfx.playAlert();
+            const obsSign = (res && res.obsDelta >= 0) ? `+${res.obsDelta}` : `${res ? res.obsDelta : 0}`;
+            const chips = `
+              <div class="stat-chip">👁️ Obsesja Joe: <strong>${obsSign}%</strong></div>
+              <div class="stat-chip">💎 <strong>+${ch.diamonds || 0}</strong></div>
+              <div class="stat-chip">${COIN_ICO} <strong>+${ch.coins || 0}</strong></div>
+              <div class="stat-chip">✨ <strong>+${ch.exp || 18} EXP</strong></div>
+            `;
+            showBlindEpilogue(meta, '⚠️ UCIECZKA ZE SPOTKANIA W CIEMNO', 'Wyrwałaś się z zasadzki Joe!', ch.reply, chips, '#d9536f');
+          };
+        });
+        return;
+      }
+
+      // WERSJA DLA MAMUSI / CAITLYN / LEONA (+ nowa opcja rozczarowania z rozgałęzieniami!)
+      const disBranch = (World.BLIND_DATE_DISAPPOINT_BRANCHES && World.BLIND_DATE_DISAPPOINT_BRANCHES[who])
+        || (World.BLIND_DATE_DISAPPOINT_BRANCHES && World.BLIND_DATE_DISAPPOINT_BRANCHES.mommy);
+
       openModal(`
         <div style="background:linear-gradient(rgba(20,10,32,0.45),rgba(14,8,24,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
@@ -837,6 +977,7 @@
         </div>
         <div class="dialogue-options">
           ${bd.choices.map((ch, idx) => `<button class="dialogue-opt blind-choice-btn" data-idx="${idx}">${escapeHtml(ch.text)}</button>`).join('')}
+          ${disBranch ? `<button class="dialogue-opt" id="blind-disappoint-btn" style="border-color:rgba(255,148,168,0.55);">${escapeHtml(disBranch.optionText)}</button>` : ''}
         </div>
       `);
       document.querySelectorAll('.blind-choice-btn').forEach(b => {
@@ -847,6 +988,45 @@
           renderAll();
         };
       });
+      const disBtn = document.getElementById('blind-disappoint-btn');
+      if (disBtn && disBranch) {
+        disBtn.onclick = () => {
+          openModal(`
+            <div style="background:linear-gradient(rgba(28,12,26,0.58),rgba(14,8,22,0.95)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #f08da3;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                <img src="${meta.img}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #f08da3;" />
+                <div>
+                  <div class="small-note" style="color:#ffb8c8;">😔 SZCZERE ROZCZAROWANIE • ROZGAŁĘZIENIE ROZMOWY</div>
+                  <h2 style="color:${meta.color};">${meta.name} reaguje na Twoje słowa...</h2>
+                </div>
+              </div>
+              <p class="dialogue-quote">${escapeHtml(disBranch.reaction)}</p>
+            </div>
+            <div class="dialogue-options">
+              ${disBranch.branches.map((br, bIdx) => `<button class="dialogue-opt blind-dis-branch-btn" data-bidx="${bIdx}">${escapeHtml(br.text)}</button>`).join('')}
+            </div>
+          `);
+          document.querySelectorAll('.blind-dis-branch-btn').forEach(bb => {
+            bb.onclick = () => {
+              const br = disBranch.branches[Number(bb.dataset.bidx)];
+              if (!br) return;
+              const res = E.completeBlindDate(null, { kind: 'disappointed', ...br });
+              const rd = res ? res.repDelta : br.rep;
+              if (Sfx) {
+                if (rd >= 0 && Sfx.playWin) Sfx.playWin();
+                else if (rd < 0 && Sfx.playLose) Sfx.playLose();
+              }
+              const chips = `
+                <div class="stat-chip">${who === 'caitlyn' ? '💙' : (who === 'leon' ? '🕶️' : '💋')} ${meta.name}: <strong style="color:${rd < 0 ? '#ff8fa3' : 'inherit'};">${rd >= 0 ? '+' : ''}${rd} rep</strong></div>
+                <div class="stat-chip">💎 <strong>+${br.diamonds || 0}</strong></div>
+                <div class="stat-chip">${COIN_ICO} <strong>+${br.coins || 0}</strong></div>
+                <div class="stat-chip">✨ <strong>+${br.exp || 16} EXP</strong></div>
+              `;
+              showBlindEpilogue(meta, '🎭 FINAŁ TAJNEGO SPOTKANIA', `${meta.name} — wynik rozmowy`, br.reply, chips, rd < 0 ? '#f08da3' : 'var(--gold)');
+            };
+          });
+        };
+      }
     };
   }
 
@@ -3436,9 +3616,10 @@
             <div class="obs-bar" title="Poziom obsesji Joe">
               <div class="obs-fill" style="width:${obs}%;"></div>
             </div>
-            ${s.joe100LastEnding && World.JOE_100_EVENT && World.JOE_100_EVENT.endings[s.joe100LastEnding] ? `
-              <div class="small-note" style="margin-top:6px;color:#a6e3c8;">📖 Ostatnie zakończenie wydarzenia 100%: <strong>${escapeHtml(World.JOE_100_EVENT.endings[s.joe100LastEnding].badge)}</strong></div>
-            ` : ''}
+            ${(() => {
+              const lastBadge = s.joe100LastEndingBadge || (s.joe100LastEnding && World.JOE_100_EVENT && World.JOE_100_EVENT.endings[s.joe100LastEnding] && World.JOE_100_EVENT.endings[s.joe100LastEnding].badge);
+              return lastBadge ? `<div class="small-note" style="margin-top:6px;color:#a6e3c8;">📖 Ostatnie zakończenie wydarzenia 100%: <strong>${escapeHtml(lastBadge)}</strong></div>` : '';
+            })()}
           </div>
         </div>
 

@@ -9,9 +9,21 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.11.1';
+  const GAME_VERSION = '2.12.0';
 
   const CHANGELOG = [
+    {
+      version: '2.12.0',
+      date: '2026-12-08, 16:15',
+      title: 'Losowe Opisy na Instagramie, Uniwersalny Podwójny Ratunek u Joe, Nowe Scenki Tajnych Spotkań & Detale Warkoczy',
+      changes: [
+        'Instagram: jeśli opublikujesz zdjęcie bez własnego opisu, gra automatycznie wylosuje stylowy opis z nowej puli, a część postaci w komentarzach odniesie się bezpośrednio do tego wylosowanego opisu!',
+        'Wydarzenie 100% Obsesji Joe: rozszerzono mechanikę podwójnej odsieczy na WSZYSTKIE odblokowane postacie ratujące (Mamusia, Caitlyn oraz kolejne postacie — również wszystkie, które pojawią się w przyszłości)! Wybór dwóch różnych osób w kroku 1 i 2 sprawi, że na miejscu pojawią się obie jednocześnie, a niewybrana osoba straci -5 reputacji.',
+        'Tajne Spotkania w Ciemno: dodano nową opcję rozczarowania („liczyłam, że to zaproszenie od kogoś innego”) z unikalnymi rozgałęzieniami dialogowymi dla każdej postaci (od czułego rozładowania napięcia aż po chłodne odejście ze spadkiem reputacji).',
+        'Tajne Spotkania w Ciemno: Joe może teraz pojawić się jako niespodziewany autor zaproszenia (zawsze po odblokowaniu), ale wtedy znikają wszystkie romantyczne opcje — zamiast nich pojawiają się wyłącznie przerażone, nieufne i niezadowolone reakcje z napiętym finałem ucieczki!',
+        'Ulepszono detale włosów w obu warkoczach (Warkocz Roszpunki oraz Dwa Długie Warkocze): drobniejsze jedwabiste pasma, trójwymiarowy splot, naturalny przedziałek na czubku głowy, miękkie kosmyki przy twarzy oraz puszyste, cieniowane końcówki pod kokardami.'
+      ]
+    },
     {
       version: '2.11.1',
       date: '2026-12-08, 14:05',
@@ -3440,8 +3452,7 @@ window.GameWorld = (function () {
         scene: 'Ukryty klejnot w Twojej bransoletce drgnął dwukrotnie — prywatna ochrona Mamusi już namierzyła sygnał, a na zegarku miga krótki komunikat: „Trzy minuty, kochanie. Nie daj po sobie poznać. — M.” Joe marszczy brwi, dostrzegając błysk złota na Twoim nadgarstku: „Od kogo masz tę bransoletkę, Ty? Mamusia nie potrafi Cię ochronić tak jak ja...”',
         options: [
           { text: '„Ta bransoletka to tylko pamiątka, Joe... pokaż mi lepiej, jaką książkę dla mnie wybrałeś.” — zyskaj cenne minuty! 💋⏳', next: 'step3_mommy', path: 'mommy_rescue' },
-          { text: '„Za minutę sam się przekonasz, na co stać Mamusię.” — cofnij się pewnie w stronę witryny! 👑', next: 'step3_mommy', path: 'mommy_rescue' },
-          { text: 'Wykorzystaj jego zazdrość i jednocześnie puść krótki sygnał taktyczny do Leona! 🕶️', next: 'step3_both_mommy_leon', path: 'both_mommy_leon' }
+          { text: '„Za minutę sam się przekonasz, na co stać Mamusię.” — cofnij się pewnie w stronę witryny! 👑', next: 'step3_mommy', path: 'mommy_rescue' }
         ]
       },
       step3_mommy: {
@@ -3459,8 +3470,7 @@ window.GameWorld = (function () {
         scene: 'Na ekranie Twojego telefonu mignęło ciche, szyfrowane potwierdzenie: „L: Jestem dwie przecznice dalej. Trzymaj go z dala od tylnych drzwi. Bez paniki.” Joe podchodzi o krok bliżej, wyczuwając Twój nagły spokój: „Czemu się uśmiechasz, Ty? Przecież nikt nie wie, że tu jesteś...”',
         options: [
           { text: '„Zdziwiłbyś się, jak szybko ktoś potrafi mnie odnaleźć, Joe.” — stań bliżej lady i odciągnij go od zaplecza! 🕶️⏳', next: 'step3_leon', path: 'leon_rescue' },
-          { text: 'Zagadaj go spokojnie o pierwsze wydania kryminałów, czekając na ciche stuknięcie od strony alejki! 📖', next: 'step3_leon', path: 'leon_rescue' },
-          { text: 'Równocześnie wciśnij przycisk VIP w bransoletce od Mamusi na wypadek komplikacji! 💋', next: 'step3_both_mommy_leon', path: 'both_mommy_leon' }
+          { text: 'Zagadaj go spokojnie o pierwsze wydania kryminałów, czekając na ciche stuknięcie od strony alejki! 📖', next: 'step3_leon', path: 'leon_rescue' }
         ]
       },
       // GAŁĄŹ PODWÓJNA: NA MIEJSCE PRZYBYWAJĄ OBOJE — MAMUSIA I LEON JEDNOCZEŚNIE! (v2.11.0!)
@@ -3594,6 +3604,174 @@ window.GameWorld = (function () {
       }
     }
   };
+
+  // -------------------- UNIWERSALNY REJESTR RATOWNIKÓW W EVENCIE JOE 100% (v2.12.0!) --------------------
+  // Dodanie tutaj nowej postaci w przyszłości automatycznie włączy ją do podwójnych finałów ratunkowych (-5 rep dla niewybranej osoby)!
+  const JOE_100_RESCUERS = [
+    {
+      id: 'mommy',
+      name: 'Mamusia',
+      acc: 'Mamusię',
+      gen: 'Mamusi',
+      inst: 'Mamusią',
+      icon: '💋',
+      portrait: 'assets/char-mommy.jpg',
+      borderColor: 'var(--rose)',
+      repKey: 'mommyRep',
+      unlockRule: 'always',
+      step2Node: 'step2_mommy',
+      soloEnding: 'mommy_rescue',
+      notifType: 'mommy',
+      callOptionText: 'Równocześnie wciśnij ukryty alarm VIP w bransoletce od Mamusi na wypadek komplikacji! 💋',
+      arrivalLine: 'Reflektory czarnej limuzyny rozświetlają witrynę i przez frontowe drzwi wpada Mamusia w kaszmirowym futrze z ochroną!',
+      handLine: 'Mamusia wyciąga do Ciebie dłoń: „Chodź do mnie, skarbie, prosto do limuzyny!”',
+      chooseBtnText: '💋 Pobiegnij prosto w ramiona Mamusi',
+      chosenEpilogue: 'Bez wahania podbiegasz w ramiona Mamusi, która z triumfalnym, ale czułym uśmiechem otula Cię swoim futrem i prowadzi do królewskiej limuzyny.',
+      unchosenReaction: 'Za plecami słyszysz lodowaty stukot szpilek — Mamusia zaciska wargi i bez słowa wraca do swojej limuzyny wyraźnie urażona Twoim wyborem (-5 rep u Mamusi).',
+      smsText: 'Kochanie, już jesteś bezpieczna w pałacu 💋 Cieszę się, że wybrałaś moje ramiona — nawet gdy w drzwiach pojawiła się konkurencja.',
+      smsReaction: 'Dziękuję, Mamusiu — przy Tobie czuję się najbezpieczniej 💋',
+      rewards: { newObsession: 18, diamonds: 28, coins: 160, tokens: 2, repGain: 25, exp: 48 }
+    },
+    {
+      id: 'caitlyn',
+      name: 'Caitlyn',
+      acc: 'Caitlyn',
+      gen: 'Caitlyn',
+      inst: 'Caitlyn',
+      icon: '💙',
+      portrait: 'assets/char-caitlyn.jpg',
+      borderColor: '#62a4ff',
+      repKey: 'caitlynRep',
+      unlockRule: 'level3',
+      step2Node: 'step2_police',
+      soloEnding: 'police',
+      notifType: 'caitlyn',
+      callOptionText: 'Wykorzystaj moment i wyślij też dyskretny sygnał SOS do Caitlyn! 💙📱',
+      arrivalLine: 'Niebieskie koguty rozcinają deszcz — przez próg wpada Caitlyn na czele straży Piltover z gotowym karabinem!',
+      handLine: 'Caitlyn wyciąga ku Tobie pewną dłoń: „Jesteś już bezpieczna! Chodź szybko do mnie, wyprowadzę Cię stąd!”',
+      chooseBtnText: '💙 Pobiegnij prosto do Caitlyn',
+      chosenEpilogue: 'Biegniesz w stronę Caitlyn, która natychmiast osłania Cię swoim płaszczem, zabezpiecza wejście i z czułą ulgą przytula Cię przed radiowozem.',
+      unchosenReaction: 'Caitlyn zamiera na ułamek sekundy z ręką zawieszoną w powietrzu, po czym poprawia kołnierz i z bolesnym chłodem odwraca wzrok, ruszając do raportu (-5 rep u Caitlyn).',
+      smsText: 'Odprowadziłam Cię bezpiecznie i złożyłam raport 💙 Nie ukrywam, że kamień spadł mi z serca, kiedy wybrałaś właśnie mnie.',
+      smsReaction: 'Zawsze mogę na Ciebie liczyć, Caitlyn 💙✨',
+      rewards: { newObsession: 18, diamonds: 30, coins: 145, tokens: 2, repGain: 20, exp: 48 }
+    },
+    {
+      id: 'leon',
+      name: 'Leon',
+      acc: 'Leona',
+      gen: 'Leona',
+      inst: 'Leonem',
+      icon: '🕶️',
+      portrait: 'assets/char-leon.jpg?v=2.4.4',
+      borderColor: '#7ab8ff',
+      repKey: 'leonRep',
+      unlockRule: 'leon',
+      step2Node: 'step2_leon',
+      soloEnding: 'leon_rescue',
+      notifType: 'info',
+      callOptionText: 'Jednocześnie puść krótki zaszyfrowany sygnał taktyczny do Leona! 🕶️',
+      arrivalLine: 'Tylne drzwi zaplecza ustępują z cichym kliknięciem i w smugach deszczu staje Leon z taktyczną latarką!',
+      handLine: 'Leon wyciąga rękę od strony zaplecza: „Wszystko w porządku, jestem tu. Chodź ze mną.”',
+      chooseBtnText: '🕶️ Pobiegnij w stronę Leona',
+      chosenEpilogue: 'Chwytasz wyciągniętą dłoń Leona, który natychmiast osłania Cię ramieniem i narzuca na Ciebie swoją skórzaną kurtkę, wyprowadzając Cię bezpiecznie z księgarni.',
+      unchosenReaction: 'Leon powoli opuszcza wyciągniętą dłoń, skina krótko głową z cieniem zawodu w oczach i bez słowa znika w deszczowej alejce (-5 rep u Leona).',
+      smsText: 'Sprawdziłem okolicę pod pałacem — czysto 🕶️ Dziękuję, że w tym chaosie zaufałaś właśnie mnie. Najważniejsze, że nic Ci nie jest.',
+      smsReaction: 'Jesteś niezawodny, agencie — dziękuję! 🕶️✨',
+      rewards: { newObsession: 16, diamonds: 28, coins: 155, tokens: 3, repGain: 25, exp: 48 }
+    }
+  ];
+
+  // -------------------- TAJNE SPOTKANIE W CIEMNO: ROZCZAROWANIE & ROZGAŁĘZIENIA (v2.12.0!) --------------------
+  const BLIND_DATE_DISAPPOINT_BRANCHES = {
+    mommy: {
+      optionText: '😔 „Szczerze mówiąc... liczyłam, że to zaproszenie od kogoś innego.”',
+      reaction: 'Mamusia zamiera z kieliszkiem szampana w dłoni. Jej perfekcyjny uśmiech na ułamek sekundy pęka, a w jej oczach pojawia się mieszanka urażonej dumy i szczerego zranienia: „Och... Rozumiem. Czyli kiedy dostałaś tajemniczą kopertę, moje imię wcale nie przyszło Ci na myśl jako pierwsze? Powiedz mi wprost, kochanie — czy ja mam tu jeszcze o co walczyć?”',
+      branches: [
+        {
+          text: '💕 Złap ją czule za dłoń: „Zaskoczyłaś mnie, Mamusiu — nie sądziłam, że przygotujesz aż taką bajkę. Zostańmy tu razem.”',
+          rep: 4, diamonds: 6, coins: 30, exp: 18,
+          reply: 'Mamusia wypuszcza wstrzymywany oddech i delikatnie całuje Cię w dłoń: „Wystraszyłaś mnie na chwilę, moja łobuziaro... Ale skoro już tu jesteśmy, sprawię, że zapomnisz o wszystkich innych.”'
+        },
+        {
+          text: '🔥 Spojrzyj jej prosto w oczy z zadziornym błyskiem: „A może właśnie chciałam sprawdzić, czy potrafisz mnie dziś oczarować mocniej niż ktokolwiek inny?”',
+          rep: 7, diamonds: 8, coins: 45, exp: 20,
+          reply: 'W oczach Mamusi natychmiast zapala się ogień rywalizacji: „Rzuciłaś mi wyzwanie, skarbie? Odważnie. Usiądź — zaraz pokażę Ci, dlaczego nikt w tym pałacu nie może się ze mną równać.”'
+        },
+        {
+          text: '❄️ Odwróć wzrok chłodno: „Przepraszam, Mamusiu, ale naprawdę nie mam dziś na to nastroju. Wracam sama do pałacu.”',
+          rep: -12, diamonds: 2, coins: 10, exp: 12,
+          reply: 'Mamusia odstawia kieliszek z lodowatym brzękiem i unosi dumnie brodę: „Nie zatrzymuję Cię. Ale nie udawaj później, że to spotkanie nic dla Ciebie nie znaczyło.”'
+        }
+      ]
+    },
+    caitlyn: {
+      optionText: '😔 „Szczerze mówiąc... liczyłam, że to zaproszenie od kogoś innego.”',
+      reaction: 'Caitlyn lekko blednie i opuszcza bukiet błękitnych róż, próbując ukryć nagłe zakłopotanie za spokojną postawą oficera: „Aha... Przepraszam, jeśli Cię rozczarowałam. Naprawdę myślałam, że sprawię Ci dziś radość. Jeśli wolałabyś, żeby stał tu ktoś inny, nie będę Cię zmuszać, żebyś została...”',
+      branches: [
+        {
+          text: '💙 Podejdź i delikatnie uśmiechnij się do niej: „Źle to zabrzmiało, Caitlyn. Po prostu nie spodziewałam się Ciebie w takim wydaniu — zostańmy na chwilę.”',
+          rep: 4, diamonds: 6, coins: 30, exp: 18,
+          reply: 'Na twarzy Caitlyn natychmiast wraca ciepły rumieniec ulgi: „Uff... Przez sekundę naprawdę pomyślałam, że popełniłam gafę. Cieszę się, że jednak ze mną zostajesz.”'
+        },
+        {
+          text: '✨ Dotknij lekko jej dłoni z przekornym uśmiechem: „Nie znikaj tak szybko, szeryfie — przekonaj mnie, że to właśnie Ty powinnaś była wysłać tę kopertę.”',
+          rep: 7, diamonds: 8, coins: 45, exp: 20,
+          reply: 'Caitlyn prostuje się z błyskiem determinacji w szafirowych oczach: „Jeśli dajesz mi szansę, nie zmarnuję ani sekundy. Zaczniemy od najbardziej szalonego wieczoru w tym mieście.”'
+        },
+        {
+          text: '❄️ Cofnij się o krok: „Przepraszam, Caitlyn, nie chcę robić Ci fałszywej nadziei. Lepiej będzie, jeśli wrócę teraz do pałacu.”',
+          rep: -12, diamonds: 2, coins: 10, exp: 12,
+          reply: 'Caitlyn kiwa sztywno głową, zaciskając palce na łodygach róż: „Rozumiem. Dziękuję przynajmniej za szczerość... Bezpiecznej drogi powrotnej.”'
+        }
+      ]
+    },
+    leon: {
+      optionText: '😔 „Szczerze mówiąc... liczyłam, że to zaproszenie od kogoś innego.”',
+      reaction: 'Leon na chwilę wstrzymuje ruch, chowa wolną dłoń do kieszeni kurtki i patrzy na Ciebie z tym swoim cichym, przenikliwym spokojem — choć w kąciku oka widać wyraźne ukłucie zawodu: „Rozumiem. Cóż... przyznaję, nie jestem najlepszy w romantycznych niespodziankach. Jeśli czekałaś na kogoś innego, powiedz słowo — odprowadzę Cię z powrotem bez zbędnych pytań.”',
+      branches: [
+        {
+          text: '🌙 Uśmiechnij się łagodnie: „Nie uciekaj tak szybko, Leon. Po prostu totalnie mnie zaskoczyłeś — napijmy się razem, skoro już tu jesteśmy.”',
+          rep: 4, diamonds: 6, coins: 30, exp: 18,
+          reply: 'Na ustach Leona pojawia się ten jego krzywy, ciepły uśmiech: „No dobra, przyjmuję zawieszenie broni. Obiecuję, że nie będzie nudno.”'
+        },
+        {
+          text: '🔥 Podejdź bliżej z błyskiem w oku: „Kto powiedział, że chcę wracać? Zobaczymy, agencie, czy potrafisz przebić moje oczekiwania.”',
+          rep: 7, diamonds: 8, coins: 45, exp: 20,
+          reply: 'Leon cicho parska śmiechem i podaje Ci ramię: „Lubię takie misje pod presją. Chodź — przekonasz się, że potrafię zaskoczyć.”'
+        },
+        {
+          text: '❄️ Westchnij chłodno: „Tak będzie najlepiej, Leon. Nie gniewaj się, ale wracam sama.”',
+          rep: -12, diamonds: 2, coins: 10, exp: 12,
+          reply: 'Leon skina krótko głową i cofa się w półmrok z zaciśniętą szczęką: „W porządku. Uważaj na siebie po drodze.”'
+        }
+      ]
+    }
+  };
+
+  // -------------------- TAJNE SPOTKANIE W CIEMNO: OPCJE DLA JOE (WYŁĄCZNIE PRZERAŻONE / NIEZADOWOLONE — v2.12.0!) --------------------
+  const BLIND_DATE_JOE_CHOICES = [
+    {
+      text: '😨 Cofnij się gwałtownie z przerażeniem: „Joe?! To jakaś chora pułapka! Natychmiast się ode mnie odsuń!”',
+      obsDelta: 6, diamonds: 6, coins: 25, exp: 18,
+      reply: 'Serce bije Ci jak szalone, gdy odskakujesz ku wyjściu. Joe zamiera z niepokojącym półuśmiechem: „Nie bój się, Ty... Chciałem tylko porozmawiać bez tych wszystkich ludzi.” Korzystasz z chwili jego wahania i wybiegasz prosto na oświetloną ulicę!'
+    },
+    {
+      text: '😠 Zmarszcz brwi z wyraźnym niezadowoleniem i niesmakiem: „Wysyłasz anonimowe zaproszenia, żeby mnie tu zwabić? To jest chore — natychmiast wychodzę!”',
+      obsDelta: 4, diamonds: 7, coins: 30, exp: 18,
+      reply: 'Twoje chłodne oburzenie wyraźnie go zbija z tropu. „Wiem, jak to wygląda, ale gdybyś znała prawdę...” — zaczyna cicho, lecz nie dajesz mu dokończyć. Odwracasz się na pięcie i szybkim krokiem wracasz pod bezpieczną ochronę pałacu!'
+    },
+    {
+      text: '😰 Zastygnij z zimnym dreszczem, po cichu wybierz numer alarmowy na telefonie i powoli wycofuj się tyłem do drzwi...',
+      obsDelta: 2, diamonds: 8, coins: 35, exp: 20,
+      reply: 'Widząc blask ekranu w Twojej dłoni, Joe nagle poważnieje i cofa się w cień: „Rozumiem... Jeszcze nie jesteś gotowa. Ale jeszcze się spotkamy, Ty.” Gdy tylko znika za rogiem, wybiegasz w bezpieczne miejsce z kołaczącym sercem!'
+    },
+    {
+      text: '🥶 Rzuć mu ostre, pełne lęku i złości spojrzenie: „Przestań mnie śledzić, Joe! Jeśli jeszcze raz mnie tak oszukasz, natychmiast wezwę straż Piltover!”',
+      obsDelta: -4, diamonds: 9, coins: 40, exp: 22,
+      reply: 'Na dźwięk słów o straży Joe zaciska szczękę, naciąga głębiej czapkę z daszkiem i powoli odsuwa się od przejścia: „Spokojnie, już odchodzę... Nie musisz nikogo wzywać.” Z ulgą wymykasz się w noc, choć dreszcz jeszcze długo nie znika.'
+    }
+  ];
 
   // -------------------- PEŁNIA UCZUĆ 250+: TAJNE SPOTKANIA W CIEMNO & ZADANIA SPECJALNE --------------------
   const BLIND_DATES = [
@@ -5797,6 +5975,28 @@ window.GameWorld = (function () {
     };
   }
 
+  // -------------------- LOSOWE OPISY NA INSTAGRAM (GDY GRACZ NIC NIE WPISZE — v2.12.0!) --------------------
+  const IG_RANDOM_CAPTIONS = [
+    'Nowa pałacowa suknia i błysk diamentów na dziś ✨👑💎',
+    'Kto idzie ze mną na późną kawę po pokazie mody? ☕✨',
+    'Tajemniczy wieczór w świetle księżyca — zgadnijcie, z kim się dziś widzę 🌙💋',
+    'Złoto, jedwab i odrobina królewskiej magii 💛✨',
+    'Dzisiejszy look mówi sam za siebie — stylizacja gotowa na wielki bal 👗🔥',
+    'Mały sekret między pałacowymi ogrodami a gwiazdami 🌹🤫',
+    'Kiedy diamenty lśnią mocniej niż nocne światła miasta 💎🌆',
+    'Czy tylko ja mam dziś ochotę na romantyczną randkę przy szampanie? 🥂💕',
+    'Nowa fryzura, nowy nastrój i zero zasad na ten wieczór ✨💁‍♀️',
+    'Szczęście w kasynie albo szczęście w miłości — dziś biorę jedno i drugie! 🎰💖',
+    'Jedno spojrzenie wystarczy, żeby w pałacu zrobiło się gorąco 🔥👑',
+    'Różowe chmury, wysoki obcas i styl prosto z wybiegu 👠🎀',
+    'Ktoś tu zostawił mi anonimowy liścik pod drzwiami garderoby... 💌🌙',
+    'Wieczorny spacer po tarasie — idealny moment na czuły uśmiech ✨🌹',
+    'Elegancja to mój ulubiony sposób na wywołanie małego skandalu 💅💎',
+    'Tylko muzyka, blask świec i stylizacja, której nikt nie zapomni 🕯️✨',
+    'Czy w tym pałacu ktoś jeszcze potrafi dotrzymać mi kroku? 👑😉',
+    'Złoty blask i serce gotowe na kolejną wielką przygodę 💛💫'
+  ];
+
   // -------------------- CASINO: WHEEL + 5 HORSES (+30 COINS WIN!) --------------------
   const WHEEL_SLICES = [
     { id: 'grand', label: 'GRAND PRIZE Suknia! 👑', short: 'Grand Prize', color: '#c43b8c', textColor: '#fff7d4', type: 'grandPrize', weight: 6 },
@@ -5876,6 +6076,8 @@ window.GameWorld = (function () {
     MOMMY_STORY_QUESTS,
     DATE_LOCATIONS,
     BLIND_DATES,
+    BLIND_DATE_DISAPPOINT_BRANCHES,
+    BLIND_DATE_JOE_CHOICES,
     VIP_SPECIAL_QUESTS,
     CAITLYN_FLIRTS,
     CAITLYN_TASKS,
@@ -5884,6 +6086,7 @@ window.GameWorld = (function () {
     JOE_DIALOGUES,
     JOE_SIGHTINGS,
     JOE_100_EVENT,
+    JOE_100_RESCUERS,
     VIOLET_TAUNTS,
     VIOLET_CAITLYN_EVENTS,
     VIOLET_TASKS,
@@ -5897,6 +6100,7 @@ window.GameWorld = (function () {
     PETS,
     PET_FOODS,
     IG_AVATAR_PRESETS,
+    IG_RANDOM_CAPTIONS,
     IG_COMMENTS,
     IG_NPC_COMMENTS,
     buildCaptionAwareComment,

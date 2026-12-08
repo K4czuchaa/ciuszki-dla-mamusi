@@ -1570,7 +1570,42 @@ window.GameEngine = (function () {
     };
 
     const rawUserCaption = String(caption || '').trim();
-    const useCaptionReply = Boolean(reactToCaption && rawUserCaption.length > 0 && typeof W.buildCaptionAwareComment === 'function');
+    let effectiveCaption = rawUserCaption;
+    let wasAutoCaption = false;
+    if (!effectiveCaption) {
+      const autoPool = Array.isArray(W.IG_RANDOM_CAPTIONS) && W.IG_RANDOM_CAPTIONS.length
+        ? W.IG_RANDOM_CAPTIONS
+        : ['Nowa stylizacja w Ciuszki dla mamusi ✨👑'];
+      if (!Array.isArray(state.usedIgAutoCaptions)) state.usedIgAutoCaptions = [];
+      let unusedCaps = autoPool.filter(c => !state.usedIgAutoCaptions.includes(c));
+      if (unusedCaps.length === 0) {
+        state.usedIgAutoCaptions = [];
+        unusedCaps = autoPool;
+      }
+      effectiveCaption = unusedCaps[cryptoRandomInt(unusedCaps.length)] || autoPool[0];
+      state.usedIgAutoCaptions.push(effectiveCaption);
+      wasAutoCaption = true;
+    }
+
+    const activeAuthors = ['mommy'];
+    if (state.level >= 3) activeAuthors.push('caitlyn');
+    if (isLeonUnlocked()) activeAuthors.push('leon');
+    activeAuthors.push('gertruda');
+    if (isJoeUnlocked()) activeAuthors.push('joe');
+    if (isVioletUnlocked()) activeAuthors.push('violet');
+
+    // Własny opis: wszystkie odblokowane postacie odnoszą się do opisu (gdy opcja włączona).
+    // Wylosowany opis (gdy gracz nic nie wpisał): CZĘŚĆ postaci (ok. 50-60%, min. 2) odnosi się bezpośrednio do wylosowanego opisu!
+    const captionAwareAuthors = new Set();
+    if (reactToCaption && effectiveCaption.length > 0 && typeof W.buildCaptionAwareComment === 'function') {
+      if (!wasAutoCaption) {
+        activeAuthors.forEach(a => captionAwareAuthors.add(a));
+      } else {
+        const shuffled = shuffleArrayCopy(activeAuthors);
+        const pickCount = Math.min(shuffled.length, Math.max(2, Math.ceil(shuffled.length * 0.55)));
+        shuffled.slice(0, pickCount).forEach(a => captionAwareAuthors.add(a));
+      }
+    }
 
     const allComments = Array.isArray(W.IG_COMMENTS) ? W.IG_COMMENTS : [];
     if (!Array.isArray(state.usedIgCommentIds)) state.usedIgCommentIds = [];
@@ -1578,8 +1613,8 @@ window.GameEngine = (function () {
     const drawUniqueForAuthor = (authorKey) => {
       const meta = authorMeta[authorKey] || authorMeta.mommy;
       const charStage = (authorKey === 'mommy' || authorKey === 'caitlyn' || authorKey === 'leon') ? getRelationshipStage(authorKey).stage : 3;
-      if (useCaptionReply) {
-        const capCm = W.buildCaptionAwareComment(authorKey, rawUserCaption, charStage);
+      if (captionAwareAuthors.has(authorKey)) {
+        const capCm = W.buildCaptionAwareComment(authorKey, effectiveCaption, charStage);
         if (capCm) {
           const reps = authorKey === 'caitlyn' ? shuffleArrayCopy(capCm.replies) : capCm.replies;
           return {
@@ -1683,7 +1718,8 @@ window.GameEngine = (function () {
 
     const post = {
       id: postId,
-      caption: rawUserCaption || 'Nowa stylizacja w Ciuszki dla mamusi ✨👑',
+      caption: effectiveCaption,
+      wasAutoCaption,
       items: { ...state.equipped },
       variants: { ...(state.itemVariants || {}) },
       backdropId: state.backdropId,
@@ -2401,34 +2437,114 @@ window.GameEngine = (function () {
     }
   }
 
-  function completeJoe100Event(endingKey) {
-    const ev = window.GameWorld.JOE_100_EVENT;
-    const ending = ev && ev.endings && (ev.endings[endingKey] || ev.endings.escape);
+  function isJoeRescuerUnlocked(rescuer) {
+    if (!rescuer) return false;
+    const rule = rescuer.unlockRule || 'always';
+    if (rule === 'always') return true;
+    if (rule === 'level3') return state.level >= 3;
+    if (rule === 'leon') return isLeonUnlocked();
+    if (rule === 'violet') return isVioletUnlocked();
+    if (typeof rule === 'string' && rule.startsWith('level')) {
+      const req = parseInt(rule.slice(5), 10);
+      if (Number.isFinite(req)) return state.level >= req;
+    }
+    return true;
+  }
+
+  function getUnlockedJoeRescuers() {
+    const list = (window.GameWorld && window.GameWorld.JOE_100_RESCUERS) || [];
+    return list.filter(isJoeRescuerUnlocked);
+  }
+
+  function completeJoe100Event(endingKey, dualChoice = null) {
+    const W = window.GameWorld;
+    const ev = W.JOE_100_EVENT;
+    const rescuers = Array.isArray(W.JOE_100_RESCUERS) ? W.JOE_100_RESCUERS : [];
+    let ending = null;
+    let chosenRescuer = null;
+
+    if (dualChoice && dualChoice.chosenId && dualChoice.unchosenId) {
+      const rChosen = rescuers.find(r => r.id === dualChoice.chosenId);
+      const rUnchosen = rescuers.find(r => r.id === dualChoice.unchosenId);
+      if (rChosen && rUnchosen) {
+        chosenRescuer = rChosen;
+        const rw = rChosen.rewards || { newObsession: 18, diamonds: 28, coins: 155, tokens: 2, repGain: 25, exp: 48 };
+        const repDeltas = { [rChosen.id]: rw.repGain || 25, [rUnchosen.id]: -5 };
+        ending = {
+          id: `dual_${rChosen.id}_over_${rUnchosen.id}`,
+          title: `${rChosen.icon} Wybrałaś ${rChosen.acc} (${rUnchosen.name}: -5 rep)`,
+          badge: `Podwójny Ratunek → ${rChosen.name}`,
+          portrait: rChosen.portrait,
+          epilogue: `${rChosen.chosenEpilogue} ${rUnchosen.unchosenReaction}`,
+          newObsession: rw.newObsession != null ? rw.newObsession : 18,
+          diamonds: rw.diamonds || 28,
+          coins: rw.coins || 155,
+          tokens: rw.tokens || 2,
+          exp: rw.exp || 48,
+          mommyRep: repDeltas.mommy || 0,
+          caitlynRep: repDeltas.caitlyn || 0,
+          leonRep: repDeltas.leon || 0,
+          repDeltas,
+          dualInfo: { chosen: rChosen, unchosen: rUnchosen }
+        };
+      }
+    }
+
+    if (!ending) {
+      ending = ev && ev.endings && (ev.endings[endingKey] || ev.endings.escape);
+    }
     if (!ending) return null;
+
     state.joe100EventPending = false;
     state.joe100LastEnding = ending.id;
+    state.joe100LastEndingBadge = ending.badge;
     state.joe100Completed = (state.joe100Completed || 0) + 1;
     state.joeObsession = ending.newObsession;
     if (ending.diamonds) state.diamonds = Math.max(0, state.diamonds + ending.diamonds);
     if (ending.coins) state.coins = Math.max(0, state.coins + ending.coins);
     if (ending.tokens) state.tokens = Math.max(0, state.tokens + ending.tokens);
+
     let repTouched = false;
-    if (ending.mommyRep) {
-      state.mommyRep = (state.mommyRep || 0) + ending.mommyRep;
-      repTouched = true;
-    }
-    if (ending.caitlynRep && state.level >= 3) {
-      state.caitlynRep = (state.caitlynRep || 0) + ending.caitlynRep;
-      repTouched = true;
-    }
-    if (ending.leonRep) {
-      state.leonRep = (state.leonRep || 0) + ending.leonRep;
-      repTouched = true;
+    if (ending.repDeltas && typeof ending.repDeltas === 'object') {
+      Object.entries(ending.repDeltas).forEach(([charId, delta]) => {
+        if (!delta) return;
+        const rDef = rescuers.find(r => r.id === charId);
+        const repKey = (rDef && rDef.repKey) || (charId + 'Rep');
+        if (charId === 'caitlyn' && state.level < 3) return;
+        state[repKey] = (state[repKey] || 0) + delta;
+        repTouched = true;
+      });
+    } else {
+      if (ending.mommyRep) {
+        state.mommyRep = (state.mommyRep || 0) + ending.mommyRep;
+        repTouched = true;
+      }
+      if (ending.caitlynRep && state.level >= 3) {
+        state.caitlynRep = (state.caitlynRep || 0) + ending.caitlynRep;
+        repTouched = true;
+      }
+      if (ending.leonRep) {
+        state.leonRep = (state.leonRep || 0) + ending.leonRep;
+        repTouched = true;
+      }
     }
     if (repTouched) checkRelationshipMilestones();
 
     const nowTime = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-    if (ending.id === 'mommy_rescue' || ending.id === 'mommy_rescue_over_leon') {
+    if (chosenRescuer) {
+      state.phoneMessages.unshift({
+        entryId: 'pm_joe_dual_' + chosenRescuer.id + '_' + Date.now(),
+        sender: chosenRescuer.id,
+        name: chosenRescuer.name,
+        avatar: chosenRescuer.portrait,
+        text: chosenRescuer.smsText,
+        reaction: chosenRescuer.smsReaction,
+        time: nowTime,
+        replied: false
+      });
+      if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
+      state.phoneUnread = (state.phoneUnread || 0) + 1;
+    } else if (ending.id === 'mommy_rescue' || ending.id === 'mommy_rescue_over_leon') {
       state.phoneMessages.unshift({
         entryId: 'pm_joe_mom_' + Date.now(),
         sender: 'mommy',
@@ -2460,10 +2576,13 @@ window.GameEngine = (function () {
       state.phoneUnread = (state.phoneUnread || 0) + 1;
     }
 
+    const notifKind = chosenRescuer
+      ? (chosenRescuer.notifType || 'info')
+      : (ending.id === 'cage' ? 'danger' : ((ending.id === 'mommy_rescue' || ending.id === 'mommy_rescue_over_leon') ? 'mommy' : ((ending.id === 'leon_rescue' || ending.id === 'leon_rescue_over_mommy') ? 'info' : 'joe')));
     pushNotification(
       `Wydarzenie Joe: ${ending.title}`,
       `${ending.badge} — Obsesja Joe ustawiona na ${ending.newObsession}%.`,
-      ending.id === 'cage' ? 'danger' : ((ending.id === 'mommy_rescue' || ending.id === 'mommy_rescue_over_leon') ? 'mommy' : ((ending.id === 'leon_rescue' || ending.id === 'leon_rescue_over_mommy') ? 'info' : 'joe'))
+      notifKind
     );
     if (ending.exp) addExp(ending.exp);
     notifyChange();
@@ -2667,12 +2786,81 @@ window.GameEngine = (function () {
   }
 
   // -------------------- PEŁNIA UCZUĆ (OFICJALNA PARA 250+): TAJNE SPOTKANIA W CIEMNO & CZUŁE GESTY --------------------
-  function completeBlindDate(choiceIdx) {
+  function completeBlindDate(choiceIdx, customOutcome = null) {
     if (!state.pendingBlindDate) return null;
     const bd = window.GameWorld.BLIND_DATES.find(b => b.id === state.pendingBlindDate.id);
-    if (!bd || !bd.choices[choiceIdx]) return null;
-    const ch = bd.choices[choiceIdx];
+    if (!bd) return null;
     const who = state.pendingBlindDate.secretWho || 'mommy';
+    const whoName = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : (who === 'joe' ? 'Joe' : 'Mamusia'));
+
+    // Tryb 1: Przerażona / niezadowolona reakcja, gdy na spotkaniu w ciemno pojawił się Joe (v2.12.0!)
+    if (customOutcome && customOutcome.kind === 'joe_scared') {
+      state.pendingBlindDate = null;
+      state.timers.nextBlindDateAt = getNow() + getNextBlindDateDelay();
+      state.stats.datesHad += 1;
+      const obsDelta = Number(customOutcome.obsDelta || 0);
+      state.joeObsession = Math.max(0, Math.min(100, (state.joeObsession || 0) + obsDelta));
+      if (obsDelta > 0) checkJoe100Event();
+      const dGain = customOutcome.diamonds || 0;
+      const cGain = customOutcome.coins || 0;
+      if (dGain) state.diamonds += dGain;
+      if (cGain) state.coins += cGain;
+      pushNotification(
+        '⚠️ Tajne Spotkanie: Pułapka Joe!',
+        `Udało Ci się wyrwać! Obsesja Joe: ${obsDelta >= 0 ? '+' : ''}${obsDelta}% (teraz ${state.joeObsession}%), +${dGain} 💎, +${cGain} monet.`,
+        'joe'
+      );
+      addExp(customOutcome.exp || 18);
+      notifyChange();
+      return { who: 'joe', whoName: 'Joe', outcome: customOutcome, obsDelta };
+    }
+
+    // Tryb 2: Rozgałęzienie po rozczarowaniu („liczyłam, że to zaproszenie od kogoś innego”) (v2.12.0!)
+    if (customOutcome && customOutcome.kind === 'disappointed') {
+      state.pendingBlindDate = null;
+      state.timers.nextBlindDateAt = getNow() + getNextBlindDateDelay();
+      state.stats.datesHad += 1;
+      const rawRep = Number(customOutcome.rep || 0);
+      let repDelta = 0;
+      if (who === 'mommy' || who === 'caitlyn' || who === 'leon') {
+        if (rawRep >= 0) {
+          repDelta = addCharacterRep(who, rawRep);
+        } else {
+          const repKey = who + 'Rep';
+          state[repKey] = (state[repKey] || 0) + rawRep;
+          repDelta = rawRep;
+          checkRelationshipMilestones();
+        }
+      }
+      const dGain = customOutcome.diamonds || 0;
+      const cGain = customOutcome.coins || 0;
+      if (dGain) state.diamonds += dGain;
+      if (cGain) state.coins += cGain;
+      pushNotification(
+        `🎭 Tajne Spotkanie: ${whoName}`,
+        `Rozmowa po szczerym wyznaniu zakończona (${repDelta >= 0 ? '+' : ''}${repDelta} rep, +${dGain} 💎, +${cGain} monet).`,
+        repDelta < 0 ? 'danger' : (who === 'leon' ? 'info' : who)
+      );
+      if (repDelta > 0) {
+        if (who === 'caitlyn') {
+          checkMommyDiscovery('tajnym spotkaniu w ciemno z Caitlyn', 0.05);
+          checkLeonDiscovery('tajnym spotkaniu w ciemno z Caitlyn', 0.08);
+        } else if (who === 'mommy') {
+          checkCaitlynDiscovery('tajnym spotkaniu w ciemno z Mamusią', 'mommy', 0.08);
+          checkLeonDiscovery('tajnym spotkaniu w ciemno z Mamusią', 0.08);
+        } else if (who === 'leon') {
+          checkMommyDiscovery('tajnym spotkaniu w ciemno z Leonem', 0.05, 'Leona');
+          checkCaitlynDiscovery('tajnym spotkaniu w ciemno z Leonem', 'leon', 0.08);
+        }
+      }
+      addExp(customOutcome.exp || 16);
+      notifyChange();
+      return { who, whoName, outcome: customOutcome, repDelta };
+    }
+
+    // Tryb 3: Standardowe wybory romantyczne
+    if (!bd.choices[choiceIdx]) return null;
+    const ch = bd.choices[choiceIdx];
     state.pendingBlindDate = null;
     state.timers.nextBlindDateAt = getNow() + getNextBlindDateDelay();
     state.stats.datesHad += 1;
@@ -2686,7 +2874,6 @@ window.GameEngine = (function () {
     }
     if (ch.diamonds) state.diamonds += ch.diamonds;
     if (ch.coins) state.coins += ch.coins;
-    const whoName = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : (who === 'joe' ? 'Joe' : 'Mamusia'));
     pushNotification(
       `🎭 Tajne Spotkanie: ${whoName}!`,
       `Niespodzianka ujawniona! Nagroda: +${ch.diamonds} diamentów, +${ch.coins} monet${who !== 'joe' ? `, +${repGained} reputacji` : ''}.`,
@@ -3608,8 +3795,13 @@ window.GameEngine = (function () {
       const bds = window.GameWorld.BLIND_DATES || [];
       if (bds.length) {
         const picked = bds[cryptoRandomInt(bds.length)];
-        const candidates = ['mommy', 'mommy', 'caitlyn', 'caitlyn', 'leon', 'leon'];
-        if (isJoeUnlocked() && (state.joeObsession || 0) >= 35) candidates.push('joe');
+        const candidates = ['mommy', 'mommy'];
+        if (state.level >= 3) candidates.push('caitlyn', 'caitlyn');
+        if (isLeonUnlocked()) candidates.push('leon', 'leon');
+        if (isJoeUnlocked()) {
+          candidates.push('joe');
+          if ((state.joeObsession || 0) >= 40) candidates.push('joe');
+        }
         const secretWho = candidates[cryptoRandomInt(candidates.length)] || 'mommy';
         state.pendingBlindDate = { id: picked.id, secretWho, appearedAt: now };
         // Zapisujemy w Centrum Powiadomień (bez znikającego toasta — bo trwałe pływające okienko czeka w prawym dolnym rogu!)
@@ -3969,6 +4161,7 @@ window.GameEngine = (function () {
     answerColdDialogue,
     answerJoeDialogue,
     resolveJoeSighting,
+    getUnlockedJoeRescuers,
     completeJoe100Event,
     buyBoutiqueActivity,
     doColdReachout,
