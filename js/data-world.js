@@ -9,9 +9,17 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.8.0';
+  const GAME_VERSION = '2.8.1';
 
   const CHANGELOG = [
+    {
+      version: '2.8.1',
+      date: '2026-12-08, 11:33',
+      title: 'Usunięcie Fryzury Krótki Francuski Bob',
+      changes: [
+        'Usunięto fryzurę Krótki Francuski Bob z Garderoby (u graczy, którzy mieli ją założoną, następuje automatyczne bezpieczne przełączenie na Platynowe Fale Hollywood).'
+      ]
+    },
     {
       version: '2.8.0',
       date: '2026-12-08, 11:20',

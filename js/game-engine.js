@@ -211,7 +211,7 @@ window.GameEngine = (function () {
         if (typeof parsed.snackCount === 'number') inv.snacks = parsed.snackCount;
       }
       const eq = { ...(parsed.equipped || def.equipped) };
-      if (eq.hair === 'hair_high_ponytail') eq.hair = 'hair_hollywood_waves';
+      if (eq.hair === 'hair_high_ponytail' || eq.hair === 'hair_honey_bob') eq.hair = 'hair_hollywood_waves';
       // Migracja starszych zapisów: przenieś rękawiczki/torebki z handAcc do nowych osobnych slotów gloves/bag!
       if (eq.handAcc && window.GameWardrobe && window.GameWardrobe.ITEM_MAP[eq.handAcc]) {
         const realSlot = window.GameWardrobe.ITEM_MAP[eq.handAcc].slot;
@@ -3364,7 +3364,7 @@ window.GameEngine = (function () {
       const def = createDefaultState();
       const inv = { ...def.petInventory, ...(incoming.petInventory || {}) };
       const eq = { ...(incoming.equipped || def.equipped) };
-      if (eq.hair === 'hair_high_ponytail') eq.hair = 'hair_hollywood_waves';
+      if (eq.hair === 'hair_high_ponytail' || eq.hair === 'hair_honey_bob') eq.hair = 'hair_hollywood_waves';
       if (eq.handAcc && window.GameWardrobe && window.GameWardrobe.ITEM_MAP[eq.handAcc]) {
         const realSlot = window.GameWardrobe.ITEM_MAP[eq.handAcc].slot;
         if (realSlot !== 'handAcc') {

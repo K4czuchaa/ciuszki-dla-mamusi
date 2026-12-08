@@ -205,7 +205,6 @@ window.GameWardrobe = (function () {
     { id: 'hair_rapunzel_braid', category: 'fryzury', slot: 'hair', name: 'Królewski Warkocz z Kwiatami', price: 19, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'royalBraid', c1: '#ffec9e', c2: '#dbb04c', c3: '#a87822' } },
     { id: 'hair_space_buns', category: 'fryzury', slot: 'hair', name: 'Podwójne Koczki Wróżki', price: 16, tags: ['blond', 'romantyczny', 'casual'], style: { type: 'spaceBuns', c1: '#fff1ba', c2: '#dfb454', c3: '#a87824' } },
     { id: 'hair_royal_updo', category: 'fryzury', slot: 'hair', name: 'Królewski Kok Balowy', price: 18, tags: ['blond', 'ksiezniczka', 'balowy', 'formalny'], style: { type: 'royalUpdo', c1: '#fff4c7', c2: '#e3bb62', c3: '#ab7d28' } },
-    { id: 'hair_honey_bob', category: 'fryzury', slot: 'hair', name: 'Krótki Francuski Bob', price: 13, tags: ['blond', 'casual', 'formalny'], style: { type: 'glamBob', c1: '#ffe9a8', c2: '#d4a348', c3: '#9e6e1e' } },
     // +5 NOWYCH FRYZUR BLOND Z PRZEDZIAŁKIEM NA ŚRODKU
     { id: 'hair_half_up_ribbon', category: 'fryzury', slot: 'hair', name: 'Półupięcie z Różową Wstążką', price: 17, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'halfUpRibbon', c1: '#fff3c4', c2: '#e3ba60', c3: '#ad7f28', ribbon: '#ff96c0' } },
     { id: 'hair_waterfall_waves', category: 'fryzury', slot: 'hair', name: 'Miodowe Fale Kaskadowe', price: 18, tags: ['blond', 'elegancki', 'romantyczny'], style: { type: 'waterfallWaves', c1: '#ffea9e', c2: '#d9a441', c3: '#9e6c1c' } },
