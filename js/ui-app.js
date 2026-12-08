@@ -373,12 +373,41 @@
             <button class="btn btn-gold btn-sm god-act" data-kind="pack">⚡ Pakiet All-in-One</button>
             <button class="btn btn-rose btn-sm god-act" data-kind="lvl1">⬆️ +1 Poziom</button>
             <button class="btn btn-rose btn-sm god-act" data-kind="lvl5">⬆️ +5 Poziomów</button>
-            <button class="btn btn-sapphire btn-sm god-act" data-kind="rep">💖 +50 Reputacji</button>
-            <button class="btn btn-joe btn-sm god-act" data-kind="joeobs">🧢 +50 Obsesji Joe</button>
             <button class="btn btn-rose btn-sm god-act" data-kind="igpop">📱 +30 Popularności IG</button>
             <button class="btn btn-gold btn-sm god-act" data-kind="coins">${COIN_ICO} +500 Monet</button>
             <button class="btn btn-emerald btn-sm god-act" data-kind="diamonds">💎 +100 Diamentów</button>
             <button class="btn btn-ghost btn-sm god-act" data-kind="tickets">${TICKET_ICO} +10 Biletów</button>
+          </div>
+          <div class="god-rep-rows">
+            <div class="small-note" style="color:var(--gold-light);font-weight:700;">💖 Reputacja i Obsesja (osobno dla każdej postaci):</div>
+            <div class="god-char-row">
+              <span>💋 <strong>Mamusia</strong>: <strong style="color:var(--rose);">${s.mommyRep}</strong> rep</span>
+              <div class="god-char-btns">
+                <button class="btn btn-rose btn-sm god-act" data-kind="rep_mommy_plus">+50 Rep</button>
+                <button class="btn btn-ghost btn-sm god-act" data-kind="rep_mommy_minus">-50 Rep</button>
+              </div>
+            </div>
+            <div class="god-char-row">
+              <span>💙 <strong>Caitlyn</strong>: <strong style="color:#99ccff;">${s.caitlynRep}</strong> rep</span>
+              <div class="god-char-btns">
+                <button class="btn btn-sapphire btn-sm god-act" data-kind="rep_caitlyn_plus">+50 Rep</button>
+                <button class="btn btn-ghost btn-sm god-act" data-kind="rep_caitlyn_minus">-50 Rep</button>
+              </div>
+            </div>
+            <div class="god-char-row">
+              <span>🕶️ <strong>Leon</strong>: <strong style="color:#b8dafc;">${s.leonRep || 0}</strong> rep</span>
+              <div class="god-char-btns">
+                <button class="btn btn-leon btn-sm god-act" data-kind="rep_leon_plus">+50 Rep</button>
+                <button class="btn btn-ghost btn-sm god-act" data-kind="rep_leon_minus">-50 Rep</button>
+              </div>
+            </div>
+            <div class="god-char-row">
+              <span>🧢 <strong>Joe</strong>: <strong style="color:#a6e3c8;">${s.joeObsession || 0}%</strong> obsesji</span>
+              <div class="god-char-btns">
+                <button class="btn btn-joe btn-sm god-act" data-kind="joeobs_plus">+50% Obs.</button>
+                <button class="btn btn-ghost btn-sm god-act" data-kind="joeobs_minus">-25% Obs.</button>
+              </div>
+            </div>
           </div>
         </div>
       ` : ''}
@@ -526,12 +555,19 @@
         if (k === 'pack') E.godAddResources({ levels: 2, rep: 75, coins: 1000, diamonds: 150, tickets: 10 });
         else if (k === 'lvl1') E.godAddResources({ levels: 1 });
         else if (k === 'lvl5') E.godAddResources({ levels: 5 });
-        else if (k === 'rep') E.godAddResources({ rep: 50 });
-        else if (k === 'joeobs') E.godAddResources({ joeObs: 50 });
+        else if (k === 'rep_mommy_plus') E.godAddResources({ mommyRep: 50 });
+        else if (k === 'rep_mommy_minus') E.godAddResources({ mommyRep: -50 });
+        else if (k === 'rep_caitlyn_plus') E.godAddResources({ caitlynRep: 50 });
+        else if (k === 'rep_caitlyn_minus') E.godAddResources({ caitlynRep: -50 });
+        else if (k === 'rep_leon_plus') E.godAddResources({ leonRep: 50 });
+        else if (k === 'rep_leon_minus') E.godAddResources({ leonRep: -50 });
+        else if (k === 'joeobs_plus') E.godAddResources({ joeObs: 50 });
+        else if (k === 'joeobs_minus') E.godAddResources({ joeObs: -25 });
         else if (k === 'igpop') E.godAddResources({ igPop: 30 });
         else if (k === 'coins') E.godAddResources({ coins: 500 });
         else if (k === 'diamonds') E.godAddResources({ diamonds: 100 });
         else if (k === 'tickets') E.godAddResources({ tickets: 10 });
+        openSettingsModal();
         renderAll();
       };
     });
@@ -663,7 +699,7 @@
       openModal(`
         <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.png?v=1.6') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-            <img src="assets/char-joe.jpg" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
+            <img src="${ending.portrait || 'assets/char-joe.jpg'}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
             <div>
               <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ending.badge)}</div>
               <h2 style="color:#fff;">${escapeHtml(ending.title)}</h2>
@@ -676,7 +712,9 @@
           ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
           ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
           ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
+          ${ending.mommyRep ? `<div class="stat-chip">💋 Mamusia: <strong>+${ending.mommyRep} rep</strong></div>` : ''}
           ${ending.caitlynRep ? `<div class="stat-chip">💙 Caitlyn: <strong>+${ending.caitlynRep} rep</strong></div>` : ''}
+          ${ending.leonRep ? `<div class="stat-chip">🕶️ Leon: <strong>+${ending.leonRep} rep</strong></div>` : ''}
           <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
         </div>
         <div style="text-align:right;margin-top:14px;">
@@ -2254,6 +2292,65 @@
     if (subVq) subVq.onclick = () => handleCompleteTask('vip_special');
   }
 
+  // -------------------- PROACTIVE REACH-OUT PANEL WHEN REP < -50 (ŁATWIEJSZY POWRÓT Z DUŻEGO MINUSU — v2.8.0!) --------------------
+  const coldReachoutFeedback = { mommy: null, caitlyn: null, leon: null };
+
+  function renderColdReachoutSection(who, rep) {
+    if (rep >= -50) return '';
+    const s = E.getState();
+    const now = E.getNow();
+    const actions = World.COLD_REACHOUT_ACTIONS || [];
+    const cds = (s.timers && s.timers.reachoutCds) || {};
+    const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leona' : 'Mamusię');
+    const btnCls = who === 'caitlyn' ? 'btn-sapphire' : (who === 'leon' ? 'btn-leon' : 'btn-rose');
+    const fb = coldReachoutFeedback[who];
+    return `
+      <div class="reachout-panel">
+        <div class="reachout-head">
+          <div>
+            <strong style="color:var(--gold-light);font-size:0.96rem;">💔 Zaczep ${nm} i spróbuj się pogodzić (Reputacja &lt; -50)</strong>
+            <div class="small-note">Masz obecnie <strong>${rep} rep</strong>. Używaj aktywnych gestów pojednania poniżej — dają <strong>pełny zastrzyk reputacji</strong>, abyś mogła szybciej wygrzebać się z głębokiego minusu!</div>
+          </div>
+        </div>
+        ${fb ? `<div class="reachout-reply">${escapeHtml(fb)}</div>` : ''}
+        <div class="reachout-grid">
+          ${actions.map(act => {
+            const left = Math.max(0, Math.ceil(((cds[`${who}_${act.id}`] || 0) - now) / 1000));
+            const cantAfford = act.cost > 0 && s.coins < act.cost;
+            return `
+              <div class="reachout-card">
+                <div>
+                  <strong style="font-size:0.86rem;color:#fff;">${act.icon} ${escapeHtml(act.name)}</strong>
+                  <div class="small-note" style="margin-top:3px;">${escapeHtml(act.desc)}</div>
+                </div>
+                <div class="boutique-reward-pill">💖 +${act.rep} Reputacji ${act.cost > 0 ? `• Koszt: ${act.cost} monet` : '• Darmowe'}</div>
+                <button class="btn ${btnCls} btn-sm cold-reachout-btn"
+                        data-who="${who}" data-act="${act.id}"
+                        data-reachout-cd="${who}_${act.id}"
+                        ${left > 0 || cantAfford ? 'disabled' : ''}>
+                  ${left > 0 ? `⏱ Poczekaj ${E.formatTime(left)}` : (cantAfford ? `🔒 Potrzeba ${act.cost} monet` : `${act.icon} Zaczep (+${act.rep} rep)`)}
+                </button>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  function bindColdReachoutButtons(who) {
+    document.querySelectorAll(`.cold-reachout-btn[data-who="${who}"]`).forEach(btn => {
+      btn.onclick = () => {
+        const res = E.doColdReachout(who, btn.dataset.act);
+        if (!res.ok) {
+          E.pushNotification('Próba pojednania', res.msg, 'danger');
+        } else {
+          coldReachoutFeedback[who] = res.reply;
+          if (Sfx) Sfx.playEquip();
+        }
+        renderAll();
+      };
+    });
+  }
+
   // -------------------- TAB 4: SUGAR MOMMY (ETAPY ZWIĄZKU 100/150/250 + PROPOZYCJA PARY + CHŁÓD + PAID GATE!) --------------------
   function renderMommyTab(animate = false) {
     const s = E.getState();
@@ -2316,6 +2413,7 @@
         ${renderPriorityBanner('mommy', s.mommyRep)}
         ${renderProposalBanner('mommy')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Mamusia zachowuje chłodny dystans (${s.mommyRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wrócisz do <strong>0 reputacji</strong>, każda pozytywna akcja przynosi bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej i okazuj skruchę, aby roztopić lód!</div>` : ''}
+        ${renderColdReachoutSection('mommy', s.mommyRep)}
         ${renderRelationshipRoadmap('mommy', s.mommyRep)}
         ${renderVipRelationshipSection('mommy', s.mommyRep)}
 
@@ -2445,6 +2543,7 @@
     `;
 
     bindVipRelationshipHandlers('mommy');
+    bindColdReachoutButtons('mommy');
     const roseBtn = document.getElementById('btn-give-rose');
     if (roseBtn) roseBtn.onclick = () => { const r = E.giveRose('mommy'); if (!r.ok) E.pushNotification('Róża dla Mamusi', r.msg, 'info'); renderAll(); };
     const accDate = document.getElementById('btn-accept-mommy-date');
@@ -2519,10 +2618,13 @@
         ? '❄️ Zaczep Caitlyn i spróbuj naprawić relację'
         : (stage.stage === 1 ? '💬 Ostrożna rozmowa z Caitlyn' : (stage.stage === 2 ? '💫 Ciepła rozmowa z Caitlyn' : (stage.stage === 3 ? '🌹 Bliski sekret z Caitlyn' : '💙 Sekretny Podryw VIP z Caitlyn'))));
 
+    const caitIsFav = E.getPriorityChar() === 'caitlyn';
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
-        <div class="alert-inline warn">
-          🤫 <strong>Ukryty Romans!</strong> Flirt i spotkania z Caitlyn niosą <strong>10%–15% ryzyka</strong>, że Mamusia się o nich dowie.
+        <div class="alert-inline ${caitIsFav ? '' : 'warn'}">
+          ${caitIsFav
+            ? '👑 <strong>Twój aktualny Faworyt!</strong> Wybrałaś Caitlyn — Mamusia <strong>NIE nakrywa Cię</strong> podczas flirtów ani spotkań z Caitlyn!'
+            : '🤫 <strong>Ukryty Romans!</strong> Flirt i spotkania z Caitlyn niosą <strong>10%–15% ryzyka</strong>, że Mamusia się o nich dowie (wybierz Caitlyn na Faworyta, aby zdjąć to ryzyko!).'}
         </div>
 
         <div class="char-hero">
@@ -2533,7 +2635,7 @@
             <div class="rep-box">
               <div class="stat-chip">💙 Reputacja z Caitlyn: <strong>${s.caitlynRep}</strong></div>
               <div class="stat-chip">${isCold ? '❄️ <strong>Chłodny dystans</strong>' : `${stage.icon} <strong>${escapeHtml(stage.name)}</strong>`}</div>
-              <div class="stat-chip">⚠️ Ryzyko wpadki: <strong>10%–15%</strong></div>
+              <div class="stat-chip">${caitIsFav ? '🛡️ Ryzyko nakrycia: <strong>0% (Faworyt!)</strong>' : '⚠️ Ryzyko wpadki: <strong>10%–15%</strong>'}</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
               <button class="btn btn-sapphire btn-sm" id="btn-give-cait-rose" ${roseLeft > 0 ? 'disabled' : ''}>
@@ -2546,6 +2648,7 @@
         ${renderPriorityBanner('caitlyn', s.caitlynRep)}
         ${renderProposalBanner('caitlyn')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Caitlyn trzyma służbowy dystans (${s.caitlynRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wyjdziesz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
+        ${renderColdReachoutSection('caitlyn', s.caitlynRep)}
         ${renderRelationshipRoadmap('caitlyn', s.caitlynRep)}
         ${renderVipRelationshipSection('caitlyn', s.caitlynRep)}
 
@@ -2631,6 +2734,7 @@
     `;
 
     bindVipRelationshipHandlers('caitlyn');
+    bindColdReachoutButtons('caitlyn');
     const cRose = document.getElementById('btn-give-cait-rose');
     if (cRose) cRose.onclick = () => { const r = E.giveRose('caitlyn'); if (!r.ok) E.pushNotification('Róża dla Caitlyn', r.msg, 'info'); renderAll(); };
     const accCait = document.getElementById('btn-accept-cait-date');
@@ -2719,6 +2823,7 @@
         ${renderPriorityBanner('leon', rep)}
         ${renderProposalBanner('leon')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Leon zachowuje chłodny, uprzejmy dystans (${rep} rep).</strong> Odrzuciłaś jego wyznanie — dopóki nie wrócisz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj go w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
+        ${renderColdReachoutSection('leon', rep)}
         ${renderRelationshipRoadmap('leon', rep)}
         ${renderVipRelationshipSection('leon', rep)}
 
@@ -2804,6 +2909,7 @@
     `;
 
     bindVipRelationshipHandlers('leon');
+    bindColdReachoutButtons('leon');
     const lRose = document.getElementById('btn-give-leon-rose');
     if (lRose) lRose.onclick = () => { const r = E.giveRose('leon'); if (!r.ok) E.pushNotification('Róża dla Leona', r.msg, 'info'); renderAll(); };
     const accLeon = document.getElementById('btn-accept-leon-date');
@@ -3981,6 +4087,112 @@
     });
   }
 
+  // -------------------- TAB: KRÓLEWSKIE SPA, BUTIK PREZENTÓW & KANTOR (WYDAWANIE MONET — v2.8.0!) --------------------
+  let boutiqueGiftTarget = 'mommy';
+
+  function renderBoutiqueTab(animate = false) {
+    const s = E.getState();
+    const now = E.getNow();
+    const items = World.BOUTIQUE_ITEMS || [];
+    const cds = (s.timers && s.timers.boutiqueCds) || {};
+    if (boutiqueGiftTarget === 'caitlyn' && s.level < 3) boutiqueGiftTarget = 'mommy';
+    if (boutiqueGiftTarget === 'leon' && !E.isLeonUnlocked()) boutiqueGiftTarget = 'mommy';
+
+    const spaItems = items.filter(i => i.group === 'spa');
+    const giftItems = items.filter(i => i.group === 'gifts');
+    const exchItems = items.filter(i => i.group === 'exchange');
+
+    const renderCard = (item, btnCls, extraCardCls = '') => {
+      const left = Math.max(0, Math.ceil(((cds[item.id] || 0) - now) / 1000));
+      const cantAfford = s.coins < item.cost;
+      return `
+        <div class="boutique-card ${extraCardCls}">
+          <div>
+            <div class="boutique-card-top">
+              <span class="boutique-icon">${item.icon}</span>
+              <div>
+                <strong style="color:#fff;font-size:0.9rem;display:block;">${escapeHtml(item.name)}</strong>
+                <div class="small-note" style="margin-top:3px;">${escapeHtml(item.desc)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="boutique-reward-pill">✨ ${escapeHtml(item.rewardLabel)}</div>
+          <button class="btn ${btnCls} btn-sm boutique-buy-btn"
+                  data-bid="${item.id}" data-boutique-cd="${item.id}"
+                  ${left > 0 || cantAfford ? 'disabled' : ''}>
+            ${left > 0 ? `⏱ Dostępne za ${E.formatTime(left)}` : `${COIN_ICO} Wydaj ${item.cost} monet`}
+          </button>
+        </div>`;
+    };
+
+    const panel = document.getElementById('content-panel');
+    panel.innerHTML = `
+      <div class="panel-card ${animate ? 'panel-enter' : ''}">
+        <div class="panel-header">
+          <h2>🥂 Królewskie Spa &amp; Butik Prezentów</h2>
+          <span class="small-note">Masz obecnie <strong style="color:var(--gold-light);">${s.coins} monet</strong> — rozpieszczaj siebie, obdarowuj bliskich i wymieniaj złoto na diamenty!</span>
+        </div>
+
+        <div class="boutique-section">
+          <div class="boutique-section-head">
+            <h3>💅 Królewskie Spa, Sesje Vogue &amp; Bale</h3>
+            <span class="small-note">Zamień monety na EXP, Popularność IG, Diamenty i prestiż!</span>
+          </div>
+          <div class="boutique-grid">
+            ${spaItems.map(i => renderCard(i, 'btn-rose')).join('')}
+          </div>
+        </div>
+
+        <div class="boutique-section">
+          <div class="boutique-section-head">
+            <h3>🎁 Luksusowy Butik Prezentów dla Postaci</h3>
+            <span class="small-note">Wybierz obdarowaną osobę i zdobądź u niej pokaźną reputację!</span>
+          </div>
+          <div class="boutique-recipient-bar">
+            <button class="btn btn-sm ${boutiqueGiftTarget === 'mommy' ? 'btn-rose' : 'btn-ghost'} boutique-target-btn" data-who="mommy">
+              💋 Mamusia (${s.mommyRep} rep)
+            </button>
+            <button class="btn btn-sm ${boutiqueGiftTarget === 'caitlyn' ? 'btn-sapphire' : 'btn-ghost'} boutique-target-btn" data-who="caitlyn" ${s.level < 3 ? 'disabled' : ''}>
+              ${s.level >= 3 ? `💙 Caitlyn (${s.caitlynRep} rep)` : '🔒 Caitlyn (Poz. 3)'}
+            </button>
+            ${E.isLeonUnlocked() ? `
+              <button class="btn btn-sm ${boutiqueGiftTarget === 'leon' ? 'btn-leon' : 'btn-ghost'} boutique-target-btn" data-who="leon">
+                🕶️ Leon (${s.leonRep || 0} rep)
+              </button>` : ''}
+          </div>
+          <div class="boutique-grid">
+            ${giftItems.map(i => renderCard(i, boutiqueGiftTarget === 'caitlyn' ? 'btn-sapphire' : (boutiqueGiftTarget === 'leon' ? 'btn-leon' : 'btn-gold'))).join('')}
+          </div>
+        </div>
+
+        <div class="boutique-section" style="margin-bottom:0;">
+          <div class="boutique-section-head">
+            <h3>💎 Kantor Pałacowy (Natychmiastowa Wymiana Monet)</h3>
+            <span class="small-note">Bez limitów czasu — wymieniaj nadwyżki monet na Diamenty i Bilety Kasyna!</span>
+          </div>
+          <div class="boutique-grid">
+            ${exchItems.map(i => renderCard(i, 'btn-emerald', 'exchange')).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    panel.querySelectorAll('.boutique-target-btn').forEach(btn => {
+      btn.onclick = () => {
+        boutiqueGiftTarget = btn.dataset.who;
+        renderBoutiqueTab(false);
+      };
+    });
+    panel.querySelectorAll('.boutique-buy-btn').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.buyBoutiqueActivity(btn.dataset.bid, boutiqueGiftTarget);
+        if (!res.ok) E.pushNotification('Spa & Butik', res.msg, 'danger');
+        else if (Sfx) Sfx.playCoin();
+        renderAll();
+      };
+    });
+  }
+
   // -------------------- ROUTING & DYNAMIC SOUNDTRACK --------------------
   function updateMusicHud() {
     const btn = document.getElementById('btn-music');
@@ -4014,6 +4226,7 @@
     else if (activeTab === 'joe') renderJoeTab(animate);
     else if (activeTab === 'violet') renderVioletTab(animate);
     else if (activeTab === 'casino') renderCasinoTab(animate);
+    else if (activeTab === 'boutique') renderBoutiqueTab(animate);
     else if (activeTab === 'pets') renderPetsTab(animate);
   }
 
@@ -4269,6 +4482,37 @@
           const left = Math.max(0, Math.ceil(((s.timers.favoriteGestureCdUntil || 0) - now) / 1000));
           fgBtn.disabled = left > 0;
           fgBtn.textContent = left > 0 ? `👑 Gest Faworyta — ${E.formatTime(left)}` : '👑 Gest Faworyta';
+        }
+      });
+
+      // 5. Live Boutique & Cold Reach-Out cooldown timers
+      const bCds = (s.timers && s.timers.boutiqueCds) || {};
+      document.querySelectorAll('[data-boutique-cd]').forEach(btn => {
+        const id = btn.dataset.boutiqueCd;
+        const item = (World.BOUTIQUE_ITEMS || []).find(x => x.id === id);
+        if (!item) return;
+        const left = Math.max(0, Math.ceil(((bCds[id] || 0) - now) / 1000));
+        if (left > 0) {
+          btn.disabled = true;
+          btn.textContent = `⏱ Dostępne za ${E.formatTime(left)}`;
+        } else if (btn.disabled && s.coins >= item.cost) {
+          btn.disabled = false;
+          btn.innerHTML = `${COIN_ICO} Wydaj ${item.cost} monet`;
+        }
+      });
+      const rCds = (s.timers && s.timers.reachoutCds) || {};
+      document.querySelectorAll('[data-reachout-cd]').forEach(btn => {
+        const key = btn.dataset.reachoutCd;
+        const actId = btn.dataset.act;
+        const act = (World.COLD_REACHOUT_ACTIONS || []).find(x => x.id === actId);
+        if (!act) return;
+        const left = Math.max(0, Math.ceil(((rCds[key] || 0) - now) / 1000));
+        if (left > 0) {
+          btn.disabled = true;
+          btn.textContent = `⏱ Poczekaj ${E.formatTime(left)}`;
+        } else if (btn.disabled && (act.cost <= 0 || s.coins >= act.cost)) {
+          btn.disabled = false;
+          btn.textContent = `${act.icon} Zaczep (+${act.rep} rep)`;
         }
       });
     }, 1000);

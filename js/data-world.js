@@ -9,9 +9,23 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.7.1';
+  const GAME_VERSION = '2.8.0';
 
   const CHANGELOG = [
+    {
+      version: '2.8.0',
+      date: '2026-12-08, 11:20',
+      title: 'Nowy Francuski Bob, Spa & Butik na Monety, Nowe Ścieżki Wydarzenia Joe, Plotki & Odbudowa Reputacji',
+      changes: [
+        'Przebudowano fryzurę Krótki Francuski Bob do lekkiego, warstwowego paryskiego cięcia z naturalnym ruchem i piórkowanymi końcówkami (zero efektu hełmu)!',
+        'Dodano zupełnie nową zakładkę 🥂 Spa & Butik — luksusowe aktywności pozwalające wydawać zgromadzone monety na zabiegi Spa, sesje okładkowe Vogue, prezenty zwiększające reputację wybranej postaci, wymianę monet na diamenty/bilety kasyna oraz organizację Królewskiego Balu Charytatywnego!',
+        'Rozbudowano wydarzenie specjalne przy 100% Obsesji Joe o nowe wybory i pełne rozgałęzione ścieżki fabularne prowadzące do dramatycznej akcji ratunkowej Mamusi oraz tajnego agenta!',
+        'Rozdzielono dodawanie i odejmowanie reputacji w panelu God Mode osobno dla każdej postaci!',
+        'Gdy wybierzesz inną postać niż Mamusia na swojego aktualnego Faworyta, mechanika nakrycia przez Mamusię podczas flirtu nie działa już na tego wybranego faworyta!',
+        'Dodano 20 zupełnie nowych plotek w Plotkarze Pałacowej — zarówno o wszystkich postaciach z gry, jak i barwnych gościach spoza pałacu!',
+        'Dodano specjalny panel interakcji „Zaczep i Spróbuj się Pogodzić” aktywny przy reputacji poniżej -50, dzięki któremu możesz aktywnie przepraszać i znacznie szybciej wygrzebać się z głębokiego minusu!'
+      ]
+    },
     {
       version: '2.7.1',
       date: '2026-12-08, 10:55',
@@ -3047,6 +3061,8 @@ window.GameWorld = (function () {
         scene: 'Późny wieczór. Deszcz bębni o witrynę antykwariatu. Kiedy wchodzisz po obiecaną książkę, słyszysz ciche kliknięcie zamka za swoimi plecami. Joe zdejmuje czapkę z daszkiem i patrzy na Ciebie z hipnotycznym spokojem: „Cześć, Ty... Nareszcie nikt nam nie przeszkodzi. Mam na zapleczu pudełko pełne pamiątek — Twoją wstążkę, bilecik z kawiarni i każde Twoje zdjęcie. Wszystko to dla Ciebie.”',
         options: [
           { text: 'Zachowaj zimną krew i ukradkiem wyślij dyskretny sygnał SOS do Caitlyn na telefonie 📱', next: 'step2_police', path: 'police' },
+          { text: 'Wciśnij ukryty alarm VIP w złotej bransoletce od Mamusi — jej limuzyna i ochrona są blisko! 💋', next: 'step2_mommy', path: 'mommy_rescue' },
+          { text: 'Wyślij krótki zaszyfrowany sygnał ratunkowy do Leona — agent zawsze odbiera! 🕶️', next: 'step2_leon', path: 'leon_rescue' },
           { text: 'Podejdź bliżej z pewnym uśmiechem: „Skoro wszystko robisz dla mnie, Joe, to teraz ja ustalam zasady.” 🖤', next: 'step2_queen', path: 'queen' },
           { text: 'Odwróć jego uwagę pytaniem o rzadką książkę na górnej półce i rozejrzyj się za tylnym wyjściem 🗝️', next: 'step2_escape', path: 'escape' },
           { text: 'Zastygnij w miejscu i spróbuj go uspokoić łagodnym głosem, żeby nie zrobił nic gwałtownego 🕯️', next: 'step2_cage', path: 'cage' }
@@ -3096,6 +3112,8 @@ window.GameWorld = (function () {
         options: [
           { text: 'Strąć stos ciężkich encyklopedii między Was i rzuć się pędem na zaplecze! 💨', next: 'step3_escape', path: 'escape' },
           { text: 'Zanim zeskoczy z drabiny, przekręć klucz w przednim zamku i wyślij lokalizację Caitlyn! 🚔', next: 'step3_police', path: 'police' },
+          { text: 'Wykorzystaj chwilę, gdy jest wysoko, i naciśnij złoty przycisk alarmowy do Mamusi! 💋', next: 'step3_mommy', path: 'mommy_rescue' },
+          { text: 'Otwórz cicho tylną zasuwę na sygnał Leona — widzisz jego latarkę w deszczowej alejce! 🕶️', next: 'step3_leon', path: 'leon_rescue' },
           { text: 'Zatrzymaj go chłodnym głosem, gdy jest na drabinie: „Zejdź i oddaj klucz — ta gra skończyła się właśnie teraz.” 🖤', next: 'step3_queen', path: 'queen' }
         ]
       },
@@ -3124,9 +3142,77 @@ window.GameWorld = (function () {
           { text: '„Oczywiście, Joe... tylko otwórz teraz drzwi.” — odbierz broszkę i wybiegnij na poranną ulicę! 🕯️', ending: 'cage' },
           { text: 'Uśmiechnij się ostrożnie, przytaknij i wymknij się w chwili, gdy zamek ustępuje! 🌫️', ending: 'cage' }
         ]
+      },
+      // GAŁĄŹ 5: ZŁOTY ALARM VIP DO MAMUSI!
+      step2_mommy: {
+        stepNum: 2,
+        scene: 'Ukryty klejnot w Twojej bransoletce drgnął dwukrotnie — prywatna ochrona Mamusi już namierzyła sygnał, a na zegarku miga krótki komunikat: „Trzy minuty, kochanie. Nie daj po sobie poznać. — M.” Joe marszczy brwi, dostrzegając błysk złota na Twoim nadgarstku: „Od kogo masz tę bransoletkę, Ty? Mamusia nie potrafi Cię ochronić tak jak ja...”',
+        options: [
+          { text: '„Ta bransoletka to tylko pamiątka, Joe... pokaż mi lepiej, jaką książkę dla mnie wybrałeś.” — zyskaj cenne minuty! 💋⏳', next: 'step3_mommy', path: 'mommy_rescue' },
+          { text: '„Za minutę sam się przekonasz, na co stać Mamusię.” — cofnij się pewnie w stronę witryny! 👑', next: 'step3_mommy', path: 'mommy_rescue' },
+          { text: 'Wykorzystaj jego zazdrość i jednocześnie puść krótki sygnał taktyczny do Leona! 🕶️', next: 'step3_leon', path: 'leon_rescue' }
+        ]
+      },
+      step3_mommy: {
+        stepNum: 3,
+        scene: 'Reflektory czarnej królewskiej limuzyny rozświetlają deszczową ulicę przed księgarnią! Dwóch eleganckich ochroniarzy otwiera drzwi jednym ruchem, a na progu staje Mamusia w kaszmirowym futrze, z lodowatym gniewem w oczach: „Odsuń się od mojej księżniczki, zanim wykupię tę ruderę i zamienię ją w parking. Wsiadaj do auta, skarbie.” Joe cofa się w półmrok między regały!',
+        options: [
+          { text: 'Podejdź prosto w ramiona Mamusi: „Wiedziałam, że po mnie przyjedziesz...” 💋✨', ending: 'mommy_rescue' },
+          { text: 'Zatrzymaj się na progu z królewskim spojrzeniem, zabierz szkatułkę Joe ze stołu i wsiądź do limuzyny Mamusi! 💎👑', ending: 'mommy_rescue' },
+          { text: 'Rzuć Joe ostatnie chłodne zdanie: „Nigdy więcej nie zamykaj przede mną drzwi.” i odjedź z Mamusią! 🖤💋', ending: 'mommy_rescue' }
+        ]
+      },
+      // GAŁĄŹ 6: TAKTYCZNA AKCJA RATUNKOWA LEONA!
+      step2_leon: {
+        stepNum: 2,
+        scene: 'Na ekranie Twojego telefonu mignęło ciche, szyfrowane potwierdzenie: „L: Jestem dwie przecznice dalej. Trzymaj go z dala od tylnych drzwi. Bez paniki.” Joe podchodzi o krok bliżej, wyczuwając Twój nagły spokój: „Czemu się uśmiechasz, Ty? Przecież nikt nie wie, że tu jesteś...”',
+        options: [
+          { text: '„Zdziwiłbyś się, jak szybko ktoś potrafi mnie odnaleźć, Joe.” — stań bliżej lady i odciągnij go od zaplecza! 🕶️⏳', next: 'step3_leon', path: 'leon_rescue' },
+          { text: 'Zagadaj go spokojnie o pierwsze wydania kryminałów, czekając na ciche stuknięcie od strony alejki! 📖', next: 'step3_leon', path: 'leon_rescue' },
+          { text: 'Równocześnie wciśnij przycisk VIP w bransoletce od Mamusi na wypadek komplikacji! 💋', next: 'step3_mommy', path: 'mommy_rescue' }
+        ]
+      },
+      step3_leon: {
+        stepNum: 3,
+        scene: 'Zamek w drzwiach zaplecza klika cicho i bezbłędnie. W smugach deszczu staje Leon S. Kennedy w swojej skórzanej kurtce — snop jego taktycznej latarki oślepia Joe prosto w oczy! „Koniec tej lektury, kolego. Ręce na ladę i odsuń się od niej.” Leon jednym płynnym ruchem staje między Wami i podaje Ci rękę!',
+        options: [
+          { text: 'Chwyć dłoń Leona i schowaj się za jego ramieniem: „Idealne wyczucie czasu, agencie.” 🕶️💙', ending: 'leon_rescue' },
+          { text: 'Zgarnij ze stołu cenną szkatułkę Joe, podczas gdy Leon blokuje mu drogę, i wyjdźcie razem w deszcz! 💎🕶️', ending: 'leon_rescue' },
+          { text: 'Pozwól Leonowi narzucić na Ciebie swoją kurtkę i wyjść bocznym wyjściem bez oglądania się za siebie! 🌧️✨', ending: 'leon_rescue' }
+        ]
       }
     },
     endings: {
+      mommy_rescue: {
+        id: 'mommy_rescue',
+        title: '💋 Królewski Ratunek Mamusi',
+        badge: 'Zakończenie Mamusi',
+        portrait: 'assets/char-mommy.jpg',
+        epilogue: 'Mamusia nie zostawia swoich skarbów w potrzebie! Jej ochrona błyskawicznie wypędziła Joe na zaplecze, a Ty wróciłaś do pałacu w aksamitnej limuzynie przy kieliszku szampana. „Już nigdy nie pozwolę, żeby ten maniak podszedł tak blisko” — szepnęła Mamusia, przyciskając Cię mocno do siebie i wręczając Ci garść klejnotów na otarcie nerwów!',
+        newObsession: 18,
+        diamonds: 28,
+        coins: 160,
+        tokens: 2,
+        mommyRep: 25,
+        caitlynRep: 0,
+        leonRep: 0,
+        exp: 45
+      },
+      leon_rescue: {
+        id: 'leon_rescue',
+        title: '🕶️ Taktyczna Akcja Ratunkowa Leona',
+        badge: 'Zakończenie Leona',
+        portrait: 'assets/char-leon.jpg?v=2.4.4',
+        epilogue: 'Perfekcyjna robota w stylu agenta specjalnego! Leon bez jednego zbędnego słowa zneutralizował Joe, zabezpieczył jego pudełko z pamiątkami i bezpiecznie odprowadził Cię pod same wrota pałacu pod swoim parasolem. „Następnym razem idziemy po książki razem” — rzucił z tym swoim krzywym, spokojnym uśmiechem.',
+        newObsession: 15,
+        diamonds: 28,
+        coins: 150,
+        tokens: 3,
+        mommyRep: 0,
+        caitlynRep: 0,
+        leonRep: 25,
+        exp: 45
+      },
       police: {
         id: 'police',
         title: '🚓 Interwencja Straży Piltover',
@@ -4040,6 +4126,329 @@ window.GameWorld = (function () {
       headline: 'Tajemniczy Kolekcjoner z Mediolanu wykupił cały pierwszy rząd na pokazie mody dla jednej osoby!',
       body: 'Organizatorzy potwierdzają: wszystkie dwanaście foteli VIP pozostało pustych poza jednym, na którym leżała pojedyncza złota róża. Kogo czeka tak ekstrawaganckie zaproszenie?',
       hot: 'Tajemnica miesiąca!'
+    },
+    // +20 NOWYCH PLOTEK: WSZYSTKIE POSTACIE Z GRY + BARWNI GOŚCIE SPOZA GRY (v2.8.0!)
+    {
+      id: 'gs26',
+      tag: '💋 TAJNA AUKCJA',
+      headline: 'Mamusia przelicytowała trzech książąt, żeby zdobyć różowy diament dla swojej ulubienicy!',
+      body: 'Na zamkniętej aukcji w Genewie Mamusia nie mrugnęła okiem, podbijając stawkę trzykrotnie. „Niektóre klejnoty mają tylko jedną właściwą właścicielkę” — miała rzucić, zamykając kieliszek szampana.',
+      hot: '🔥 3.1 tys. reakcji!'
+    },
+    {
+      id: 'gs27',
+      tag: '💙 STRZELNICA PILTOVER',
+      minLevel: 3,
+      headline: 'Komisarz Caitlyn pobiła rekord strzelnicy — ale myślami była zupełnie gdzie indziej!',
+      body: 'Funkcjonariusze donoszą, że Caitlyn trafiła dziesięć razy w sam środek tarczy, a potem przez kwadrans uśmiechała się do wiadomości w telefonie. Czyżby pałacowy romans dodawał jej skrzydeł?',
+      hot: 'Hit Piltover!'
+    },
+    {
+      id: 'gs28',
+      tag: '🕶️ NOCNY PATROL',
+      minLevel: 5,
+      headline: 'Leon S. Kennedy uratował przemoczonego kotka pod pałacową fontanną, osłaniając go skórzaną kurtką!',
+      body: 'Świadkowie nie mogą wyjść z podziwu: twardy agent specjalny, który stawał oko w oko z najgroźniejszymi potworami, kupił potem maluchowi miseczkę śmietanki i oddał go pod opiekę pałacowego weterynarza.',
+      hot: '99% roztopionych serc!'
+    },
+    {
+      id: 'gs29',
+      tag: '🕶️ MOTOCYKL POD BRAMĄ',
+      minLevel: 5,
+      headline: 'Czarny motocykl Leona zaparkowany pod złotą bramą wywołał zazdrosne spojrzenia całej straży!',
+      body: 'Plotka głosi, że Leon przyjechał tylko na pięć minut, by zostawić pojedynczą białą różę na recepcji z bilecikiem: „Uważaj na siebie dziś wieczorem.” Kto jest adresatką?',
+      hot: 'Serca biją szybciej!'
+    },
+    {
+      id: 'gs30',
+      tag: '🧢 NOCNE ŚWIATŁO W ANTYKWARIACIE',
+      requiresJoe: true,
+      headline: 'Sąsiedzi księgarni słyszeli w nocy tajemniczy monolog — Joe znowu pisze poematy o „Niej”!',
+      body: 'Przechodnie widzieli światło lampki na zapleczu o trzeciej nad ranem. W oknie stała tylko jedna książka otwarta na stronie z zakładką z różowej wstążki. Mrocznie romantyczne czy przerażające?',
+      hot: 'Gęsia skórka!'
+    },
+    {
+      id: 'gs31',
+      tag: '🥊 REKORD W ZAUN',
+      requiresViolet: true,
+      headline: 'Violet rozbiła nowy worek treningowy w dziesięć minut, gdy ktoś wspomniał o kolacji Caitlyn w pałacu!',
+      body: 'Barman z Zaun potwierdza: „Wystarczyło jedno zdjęcie z pałacowego Instagrama, a Vi kazała sobie podać najmocniejszą kawę i rzuciła, że zaraz sama pokaże wszystkim, kto ma charakter.”',
+      hot: 'Iskry lecą!'
+    },
+    {
+      id: 'gs32',
+      tag: '⚔️ WPADKA GERTRUDY',
+      headline: 'Eliksir młodości Gertrudy zamienił jej wieczorową suknię w żabą zieleń tuż przed balem!',
+      body: 'Krawcowa z płaczem uciekła z garderoby, gdy Gertruda wylała fiolkę tajemniczego serum prosto na aksamitny tren. „To na pewno sabotaż tej blond księżniczki!” — grzmiała przez cały korytarz.',
+      hot: 'Skandal komediowy!'
+    },
+    {
+      id: 'gs33',
+      tag: '💃 GOŚĆ W SZKARŁACIE',
+      headline: 'Tajemnicza Ada Wong w szkarłatnej sukni z rozcięciem pojawiła się w Królewskim Kasynie — szukała pewnego agenta!',
+      body: 'Elegancka nieznajoma (której w pałacu jeszcze nikt nie zatrzymał na stałe!) ograła krupiera w Black Jacka w trzy rozdania, zostawiła zapach jaśminu i zapytała z półuśmiechem, czy „pewien chłopak w skórzanej kurtce” wciąż tu bywa.',
+      hot: '🔥 Tajemnica tygodnia!'
+    },
+    {
+      id: 'gs34',
+      tag: '💥 NEONOWY CHAOS',
+      headline: 'Niebieskowłosa Jinx przemalowała marmurową fontannę w Ogrodzie Wróżek na neonowy róż i uciekła na rakiecie!',
+      body: 'Straż Piltover jeszcze zdrapuje brokatowe graffiti z napisem „NUDAA!!” z pałacowego muru. Podobno zostawiła Caitlyn pocztówkę z rysunkiem wybuchającej babeczki.',
+      hot: 'Całe miasto się śmieje!'
+    },
+    {
+      id: 'gs35',
+      tag: '👑 KRADZIEŻ W MUZEUM',
+      headline: 'Zuchwały Flynn Rider znowu narzeka, że na pałacowych listach gończych źle narysowali mu nos!',
+      body: 'Słynny czarujący łotrzyk spoza naszego dworu próbował w nocy podziwiać królewską koronę z bliska, ale zamiast uciekać — zostawił strażnikom poprawiony szkic własnego profilu.',
+      hot: '2.1 tys. śmieszków!'
+    },
+    {
+      id: 'gs36',
+      tag: '🦇 WYSOKIE PROGI',
+      headline: 'Dwumetrowa Hrabina Alcina Dimitrescu skarży się, że żyrandole w naszej Sali Balowej wiszą stanowczo za nisko!',
+      body: 'Słynna arystokratka z górskiego zamku odwiedziła pałac przejazdem w swoim wielkim kapeluszu i musiała schylać się przy każdym łuku. „Piękne suknie, ale architekt był chyba krasnoludem!” — prychnęła.',
+      hot: 'Sensacja arystokracji!'
+    },
+    {
+      id: 'gs37',
+      tag: '🕶️ LODOWATE SPOJRZENIE',
+      headline: 'Bezlitosna naczelna „Vogue” Miranda Priestly zajrzała do stołecznych butików — jej recenzja zmroziła projektantów!',
+      body: 'Na widok wiosennych sukni w kwiaty naczelna modowa dyktatorka podniosła jedynie brew i wyszeptała: „Kwiaty na wiosnę? Jakże odkrywcze.” Tylko nasza pałacowa księżniczka dostała od niej skinienie aprobaty!',
+      hot: 'Modowy dreszcz!'
+    },
+    {
+      id: 'gs38',
+      tag: '💖 POJEDYNEK Z MALIBU',
+      headline: 'Barbie z Malibu przyleciała różowym odrzutowcem, by zobaczyć, kto naprawdę nosi najlepszy róż na świecie!',
+      body: 'Paparazzi przyłapali słynną blond ikonę z Kalifornii z kubkiem matcha latte przed pałacem. „Podobno tutejsza księżniczka ma lepsze skrzydła wróżki niż ja — muszę to sprawdzić osobiście!”',
+      hot: 'Viral na IG!'
+    },
+    {
+      id: 'gs39',
+      tag: '🔍 ŚLEDZTWO W PAŁACU',
+      headline: 'Sherlock Holmes wezwany do zbadania zagadki znikających przekąsek ze sklepu dla pupili!',
+      body: 'Słynny detektyw z Baker Street obejrzał okruszki przez lupę w dziesięć sekund i ogłosił: „Elementarne! Sprawca ma cztery łapy, puszysty ogon i nieodparty urok.” Winowajca pozostał bezkarny.',
+      hot: 'Zagadka rozwiązana!'
+    },
+    {
+      id: 'gs40',
+      tag: '🍕 SKANDAL NA BANKIECIE',
+      headline: 'Tajemniczy gość w czerwonym płaszczu o imieniu Dante zamówił pięć gorących pizz wprost na środek balu królewskiego!',
+      body: 'Kiedy orkiestra grała walca, białowłosy ekscentryk rozsiadł się na aksamitnej sofie z pudełkiem pepperoni i stwierdził, że pałacowe koreczki są za małe. Ochrona nie miała odwagi zabrać mu kawałka.',
+      hot: 'Hit salonów!'
+    },
+    {
+      id: 'gs41',
+      tag: '❄️ ZAMROŻONY SZAMPAN',
+      headline: 'Królowa Elsa z Arendelle przypadkiem zamroziła całą fontannę szampana, gdy ktoś nadepnął jej na tren!',
+      body: 'Goście myśleli początkowo, że lodowa rzeźba to specjalna atrakcja wieczoru — dopiero gdy kieliszki przymarzły do stołu, wszyscy zorientowali się, że królowa Północy straciła cierpliwość.',
+      hot: 'Mroźna sensacja!'
+    },
+    {
+      id: 'gs42',
+      tag: '🎰 TAJEMNICZY MILIARDER',
+      headline: 'Hrabia Monte Christo wykupił wszystkie żetony przy stoliku ruletki i rozdał wygraną kelnerom!',
+      body: 'Nikt nie wie, skąd wziął się ten magnetyczny dżentelmen z przeszłością owianą legendą, ale po jednej nocy w naszym kasynie cała obsługa pałacu mogła pojechać na luksusowe wakacje.',
+      hot: 'Klasa sama w sobie!'
+    },
+    {
+      id: 'gs43',
+      tag: '🥂 GORĄCA NOWOŚĆ',
+      headline: 'Królewskie Spa & Butik Prezentów otwarte! Cała śmietanka rezerwuje złote maseczki i sesje okładkowe!',
+      body: 'Plotka głosi, że po jednym dniu w nowym pałacowym Spa można zabłysnąć na okładce „Royal Vogue”, wymienić góry złotych monet na diamenty, a nawet wyprawić bal charytatywny dla całego dworu!',
+      hot: 'Nowy trend #1!'
+    },
+    {
+      id: 'gs44',
+      tag: '💔 SZTUKA PRZEPROSIN',
+      headline: 'Serca z lodu topnieją! Eksperci dworscy zdradzają, jak wrócić do łask po wielkiej kłótni!',
+      body: 'Nawet najbardziej urażona arystokratka czy chłodny agent nie oprą się szczerym listom, rozmowie na korytarzu i wielkiemu gestowi pojednania. Najważniejsze to nie poddawać się, gdy temperatura spada poniżej zera!',
+      hot: 'Poradnik sercowy!'
+    },
+    {
+      id: 'gs45',
+      tag: '👑 TAJEMNICZY DZIENNIK',
+      headline: 'Kto naprawdę jest numerem jeden w sercu naszej księżniczki? Bukmacherzy przyjmują zakłady!',
+      body: 'Mamusia, komisarz Caitlyn czy tajemniczy agent Leon? Nawet personel kuchenny ma własną tablicę z typami! Jedno jest pewne: każda zmiana faworyta wywołuje w pałacu trzęsienie ziemi.',
+      hot: '4.5 tys. głosów!'
+    }
+  ];
+
+  // -------------------- KRÓLEWSKIE SPA, BUTIK PREZENTÓW & KANTOR (WYDAWANIE MONET — v2.8.0!) --------------------
+  const BOUTIQUE_ITEMS = [
+    // 1. KRÓLEWSKIE SPA & WIZERUNEK
+    {
+      id: 'spa_rose_mask',
+      group: 'spa',
+      icon: '🧖‍♀️',
+      name: 'Złota Maseczka & Masaż Różany',
+      desc: 'Relaksujący rytuał piękności z 24-karatowym złotem i olejkami różanymi.',
+      cost: 120,
+      cooldownSec: 25,
+      rewards: { exp: 65, igPop: 8, diamonds: 3 },
+      rewardLabel: '+65 EXP • +8 Pop. IG • +3 💎'
+    },
+    {
+      id: 'spa_vogue_shoot',
+      group: 'spa',
+      icon: '📸',
+      name: 'Okładkowa Sesja „Royal Vogue”',
+      desc: 'Profesjonalna sesja w pałacowym studiu z paryską fotografką Sofią Lumière!',
+      cost: 240,
+      cooldownSec: 40,
+      rewards: { exp: 120, igPop: 18, igFollowers: 120, diamonds: 5 },
+      rewardLabel: '+120 EXP • +18 Pop. IG • +120 obs. • +5 💎'
+    },
+    {
+      id: 'spa_champagne_dinner',
+      group: 'spa',
+      icon: '🥂',
+      name: 'Kolacja Degustacyjna z Szampanem Vintage',
+      desc: 'Ekskluzywna uczta w kryształowej oranżerii z paczką wejściówek VIP do Kasyna.',
+      cost: 320,
+      cooldownSec: 45,
+      rewards: { exp: 150, diamonds: 10, tickets: 3 },
+      rewardLabel: '+150 EXP • +10 💎 • +3 bilety'
+    },
+    {
+      id: 'spa_charity_ball',
+      group: 'spa',
+      icon: '👑',
+      name: 'Wypraw Królewski Bal Charytatywny',
+      desc: 'Wielka gala na Twoją cześć! Zyskujesz podziw WSZYSTKICH odblokowanych postaci i szał w mediach!',
+      cost: 600,
+      cooldownSec: 90,
+      rewards: { exp: 250, allRep: 15, igPop: 25, diamonds: 8 },
+      rewardLabel: '+250 EXP • +15 Rep u wszystkich • +25 Pop. IG • +8 💎'
+    },
+    // 2. BUTIK LUKSUSOWYCH PREZENTÓW (DLA WYBRANEJ POSTACI: MAMUSIA / CAITLYN / LEON)
+    {
+      id: 'gift_100_roses',
+      group: 'gifts',
+      icon: '💐',
+      name: 'Bukiet 100 Róż ze Złotą Wstążką',
+      desc: 'Olśniewający, pachnący bukiet dostarczony prosto do rąk wybranej postaci.',
+      cost: 150,
+      cooldownSec: 20,
+      rewards: { targetRep: 14, exp: 35 },
+      rewardLabel: '+14 Reputacji u wybranej postaci • +35 EXP'
+    },
+    {
+      id: 'gift_couture_perfume',
+      group: 'gifts',
+      icon: '🧴',
+      name: 'Limitowane Perfumy Haute Couture',
+      desc: 'Unikatowy kryształowy flakon stworzony specjalnie w paryskiej perfumerii.',
+      cost: 280,
+      cooldownSec: 30,
+      rewards: { targetRep: 24, exp: 60 },
+      rewardLabel: '+24 Reputacji u wybranej postaci • +60 EXP'
+    },
+    {
+      id: 'gift_luxury_watch',
+      group: 'gifts',
+      icon: '⌚',
+      name: 'Szwajcarski Zegarek / Diamentowa Broszka VIP',
+      desc: 'Ekstrawagancki prezent z najwyższej półki, który robi piorunujące wrażenie!',
+      cost: 450,
+      cooldownSec: 45,
+      rewards: { targetRep: 38, exp: 95, diamonds: 5 },
+      rewardLabel: '+38 Reputacji u wybranej postaci • +95 EXP • +5 💎'
+    },
+    // 3. KANTOR PAŁACOWY (WYMIANA MONET BEZ COOLDOWNU!)
+    {
+      id: 'exch_tickets_5',
+      group: 'exchange',
+      icon: '🎟️',
+      name: 'Pakiet 5 Biletów Kasyna',
+      desc: 'Błyskawiczna wymiana monet na bilety do Koła Fortuny, Black Jacka i Wyścigów!',
+      cost: 180,
+      cooldownSec: 0,
+      rewards: { tickets: 5 },
+      rewardLabel: '+5 Biletów Kasyna'
+    },
+    {
+      id: 'exch_diamonds_10',
+      group: 'exchange',
+      icon: '💎',
+      name: 'Szkatułka 10 Diamentów',
+      desc: 'Bezpieczna wymiana złotych monet na lśniące diamenty w królewskim skarbcu.',
+      cost: 350,
+      cooldownSec: 0,
+      rewards: { diamonds: 10 },
+      rewardLabel: '+10 Diamentów'
+    },
+    {
+      id: 'exch_diamonds_30',
+      group: 'exchange',
+      icon: '💠',
+      name: 'Królewski Skarbiec 30 Diamentów',
+      desc: 'Hurtowa wymiana z rabatem — idealna na odblokowanie Garderoby Premium!',
+      cost: 950,
+      cooldownSec: 0,
+      rewards: { diamonds: 30 },
+      rewardLabel: '+30 Diamentów (oszczędzasz 100 monet!)'
+    }
+  ];
+
+  // -------------------- AKTYWNE ZACZEPIANIE POSTACI PRZY REPUTACJI PONIŻEJ -50 (ŁATWIEJSZY POWRÓT Z MINUSU — v2.8.0!) --------------------
+  const COLD_REACHOUT_ACTIONS = [
+    {
+      id: 'apology_letter',
+      icon: '💌',
+      name: 'Wyślij szczery list z przeprosinami',
+      desc: 'Napisz od serca, jak bardzo żałujesz chłodnej ściany między Wami.',
+      cost: 0,
+      cooldownSec: 25,
+      rep: 12,
+      replies: {
+        mommy: 'Mamusia czyta Twój list przy oknie, wolno odkładając kieliszek. „Przynajmniej w końcu potrafisz przeprosić... Nie myśl, że już wszystko wybaczyłam, ale przeczytałam każde słowo.”',
+        caitlyn: 'Caitlyn przez chwilę milczy nad otwartą kopertą, po czym lekko wzdycha. „Doceniam szczerość. Trudno mi zapomnieć, ale to pierwszy rozsądny krok z Twojej strony.”',
+        leon: 'Leon składa kartkę równo na pół i chowa ją do kieszeni kurtki. „Słowa łatwo napisać... ale widzę, że naprawdę się starasz. Doceniam to.”'
+      }
+    },
+    {
+      id: 'hallway_chat',
+      icon: '☕',
+      name: 'Zaczep na korytarzu i poproś o krótką rozmowę',
+      desc: 'Podejdź osobiście z filiżanką ulubionego napoju i spójrz prosto w oczy.',
+      cost: 0,
+      cooldownSec: 30,
+      rep: 16,
+      replies: {
+        mommy: 'Mamusia unosi brew, ale bierze od Ciebie filiżankę. „Masz tupet, że tak po prostu do mnie podchodzisz... Dobrze. Daję Ci pięć minut. Przekonaj mnie.”',
+        caitlyn: 'Caitlyn zatrzymuje się na korytarzu i bierze łyk herbaty. „Trafiłaś w mój ulubiony smak. Może rzeczywiście zasługujesz na krótką rozmowę bez gardy.”',
+        leon: 'Leon patrzy na Ciebie uważnie, po czym opiera się o ścianę i bierze kubek czarnej kawy. „Odwagi Ci nie brakuje. No dobrze... słucham Cię.”'
+      }
+    },
+    {
+      id: 'peace_bouquet',
+      icon: '💐',
+      name: 'Przynieś osobiście bukiet na zgodę',
+      desc: 'Piękny gest z bilecikiem, który potrafi roztopić nawet najgrubszy lód.',
+      cost: 60,
+      cooldownSec: 20,
+      rep: 24,
+      replies: {
+        mommy: 'W oczach Mamusi na ułamek sekundy pojawia się dawny blask. „Piękne kwiaty... Umiesz trafić w czuły punkt, moja niegrzeczna księżniczko. Jesteśmy o krok bliżej zgody.”',
+        caitlyn: 'Na twarzy Caitlyn pojawia się pierwszy od dawna cieplejszy uśmiech. „Nie musiałabyś kupować aż takiego bukietu... ale przyznaję, że zrobiło mi się naprawdę miło.”',
+        leon: 'Leon przyjmuje bukiet lekko zaskoczony, a kącik jego ust drga w cichym uśmiechu. „Nikt jeszcze nie próbował mnie tak rozbroić. Działa lepiej, niż myślałem.”'
+      }
+    },
+    {
+      id: 'grand_gesture',
+      icon: '🎶',
+      name: 'Zrób Wielki Gest Pojednania w Pałacu',
+      desc: 'Kwartet smyczkowy na tarasie, płatki róż i szczere wyznanie skruchy przed całym dworem!',
+      cost: 120,
+      cooldownSec: 45,
+      rep: 34,
+      replies: {
+        mommy: 'Mamusia wychodzi na taras wyraźnie poruszona i delikatnie dotyka Twojego policzka. „Tylko Ty potrafisz urządzić coś tak spektakularnego... Lód właśnie pękł, kochanie.”',
+        caitlyn: 'Caitlyn stoi w blasku tarasowych lamp, wyraźnie wzruszona. „Zamurowało mnie... Jeśli potrafisz zdobyć się na taki gest, to nie mogę już dłużej udawać obojętnej.”',
+        leon: 'Leon kręci głową z niedowierzaniem i miękkim uśmiechem. „Cały pałac o tym huczy, a ja nawet nie potrafię być już na Ciebie zły. Wracamy na dobrą drogę.”'
+      }
     }
   ];
 
@@ -4659,6 +5068,8 @@ window.GameWorld = (function () {
     FAVORITE_GESTURES,
     PHONE_MESSAGES,
     GOSSIP_ARTICLES,
+    BOUTIQUE_ITEMS,
+    COLD_REACHOUT_ACTIONS,
     PETS,
     PET_FOODS,
     IG_AVATAR_PRESETS,

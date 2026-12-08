@@ -2502,3 +2502,136 @@ body.no-anim .blind-date-floating {
   animation: none;
 }
 
+/* ==================== SPA & BUTIK (COIN SINK v2.8.0) ==================== */
+.boutique-section {
+  margin-bottom: 18px;
+}
+.boutique-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.boutique-section-head h3 {
+  color: var(--gold-light);
+  font-size: 1.05rem;
+}
+.boutique-recipient-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.boutique-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.boutique-card {
+  background: linear-gradient(155deg, rgba(255, 224, 245, 0.06), rgba(32, 14, 42, 0.72));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.boutique-card.exchange {
+  border-color: rgba(110, 215, 255, 0.45);
+  background: linear-gradient(155deg, rgba(84, 178, 255, 0.10), rgba(26, 16, 44, 0.78));
+}
+.boutique-card-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.boutique-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.boutique-reward-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #a8f7ce;
+  background: rgba(68, 207, 139, 0.14);
+  border: 1px solid rgba(68, 207, 139, 0.36);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+/* ==================== DEEP COLD REACHOUT PANEL (< -50 REP v2.8.0) ==================== */
+.reachout-panel {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(120, 42, 112, 0.24), rgba(34, 18, 52, 0.84));
+  border: 1px solid rgba(255, 143, 184, 0.55);
+}
+.reachout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.reachout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.reachout-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 180, 214, 0.28);
+  border-radius: 12px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reachout-reply {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 143, 184, 0.12);
+  border-left: 3px solid var(--rose);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #ffeaf4;
+}
+
+/* ==================== GOD MODE PER-CHARACTER REP ROWS ==================== */
+.god-rep-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(230, 184, 92, 0.28);
+}
+.god-char-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.god-char-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+

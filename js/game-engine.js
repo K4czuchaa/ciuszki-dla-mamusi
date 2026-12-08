@@ -1040,7 +1040,7 @@ window.GameEngine = (function () {
     );
     notifyChange();
   }
-  function godAddResources({ levels = 0, rep = 0, coins = 0, diamonds = 0, tickets = 0, joeObs = 0, igPop = 0 }) {
+  function godAddResources({ levels = 0, rep = 0, mommyRep = 0, caitlynRep = 0, leonRep = 0, coins = 0, diamonds = 0, tickets = 0, joeObs = 0, igPop = 0 }) {
     if (!state.godMode) return;
     const now = getNow();
     const wasJoeOpen = isJoeUnlocked();
@@ -1067,6 +1067,11 @@ window.GameEngine = (function () {
       state.mommyRep += rep;
       if (state.level >= 3) state.caitlynRep += rep;
       if (state.level >= 5) state.leonRep += rep;
+    }
+    if (mommyRep !== 0) state.mommyRep = (state.mommyRep || 0) + mommyRep;
+    if (caitlynRep !== 0) state.caitlynRep = (state.caitlynRep || 0) + caitlynRep;
+    if (leonRep !== 0) state.leonRep = (state.leonRep || 0) + leonRep;
+    if (rep !== 0 || mommyRep !== 0 || caitlynRep !== 0 || leonRep !== 0) {
       checkRelationshipMilestones();
     }
     if (joeObs !== 0) {
@@ -1814,6 +1819,11 @@ window.GameEngine = (function () {
   }
 
   function checkMommyDiscovery(contextLabel, customChance = null, rivalName = 'Caitlyn') {
+    // Gdy gracz wybrał innego faworyta niż Mamusia, mechanika nakrycia przez Mamusię NIE działa na tego aktualnego faworyta!
+    const targetKey = (rivalName === 'Leona' || rivalName === 'Leon') ? 'leon' : 'caitlyn';
+    if (getPriorityChar() === targetKey) {
+      return false;
+    }
     const jeal = getJealousyLevelFor('mommy');
     const baseChance = 0.10 + Math.random() * 0.05 + jeal.level * 0.025;
     const chance = typeof customChance === 'number' ? customChance : Math.min(0.40, baseChance);
@@ -2131,18 +2141,207 @@ window.GameEngine = (function () {
     if (ending.diamonds) state.diamonds = Math.max(0, state.diamonds + ending.diamonds);
     if (ending.coins) state.coins = Math.max(0, state.coins + ending.coins);
     if (ending.tokens) state.tokens = Math.max(0, state.tokens + ending.tokens);
-    if (ending.caitlynRep && state.level >= 3) {
-      state.caitlynRep += ending.caitlynRep;
-      checkRelationshipMilestones();
+    let repTouched = false;
+    if (ending.mommyRep) {
+      state.mommyRep = (state.mommyRep || 0) + ending.mommyRep;
+      repTouched = true;
     }
+    if (ending.caitlynRep && state.level >= 3) {
+      state.caitlynRep = (state.caitlynRep || 0) + ending.caitlynRep;
+      repTouched = true;
+    }
+    if (ending.leonRep) {
+      state.leonRep = (state.leonRep || 0) + ending.leonRep;
+      repTouched = true;
+    }
+    if (repTouched) checkRelationshipMilestones();
+
+    const nowTime = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+    if (ending.id === 'mommy_rescue') {
+      state.phoneMessages.unshift({
+        id: 'pm_joe_mom_' + Date.now(),
+        sender: 'mommy',
+        name: 'Mamusia',
+        avatar: 'assets/char-mommy.jpg',
+        text: 'Kochanie, już jesteś bezpieczna w pałacu 💋 Podwoiłam ochronę pod Twoimi drzwiami — ten dziwak z księgarni więcej się do Ciebie nie zbliży.',
+        time: nowTime,
+        reacted: false
+      });
+      if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
+      state.phoneUnread = (state.phoneUnread || 0) + 1;
+    } else if (ending.id === 'leon_rescue') {
+      state.phoneMessages.unshift({
+        id: 'pm_joe_leon_' + Date.now(),
+        sender: 'leon',
+        name: 'Leon',
+        avatar: 'assets/char-leon.jpg?v=2.4.4',
+        text: 'Sprawdziłem okolicę pod pałacem — czysto. Dobra robota z tym sygnałem. Jeśli księgarz znowu się pojawi, pisz od razu 🕶️',
+        time: nowTime,
+        reacted: false
+      });
+      if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
+      state.phoneUnread = (state.phoneUnread || 0) + 1;
+    }
+
     pushNotification(
       `Wydarzenie Joe: ${ending.title}`,
       `${ending.badge} — Obsesja Joe ustawiona na ${ending.newObsession}%.`,
-      ending.id === 'cage' ? 'danger' : 'joe'
+      ending.id === 'cage' ? 'danger' : (ending.id === 'mommy_rescue' ? 'mommy' : (ending.id === 'leon_rescue' ? 'info' : 'joe'))
     );
     if (ending.exp) addExp(ending.exp);
     notifyChange();
     return ending;
+  }
+
+  // -------------------- KRÓLEWSKIE SPA, BUTIK PREZENTÓW & KANTOR (WYDAWANIE MONET — v2.8.0!) --------------------
+  function buyBoutiqueActivity(activityId, targetWho = null) {
+    const items = (window.GameWorld && window.GameWorld.BOUTIQUE_ITEMS) || [];
+    const item = items.find(x => x.id === activityId);
+    if (!item) return { ok: false, msg: 'Nie znaleziono wybranej aktywności.' };
+    const now = getNow();
+    if (!state.timers.boutiqueCds || typeof state.timers.boutiqueCds !== 'object') {
+      state.timers.boutiqueCds = {};
+    }
+    const cdUntil = state.timers.boutiqueCds[item.id] || 0;
+    if (cdUntil > now) {
+      const left = Math.ceil((cdUntil - now) / 1000);
+      return { ok: false, msg: `Ta usługa będzie ponownie dostępna za ${formatTime(left)}.` };
+    }
+    if (state.coins < item.cost) {
+      return { ok: false, msg: `Brakuje monet! Potrzebujesz ${item.cost} monet (masz ${state.coins}).` };
+    }
+
+    let who = null;
+    if (item.group === 'gifts') {
+      who = (targetWho === 'caitlyn' || targetWho === 'leon') ? targetWho : 'mommy';
+      if (who === 'caitlyn' && state.level < 3) return { ok: false, msg: 'Caitlyn odblokowuje się od 3. poziomu!' };
+      if (who === 'leon' && !isLeonUnlocked()) return { ok: false, msg: 'Leon odblokowuje się od 5. poziomu!' };
+    }
+
+    state.coins -= item.cost;
+    if (item.cooldownSec > 0) {
+      state.timers.boutiqueCds[item.id] = now + item.cooldownSec * 1000;
+    }
+
+    const r = item.rewards || {};
+    const notes = [];
+    if (r.diamonds) { state.diamonds += r.diamonds; notes.push(`+${r.diamonds} 💎`); }
+    if (r.tickets) { state.tokens += r.tickets; notes.push(`+${r.tickets} 🎟️`); }
+    if (r.igPop) {
+      state.igPopularity = (state.igPopularity || 0) + r.igPop;
+      state.igFollowers = (state.igFollowers || 0) + (r.igFollowers || r.igPop * 6);
+      notes.push(`+${r.igPop} Pop. IG`);
+    }
+    if (r.allRep) {
+      const gM = addCharacterRep('mommy', r.allRep, { exactRecovery: isCharacterCold('mommy') });
+      notes.push(`+${gM} Rep Mamusia`);
+      if (state.level >= 3) {
+        const gC = addCharacterRep('caitlyn', r.allRep, { exactRecovery: isCharacterCold('caitlyn') });
+        notes.push(`+${gC} Rep Caitlyn`);
+      }
+      if (isLeonUnlocked()) {
+        const gL = addCharacterRep('leon', r.allRep, { exactRecovery: isCharacterCold('leon') });
+        notes.push(`+${gL} Rep Leon`);
+      }
+    }
+    if (r.targetRep && who) {
+      const gained = addCharacterRep(who, r.targetRep, { exactRecovery: isCharacterCold(who) });
+      const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
+      notes.push(`+${gained} Rep (${nm})`);
+      const avatar = who === 'caitlyn' ? 'assets/char-caitlyn.jpg' : (who === 'leon' ? 'assets/char-leon.jpg?v=2.4.4' : 'assets/char-mommy.jpg');
+      const thankLine = who === 'caitlyn'
+        ? `Dziękuję za „${item.name}” 💙 Niesamowity gest — sprawiłaś mi dziś prawdziwą radość!`
+        : (who === 'leon'
+          ? `„${item.name}”? Nie musiałaś, ale... naprawdę to doceniam. Świetny gust 🕶️`
+          : `Skarbie, „${item.name}” jest zachwycający! Uwielbiam, kiedy mnie tak rozpieszczasz 💋✨`);
+      state.phoneMessages.unshift({
+        id: 'pm_gift_' + Date.now(),
+        sender: who,
+        name: nm,
+        avatar,
+        text: thankLine,
+        time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+        reacted: false
+      });
+      if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
+      state.phoneUnread = (state.phoneUnread || 0) + 1;
+    }
+    if (r.exp) { addExp(r.exp); notes.push(`+${r.exp} EXP`); }
+
+    if (item.id === 'spa_charity_ball') {
+      state.gossipArticles.unshift({
+        id: 'gs_ball_' + Date.now(),
+        tag: '👑 WIELKI BAL',
+        headline: 'Nasza księżniczka wyprawiła Królewski Bal Charytatywny — cały pałac bawił się do białego rana!',
+        body: 'Złote konfetti, fontanny szampana i hojność bez granic! Wszystkie najważniejsze osobistości dworu zgodnie przyznały, że to był najlepszy wieczór całego sezonu!',
+        hot: '🔥 10/10 w rankingu!'
+      });
+      if (state.gossipArticles.length > 24) state.gossipArticles.length = 24;
+    }
+
+    pushNotification(`${item.icon} ${item.name}`, `Wydano ${item.cost} monet. Otrzymano: ${notes.join(', ')}!`, 'success');
+    notifyChange();
+    return { ok: true, item, summary: notes.join(', ') };
+  }
+
+  // -------------------- AKTYWNE ZACZEPIANIE POSTACI PRZY REPUTACJI PONIŻEJ -50 (v2.8.0!) --------------------
+  function doColdReachout(who, actionId) {
+    if (who !== 'mommy' && who !== 'caitlyn' && who !== 'leon') {
+      return { ok: false, msg: 'Nieprawidłowa postać.' };
+    }
+    const curRep = getCharRep(who);
+    if (curRep >= -50) {
+      return { ok: false, msg: 'Te specjalne próby pojednania są aktywne przy reputacji poniżej -50.' };
+    }
+    const pool = (window.GameWorld && window.GameWorld.COLD_REACHOUT_ACTIONS) || [];
+    const act = pool.find(a => a.id === actionId);
+    if (!act) return { ok: false, msg: 'Nie znaleziono akcji pojednania.' };
+
+    const now = getNow();
+    if (!state.timers.reachoutCds || typeof state.timers.reachoutCds !== 'object') {
+      state.timers.reachoutCds = {};
+    }
+    const cdKey = `${who}_${act.id}`;
+    const cdUntil = state.timers.reachoutCds[cdKey] || 0;
+    if (cdUntil > now) {
+      const left = Math.ceil((cdUntil - now) / 1000);
+      return { ok: false, msg: `Możesz użyć tego gestu ponownie za ${formatTime(left)}.` };
+    }
+    if (act.cost > 0 && state.coins < act.cost) {
+      return { ok: false, msg: `Potrzebujesz ${act.cost} monet (masz ${state.coins}).` };
+    }
+
+    if (act.cost > 0) state.coins -= act.cost;
+    state.timers.reachoutCds[cdKey] = now + act.cooldownSec * 1000;
+
+    // exactRecovery: true -> gwarantuje PEŁNY przyrost reputacji, żeby można było realnie wygrzebać się z -100!
+    const gained = addCharacterRep(who, act.rep, { exactRecovery: true });
+    const newRep = getCharRep(who);
+    const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
+    const reply = (act.replies && act.replies[who]) || `${nm} reaguje odrobinę cieplej na Twój gest.`;
+
+    if (act.id === 'grand_gesture') {
+      const avatar = who === 'caitlyn' ? 'assets/char-caitlyn.jpg' : (who === 'leon' ? 'assets/char-leon.jpg?v=2.4.4' : 'assets/char-mommy.jpg');
+      state.phoneMessages.unshift({
+        id: 'pm_reach_' + Date.now(),
+        sender: who,
+        name: nm,
+        avatar,
+        text: `Twój wielki gest w pałacu zrobił na mnie wrażenie... Nadal potrzebuję chwili, ale zaczynam Ci wybaczać.`,
+        time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+        reacted: false
+      });
+      if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
+      state.phoneUnread = (state.phoneUnread || 0) + 1;
+    }
+
+    pushNotification(
+      `💔➡️💖 Krok ku zgodzie (${nm})`,
+      `${act.icon} Odzyskano +${gained} reputacji (obecnie ${newRep}).`,
+      'success'
+    );
+    notifyChange();
+    return { ok: true, gained, newRep, reply, action: act };
   }
 
   // -------------------- PEŁNIA UCZUĆ (OFICJALNA PARA 250+): TAJNE SPOTKANIA W CIEMNO & CZUŁE GESTY --------------------
@@ -3310,6 +3509,8 @@ window.GameEngine = (function () {
     answerJoeDialogue,
     resolveJoeSighting,
     completeJoe100Event,
+    buyBoutiqueActivity,
+    doColdReachout,
     completeBlindDate,
     declineBlindDate,
     doVipIntimateGesture,
