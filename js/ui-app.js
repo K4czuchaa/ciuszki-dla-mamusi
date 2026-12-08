@@ -1254,6 +1254,34 @@
     scheduleRender(true, false);
   }
 
+  function getOrCreateStageCanvas() {
+    const mount = document.getElementById('doll-mount');
+    if (!mount) return null;
+    let cv = document.getElementById('doll-stage-canvas');
+    if (!cv) {
+      const mobile = isMobileOrCoarse();
+      cv = document.createElement('canvas');
+      cv.id = 'doll-stage-canvas';
+      cv.className = 'doll-canvas';
+      cv.width = mobile ? 480 : 560;
+      cv.height = mobile ? 720 : 840;
+      mount.innerHTML = '';
+      mount.appendChild(cv);
+    }
+    return cv;
+  }
+
+  function paintStageDollNow() {
+    const s = E.getState();
+    const dollKey = JSON.stringify([s.equipped, s.itemVariants || {}]);
+    if (lastDollRenderKey === dollKey && document.getElementById('doll-stage-canvas')) return;
+    lastDollRenderKey = dollKey;
+    const cv = getOrCreateStageCanvas();
+    if (cv && Doll.paintStageCanvas) {
+      Doll.paintStageCanvas(cv, s.equipped, s.itemVariants);
+    }
+  }
+
   function scheduleRender(includePanel = true, forcePanel = false) {
     if (includePanel) renderQueuedPanel = true;
     if (forcePanel) renderQueuedForcePanel = true;
@@ -1274,7 +1302,8 @@
         }
       }
     };
-    if (typeof queueMicrotask === 'function') queueMicrotask(run);
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else if (typeof queueMicrotask === 'function') queueMicrotask(run);
     else Promise.resolve().then(run);
   }
 
@@ -1387,36 +1416,11 @@
     }
 
     const dollKey = JSON.stringify([s.equipped, s.itemVariants || {}]);
-    if (lastDollRenderKey !== dollKey) {
+    if (lastDollRenderKey !== dollKey || !document.getElementById('doll-stage-canvas')) {
       lastDollRenderKey = dollKey;
-      const mount = document.getElementById('doll-mount');
-      const existingSvg = mount && mount.querySelector('svg.doll-svg');
-      if (existingSvg && Doll.getDollLayers) {
-        // Aktualizuj wyłącznie zmienioną warstwę (back / baseImg / front) bez niszczenia całego SVG!
-        const layers = Doll.getDollLayers(s.equipped, s.itemVariants, false);
-        const backEl = existingSvg.querySelector('g.layer-back');
-        const baseEl = existingSvg.querySelector('image.doll-base-img');
-        const frontEl = existingSvg.querySelector('g.layer-front');
-        if (backEl && lastDollBackHtml !== layers.backHtml) {
-          lastDollBackHtml = layers.backHtml;
-          backEl.innerHTML = layers.backHtml;
-        }
-        if (baseEl && lastDollBaseImg !== layers.baseImg) {
-          lastDollBaseImg = layers.baseImg;
-          baseEl.setAttribute('href', layers.baseImg);
-        }
-        if (frontEl && lastDollFrontHtml !== layers.frontHtml) {
-          lastDollFrontHtml = layers.frontHtml;
-          frontEl.innerHTML = layers.frontHtml;
-        }
-      } else if (mount) {
-        const layers = Doll.getDollLayers ? Doll.getDollLayers(s.equipped, s.itemVariants, false) : null;
-        if (layers) {
-          lastDollBackHtml = layers.backHtml;
-          lastDollBaseImg = layers.baseImg;
-          lastDollFrontHtml = layers.frontHtml;
-        }
-        mount.innerHTML = Doll.renderFullDollSvg(s.equipped, s.itemVariants, false);
+      const cv = getOrCreateStageCanvas();
+      if (cv && Doll.paintStageCanvas) {
+        Doll.paintStageCanvas(cv, s.equipped, s.itemVariants);
       }
     }
 
@@ -1518,17 +1522,17 @@
         eqListEl.querySelectorAll('.eq-chip').forEach(btn => {
           btn.onclick = () => {
             E.equipItem(btn.dataset.unequipId);
+            paintStageDollNow();
             if (Sfx) Sfx.playEquip();
-            renderAll();
           };
         });
         eqListEl.querySelectorAll('.variant-dot').forEach(dot => {
           dot.onclick = (e) => {
             e.stopPropagation();
             E.setItemVariant(dot.dataset.varItem, dot.dataset.varId);
+            paintStageDollNow();
             triggerStageSparkleBurst();
             if (Sfx) Sfx.playEquip();
-            renderAll();
           };
         });
       }
@@ -1929,7 +1933,10 @@
             const vn = card.querySelector('.variant-active-name');
             if (vn && activeVar) vn.textContent = activeVar.label;
             const tb = card.querySelector('.item-thumb-box');
-            if (tb && !tb.dataset.lazyItem) tb.innerHTML = Doll.renderThumbnail(item, s.itemVariants);
+            const tCv = tb && tb.querySelector('canvas.item-thumb-canvas');
+            if (tCv && !tb.dataset.lazyItem && Doll.paintThumbCanvas) {
+              Doll.paintThumbCanvas(tCv, item, s.itemVariants);
+            }
           }
         }
       });
@@ -1993,7 +2000,7 @@
               </div>
             ` : ''}
 
-            <div class="items-grid">
+            <div class="items-grid" id="wardrobe-items-grid">
               ${items.map((item, idx) => {
                 const isEq = s.equipped[item.slot] === item.id;
                 const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
@@ -2005,7 +2012,7 @@
                   <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
                     ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
                     ${hasVars ? '<span class="item-var-badge" title="Dostępne warianty kolorystyczne">🎨 ' + item.variants.length + '</span>' : ''}
-                    <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}>${eagerThumb ? Doll.renderThumbnail(item, s.itemVariants) : ''}</div>
+                    <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}><canvas class="item-thumb-canvas" width="144" height="168" data-thumb-item="${item.id}"></canvas></div>
                     <div class="item-name">${escapeHtml(item.name)}</div>
                     ${hasVars ? `
                       <div class="variant-dots">
@@ -2030,37 +2037,54 @@
     panel.querySelectorAll('.cat-pill').forEach(btn => { btn.onclick = () => { activeCategory = btn.dataset.cat; renderWardrobeTab(false); }; });
     const unl = document.getElementById('btn-unlock-premium');
     if (unl) unl.onclick = () => { const r = E.unlockPremiumWardrobe(); if (!r.ok) E.pushNotification('Garderoba Premium', r.msg, 'danger'); renderAll(); };
-    panel.querySelectorAll('.variant-dot').forEach(dot => {
-      dot.onclick = (e) => {
-        e.stopPropagation();
-        const r = E.setItemVariant(dot.dataset.varItem, dot.dataset.varId);
-        if (!r.ok) E.pushNotification('Wariant ubrania', r.msg, 'info');
-        else {
-          triggerStageSparkleBurst();
-          if (Sfx) Sfx.playEquip();
-        }
-        renderAll();
-      };
-    });
-    panel.querySelectorAll('.item-card').forEach(card => {
-      card.onclick = () => {
-        const res = E.equipItem(card.dataset.item);
-        if (!res.ok) E.pushNotification('Garderoba', res.msg, 'info');
-        else if (res.equipped) {
-          triggerStageSparkleBurst();
-          if (Sfx) Sfx.playEquip();
-        }
-        renderAll();
-      };
-    });
 
-    // Leniwe dogrywanie miniatur poza pierwszym ekranem — przełączanie kategorii na telefonie trwa < 8ms!
+    // Jedna szybka delegacja zdarzeń dla całej siatki Garderoby + natychmiastowe malowanie lalki na <canvas> w tej samej klatce!
+    const gridEl = document.getElementById('wardrobe-items-grid');
+    if (gridEl) {
+      gridEl.onclick = (e) => {
+        const dot = e.target.closest('.variant-dot');
+        if (dot) {
+          e.stopPropagation();
+          const r = E.setItemVariant(dot.dataset.varItem, dot.dataset.varId);
+          if (!r.ok) {
+            E.pushNotification('Wariant ubrania', r.msg, 'info');
+          } else {
+            paintStageDollNow();
+            triggerStageSparkleBurst();
+            if (Sfx) Sfx.playEquip();
+          }
+          return;
+        }
+        const card = e.target.closest('.item-card');
+        if (!card) return;
+        const res = E.equipItem(card.dataset.item);
+        if (!res.ok) {
+          E.pushNotification('Garderoba', res.msg, 'info');
+        } else {
+          paintStageDollNow();
+          if (res.equipped) {
+            triggerStageSparkleBurst();
+            if (Sfx) Sfx.playEquip();
+          }
+        }
+      };
+    }
+
+    // Malowanie pierwszych 8 miniatur na <canvas> (zero filtrów SVG + natychmiastowe rozgrzanie tintedCache dla szybkiego ubierania!)
     if (wardrobeThumbObserver) {
       wardrobeThumbObserver.disconnect();
       wardrobeThumbObserver = null;
     }
+    const eagerCanvases = panel.querySelectorAll('.item-thumb-box:not([data-lazy-item]) canvas.item-thumb-canvas');
+    if (Doll.paintThumbCanvas) {
+      const curVars = s.itemVariants;
+      eagerCanvases.forEach(cv => {
+        const it = W.ITEM_MAP[cv.dataset.thumbItem];
+        if (it) Doll.paintThumbCanvas(cv, it, curVars);
+      });
+    }
     const lazyBoxes = panel.querySelectorAll('.item-thumb-box[data-lazy-item]');
-    if (lazyBoxes.length && typeof IntersectionObserver !== 'undefined') {
+    if (lazyBoxes.length && typeof IntersectionObserver !== 'undefined' && Doll.paintThumbCanvas) {
       wardrobeThumbObserver = new IntersectionObserver((entries, obs) => {
         const curVars = E.getState().itemVariants;
         entries.forEach(entry => {
@@ -2070,7 +2094,8 @@
           if (!id) { obs.unobserve(box); return; }
           const it = W.ITEM_MAP[id];
           delete box.dataset.lazyItem;
-          if (it) box.innerHTML = Doll.renderThumbnail(it, curVars);
+          const cv = box.querySelector('canvas.item-thumb-canvas');
+          if (it && cv) Doll.paintThumbCanvas(cv, it, curVars);
           obs.unobserve(box);
         });
       }, { rootMargin: '260px 0px' });
@@ -4910,7 +4935,8 @@
     document.getElementById('cost-coin-ico').innerHTML = COIN_ICO;
     document.getElementById('hud-ticket-ico').innerHTML = TICKET_ICO;
 
-    // Najpierw dogrywamy WYŁĄCZNIE aktualne tło (zamiast 6 teł naraz przy starcie!), a resztę lekko w tle po bezczynności.
+    // Natychmiastowe wczytanie bazy lalki do pamięci Canvas + aktywnego tła
+    if (Doll.preloadBase) Doll.preloadBase('assets/doll-base.png?v=2.12.1');
     const curBg = World.BACKDROPS.find(b => b.id === E.getState().backdropId) || World.BACKDROPS[0];
     if (curBg) { const img = new Image(); img.src = curBg.img; }
     const warmExtraAssets = () => {
@@ -4922,9 +4948,7 @@
         img.decoding = 'async';
         img.src = b.img;
       });
-      const lngBase = new Image();
-      lngBase.decoding = 'async';
-      lngBase.src = 'assets/doll-base-lingerie.png?v=2.12.1';
+      if (Doll.preloadBase) Doll.preloadBase('assets/doll-base-lingerie.png?v=2.12.1');
     };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(warmExtraAssets, { timeout: 3000 });
     else setTimeout(warmExtraAssets, 2200);

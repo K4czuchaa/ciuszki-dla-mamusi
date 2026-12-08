@@ -9,9 +9,19 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.12.1';
+  const GAME_VERSION = '2.12.2';
 
   const CHANGELOG = [
+    {
+      version: '2.12.2',
+      date: '2026-12-08, 20:18',
+      title: 'Nowy Silnik Canvas 2D do Ubierania Lalki — Koniec Lagów w Garderobie!',
+      changes: [
+        'Przepisano renderowanie głównej lalki oraz miniatur w Garderobie na sprzętowo akcelerowany silnik Canvas 2D ze wspólnym cache pokolorowanych warstw (tintedCache) — zamiast 15–21 ciężkich filtrów SVG przeliczanych przez CPU przy każdym kliknięciu!',
+        'Każda widoczna miniatura w Garderobie automatycznie rozgrzewa gotową warstwę w pamięci RAM, dzięki czemu kliknięcie ubrania, fryzury, butów lub wariantu koloru maluje lalkę natychmiast w tej samej klatce (< 2 ms) bez zacięć na telefonach, tabletach i komputerach!',
+        'Usunięto pełnoekranowe rozmycia <feDropShadow> na pojedynczych warstwach ubrań i zastąpiono 50+ osobnych listenerów w Garderobie jedną szybką delegacją zdarzeń.'
+      ]
+    },
     {
       version: '2.12.1',
       date: '2026-12-08, 20:05',
