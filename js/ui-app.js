@@ -260,6 +260,10 @@
     }
     el.innerHTML = `<div class="toast-title">${escapeHtml(entry.title)}</div><div class="toast-body">${escapeHtml(entry.body)}</div>${actionHtml}`;
     container.prepend(el);
+    // Ogranicz liczbę jednocześnie widocznych toastów do 2, aby nie zasłaniały przycisków u góry panelu!
+    while (container.children.length > 2) {
+      container.lastElementChild.remove();
+    }
 
     if (entry.action && entry.action.type === 'accept_date') {
       const acc = el.querySelector('.toast-accept-btn');
@@ -320,7 +324,7 @@
       if (dis) dis.onclick = () => el.remove();
     }
 
-    const ttl = entry.action ? 15000 : 5500;
+    const ttl = entry.action ? 11000 : 4200;
     setTimeout(() => {
       if (!el.isConnected) return;
       el.style.transition = 'opacity 0.35s, transform 0.35s';
@@ -911,7 +915,7 @@
     }
     if (prof.avatarPreset === 'doll') {
       return `<div style="width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#3d2458,#1a0e29);border:1.8px solid var(--gold);display:flex;align-items:flex-start;justify-content:center;flex-shrink:0;">
-        <div style="width:${size * 2.1}px;height:${size * 2.1}px;margin-top:-${Math.round(size * 0.12)}px;">${Doll.renderFullDollSvg(s.equipped, s.itemVariants)}</div>
+        <div style="width:${size * 2.1}px;height:${size * 2.1}px;margin-top:-${Math.round(size * 0.12)}px;">${Doll.renderFullDollSvg(s.equipped, s.itemVariants, true)}</div>
       </div>`;
     }
     const preset = (World.IG_AVATAR_PRESETS || []).find(p => p.id === prof.avatarPreset) || { icon: '👑', bg: 'linear-gradient(135deg,#ffe294,#d44d8a)' };
@@ -1038,6 +1042,11 @@
   let lastNotifDrawerKey = null;
   let lastWardrobeKey = null;
   let lastWardrobeVariants = Object.create(null);
+  let lastDollBaseImg = null;
+  let lastDollBackHtml = null;
+  let lastDollFrontHtml = null;
+  let lastLookbookKey = null;
+  let lastInstagramKey = null;
 
   let isPointerDown = false;
   let pointerDownSafetyTimer = null;
@@ -1129,12 +1138,12 @@
     const mommyTab = document.getElementById('nav-mommy');
     if (mommyTab) {
       mommyTab.classList.toggle('is-priority', prio === 'mommy');
-      setHtmlIfChanged(mommyTab, 'nav-mommy', `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.activeVipQuest && s.activeVipQuest.who === 'mommy') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`);
+      setHtmlIfChanged(mommyTab, 'nav-mommy', `💋 Mamusia${prio === 'mommy' ? ' <span class="priority-crown" title="Główny Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${Boolean(s.activeMommyTask || s.activeMommyStory || s.pendingMommyDate || prop.mommy || (s.pendingVipEvent && s.pendingVipEvent.who === 'mommy') || (s.activeVipQuest && s.activeVipQuest.who === 'mommy') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'mommy')) ? 'show' : ''}" id="dot-mommy"></span>`);
     }
     const caitTab = document.getElementById('nav-caitlyn');
     if (caitTab) {
       caitTab.classList.toggle('is-priority', s.level >= 3 && prio === 'caitlyn');
-      setHtmlIfChanged(caitTab, 'nav-caitlyn', (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`);
+      setHtmlIfChanged(caitTab, 'nav-caitlyn', (s.level >= 3 ? `💙 Caitlyn${prio === 'caitlyn' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''}` : '🔒 Caitlyn') + ` <span class="tab-dot ${s.level >= 3 && (s.activeCaitlynTask || s.pendingCaitlynDate || prop.caitlyn || (s.pendingVipEvent && s.pendingVipEvent.who === 'caitlyn') || (s.activeVipQuest && s.activeVipQuest.who === 'caitlyn') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'caitlyn')) ? 'show' : ''}" id="dot-caitlyn"></span>`);
     }
     const dotGert = document.getElementById('dot-gertruda');
     if (dotGert) dotGert.classList.toggle('show', Boolean(s.gertrudaChallenge));
@@ -1145,7 +1154,7 @@
       const lOpen = E.isLeonUnlocked();
       leonTab.classList.toggle('hidden', !lOpen);
       leonTab.classList.toggle('is-priority', lOpen && prio === 'leon');
-      setHtmlIfChanged(leonTab, 'nav-leon', `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.activeVipQuest && s.activeVipQuest.who === 'leon') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`);
+      setHtmlIfChanged(leonTab, 'nav-leon', `🕶️ Leon${prio === 'leon' ? ' <span class="priority-crown" title="Priorytet Serca">👑</span>' : ''} <span class="tab-dot ${lOpen && Boolean(s.activeLeonTask || s.pendingLeonDate || prop.leon || (s.pendingVipEvent && s.pendingVipEvent.who === 'leon') || (s.activeVipQuest && s.activeVipQuest.who === 'leon') || (s.activeFavoriteQuest && s.activeFavoriteQuest.who === 'leon')) ? 'show' : ''}" id="dot-leon"></span>`);
     }
 
     // JOE — zablokowany dopóki gracz nie osiągnie 30 Popularności na IG LUB 4. Poziomu!
@@ -1187,7 +1196,35 @@
     const dollKey = JSON.stringify([s.equipped, s.itemVariants || {}]);
     if (lastDollRenderKey !== dollKey) {
       lastDollRenderKey = dollKey;
-      document.getElementById('doll-mount').innerHTML = Doll.renderFullDollSvg(s.equipped, s.itemVariants);
+      const mount = document.getElementById('doll-mount');
+      const existingSvg = mount && mount.querySelector('svg.doll-svg');
+      if (existingSvg && Doll.getDollLayers) {
+        // Aktualizuj wyłącznie zmienioną warstwę (back / baseImg / front) bez niszczenia całego SVG!
+        const layers = Doll.getDollLayers(s.equipped, s.itemVariants, false);
+        const backEl = existingSvg.querySelector('g.layer-back');
+        const baseEl = existingSvg.querySelector('image.doll-base-img');
+        const frontEl = existingSvg.querySelector('g.layer-front');
+        if (backEl && lastDollBackHtml !== layers.backHtml) {
+          lastDollBackHtml = layers.backHtml;
+          backEl.innerHTML = layers.backHtml;
+        }
+        if (baseEl && lastDollBaseImg !== layers.baseImg) {
+          lastDollBaseImg = layers.baseImg;
+          baseEl.setAttribute('href', layers.baseImg);
+        }
+        if (frontEl && lastDollFrontHtml !== layers.frontHtml) {
+          lastDollFrontHtml = layers.frontHtml;
+          frontEl.innerHTML = layers.frontHtml;
+        }
+      } else if (mount) {
+        const layers = Doll.getDollLayers ? Doll.getDollLayers(s.equipped, s.itemVariants, false) : null;
+        if (layers) {
+          lastDollBackHtml = layers.backHtml;
+          lastDollBaseImg = layers.baseImg;
+          lastDollFrontHtml = layers.frontHtml;
+        }
+        mount.innerHTML = Doll.renderFullDollSvg(s.equipped, s.itemVariants, false);
+      }
     }
 
     const petMount = document.getElementById('stage-pet-mount');
@@ -1827,6 +1864,9 @@
   // -------------------- TAB 2: LOOKBOOK --------------------
   function renderLookbookTab(animate = false) {
     const s = E.getState();
+    const lbKey = s.savedOutfits.map(l => l.id).join('|');
+    if (!animate && lastLookbookKey === lbKey) return;
+    lastLookbookKey = lbKey;
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
@@ -1869,15 +1909,10 @@
 
     panel.querySelectorAll('.load-look-btn').forEach(btn => {
       btn.onclick = () => {
-        const lk = E.getState().savedOutfits.find(x => x.id === btn.dataset.look);
-        if (!lk) return;
-        E.clearOutfit();
-        Object.values(lk.items).forEach(id => {
-          E.equipItem(id);
-          if (lk.variants && lk.variants[id]) E.setItemVariant(id, lk.variants[id]);
-        });
-        if (lk.backdropId) E.setBackdrop(lk.backdropId);
+        const res = E.loadSavedOutfit ? E.loadSavedOutfit(btn.dataset.look) : { ok: false };
+        if (!res.ok) return;
         triggerStageSparkleBurst();
+        if (Sfx) Sfx.playEquip();
         renderAll();
       };
     });
@@ -1890,6 +1925,9 @@
   function renderInstagramTab(animate = false) {
     const s = E.getState();
     const uname = (s.igProfile && s.igProfile.username) || 'blond_ksiezniczka';
+    const igKey = `${uname}|${s.igProfile && s.igProfile.avatarType}|${s.igProfile && s.igProfile.avatarPreset}|${s.igFollowers}|${s.igPopularity}|${igReactToCaption}|${s.instagramPosts.map(p => `${p.id}:${p.comments.map(c => (c.likedByPlayer ? 1 : 0) + (c.repliedText ? 2 : 0)).join('')}`).join(',')}`;
+    if (!animate && lastInstagramKey === igKey) return;
+    lastInstagramKey = igKey;
     const panel = document.getElementById('content-panel');
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
@@ -1952,8 +1990,8 @@
                   </div>
 
                   <div class="ig-post-photo" style="background-image:url('${bg.img}');">
-                    ${Doll.renderFullDollSvg(post.items, post.variants)}
-                    ${pet ? `<img src="${pet.img}" alt="${escapeHtml(pet.name)}" class="ig-post-pet" />` : ''}
+                    ${Doll.renderFullDollSvg(post.items, post.variants, true)}
+                    ${pet ? `<img src="${pet.img}" alt="${escapeHtml(pet.name)}" class="ig-post-pet" loading="lazy" decoding="async" />` : ''}
                   </div>
 
                   <div class="ig-post-body">
@@ -2507,9 +2545,13 @@
     const regRewardPreview = E.calculateTaskReward(cost, false, 'mommy');
     const storyRewardPreview = E.calculateTaskReward(cost, true, 'mommy');
     const pendingLoc = s.pendingMommyDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingMommyDate.locationId) : null;
-    const dlgMoodTag = dlg && dlg.favoriteOnly
-      ? '👑 Kwestia wyłącznie dla Faworyta'
-      : (dlg && dlg.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (dlg && dlg.otherCoupleJealous ? '🔥 Zazdrość o Twój oficjalny związek' : null));
+    const vipTierTag = dlg && dlg.vipTier === 3
+      ? '👑 Kwestia: Wieczna Miłość'
+      : (dlg && dlg.vipTier === 2 ? '💍 Kwestia: Bratnie Dusze' : (dlg && dlg.vipTier === 1 ? '💕 Kwestia: Oficjalna Para' : null));
+    const dlgMoodTag = vipTierTag
+      || (dlg && dlg.favoriteOnly
+        ? '👑 Kwestia wyłącznie dla Faworyta'
+        : (dlg && dlg.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (dlg && dlg.otherCoupleJealous ? '🔥 Zazdrość o Twój oficjalny związek' : null)));
     const dlgTitle = dlgMoodTag
       || (isCold
         ? '❄️ Zaczep Mamusię i spróbuj naprawić relację'
@@ -2701,6 +2743,9 @@
   // -------------------- TAB 5: CAITLYN (TAKIE SAME MECHANIKI JAK U MAMUSI!) --------------------
   function renderCaitlynTab(animate = false) {
     const s = E.getState();
+    const lbKey = s.savedOutfits.map(l => l.id).join('|');
+    if (!animate && lastLookbookKey === lbKey) return;
+    lastLookbookKey = lbKey;
     const panel = document.getElementById('content-panel');
 
     if (s.level < 3) {
@@ -2736,9 +2781,13 @@
     const needsBuy = cost > 0 && !isPaid;
     const rewardPreview = E.calculateTaskReward(cost, false, 'caitlyn');
     const pendingLoc = s.pendingCaitlynDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingCaitlynDate.locationId) : null;
-    const caitMoodTag = fl && fl.favoriteOnly
-      ? '👑 Kwestia wyłącznie dla Faworyta'
-      : (fl && fl.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (fl && fl.otherCoupleJealous ? '💔 Zazdrość o Twój związek' : null));
+    const caitVipTag = fl && fl.vipTier === 3
+      ? '👑 Kwestia: Wieczna Miłość'
+      : (fl && fl.vipTier === 2 ? '💍 Kwestia: Bratnie Dusze' : (fl && fl.vipTier === 1 ? '💕 Kwestia: Oficjalna Para' : null));
+    const caitMoodTag = caitVipTag
+      || (fl && fl.favoriteOnly
+        ? '👑 Kwestia wyłącznie dla Faworyta'
+        : (fl && fl.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (fl && fl.otherCoupleJealous ? '💔 Zazdrość o Twój związek' : null)));
     const flirtTitle = caitMoodTag
       || (isCold
         ? '❄️ Zaczep Caitlyn i spróbuj naprawić relację'
@@ -2888,6 +2937,9 @@
   // -------------------- TAB 5B: LEON S. KENNEDY (RESIDENT EVIL REQUIEM — POJAWIA SIĘ OD 5 POZIOMU!) --------------------
   function renderLeonTab(animate = false) {
     const s = E.getState();
+    const lbKey = s.savedOutfits.map(l => l.id).join('|');
+    if (!animate && lastLookbookKey === lbKey) return;
+    lastLookbookKey = lbKey;
     const panel = document.getElementById('content-panel');
     if (!E.isLeonUnlocked()) {
       switchTab('wardrobe');
@@ -2918,9 +2970,13 @@
     const needsBuy = cost > 0 && !isPaid;
     const rewardPreview = E.calculateTaskReward(cost, false, 'leon');
     const pendingLoc = s.pendingLeonDate ? World.DATE_LOCATIONS.find(l => l.id === s.pendingLeonDate.locationId) : null;
-    const leonMoodTag = dlg && dlg.favoriteOnly
-      ? '👑 Kwestia wyłącznie dla Faworyta'
-      : (dlg && dlg.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (dlg && dlg.otherCoupleJealous ? '💔 Zazdrość dżentelmena' : null));
+    const leonVipTag = dlg && dlg.vipTier === 3
+      ? '👑 Kwestia: Wieczna Miłość'
+      : (dlg && dlg.vipTier === 2 ? '💍 Kwestia: Bratnie Dusze' : (dlg && dlg.vipTier === 1 ? '💕 Kwestia: Oficjalna Para' : null));
+    const leonMoodTag = leonVipTag
+      || (dlg && dlg.favoriteOnly
+        ? '👑 Kwestia wyłącznie dla Faworyta'
+        : (dlg && dlg.abandonedOnly ? '💔 Rozczarowanie po zmianie faworyta' : (dlg && dlg.otherCoupleJealous ? '💔 Zazdrość dżentelmena' : null)));
     const dlgTitle = leonMoodTag
       || (isCold
         ? '❄️ Zaczep Leona i spróbuj naprawić relację'
@@ -3328,6 +3384,9 @@
   // -------------------- TAB 6B: STALKER JOE (ODBLOKOWYWANY PRZY 30 POPULARNOŚCI NA IG LUB 4 POZIOMIE!) --------------------
   function renderJoeTab(animate = false) {
     const s = E.getState();
+    const lbKey = s.savedOutfits.map(l => l.id).join('|');
+    if (!animate && lastLookbookKey === lbKey) return;
+    lastLookbookKey = lbKey;
     const panel = document.getElementById('content-panel');
     if (!E.isJoeUnlocked()) {
       panel.innerHTML = `
@@ -3470,13 +3529,16 @@
   // -------------------- TAB 6C: TAJNA POSTAĆ VIOLET (ARCANE — POJEDYNKI CO 1H, UWAGI CO 5 MIN Z ODPOWIEDZIĄ, ZLECENIA ZA 💎+🪙!) --------------------
   function renderVioletTab(animate = false) {
     const s = E.getState();
+    const lbKey = s.savedOutfits.map(l => l.id).join('|');
+    if (!animate && lastLookbookKey === lbKey) return;
+    lastLookbookKey = lbKey;
     const panel = document.getElementById('content-panel');
     if (!E.isVioletUnlocked()) {
       switchTab('wardrobe');
       return;
     }
 
-    const now = Date.now();
+    const now = E.getNow();
     const nextDuelLeft = Math.max(0, Math.ceil(((s.timers.nextVioletDuelAt || now) - now) / 1000));
     const nextTaskLeft = Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000));
     const tauntLeft = Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000));
@@ -4590,6 +4652,8 @@
 
   function renderContentPanel(animate = false) {
     if (activeTab !== 'wardrobe') lastWardrobeKey = null;
+    if (activeTab !== 'lookbook') lastLookbookKey = null;
+    if (activeTab !== 'instagram') lastInstagramKey = null;
     if (activeTab === 'wardrobe') renderWardrobeTab(animate);
     else if (activeTab === 'lookbook') renderLookbookTab(animate);
     else if (activeTab === 'instagram') renderInstagramTab(animate);
@@ -4644,7 +4708,8 @@
         pendingBgRender = true;
         return;
       }
-      scheduleRender(true, false);
+      const skipPanelOnTick = source === 'tick' && (activeTab === 'casino' || activeTab === 'boutique');
+      scheduleRender(!skipPanelOnTick, false);
     });
 
     document.querySelectorAll('.nav-tab').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });

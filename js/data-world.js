@@ -9,9 +9,20 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.11.0';
+  const GAME_VERSION = '2.11.1';
 
   const CHANGELOG = [
+    {
+      version: '2.11.1',
+      date: '2026-12-08, 14:05',
+      title: 'Optymalizacja Wydajności SVG, Szybsze Zakładanie Ubrań & Poprawki UI/Pauzy',
+      changes: [
+        'Wprowadzono globalny współdzielony bank filtrów SVG oraz cache pełnych stylizacji — koniec z powielaniem filtrów w Instagramie, Lookbooku i Garderobie (ogromna redukcja obciążenia przeglądarki i płynniejsze przewijanie)!',
+        'Przebudowano odświeżanie lalki na scenie: przy zakładaniu ubrań aktualizowane są wyłącznie zmienione warstwy zamiast przeładowywania całej lalki, a Lookbook ładuje zapisane stylizacje w jednym kroku.',
+        'Dodano inteligentne pomijanie zbędnych przerysowań zakładek przy tickach w tle oraz CSS content-visibility dla kart w Garderobie, Lookbooku, Butiku i na Instagramie.',
+        'Poprawiono drobne usterki wykryte w testach: ucinanie plakietki pupila przy prawej krawędzi sceny, nakładanie się stosu powiadomień (limit 2 widocznych toastów), brakującą kropkę na zakładce przy Wydarzeniach VIP, etykiety dialogów stopni VIP oraz pełne zamrażanie wszystkich timerów podczas Pauzy.'
+      ]
+    },
     {
       version: '2.11.0',
       date: '2026-12-08, 13:20',

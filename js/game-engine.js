@@ -401,6 +401,14 @@ window.GameEngine = (function () {
           state.timers[k] += delta;
         }
       });
+      ['boutiqueCds', 'reachoutCds'].forEach(mapKey => {
+        const mp = state.timers[mapKey];
+        if (mp && typeof mp === 'object') {
+          Object.keys(mp).forEach(sub => {
+            if (typeof mp[sub] === 'number' && mp[sub] > 0) mp[sub] += delta;
+          });
+        }
+      });
       ['activeMommyTask', 'activeCaitlynTask', 'activeLeonTask', 'activeVioletTask'].forEach(tk => {
         if (state[tk] && state[tk].expiresAt) state[tk].expiresAt += delta;
       });
@@ -1500,6 +1508,31 @@ window.GameEngine = (function () {
   function deleteSavedOutfit(lookId) {
     state.savedOutfits = state.savedOutfits.filter(l => l.id !== lookId);
     notifyChange();
+  }
+
+  function loadSavedOutfit(lookId) {
+    const lk = state.savedOutfits.find(x => x.id === lookId);
+    if (!lk) return { ok: false };
+    const nextEq = {};
+    const nextVars = { ...(state.itemVariants || {}) };
+    Object.values(lk.items || {}).forEach(id => {
+      const item = window.GameWardrobe && window.GameWardrobe.ITEM_MAP[id];
+      if (!item) return;
+      if (item.category === 'premium' && !state.premiumUnlocked) return;
+      if (item.grandPrize && !state.grandPrizeWon) return;
+      nextEq[item.slot] = id;
+      if (lk.variants && lk.variants[id]) {
+        if (lk.variants[id] === 'default') delete nextVars[id];
+        else nextVars[id] = lk.variants[id];
+      }
+    });
+    state.equipped = nextEq;
+    state.itemVariants = nextVars;
+    if (lk.backdropId && window.GameWorld.BACKDROPS.some(b => b.id === lk.backdropId)) {
+      state.backdropId = lk.backdropId;
+    }
+    notifyChange();
+    return { ok: true };
   }
 
   // -------------------- INSTAGRAM (EDYCJA PROFILU + BRAMKA BLISKOŚCI 90 REP + ODPOWIEDZI NA OPIS!) --------------------
@@ -2777,7 +2810,7 @@ window.GameEngine = (function () {
     state.joeObsession = Math.max(0, Math.min(100, prevObs + (opt.obsession || 0)));
     if (opt.coins > 0) state.coins += opt.coins;
     if (opt.tokens > 0) state.tokens += opt.tokens;
-    state.timers.joeDialogueCdUntil = Date.now() + 45 * 1000;
+    state.timers.joeDialogueCdUntil = getNow() + 45 * 1000;
     state.dialogueBags.currentJoeId = drawDialogueId('joe');
 
     const rewardParts = [];
@@ -2804,7 +2837,7 @@ window.GameEngine = (function () {
     if (!state.pendingJoeSighting) return { ok: false, msg: 'Brak aktywnego zdarzenia od Joe.' };
     const def = window.GameWorld.JOE_SIGHTINGS.find(s => s.id === state.pendingJoeSighting.id);
     state.pendingJoeSighting = null;
-    state.timers.nextJoeSightingAt = Date.now() + INTERVALS.JOE_SIGHTING;
+    state.timers.nextJoeSightingAt = getNow() + INTERVALS.JOE_SIGHTING;
     if (!def) { notifyChange(); return { ok: false }; }
 
     if (accept) {
@@ -2831,7 +2864,7 @@ window.GameEngine = (function () {
     if (!tObj || !tObj.options || !tObj.options[optionIdx]) return null;
     const opt = tObj.options[optionIdx];
     if (opt.coins > 0) state.coins += opt.coins;
-    state.timers.violetTauntCdUntil = Date.now() + INTERVALS.VIOLET_TAUNT; // Kolejna uwaga Violet za 5 minut!
+    state.timers.violetTauntCdUntil = getNow() + INTERVALS.VIOLET_TAUNT; // Kolejna uwaga Violet za 5 minut!
     state.dialogueBags.currentVioletId = drawDialogueId('violet');
     // Brak reputacji u Violet — nagroda to wyłącznie monety i EXP
     const parts = [];
@@ -2846,7 +2879,7 @@ window.GameEngine = (function () {
   function triggerVioletDuelNow() {
     if (!isVioletUnlocked()) return { ok: false };
     if (state.violetChallenge) return { ok: true, challenge: state.violetChallenge };
-    const now = Date.now();
+    const now = getNow();
     const mode = Math.random() < 0.5 ? 'ttt' : 'rps';
     state.violetChallenge = { mode, appearedAt: now, initiatedBy: 'violet' };
     const gameLabel = mode === 'ttt' ? 'Kółko i Krzyżyk' : 'Kamień, Papier, Nożyce';
@@ -2863,7 +2896,7 @@ window.GameEngine = (function () {
   function resolveVioletDuel(playerWon, isDraw = false) {
     if (isDraw) return { outcome: 'draw', msg: 'Remis! Violet tylko się krzywi — graj jeszcze raz!' };
     state.violetChallenge = null;
-    state.timers.nextVioletDuelAt = Date.now() + INTERVALS.VIOLET_DUEL; // Kolejne wyzwanie za 1 godzinę!
+    state.timers.nextVioletDuelAt = getNow() + INTERVALS.VIOLET_DUEL; // Kolejne wyzwanie za 1 godzinę!
     state.violetTauntIdx = ((state.violetTauntIdx || 0) + 1) % (window.GameWorld.VIOLET_TAUNTS.length || 1);
 
     const furious = isVioletFurious();
@@ -3059,7 +3092,7 @@ window.GameEngine = (function () {
   function resolveGertrudaDuel(playerWon, isDraw = false) {
     if (isDraw) return { outcome: 'draw', msg: 'Remis! Spróbuj jeszcze raz!' };
     state.gertrudaChallenge = null;
-    state.timers.nextGertrudaAt = Date.now() + INTERVALS.GERTRUDA_DUEL;
+    state.timers.nextGertrudaAt = getNow() + INTERVALS.GERTRUDA_DUEL;
 
     if (playerWon) {
       state.stats.duelsWon += 1;
@@ -3085,7 +3118,7 @@ window.GameEngine = (function () {
 
   function triggerGertrudaNow() {
     if (state.gertrudaChallenge) return { ok: true, challenge: state.gertrudaChallenge };
-    const now = Date.now();
+    const now = getNow();
     // Tylko Gertruda może wyzywać gracza — równe 50/50 między Kółko i Krzyżyk (ttt) a Kamień, Papier, Nożyce (rps)
     const mode = Math.random() < 0.5 ? 'ttt' : 'rps';
     state.gertrudaChallenge = { mode, appearedAt: now, initiatedBy: 'gertruda' };
@@ -3920,6 +3953,7 @@ window.GameEngine = (function () {
     buyCurrentOutfit,
     saveOutfitOnly,
     deleteSavedOutfit,
+    loadSavedOutfit,
     publishInstagramPost,
     updateIgProfile,
     likeInstagramComment,

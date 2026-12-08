@@ -362,12 +362,16 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 .stage-pet-badge {
   position: absolute;
   top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(24, 10, 29, 0.9);
+  right: 0;
+  left: auto;
+  transform: none;
+  max-width: 196px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(24, 10, 29, 0.92);
   border: 1px solid var(--border-gold);
   color: var(--gold-light);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 99px;
@@ -1441,8 +1445,8 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 
 /* ==================== RIGHT-CORNER TOASTS ==================== */
 .toast-container {
-  position: fixed; top: 16px; right: 16px; width: 340px; max-width: calc(100vw - 32px);
-  display: flex; flex-direction: column; gap: 10px; z-index: 2000; pointer-events: none;
+  position: fixed; top: 12px; right: 12px; width: 320px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; gap: 8px; z-index: 2000; pointer-events: none;
 }
 .toast {
   pointer-events: auto;
@@ -2743,6 +2747,21 @@ body.no-anim .blind-date-floating {
 .boutique-card.diamond-salon {
   border-color: rgba(130, 220, 255, 0.55);
   background: linear-gradient(155deg, rgba(90, 178, 255, 0.14), rgba(44, 18, 66, 0.82));
+}
+
+/* ==================== RENDER & COMPOSITING OPTIMIZATIONS (v2.11.1) ==================== */
+.item-card,
+.lookbook-card,
+.boutique-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 185px;
+}
+.ig-post {
+  content-visibility: auto;
+  contain-intrinsic-size: 520px;
+}
+#roulette-rotor {
+  will-change: transform;
 }
 
 

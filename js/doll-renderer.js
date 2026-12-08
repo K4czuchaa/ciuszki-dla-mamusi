@@ -14,6 +14,49 @@ window.DollRenderer = (function () {
   let idCounter = 0;
   let renderingThumb = false;
   const thumbCache = new Map();
+  const fullDollCache = new Map();
+  const sharedFilterMap = new Map();
+  let sharedFilterSeq = 0;
+  let sharedFilterDefsEl = null;
+
+  function ensureSharedFilterBank() {
+    if (sharedFilterDefsEl && sharedFilterDefsEl.isConnected) return sharedFilterDefsEl;
+    if (typeof document === 'undefined' || !document.body) return null;
+    let svg = document.getElementById('doll-shared-filter-bank');
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('id', 'doll-shared-filter-bank');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      svg.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none;overflow:hidden;';
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      svg.appendChild(defs);
+      document.body.appendChild(svg);
+      sharedFilterDefsEl = defs;
+    } else {
+      sharedFilterDefsEl = svg.querySelector('defs') || svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'defs'));
+    }
+    return sharedFilterDefsEl;
+  }
+
+  function registerSharedFilter(key, boundsAttr, bodyXml) {
+    const existing = sharedFilterMap.get(key);
+    if (existing) {
+      ensureSharedFilterBank();
+      return existing;
+    }
+    const defs = ensureSharedFilterBank();
+    if (!defs) return null;
+    sharedFilterSeq += 1;
+    const fId = 'dsf_' + sharedFilterSeq.toString(36);
+    defs.insertAdjacentHTML(
+      'beforeend',
+      `<filter id="${fId}" color-interpolation-filters="sRGB" ${boundsAttr}>${bodyXml}</filter>`
+    );
+    sharedFilterMap.set(key, fId);
+    return fId;
+  }
+
   function uid(prefix) {
     idCounter += 1;
     return prefix + '_' + idCounter.toString(36) + '_' + Math.random().toString(36).slice(2, 5);
@@ -73,17 +116,14 @@ window.DollRenderer = (function () {
     const useShadow = shadow && !renderingThumb;
     const drop = useShadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.2" flood-color="#22091b" flood-opacity="0.30"/>' : '';
     const fBounds = useShadow ? 'x="-5%" y="-4%" width="110%" height="108%"' : 'x="0%" y="0%" width="100%" height="100%"';
-
+    const fBody = `<feComponentTransfer in="SourceGraphic" result="recol"><feFuncR type="table" tableValues="${tR}"/><feFuncG type="table" tableValues="${tG}"/><feFuncB type="table" tableValues="${tB}"/></feComponentTransfer>${drop}`;
+    const sharedId = registerSharedFilter(`g|${tR}|${tG}|${tB}|${useShadow ? 1 : 0}`, fBounds, fBody);
+    if (sharedId) {
+      return `<g><image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${sharedId})"/>${sp}</g>`;
+    }
     return `<g>
       <defs>
-        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>
-          <feComponentTransfer in="SourceGraphic" result="recol">
-            <feFuncR type="table" tableValues="${tR}"/>
-            <feFuncG type="table" tableValues="${tG}"/>
-            <feFuncB type="table" tableValues="${tB}"/>
-          </feComponentTransfer>
-          ${drop}
-        </filter>
+        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>${fBody}</filter>
       </defs>
       <image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${fId})"/>
       ${sp}
@@ -120,15 +160,15 @@ window.DollRenderer = (function () {
     const tG = stops.map(x => x[1].toFixed(3)).join(' ');
     const tB = stops.map(x => x[2].toFixed(3)).join(' ');
     const lensOp = Math.max(0.46, Math.min(0.86, a + 0.14)).toFixed(2);
+    const fBounds = 'x="-8%" y="-6%" width="116%" height="114%"';
+    const fBody = `<feComponentTransfer in="SourceGraphic"><feFuncR type="table" tableValues="${tR}"/><feFuncG type="table" tableValues="${tG}"/><feFuncB type="table" tableValues="${tB}"/></feComponentTransfer>`;
+    const sharedId = registerSharedFilter(`l|${tR}|${tG}|${tB}`, fBounds, fBody);
+    if (sharedId) {
+      return `<g opacity="${lensOp}"><image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${sharedId})"/></g>`;
+    }
     return `<g opacity="${lensOp}">
       <defs>
-        <filter id="${fId}" color-interpolation-filters="sRGB" x="-8%" y="-6%" width="116%" height="114%">
-          <feComponentTransfer in="SourceGraphic">
-            <feFuncR type="table" tableValues="${tR}"/>
-            <feFuncG type="table" tableValues="${tG}"/>
-            <feFuncB type="table" tableValues="${tB}"/>
-          </feComponentTransfer>
-        </filter>
+        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>${fBody}</filter>
       </defs>
       <image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${fId})"/>
     </g>`;
@@ -158,17 +198,15 @@ window.DollRenderer = (function () {
     const useShadow = shadow && !renderingThumb;
     const drop = useShadow ? '<feDropShadow in="recol" dx="0" dy="2.6" stdDeviation="2.1" flood-color="#361c08" flood-opacity="0.22"/>' : '';
     const fBounds = useShadow ? 'x="-5%" y="-4%" width="110%" height="108%"' : 'x="0%" y="0%" width="100%" height="100%"';
+    const fBody = `<feComponentTransfer in="SourceGraphic" result="recol"><feFuncR type="table" tableValues="${tR}"/><feFuncG type="table" tableValues="${tG}"/><feFuncB type="table" tableValues="${tB}"/></feComponentTransfer>${drop}`;
+    const sharedId = registerSharedFilter(`h|${tR}|${tG}|${tB}|${useShadow ? 1 : 0}`, fBounds, fBody);
+    if (sharedId) {
+      return `<g><image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${sharedId})"/></g>`;
+    }
 
     return `<g>
       <defs>
-        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>
-          <feComponentTransfer in="SourceGraphic" result="recol">
-            <feFuncR type="table" tableValues="${tR}"/>
-            <feFuncG type="table" tableValues="${tG}"/>
-            <feFuncB type="table" tableValues="${tB}"/>
-          </feComponentTransfer>
-          ${drop}
-        </filter>
+        <filter id="${fId}" color-interpolation-filters="sRGB" ${fBounds}>${fBody}</filter>
       </defs>
       <image href="${imgPath}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet" filter="url(#${fId})"/>
     </g>`;
@@ -963,12 +1001,19 @@ window.DollRenderer = (function () {
     return html;
   }
 
-  function renderFullDollSvg(equipped, itemVariants, light = false) {
+  function buildDollCacheKey(equipped, itemVariants, light) {
+    const eq = equipped || {};
+    const vars = itemVariants || {};
+    const keys = Object.keys(eq).sort();
+    return (light ? 'L|' : 'F|') + keys.map(k => `${k}:${eq[k]}:${vars[eq[k]] || ''}`).join(';');
+  }
+
+  function getDollLayers(equipped, itemVariants, light = false) {
     const baseImg = (equipped && equipped.lingerie)
       ? 'assets/doll-base-lingerie.png?v=2.7.1'
       : 'assets/doll-base.png';
+    let backHtml, frontHtml;
     if (light) {
-      let backHtml, frontHtml;
       renderingThumb = true;
       try {
         backHtml = renderBackLayer(equipped, itemVariants);
@@ -976,21 +1021,29 @@ window.DollRenderer = (function () {
       } finally {
         renderingThumb = false;
       }
-      return `
-        <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
-          <g class="layer-back">${backHtml}</g>
-          <image href="${baseImg}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
-          <g class="layer-front">${frontHtml}</g>
-        </svg>`;
+    } else {
+      backHtml = renderBackLayer(equipped, itemVariants);
+      frontHtml = renderFrontLayer(equipped, itemVariants);
     }
-    return `
-      <svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
-        ${SHARED_DEFS}
-        <g class="layer-back">${renderBackLayer(equipped, itemVariants)}</g>
-        <image href="${baseImg}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/>
-        <g class="layer-front">${renderFrontLayer(equipped, itemVariants)}</g>
-      </svg>`;
+    return { baseImg, backHtml, frontHtml };
   }
 
-  return { renderFullDollSvg, renderThumbnail };
+  function renderFullDollSvg(equipped, itemVariants, light = false) {
+    const cacheKey = buildDollCacheKey(equipped, itemVariants, light);
+    const cached = fullDollCache.get(cacheKey);
+    if (cached) return cached;
+
+    const { baseImg, backHtml, frontHtml } = getDollLayers(equipped, itemVariants, light);
+    const html = light
+      ? `<svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg"><g class="layer-back">${backHtml}</g><image href="${baseImg}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/><g class="layer-front">${frontHtml}</g></svg>`
+      : `<svg class="doll-svg" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">${SHARED_DEFS}<g class="layer-back">${backHtml}</g><image class="doll-base-img" href="${baseImg}" x="0" y="0" width="400" height="600" preserveAspectRatio="xMidYMid meet"/><g class="layer-front">${frontHtml}</g></svg>`;
+    if (fullDollCache.size >= 80) {
+      const firstKey = fullDollCache.keys().next().value;
+      if (firstKey !== undefined) fullDollCache.delete(firstKey);
+    }
+    fullDollCache.set(cacheKey, html);
+    return html;
+  }
+
+  return { renderFullDollSvg, getDollLayers, renderThumbnail };
 })();
