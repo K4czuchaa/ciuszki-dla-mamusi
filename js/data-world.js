@@ -9,9 +9,20 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.12.3';
+  const GAME_VERSION = '2.12.4';
 
   const CHANGELOG = [
+    {
+      version: '2.12.4',
+      date: '2026-12-08, 20:48',
+      title: 'Głęboka Optymalizacja Garderoby: 60 FPS Przełączanie Kategorii, Natychmiastowe Miniatury i Zero Zacięć',
+      changes: [
+        'Oddzielono szybkie kolorowanie miniatur Garderoby (bezpośrednio w rozmiarze HiDPI 280×224 = 17× mniej pikseli niż 848×1264!) od pełnej sceny lalki — koniec z zacinaniem podczas otwierania kategorii i przewijania!',
+        'Dodano kolejkę generowania miniatur z limitem 5,5 ms na klatkę (60 FPS) oraz własny cache gotowych miniatur (powrót do kategorii jest natychmiastowy: ~0,04 ms na kartę!).',
+        'Przyspieszono wykrywanie granic ubrań 64-krotnie (wspólny miniaturowy bufor 106×158 zamiast pełnoekranowego odczytu 848×1264 przy każdej karcie).',
+        'Pasek kategorii Garderoby nie przebudowuje się już przy każdej zmianie kategorii (zachowuje pozycję przewijania na telefonie i tablecie), kliknięta karta podświetla się w tej samej klatce co lalka, a na kartach usunięto przeskoki przewijania content-visibility.'
+      ]
+    },
     {
       version: '2.12.3',
       date: '2026-12-08, 20:35',

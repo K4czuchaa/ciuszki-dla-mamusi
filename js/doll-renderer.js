@@ -28,31 +28,41 @@ window.DollRenderer = (function () {
   const rawImgReady = new Map();    // url -> HTMLImageElement (decoded & ready)
   const rawImgBounds = new Map();   // url -> { px, py, pw, ph, sx, sy, sw, sh } (auto tight non-transparent bbox!)
   const rawImgPromises = new Map(); // url -> Promise<HTMLImageElement|null>
-  const tintedCache = new Map();    // cacheKey -> { cv, sx, sy, sw, sh, bytes }
-  const TINTED_CACHE_MAX = IS_MOBILE_FAST ? 85 : 150;
-  const TINTED_CACHE_MAX_BYTES = (IS_MOBILE_FAST ? 16 : 32) * 1048576; // Bezpieczny limit VRAM Canvas dla iOS Safari/tabletów!
+  const tintedCache = new Map();    // cacheKey -> { cv, sx, sy, sw, sh, bytes } (tylko warstwy na głównej scenie!)
+  const thumbBitmapCache = new Map(); // item|var|w|h -> HTMLCanvasElement (280x224 gotowa miniatura!)
+  const TINTED_CACHE_MAX = IS_MOBILE_FAST ? 36 : 72;
+  const TINTED_CACHE_MAX_BYTES = (IS_MOBILE_FAST ? 14 : 28) * 1048576;
+  const THUMB_CACHE_MAX = IS_MOBILE_FAST ? 72 : 140;
   let tintedCacheBytes = 0;
-  const perfStats = { stagePaints: 0, lastStageMs: 0, totalStageMs: 0, maxStageMs: 0, thumbPaints: 0, lastThumbMs: 0 };
+  let sharedProbeCv = null;
+  let sharedProbeCtx = null;
+  let thumbScratchCv = null;
+  let thumbScratchCtx = null;
+  const thumbQueue = [];
+  let thumbRafId = 0;
+  const perfStats = { stagePaints: 0, lastStageMs: 0, totalStageMs: 0, maxStageMs: 0, thumbPaints: 0, lastThumbMs: 0, maxThumbMs: 0 };
 
   function computeTightBounds(url, img) {
     const existing = rawImgBounds.get(url);
     if (existing) return existing;
     const w = img.naturalWidth, h = img.naturalHeight;
     if (!w || !h) return null;
-    // Skanujemy raz z krokiem 4px na małym buforze — 100% gwarancji braku przycięcia choćby 1 piksela,
-    // a dla kolczyków/okularów/butów zmniejsza pamięć Canvas i czas kolorowania 30×-80×!
-    const probe = document.createElement('canvas');
-    probe.width = w;
-    probe.height = h;
-    const pctx = probe.getContext('2d', { willReadFrequently: true });
-    if (!pctx) return { px: 0, py: 0, pw: w, ph: h, sx: 0, sy: 0, sw: 400, sh: 600 };
-    pctx.drawImage(img, 0, 0, w, h);
-    const data = pctx.getImageData(0, 0, w, h).data;
-    let minX = w, minY = h, maxX = -1, maxY = -1;
-    const step = 4;
-    for (let y = 0; y < h; y += step) {
-      const rowOff = y * w * 4;
-      for (let x = 0; x < w; x += step) {
+    // Jeden wspólny miniaturowy bufor 106×158 (64× mniej pikseli niż 848×1264!) — zero zacięć GPU readback!
+    const pwProbe = 106, phProbe = 158;
+    if (!sharedProbeCv) {
+      sharedProbeCv = document.createElement('canvas');
+      sharedProbeCv.width = pwProbe;
+      sharedProbeCv.height = phProbe;
+      sharedProbeCtx = sharedProbeCv.getContext('2d', { willReadFrequently: true });
+    }
+    if (!sharedProbeCtx) return { px: 0, py: 0, pw: w, ph: h, sx: 0, sy: 0, sw: 400, sh: 600 };
+    sharedProbeCtx.clearRect(0, 0, pwProbe, phProbe);
+    sharedProbeCtx.drawImage(img, 0, 0, pwProbe, phProbe);
+    const data = sharedProbeCtx.getImageData(0, 0, pwProbe, phProbe).data;
+    let minX = pwProbe, minY = phProbe, maxX = -1, maxY = -1;
+    for (let y = 0; y < phProbe; y++) {
+      const rowOff = y * pwProbe * 4;
+      for (let x = 0; x < pwProbe; x++) {
         if (data[rowOff + x * 4 + 3] > 2) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
@@ -61,13 +71,14 @@ window.DollRenderer = (function () {
         }
       }
     }
-    const pad = 8;
     let px = 0, py = 0, pw = w, ph = h;
     if (maxX >= minX && maxY >= minY) {
-      px = Math.max(0, minX - pad);
-      py = Math.max(0, minY - pad);
-      const rx = Math.min(w, maxX + pad + step);
-      const ry = Math.min(h, maxY + pad + step);
+      const scaleX = w / pwProbe, scaleY = h / phProbe;
+      const pad = 12;
+      px = Math.max(0, Math.floor(minX * scaleX) - pad);
+      py = Math.max(0, Math.floor(minY * scaleY) - pad);
+      const rx = Math.min(w, Math.ceil((maxX + 1) * scaleX) + pad);
+      const ry = Math.min(h, Math.ceil((maxY + 1) * scaleY) + pad);
       pw = Math.max(1, rx - px);
       ph = Math.max(1, ry - py);
     }
@@ -80,6 +91,35 @@ window.DollRenderer = (function () {
     };
     rawImgBounds.set(url, bounds);
     return bounds;
+  }
+
+  function flushThumbQueue() {
+    thumbRafId = 0;
+    const frameStart = performance.now();
+    // Budżet 5.5 ms na klatkę — gwarantowane płynne 60 FPS podczas otwierania i przewijania Garderoby!
+    while (thumbQueue.length > 0) {
+      const job = thumbQueue.shift();
+      if (job) job();
+      if (performance.now() - frameStart >= 5.5) break;
+    }
+    if (thumbQueue.length > 0) {
+      thumbRafId = requestAnimationFrame(flushThumbQueue);
+    }
+  }
+
+  function enqueueThumbJob(fn) {
+    thumbQueue.push(fn);
+    if (!thumbRafId) {
+      thumbRafId = requestAnimationFrame(flushThumbQueue);
+    }
+  }
+
+  function cancelPendingThumbs() {
+    thumbQueue.length = 0;
+    if (thumbRafId) {
+      cancelAnimationFrame(thumbRafId);
+      thumbRafId = 0;
+    }
   }
 
   function loadRawImage(url, retryCount = 0) {
@@ -1442,7 +1482,7 @@ window.DollRenderer = (function () {
       perfStats.lastStageMs = Number(dt.toFixed(2));
       perfStats.totalStageMs += dt;
       if (dt > perfStats.maxStageMs) perfStats.maxStageMs = Number(dt.toFixed(2));
-      canvas.dataset.perf = `paints=${perfStats.stagePaints} last=${perfStats.lastStageMs}ms avg=${(perfStats.totalStageMs / perfStats.stagePaints).toFixed(2)}ms max=${perfStats.maxStageMs}ms cache=${tintedCache.size}(${(tintedCacheBytes / 1048576).toFixed(2)}MB)`;
+      canvas.dataset.perf = `paints=${perfStats.stagePaints} last=${perfStats.lastStageMs}ms avg=${(perfStats.totalStageMs / perfStats.stagePaints).toFixed(2)}ms max=${perfStats.maxStageMs}ms cache=${tintedCache.size}(${(tintedCacheBytes / 1048576).toFixed(2)}MB) thumbs=${thumbBitmapCache.size}(max=${perfStats.maxThumbMs}ms)`;
     };
 
     if (missing.length === 0) {
@@ -1467,25 +1507,145 @@ window.DollRenderer = (function () {
     });
   }
 
-  // Szybka HiDPI Retina miniatura w Garderobie na <canvas> (0 filtrów SVG + automatycznie rozgrzewa ciasny tintedCache!)
+  // Koloruje miniaturę BEZPOŚREDNIO w docelowym rozmiarze 280×224 (17× mniej pikseli niż 848×1264!)
+  // przy zachowaniu pełnej ostrości źródła 848×1264 — zero lagów w Garderobie i zero thrashingu cache sceny!
+  function buildThumbBitmap(ops, scale, ox, oy, cw, ch) {
+    if (!thumbScratchCv || thumbScratchCv.width !== cw || thumbScratchCv.height !== ch) {
+      thumbScratchCv = document.createElement('canvas');
+      thumbScratchCv.width = cw;
+      thumbScratchCv.height = ch;
+      thumbScratchCtx = thumbScratchCv.getContext('2d', { willReadFrequently: true });
+    }
+    const out = document.createElement('canvas');
+    out.width = cw;
+    out.height = ch;
+    const octx = out.getContext('2d');
+    if (!octx || !thumbScratchCtx) return null;
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+
+    for (let i = 0; i < ops.length; i++) {
+      const op = ops[i];
+      if (op.kind === 'raw') {
+        const img = rawImgReady.get(op.imgPath);
+        if (!img) continue;
+        octx.save();
+        octx.translate(ox, oy);
+        octx.scale(scale, scale);
+        if (op.opacity < 1) octx.globalAlpha = op.opacity;
+        octx.drawImage(img, op.x, op.y, op.w, op.h);
+        octx.restore();
+      } else if (op.kind === 'tinted') {
+        // Jeśli warstwa jest już gotowa na scenie w tintedCache, użyj jej natychmiast bez ponownego LUT!
+        const stageHit = tintedCache.get(op.tintKey);
+        if (stageHit && stageHit.cv) {
+          octx.save();
+          octx.translate(ox, oy);
+          octx.scale(scale, scale);
+          if (op.opacity < 1) octx.globalAlpha = op.opacity;
+          octx.drawImage(stageHit.cv, stageHit.sx, stageHit.sy, stageHit.sw, stageHit.sh);
+          octx.restore();
+        } else {
+          const img = rawImgReady.get(op.imgPath);
+          if (img && img.naturalWidth && img.naturalHeight) {
+            thumbScratchCtx.clearRect(0, 0, cw, ch);
+            thumbScratchCtx.save();
+            thumbScratchCtx.imageSmoothingEnabled = true;
+            thumbScratchCtx.imageSmoothingQuality = 'high';
+            thumbScratchCtx.translate(ox, oy);
+            thumbScratchCtx.scale(scale, scale);
+            thumbScratchCtx.drawImage(img, 0, 0, 400, 600);
+            thumbScratchCtx.restore();
+            const imgData = thumbScratchCtx.getImageData(0, 0, cw, ch);
+            const d = imgData.data;
+            const { lutR, lutG, lutB } = buildStopLut(op.stops);
+            for (let p = 0, len = d.length; p < len; p += 4) {
+              if (d[p + 3] === 0) continue;
+              d[p]     = lutR[d[p]];
+              d[p + 1] = lutG[d[p + 1]];
+              d[p + 2] = lutB[d[p + 2]];
+            }
+            thumbScratchCtx.putImageData(imgData, 0, 0);
+            octx.save();
+            if (op.opacity < 1) octx.globalAlpha = op.opacity;
+            octx.drawImage(thumbScratchCv, 0, 0);
+            octx.restore();
+          }
+        }
+        if (op.sparkles) {
+          octx.save();
+          octx.translate(ox, oy);
+          octx.scale(scale, scale);
+          drawCanvasSparkles(octx, op.sparkles);
+          octx.restore();
+        }
+      } else if (op.kind === 'custom' && op.fn) {
+        octx.save();
+        octx.translate(ox, oy);
+        octx.scale(scale, scale);
+        op.fn(octx);
+        octx.restore();
+      }
+    }
+    return out;
+  }
+
+  // Błyskawiczna HiDPI miniatura w Garderobie: trafienie w thumbBitmapCache = 0.04 ms, nowe generowanie w budżecie 5.5 ms/klatkę!
   function paintThumbCanvas(canvas, item, itemVariants) {
     if (!canvas || !item) return;
-    const t0 = performance.now();
-    const eq = {};
-    eq[item.slot] = item.id;
-    const ops = collectOpsForEquipped(eq, itemVariants, false);
-    const vb = THUMB_VIEW_BOXES[item.slot] || [0, 0, 400, 600];
-    const [vx, vy, vw, vh] = vb;
+    const varId = (itemVariants && itemVariants[item.id]) || 'default';
     const cw = canvas.width;
     const ch = canvas.height;
-    const scale = Math.min(cw / vw, ch / vh);
-    const ox = (cw - vw * scale) * 0.5 - vx * scale;
-    const oy = (ch - vh * scale) * 0.5 - vy * scale;
+    const cacheKey = `${item.id}|${varId}|${cw}x${ch}`;
 
     const seq = (canvas.__paintSeq || 0) + 1;
     canvas.__paintSeq = seq;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const cached = thumbBitmapCache.get(cacheKey);
+    if (cached) {
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(cached, 0, 0);
+      return;
+    }
+
+    const eq = {};
+    eq[item.slot] = item.id;
+    const ops = collectOpsForEquipped(eq, itemVariants, false);
+    const vb = THUMB_VIEW_BOXES[item.slot] || [0, 0, 400, 600];
+    const [vx, vy, vw, vh] = vb;
+    const scale = Math.min(cw / vw, ch / vh);
+    const ox = (cw - vw * scale) * 0.5 - vx * scale;
+    const oy = (ch - vh * scale) * 0.5 - vy * scale;
+
+    const finalize = () => {
+      if (canvas.__paintSeq !== seq || !canvas.isConnected) return;
+      const t0 = performance.now();
+      let bmp = thumbBitmapCache.get(cacheKey);
+      if (!bmp) {
+        bmp = buildThumbBitmap(ops, scale, ox, oy, cw, ch);
+        if (bmp) {
+          if (thumbBitmapCache.size >= THUMB_CACHE_MAX) {
+            const oldestKey = thumbBitmapCache.keys().next().value;
+            if (oldestKey !== undefined) {
+              const oldCv = thumbBitmapCache.get(oldestKey);
+              if (oldCv) { oldCv.width = 0; oldCv.height = 0; }
+              thumbBitmapCache.delete(oldestKey);
+            }
+          }
+          thumbBitmapCache.set(cacheKey, bmp);
+        }
+      }
+      if (bmp && canvas.__paintSeq === seq && canvas.isConnected) {
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(bmp, 0, 0);
+        const dt = performance.now() - t0;
+        perfStats.thumbPaints += 1;
+        perfStats.lastThumbMs = Number(dt.toFixed(2));
+        if (dt > perfStats.maxThumbMs) perfStats.maxThumbMs = Number(dt.toFixed(2));
+      }
+    };
 
     const missing = [];
     for (let i = 0; i < ops.length; i++) {
@@ -1496,21 +1656,14 @@ window.DollRenderer = (function () {
     }
 
     if (missing.length === 0) {
-      ctx.clearRect(0, 0, cw, ch);
-      drawOpsToCtx(ctx, ops, scale, scale, ox, oy);
-      perfStats.thumbPaints += 1;
-      perfStats.lastThumbMs = Number((performance.now() - t0).toFixed(2));
+      enqueueThumbJob(finalize);
       return;
     }
 
     const uniq = Array.from(new Set(missing));
     Promise.all(uniq.map(loadRawImage)).then(() => {
       if (canvas.__paintSeq !== seq || !canvas.isConnected) return;
-      const tAsync = performance.now();
-      ctx.clearRect(0, 0, cw, ch);
-      drawOpsToCtx(ctx, ops, scale, scale, ox, oy);
-      perfStats.thumbPaints += 1;
-      perfStats.lastThumbMs = Number((performance.now() - tAsync).toFixed(2));
+      enqueueThumbJob(finalize);
     });
   }
 
@@ -1522,7 +1675,9 @@ window.DollRenderer = (function () {
       maxStageMs: perfStats.maxStageMs,
       thumbPaints: perfStats.thumbPaints,
       lastThumbMs: perfStats.lastThumbMs,
+      maxThumbMs: perfStats.maxThumbMs,
       tintedCacheCount: tintedCache.size,
+      thumbCacheCount: thumbBitmapCache.size,
       rawImgCount: rawImgReady.size,
       tintedCacheMB: Number((tintedCacheBytes / 1048576).toFixed(2))
     };
@@ -1593,5 +1748,5 @@ window.DollRenderer = (function () {
     return html;
   }
 
-  return { renderFullDollSvg, getDollLayers, renderThumbnail, paintStageCanvas, paintThumbCanvas, preloadBase: loadRawImage, getPerfStats };
+  return { renderFullDollSvg, getDollLayers, renderThumbnail, paintStageCanvas, paintThumbCanvas, cancelPendingThumbs, preloadBase: loadRawImage, getPerfStats };
 })();

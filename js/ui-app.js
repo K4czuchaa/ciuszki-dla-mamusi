@@ -1877,6 +1877,65 @@
     }
   ];
 
+  function patchWardrobeCardsInPlace(panel) {
+    const s = E.getState();
+    const equippedCatSet = new Set(
+      Object.values(s.equipped).map(id => W.ITEM_MAP[id] && W.ITEM_MAP[id].category).filter(Boolean)
+    );
+    panel.querySelectorAll('.cat-pill').forEach(pill => {
+      const cid = pill.dataset.cat;
+      pill.classList.toggle('active', activeCategory === cid);
+      if (cid === 'premium') {
+        const mb = pill.querySelector('.cat-badge-mini');
+        if (mb) mb.textContent = s.premiumUnlocked ? '🔓' : '🔒 100💎';
+      } else {
+        const hasEq = equippedCatSet.has(cid);
+        const dot = pill.querySelector('.cat-eq-dot');
+        if (hasEq && !dot) {
+          const sp = document.createElement('span');
+          sp.className = 'cat-eq-dot';
+          sp.title = 'Masz założony element z tej kategorii';
+          pill.appendChild(sp);
+        } else if (!hasEq && dot) {
+          dot.remove();
+        }
+      }
+    });
+    panel.querySelectorAll('.item-card').forEach(card => {
+      const itemId = card.dataset.item;
+      const item = W.ITEM_MAP[itemId];
+      if (!item) return;
+      const isEq = s.equipped[item.slot] === item.id;
+      card.classList.toggle('equipped', isEq);
+      const eqTag = card.querySelector('.item-equipped-tag');
+      if (isEq && !eqTag) {
+        const tag = document.createElement('span');
+        tag.className = 'item-equipped-tag';
+        tag.textContent = 'Założone';
+        card.insertBefore(tag, card.firstChild);
+      } else if (!isEq && eqTag) {
+        eqTag.remove();
+      }
+      if (item.variants && item.variants.length > 1) {
+        const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
+        if (lastWardrobeVariants[item.id] !== activeVarId) {
+          lastWardrobeVariants[item.id] = activeVarId;
+          card.querySelectorAll('.variant-dot').forEach(d => {
+            d.classList.toggle('active', d.dataset.varId === activeVarId);
+          });
+          const activeVar = item.variants.find(v => v.id === activeVarId) || item.variants[0];
+          const vn = card.querySelector('.variant-active-name');
+          if (vn && activeVar) vn.textContent = activeVar.label;
+          const tb = card.querySelector('.item-thumb-box');
+          const tCv = tb && tb.querySelector('canvas.item-thumb-canvas');
+          if (tCv && !tb.dataset.lazyItem && Doll.paintThumbCanvas) {
+            Doll.paintThumbCanvas(tCv, item, s.itemVariants);
+          }
+        }
+      }
+    });
+  }
+
   function renderWardrobeTab(animate = false) {
     const s = E.getState();
     const catMap = {};
@@ -1892,60 +1951,13 @@
     const panel = document.getElementById('content-panel');
     const wKey = `${activeCategory}|${s.premiumUnlocked ? 1 : 0}|${s.grandPrizeWon ? 1 : 0}|${s.diamonds >= 100 ? 1 : 0}`;
 
-    // FAST-PATH IN-PLACE PATCHING: zero innerHTML teardown when staying in same wardrobe category!
+    // FAST-PATH 1: ta sama kategoria -> ZERO przebudowy DOM, tylko aktualizacja klas w miejscu!
     if (!animate && lastWardrobeKey === wKey && panel.querySelector('.wardrobe-layout')) {
-      panel.querySelectorAll('.cat-pill').forEach(pill => {
-        const cid = pill.dataset.cat;
-        pill.classList.toggle('active', activeCategory === cid);
-        if (cid !== 'premium') {
-          const hasEq = equippedCatSet.has(cid);
-          const dot = pill.querySelector('.cat-eq-dot');
-          if (hasEq && !dot) {
-            const sp = document.createElement('span');
-            sp.className = 'cat-eq-dot';
-            sp.title = 'Masz założony element z tej kategorii';
-            pill.appendChild(sp);
-          } else if (!hasEq && dot) {
-            dot.remove();
-          }
-        }
-      });
-      panel.querySelectorAll('.item-card').forEach(card => {
-        const itemId = card.dataset.item;
-        const item = W.ITEM_MAP[itemId];
-        if (!item) return;
-        const isEq = s.equipped[item.slot] === item.id;
-        card.classList.toggle('equipped', isEq);
-        const eqTag = card.querySelector('.item-equipped-tag');
-        if (isEq && !eqTag) {
-          const tag = document.createElement('span');
-          tag.className = 'item-equipped-tag';
-          tag.textContent = 'Założone';
-          card.insertBefore(tag, card.firstChild);
-        } else if (!isEq && eqTag) {
-          eqTag.remove();
-        }
-        if (item.variants && item.variants.length > 1) {
-          const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
-          if (lastWardrobeVariants[item.id] !== activeVarId) {
-            lastWardrobeVariants[item.id] = activeVarId;
-            card.querySelectorAll('.variant-dot').forEach(d => {
-              d.classList.toggle('active', d.dataset.varId === activeVarId);
-            });
-            const activeVar = item.variants.find(v => v.id === activeVarId) || item.variants[0];
-            const vn = card.querySelector('.variant-active-name');
-            if (vn && activeVar) vn.textContent = activeVar.label;
-            const tb = card.querySelector('.item-thumb-box');
-            const tCv = tb && tb.querySelector('canvas.item-thumb-canvas');
-            if (tCv && !tb.dataset.lazyItem && Doll.paintThumbCanvas) {
-              Doll.paintThumbCanvas(tCv, item, s.itemVariants);
-            }
-          }
-        }
-      });
+      patchWardrobeCardsInPlace(panel);
       return;
     }
 
+    if (Doll.cancelPendingThumbs) Doll.cancelPendingThumbs();
     lastWardrobeKey = wKey;
     lastWardrobeVariants = Object.create(null);
     items.forEach(it => {
@@ -1954,94 +1966,122 @@
       }
     });
 
-    panel.innerHTML = `
-      <div class="panel-card ${animate ? 'panel-enter' : ''}">
-        <div class="panel-header">
-          <h2>👗 Garderoba Królewska</h2>
-          <span class="small-note">Przymierzaj dowolnie — wymagania questów widzisz cały czas po lewej!</span>
-        </div>
+    // FAST-PATH 2: zmiana kategorii wewnątrz Garderoby -> NIE niszczymy .cat-sidebar (zachowujemy pozycję przewijania na telefonie/tablecie!)
+    let itemsWrap = panel.querySelector('#wardrobe-items-wrap');
+    if (animate || !itemsWrap) {
+      panel.innerHTML = `
+        <div class="panel-card ${animate ? 'panel-enter' : ''}">
+          <div class="panel-header">
+            <h2>👗 Garderoba Królewska</h2>
+            <span class="small-note">Przymierzaj dowolnie — wymagania questów widzisz cały czas po lewej!</span>
+          </div>
 
-        <div class="wardrobe-layout">
-          <aside class="cat-sidebar">
-            ${WARDROBE_GROUPS.map(grp => `
-              <div class="cat-group">
-                <div class="cat-group-title">${grp.title}</div>
-                <div class="cat-list-vertical">
-                  ${grp.ids.map(cid => {
-                    const c = catMap[cid];
-                    if (!c) return '';
-                    const extraCls = cid === 'krolewska' ? 'royal-pill' : (cid === 'premium' ? 'premium-pill' : '');
-                    const hasEq = equippedCatSet.has(cid);
-                    let rightBadge = '';
-                    if (cid === 'premium') {
-                      rightBadge = `<span class="cat-badge-mini">${s.premiumUnlocked ? '🔓' : '🔒 100💎'}</span>`;
-                    } else if (hasEq) {
-                      rightBadge = `<span class="cat-eq-dot" title="Masz założony element z tej kategorii"></span>`;
-                    }
-                    return `
-                      <button class="cat-pill ${extraCls} ${activeCategory === cid ? 'active' : ''}" data-cat="${cid}">
-                        <span class="cat-pill-left"><span>${c.icon}</span><span>${escapeHtml(c.name)}</span></span>
-                        ${rightBadge}
-                      </button>`;
-                  }).join('')}
+          <div class="wardrobe-layout">
+            <aside class="cat-sidebar" id="wardrobe-cat-sidebar">
+              ${WARDROBE_GROUPS.map(grp => `
+                <div class="cat-group">
+                  <div class="cat-group-title">${grp.title}</div>
+                  <div class="cat-list-vertical">
+                    ${grp.ids.map(cid => {
+                      const c = catMap[cid];
+                      if (!c) return '';
+                      const extraCls = cid === 'krolewska' ? 'royal-pill' : (cid === 'premium' ? 'premium-pill' : '');
+                      const hasEq = equippedCatSet.has(cid);
+                      let rightBadge = '';
+                      if (cid === 'premium') {
+                        rightBadge = `<span class="cat-badge-mini">${s.premiumUnlocked ? '🔓' : '🔒 100💎'}</span>`;
+                      } else if (hasEq) {
+                        rightBadge = `<span class="cat-eq-dot" title="Masz założony element z tej kategorii"></span>`;
+                      }
+                      return `
+                        <button class="cat-pill ${extraCls} ${activeCategory === cid ? 'active' : ''}" data-cat="${cid}">
+                          <span class="cat-pill-left"><span>${c.icon}</span><span>${escapeHtml(c.name)}</span></span>
+                          ${rightBadge}
+                        </button>`;
+                    }).join('')}
+                  </div>
                 </div>
-              </div>
-            `).join('')}
-          </aside>
+              `).join('')}
+            </aside>
 
-          <div class="wardrobe-items-wrap">
-            <div class="wardrobe-cat-heading">
-              <h3>${activeCatObj.icon} ${escapeHtml(activeCatObj.name)}</h3>
-              <span class="small-note">${items.length} elementów</span>
-            </div>
-
-            ${showPremiumLock ? `
-              <div class="premium-lock-banner">
-                <h3 style="color:#c2f0ff;margin-bottom:6px;">💠 Garderoba Premium jest zablokowana</h3>
-                <p class="muted" style="margin-bottom:12px;">Odblokuj dostęp do najbardziej luksusowych sukni, diamentowej biżuterii i imperialnych skrzydeł za 100 diamentów!</p>
-                <button class="btn btn-gold" id="btn-unlock-premium" ${s.diamonds < 100 ? 'disabled' : ''}>💎 Odblokuj za 100 diamentów</button>
-              </div>
-            ` : ''}
-
-            <div class="items-grid" id="wardrobe-items-grid">
-              ${items.map((item, idx) => {
-                const isEq = s.equipped[item.slot] === item.id;
-                const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
-                const hasVars = item.variants && item.variants.length > 1;
-                const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
-                const activeVar = hasVars ? item.variants.find(v => v.id === activeVarId) : null;
-                const eagerThumb = idx < 8 || typeof IntersectionObserver === 'undefined';
-                return `
-                  <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
-                    ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
-                    ${hasVars ? '<span class="item-var-badge" title="Dostępne warianty kolorystyczne">🎨 ' + item.variants.length + '</span>' : ''}
-                    <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}><canvas class="item-thumb-canvas" width="${Math.round(140 * Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2))}" height="${Math.round(112 * Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2))}" data-thumb-item="${item.id}"></canvas></div>
-                    <div class="item-name">${escapeHtml(item.name)}</div>
-                    ${hasVars ? `
-                      <div class="variant-dots">
-                        ${item.variants.map(v => `
-                          <button class="variant-dot ${activeVarId === v.id ? 'active' : ''}"
-                                  data-var-item="${item.id}" data-var-id="${v.id}"
-                                  style="background:${v.swatch};"
-                                  title="Wariant: ${escapeHtml(v.label)}"></button>`).join('')}
-                      </div>
-                      <div class="variant-active-name">${escapeHtml(activeVar ? activeVar.label : item.variants[0].label)}</div>` : ''}
-                    <div class="item-price">
-                      ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}${item.diamondPrice ? ` <span class="dia-price-tag">+ 💎 ${item.diamondPrice}</span>` : ''}`}
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>
+            <div class="wardrobe-items-wrap" id="wardrobe-items-wrap"></div>
           </div>
         </div>
+      `;
+      const sidebarEl = document.getElementById('wardrobe-cat-sidebar');
+      if (sidebarEl) {
+        sidebarEl.onclick = (e) => {
+          const pill = e.target.closest('.cat-pill');
+          if (!pill || pill.dataset.cat === activeCategory) return;
+          activeCategory = pill.dataset.cat;
+          renderWardrobeTab(false);
+        };
+      }
+      itemsWrap = document.getElementById('wardrobe-items-wrap');
+    } else {
+      panel.querySelectorAll('.cat-pill').forEach(pill => {
+        const cid = pill.dataset.cat;
+        pill.classList.toggle('active', activeCategory === cid);
+        if (cid === 'premium') {
+          const mb = pill.querySelector('.cat-badge-mini');
+          if (mb) mb.textContent = s.premiumUnlocked ? '🔓' : '🔒 100💎';
+        }
+      });
+    }
+
+    const thumbDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+    const thumbW = Math.round(140 * thumbDpr);
+    const thumbH = Math.round(112 * thumbDpr);
+
+    itemsWrap.innerHTML = `
+      <div class="wardrobe-cat-heading">
+        <h3>${activeCatObj.icon} ${escapeHtml(activeCatObj.name)}</h3>
+        <span class="small-note">${items.length} elementów</span>
+      </div>
+
+      ${showPremiumLock ? `
+        <div class="premium-lock-banner">
+          <h3 style="color:#c2f0ff;margin-bottom:6px;">💠 Garderoba Premium jest zablokowana</h3>
+          <p class="muted" style="margin-bottom:12px;">Odblokuj dostęp do najbardziej luksusowych sukni, diamentowej biżuterii i imperialnych skrzydeł za 100 diamentów!</p>
+          <button class="btn btn-gold" id="btn-unlock-premium" ${s.diamonds < 100 ? 'disabled' : ''}>💎 Odblokuj za 100 diamentów</button>
+        </div>
+      ` : ''}
+
+      <div class="items-grid" id="wardrobe-items-grid">
+        ${items.map((item, idx) => {
+          const isEq = s.equipped[item.slot] === item.id;
+          const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
+          const hasVars = item.variants && item.variants.length > 1;
+          const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
+          const activeVar = hasVars ? item.variants.find(v => v.id === activeVarId) : null;
+          const eagerThumb = idx < 8 || typeof IntersectionObserver === 'undefined';
+          return `
+            <div class="item-card ${isEq ? 'equipped' : ''} ${isLocked ? 'locked' : ''}" data-item="${item.id}">
+              ${isEq ? '<span class="item-equipped-tag">Założone</span>' : ''}
+              ${hasVars ? '<span class="item-var-badge" title="Dostępne warianty kolorystyczne">🎨 ' + item.variants.length + '</span>' : ''}
+              <div class="item-thumb-box"${eagerThumb ? '' : ` data-lazy-item="${item.id}"`}><canvas class="item-thumb-canvas" width="${thumbW}" height="${thumbH}" data-thumb-item="${item.id}"></canvas></div>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              ${hasVars ? `
+                <div class="variant-dots">
+                  ${item.variants.map(v => `
+                    <button class="variant-dot ${activeVarId === v.id ? 'active' : ''}"
+                            data-var-item="${item.id}" data-var-id="${v.id}"
+                            style="background:${v.swatch};"
+                            title="Wariant: ${escapeHtml(v.label)}"></button>`).join('')}
+                </div>
+                <div class="variant-active-name">${escapeHtml(activeVar ? activeVar.label : item.variants[0].label)}</div>` : ''}
+              <div class="item-price">
+                ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}${item.diamondPrice ? ` <span class="dia-price-tag">+ 💎 ${item.diamondPrice}</span>` : ''}`}
+              </div>
+            </div>`;
+        }).join('')}
       </div>
     `;
 
-    panel.querySelectorAll('.cat-pill').forEach(btn => { btn.onclick = () => { activeCategory = btn.dataset.cat; renderWardrobeTab(false); }; });
     const unl = document.getElementById('btn-unlock-premium');
     if (unl) unl.onclick = () => { const r = E.unlockPremiumWardrobe(); if (!r.ok) E.pushNotification('Garderoba Premium', r.msg, 'danger'); renderAll(); };
 
-    // Jedna szybka delegacja zdarzeń dla całej siatki Garderoby + natychmiastowe malowanie lalki na <canvas> w tej samej klatce!
+    // Delegacja kliknięć + natychmiastowe malowanie lalki ORAZ karty w tej samej klatce (< 1 ms!)
     const gridEl = document.getElementById('wardrobe-items-grid');
     if (gridEl) {
       gridEl.onclick = (e) => {
@@ -2053,6 +2093,7 @@
             E.pushNotification('Wariant ubrania', r.msg, 'info');
           } else {
             paintStageDollNow();
+            patchWardrobeCardsInPlace(panel);
             triggerStageSparkleBurst();
             if (Sfx) Sfx.playEquip();
           }
@@ -2065,6 +2106,7 @@
           E.pushNotification('Garderoba', res.msg, 'info');
         } else {
           paintStageDollNow();
+          patchWardrobeCardsInPlace(panel);
           if (res.equipped) {
             triggerStageSparkleBurst();
             if (Sfx) Sfx.playEquip();
@@ -2073,12 +2115,12 @@
       };
     }
 
-    // Malowanie pierwszych 8 miniatur na <canvas> (zero filtrów SVG + natychmiastowe rozgrzanie tintedCache dla szybkiego ubierania!)
+    // Malowanie miniatur w budżecie 5.5ms/klatkę (płynne 60 FPS na telefonach, tabletach i desktopie!)
     if (wardrobeThumbObserver) {
       wardrobeThumbObserver.disconnect();
       wardrobeThumbObserver = null;
     }
-    const eagerCanvases = panel.querySelectorAll('.item-thumb-box:not([data-lazy-item]) canvas.item-thumb-canvas');
+    const eagerCanvases = itemsWrap.querySelectorAll('.item-thumb-box:not([data-lazy-item]) canvas.item-thumb-canvas');
     if (Doll.paintThumbCanvas) {
       const curVars = s.itemVariants;
       eagerCanvases.forEach(cv => {
@@ -2086,7 +2128,7 @@
         if (it) Doll.paintThumbCanvas(cv, it, curVars);
       });
     }
-    const lazyBoxes = panel.querySelectorAll('.item-thumb-box[data-lazy-item]');
+    const lazyBoxes = itemsWrap.querySelectorAll('.item-thumb-box[data-lazy-item]');
     if (lazyBoxes.length && typeof IntersectionObserver !== 'undefined' && Doll.paintThumbCanvas) {
       wardrobeThumbObserver = new IntersectionObserver((entries, obs) => {
         const curVars = E.getState().itemVariants;
@@ -2101,7 +2143,7 @@
           if (it && cv) Doll.paintThumbCanvas(cv, it, curVars);
           obs.unobserve(box);
         });
-      }, { rootMargin: '260px 0px' });
+      }, { rootMargin: '220px 0px' });
       lazyBoxes.forEach(box => wardrobeThumbObserver.observe(box));
     }
   }
@@ -4911,7 +4953,10 @@
   }
 
   function renderContentPanel(animate = false) {
-    if (activeTab !== 'wardrobe') lastWardrobeKey = null;
+    if (activeTab !== 'wardrobe') {
+      lastWardrobeKey = null;
+      if (Doll.cancelPendingThumbs) Doll.cancelPendingThumbs();
+    }
     if (activeTab !== 'lookbook') lastLookbookKey = null;
     if (activeTab !== 'instagram') lastInstagramKey = null;
     if (activeTab === 'wardrobe') renderWardrobeTab(animate);

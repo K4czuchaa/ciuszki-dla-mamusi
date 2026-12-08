@@ -2786,7 +2786,9 @@ button:active:not(:disabled),
   transition-duration: 0.05s !important;
 }
 
-.item-card,
+.item-card {
+  contain: layout style paint;
+}
 .lookbook-card,
 .boutique-card {
   content-visibility: auto;
@@ -2869,6 +2871,10 @@ button:active:not(:disabled),
   }
   .panel-enter {
     animation: none;
+  }
+  .item-card.equipped {
+    box-shadow: none;
+    border-width: 2px;
   }
 }
 
