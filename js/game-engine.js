@@ -229,10 +229,13 @@ window.GameEngine = (function () {
       const cRep = typeof parsed.caitlynRep === 'number' ? parsed.caitlynRep : def.caitlynRep;
       const lRep = typeof parsed.leonRep === 'number' ? parsed.leonRep : def.leonRep;
       const loadedStory = normTask(parsed.activeMommyStory);
-      const normalizePhoneMsgs = (arr) => arr.slice(0, 30).map(m => ({
+      const normalizePhoneMsgs = (arr) => arr.slice(0, 30).map((m, idx) => ({
         ...m,
+        entryId: m.entryId || m.id || ('pm_fix_' + idx),
         name: typeof m.name === 'string' ? m.name.replace(' (Joe)', '') : m.name,
-        avatar: m.avatar === 'assets/char-violet.svg' ? 'assets/char-violet.jpg' : m.avatar
+        avatar: m.avatar === 'assets/char-violet.svg' ? 'assets/char-violet.jpg' : m.avatar,
+        reaction: m.reaction || 'Dziękuję za wiadomość! 💖',
+        replied: Boolean(m.replied || m.reacted)
       }));
       const mStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(mRep).stage : 1;
       const cStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(cRep).stage : 1;
@@ -2159,25 +2162,27 @@ window.GameEngine = (function () {
     const nowTime = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
     if (ending.id === 'mommy_rescue') {
       state.phoneMessages.unshift({
-        id: 'pm_joe_mom_' + Date.now(),
+        entryId: 'pm_joe_mom_' + Date.now(),
         sender: 'mommy',
         name: 'Mamusia',
         avatar: 'assets/char-mommy.jpg',
         text: 'Kochanie, już jesteś bezpieczna w pałacu 💋 Podwoiłam ochronę pod Twoimi drzwiami — ten dziwak z księgarni więcej się do Ciebie nie zbliży.',
+        reaction: 'Dziękuję, Mamusiu — przy Tobie czuję się bezpiecznie 💋',
         time: nowTime,
-        reacted: false
+        replied: false
       });
       if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
       state.phoneUnread = (state.phoneUnread || 0) + 1;
     } else if (ending.id === 'leon_rescue') {
       state.phoneMessages.unshift({
-        id: 'pm_joe_leon_' + Date.now(),
+        entryId: 'pm_joe_leon_' + Date.now(),
         sender: 'leon',
         name: 'Leon',
         avatar: 'assets/char-leon.jpg?v=2.4.4',
         text: 'Sprawdziłem okolicę pod pałacem — czysto. Dobra robota z tym sygnałem. Jeśli księgarz znowu się pojawi, pisz od razu 🕶️',
+        reaction: 'Jesteś niezawodny, agencie — dziękuję! 🕶️✨',
         time: nowTime,
-        reacted: false
+        replied: false
       });
       if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
       state.phoneUnread = (state.phoneUnread || 0) + 1;
@@ -2255,13 +2260,14 @@ window.GameEngine = (function () {
           ? `„${item.name}”? Nie musiałaś, ale... naprawdę to doceniam. Świetny gust 🕶️`
           : `Skarbie, „${item.name}” jest zachwycający! Uwielbiam, kiedy mnie tak rozpieszczasz 💋✨`);
       state.phoneMessages.unshift({
-        id: 'pm_gift_' + Date.now(),
+        entryId: 'pm_gift_' + Date.now(),
         sender: who,
         name: nm,
         avatar,
         text: thankLine,
+        reaction: 'Zasługujesz na wszystko, co najlepsze! 🎁💖',
         time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
-        reacted: false
+        replied: false
       });
       if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
       state.phoneUnread = (state.phoneUnread || 0) + 1;
@@ -2323,13 +2329,14 @@ window.GameEngine = (function () {
     if (act.id === 'grand_gesture') {
       const avatar = who === 'caitlyn' ? 'assets/char-caitlyn.jpg' : (who === 'leon' ? 'assets/char-leon.jpg?v=2.4.4' : 'assets/char-mommy.jpg');
       state.phoneMessages.unshift({
-        id: 'pm_reach_' + Date.now(),
+        entryId: 'pm_reach_' + Date.now(),
         sender: who,
         name: nm,
         avatar,
         text: `Twój wielki gest w pałacu zrobił na mnie wrażenie... Nadal potrzebuję chwili, ale zaczynam Ci wybaczać.`,
+        reaction: 'Będę cierpliwie czekać — bardzo mi na Tobie zależy 💖',
         time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
-        reacted: false
+        replied: false
       });
       if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
       state.phoneUnread = (state.phoneUnread || 0) + 1;
@@ -2685,12 +2692,14 @@ window.GameEngine = (function () {
   }
 
   function reactPhoneMessage(entryId) {
-    const msg = (state.phoneMessages || []).find(m => m.entryId === entryId);
+    const msg = (state.phoneMessages || []).find(m => (m.entryId || m.id) === entryId);
     if (!msg || msg.replied) return { ok: false };
     msg.replied = true;
+    const replyText = msg.reaction || 'Dziękuję za wiadomość! 💖';
+    msg.reaction = replyText;
     // Cichy bonus +3 EXP bez wyświetlania liczby EXP na przycisku i w komunikacie
     addExp(3);
-    pushNotification('📱 Odpowiedziano na wiadomość', `Wysłano: „${msg.reaction}”`, 'info');
+    pushNotification('📱 Odpowiedziano na wiadomość', `Wysłano: „${replyText}”`, 'info');
     notifyChange();
     return { ok: true };
   }

@@ -9,9 +9,17 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.8.1';
+  const GAME_VERSION = '2.8.2';
 
   const CHANGELOG = [
+    {
+      version: '2.8.2',
+      date: '2026-12-08, 11:38',
+      title: 'Poprawka Przycisków Odpowiedzi w Telefonie',
+      changes: [
+        'Naprawiono wyświetlanie „Odpowiedz: undefined” w nowych wiadomościach SMS (po prezentach ze Spa & Butiku, Wielkim Geście Pojednania i akcjach ratunkowych) — teraz każda wiadomość ma właściwą treść odpowiedzi i działa także dla już zapisanych SMS-ów!'
+      ]
+    },
     {
       version: '2.8.1',
       date: '2026-12-08, 11:33',

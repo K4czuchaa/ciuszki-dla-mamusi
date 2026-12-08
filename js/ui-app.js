@@ -1463,10 +1463,10 @@
                 </div>
               </div>
               ${m.replied ? `
-                <div class="sms-replied">✓ Ty: ${escapeHtml(m.reaction)}</div>
+                <div class="sms-replied">✓ Ty: ${escapeHtml(m.reaction || 'Dziękuję za wiadomość! 💖')}</div>
               ` : `
                 <!-- Cichy bonus +3 EXP za odpowiedź bez wyświetlania liczby EXP -->
-                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${m.entryId}">💬 Odpowiedz: ${escapeHtml(m.reaction)}</button>
+                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${escapeHtml(m.entryId || m.id || '')}">💬 Odpowiedz: ${escapeHtml(m.reaction || 'Dziękuję za wiadomość! 💖')}</button>
               `}
             </div>`).join('')}
         </div>`;
