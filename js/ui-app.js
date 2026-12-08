@@ -2230,6 +2230,7 @@
           </div>
         </div>
         ${tier ? `<div class="small-note" style="color:#ffecc2;margin-bottom:8px;">✨ Przywilej stopnia: ${escapeHtml(tier.perk)}</div>` : ''}
+        ${rep < 230 ? `<div class="small-note" style="color:#ffb8c8;margin-bottom:8px;">⚠️ Uwaga: jeśli reputacja spadnie poniżej <strong>200</strong>, oficjalny związek wygaśnie automatycznie (bez spadku poniżej 0).</div>` : ''}
 
         <div class="vip-tiers-row">
           ${tiers.map(t => `
@@ -3414,6 +3415,9 @@
         </div>`;
     }
 
+    const violetHappy = E.isVioletHappyAboutMommyCouple();
+    const violetFurious = E.isVioletFurious();
+
     panel.innerHTML = `
       <div class="panel-card ${animate ? 'panel-enter' : ''}">
         <div class="char-hero">
@@ -3421,23 +3425,29 @@
           <div>
             <h2 style="color:#ff80c8;">🥊 Violet</h2>
             <!-- Brak reputacji u Violet: płaci wyłącznie diamentami i monetami -->
-            <p class="muted">Zazdrosna o Caitlyn buntowniczka z Zaun. Rzuca kąśliwe uwagi, raz na godzinę wyzywa Cię na pojedynek i zleca modowe wyzwania za <strong>diamenty i monety</strong>!</p>
+            <p class="muted">Twoja prawdziwa rywalka o serce Caitlyn! Zadziorna buntowniczka z Zaun rzuca cięte uwagi, wyzywa Cię na pojedynki i nie odstępuje Caitlyn na krok — zwłaszcza gdy trzeba ją pocieszyć!</p>
             <div class="rep-box">
-              <div class="stat-chip">${E.isVioletFurious() ? '🔥 Relacja: <strong style="color:#ff75a8;">Wściekła & Agresywna!</strong>' : '⚡ Relacja: <strong>Zazdrosna Rywalka</strong>'}</div>
-              <div class="stat-chip">🏆 Wygrany pojedynek: <strong>+${E.isVioletFurious() ? 15 : 12} 💎</strong> lub <strong>+${E.isVioletFurious() ? 45 : 35}</strong> ${COIN_ICO}</div>
+              <div class="stat-chip">${violetHappy ? '😌 Relacja: <strong style="color:#9effcc;">Zadowolona (pociesza Caitlyn 💙)</strong>' : (violetFurious ? '🔥 Relacja: <strong style="color:#ff75a8;">Wściekła Rywalka o Caitlyn!</strong>' : '🥊 Relacja: <strong>Rywalka o serce Caitlyn</strong>')}</div>
+              <div class="stat-chip">🏆 Wygrany pojedynek: <strong>+${violetFurious ? 15 : 12} 💎</strong> lub <strong>+${violetFurious ? 45 : 35}</strong> ${COIN_ICO}</div>
             </div>
           </div>
         </div>
 
-        ${E.isVioletFurious() ? `
+        ${violetHappy ? `
+          <div class="cold-banner" style="border-color:rgba(110,235,175,0.58);background:rgba(22,74,58,0.36);">
+            😌🥊 <strong>VIOLET ŚWIĘTUJE TWÓJ OFICJALNY ZWIĄZEK Z MAMUSIĄ!</strong> Ponieważ związałaś się z Mamusią, a nie z Caitlyn — Violet jest w doskonałym humorze i z radością pociesza Caitlyn na każdym kroku. Śledź ich wspólne chwile w powiadomieniach i Plotkarze Pałacowej!
+          </div>` : (violetFurious ? `
           <div class="cold-banner" style="border-color:#ff4fa6;background:rgba(135,16,66,0.38);">
-            🔥🥊 <strong>TRYB FURII VIOLET!</strong> ${E.isVipUnlocked('caitlyn') ? 'Jesteś z Caitlyn w oficjalnym związku!' : 'Wybrałaś Caitlyn na swoją faworytkę!'} Violet jest wobec Ciebie znacznie bardziej niemiła i agresywna — rzuca ostrzejsze docinki, a przegrana w pojedynku kosztuje aż <strong>-35 monet</strong> (ale wygrana daje wyższe nagrody!).
-          </div>` : ''}
+            🔥🥊 <strong>TRYB FURII VIOLET!</strong> ${E.isVipUnlocked('caitlyn') ? 'Jesteś z Caitlyn w oficjalnym związku!' : 'Wybrałaś Caitlyn na swoją faworytkę!'} Violet walczy o serce Caitlyn jak lwica — rzuca ostrzejsze docinki, a przegrana w pojedynku kosztuje aż <strong>-35 monet</strong> (ale wygrana daje wyższe nagrody!).
+          </div>` : `
+          <div class="cold-banner" style="border-color:rgba(255,130,200,0.45);background:rgba(82,22,68,0.34);">
+            🥊💙 <strong>RYWALKA O SERCE CAITLYN:</strong> Violet nie zamierza odpuścić! Zabiera Caitlyn na kawę, spacery i treningi — obserwuj ich interakcje w powiadomieniach i w <strong>Plotkarze Pałacowej</strong>!
+          </div>`)}
 
         <!-- ZŁOŚLIWY KOMENTARZ VIOLET CO 5 MINUT Z MOŻLIWOŚCIĄ ODPOWIEDZI! -->
         <div class="dialogue-box violet-box" style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <strong style="color:#ff84c8;">${E.isVioletFurious() ? '🔥 Agresywny atak słowny Violet' : '🔥 Zazdrosna docinka Violet'}</strong>
+            <strong style="color:#ff84c8;">${violetHappy ? '😌 Radosna zaczepka Violet (pociesza Caitlyn 💙)' : (violetFurious ? '🔥 Agresywny atak rywalki Violet' : (tauntObj && tauntObj.rivalMode ? '🥊 Rywalizacja o serce Caitlyn' : '🔥 Zazdrosna docinka Violet'))}</strong>
             <span class="small-note">Odpowiedz cięto, aby zgarnąć monety</span>
           </div>
           ${tauntLeft > 0 ? `
@@ -4337,8 +4347,12 @@
     const giftItems = items.filter(i => i.group === 'gifts');
     const exchItems = items.filter(i => i.group === 'exchange');
 
+    const sharedGiftUntil = (s.timers && s.timers.boutiqueGiftCdUntil) || 0;
+    const sharedGiftLeft = Math.max(0, Math.ceil((sharedGiftUntil - now) / 1000));
+
     const renderCard = (item, btnCls, extraCardCls = '') => {
-      const left = Math.max(0, Math.ceil(((cds[item.id] || 0) - now) / 1000));
+      const cdUntil = item.group === 'gifts' ? sharedGiftUntil : (cds[item.id] || 0);
+      const left = Math.max(0, Math.ceil((cdUntil - now) / 1000));
       const cantAfford = s.coins < item.cost;
       return `
         <div class="boutique-card ${extraCardCls}">
@@ -4381,7 +4395,7 @@
         <div class="boutique-section">
           <div class="boutique-section-head">
             <h3>🎁 Luksusowy Butik Prezentów dla Postaci</h3>
-            <span class="small-note">Wybierz obdarowaną osobę i zdobądź u niej pokaźną reputację!</span>
+            <span class="small-note">⏱️ Wspólny limit: <strong>1 prezent co 5 minut</strong>${sharedGiftLeft > 0 ? ` — kolejny za <strong data-live-timer="boutique_gift_cd">${E.formatTime(sharedGiftLeft)}</strong>` : ' — gotowy do zakupu!'}</span>
           </div>
           <div class="boutique-recipient-bar">
             <button class="btn btn-sm ${boutiqueGiftTarget === 'mommy' ? 'btn-rose' : 'btn-ghost'} boutique-target-btn" data-who="mommy">
@@ -4645,7 +4659,8 @@
         violet_taunt_cd: Math.max(0, Math.ceil(((s.timers.violetTauntCdUntil || 0) - now) / 1000)),
         violet_next_task: Math.max(0, Math.ceil(((s.timers.nextVioletTaskAt || now) - now) / 1000)),
         vip_next_quest: Math.max(0, Math.ceil(((s.timers.nextVipQuestAt || now) - now) / 1000)),
-        fav_next_quest: Math.max(0, Math.ceil(((s.timers.nextFavoriteQuestAt || now) - now) / 1000))
+        fav_next_quest: Math.max(0, Math.ceil(((s.timers.nextFavoriteQuestAt || now) - now) / 1000)),
+        boutique_gift_cd: Math.max(0, Math.ceil((((s.timers && s.timers.boutiqueGiftCdUntil) || 0) - now) / 1000))
       };
       const phoneClock = document.getElementById('phone-clock');
       if (phoneClock) phoneClock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -4722,11 +4737,13 @@
 
       // 5. Live Boutique & Cold Reach-Out cooldown timers
       const bCds = (s.timers && s.timers.boutiqueCds) || {};
+      const sharedGiftUntilLive = (s.timers && s.timers.boutiqueGiftCdUntil) || 0;
       document.querySelectorAll('[data-boutique-cd]').forEach(btn => {
         const id = btn.dataset.boutiqueCd;
         const item = (World.BOUTIQUE_ITEMS || []).find(x => x.id === id);
         if (!item) return;
-        const left = Math.max(0, Math.ceil(((bCds[id] || 0) - now) / 1000));
+        const cdTarget = item.group === 'gifts' ? sharedGiftUntilLive : (bCds[id] || 0);
+        const left = Math.max(0, Math.ceil((cdTarget - now) / 1000));
         if (left > 0) {
           btn.disabled = true;
           btn.textContent = `⏱ Dostępne za ${E.formatTime(left)}`;

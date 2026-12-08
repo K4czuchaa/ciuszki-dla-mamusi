@@ -40,6 +40,8 @@ window.GameEngine = (function () {
     VIOLET_TAUNT: 5 * 60 * 1000,        // Nowa uwaga Violet pojawia się co 5 minut!
     VIOLET_TASK: 20 * 60 * 1000,        // Co 20 minut nowe zadanie Violet (tylko diamenty + monety!)
     VIOLET_TASK_DEADLINE: 10 * 60 * 1000,
+    VIOLET_CAITLYN_SCENE: 8 * 60 * 1000,// Co 8 minut interakcja Violet & Caitlyn (powiadomienie + Plotkara!)
+    BOUTIQUE_GIFT_CD: 5 * 60 * 1000,    // Wspólny 5-minutowy cooldown dla Luksusowego Butiku Prezentów!
     PHONE_MSG: 8 * 60 * 1000,           // Spokojniejsze tempo: co 8 min nowa wiadomość na telefon
     PHONE_GOSSIP: 10 * 60 * 1000,       // Spokojniejsze tempo: co 10 min nowy artykuł w Plotkarze Pałacowej
     PET_DECAY_TICK: 35 * 1000
@@ -183,6 +185,8 @@ window.GameEngine = (function () {
         nextVioletDuelAt: now + 60 * 60 * 1000,
         violetTauntCdUntil: 0,
         nextVioletTaskAt: now + 60 * 1000,
+        nextVioletCaitlynSceneAt: now + 90 * 1000,
+        boutiqueGiftCdUntil: 0,
         nextBlindDateAt: now + 60 * 1000,
         nextVipQuestAt: now + 60 * 1000,
         mommyVipGestureCdUntil: 0,
@@ -247,6 +251,9 @@ window.GameEngine = (function () {
       const cStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(cRep).stage : 1;
       const lStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(lRep).stage : 1;
       const loadedCouple = { ...def.coupleStatus, ...(parsed.coupleStatus || {}) };
+      if (loadedCouple.mommy === 'vip' && mRep < 200) loadedCouple.mommy = 'none';
+      if (loadedCouple.caitlyn === 'vip' && cRep < 200) loadedCouple.caitlyn = 'none';
+      if (loadedCouple.leon === 'vip' && lRep < 200) loadedCouple.leon = 'none';
       const loadedProp = { ...def.pendingProposal, ...(parsed.pendingProposal || {}) };
       const loadedLevel = typeof parsed.level === 'number' ? parsed.level : def.level;
       return {
@@ -424,13 +431,17 @@ window.GameEngine = (function () {
     return getCharRep(who) < 0;
   }
   function isVipUnlocked(who) {
-    return getCharRep(who) >= 250 && Boolean(state.coupleStatus && state.coupleStatus[who] === 'vip');
+    return getCharRep(who) >= 200 && Boolean(state.coupleStatus && state.coupleStatus[who] === 'vip');
   }
   function hasOtherVipPartner(who) {
     const others = ['mommy', 'caitlyn', 'leon'].filter(k => k !== who);
     return others.find(k => isVipUnlocked(k)) || null;
   }
+  function isVioletHappyAboutMommyCouple() {
+    return isVipUnlocked('mommy') && !isVipUnlocked('caitlyn');
+  }
   function isVioletFurious() {
+    if (isVioletHappyAboutMommyCouple()) return false;
     return getPriorityChar() === 'caitlyn' || isVipUnlocked('caitlyn');
   }
   function getPriorityChar() {
@@ -456,6 +467,41 @@ window.GameEngine = (function () {
     const ckMap = { mommy: 'currentMommyId', caitlyn: 'currentCaitlynId', leon: 'currentLeonId', joe: 'currentJoeId', violet: 'currentVioletId', gertruda: 'currentGertrudaId' };
     if (ckMap[who]) state.dialogueBags[ckMap[who]] = null;
   }
+  function resetAllDialogueBags() {
+    ['mommy', 'caitlyn', 'leon', 'joe', 'violet'].forEach(resetDialogueBagFor);
+  }
+  // AUTOMATYCZNE ROZSTANIE PONIŻEJ 200 REPUTACJI (v2.10.0):
+  // Jeśli oficjalny partner spadnie poniżej 200 rep -> koniec oficjalnego związku BEZ spadku poniżej zera!
+  // Pozostałe postacie przestają być zazdrosne o oficjalny związek, a przy ponownym 250 rep postać znów zapyta o związek!
+  function checkOfficialCoupleCollapse(opts = {}) {
+    if (!state.coupleStatus) return false;
+    let collapsedAny = false;
+    ['mommy', 'caitlyn', 'leon'].forEach(who => {
+      if (state.coupleStatus[who] === 'vip' && getCharRep(who) < 200) {
+        const curRep = getCharRep(who);
+        state.coupleStatus[who] = 'none';
+        if (state.pendingProposal) state.pendingProposal[who] = false;
+        if (state.activeVipQuest && state.activeVipQuest.who === who) state.activeVipQuest = null;
+        if (state.relationshipMilestones) {
+          state.relationshipMilestones[who] = curRep >= 150 ? 3 : (curRep >= 100 ? 2 : 1);
+        }
+        collapsedAny = true;
+        if (!opts.silent) {
+          const nmInst = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
+          const nmNom = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
+          pushNotification(
+            `💔 Rozstanie z ${nmInst} (< 200 rep)`,
+            `Reputacja spadła poniżej 200 (${curRep} pkt) — Wasz oficjalny związek wygasł (bez spadku poniżej zera). Postacie nie są już zazdrosne o oficjalny związek, a gdy znów zdobędziesz 250 rep, ${nmNom} zapyta Cię ponownie!`,
+            'danger'
+          );
+        }
+      }
+    });
+    if (collapsedAny) {
+      resetAllDialogueBags();
+    }
+    return collapsedAny;
+  }
   function setPriorityChar(who, opts = {}) {
     const check = canSetPriorityChar(who);
     if (!check.ok) return check;
@@ -473,11 +519,8 @@ window.GameEngine = (function () {
       const targetRep = curPrevRep > 105 ? Math.min(curPrevRep - 45, 105) : (curPrevRep - 40);
       prevLoss = Math.max(1, curPrevRep - targetRep);
       setCharRep(prev, targetRep);
-      // Jeśli porzucony faworyt spadł poniżej progu 250 rep — traci oficjalny status VIP!
-      if (targetRep < 250 && state.coupleStatus && state.coupleStatus[prev] === 'vip') {
-        state.coupleStatus[prev] = 'none';
-        if (state.activeVipQuest && state.activeVipQuest.who === prev) state.activeVipQuest = null;
-      }
+      // Jeśli porzucony faworyt spadł poniżej 200 rep — automatyczne rozstanie z oficjalnego związku!
+      checkOfficialCoupleCollapse();
       if (state.relationshipMilestones && targetRep < 150) {
         state.relationshipMilestones[prev] = targetRep >= 100 ? 2 : 1;
       }
@@ -604,6 +647,7 @@ window.GameEngine = (function () {
         `Twoja coraz bliższa relacja z ${whoInst} wzbudziła zazdrość: ${affected.join(', ')}.`,
         'danger'
       );
+      checkOfficialCoupleCollapse();
     }
   }
 
@@ -623,13 +667,17 @@ window.GameEngine = (function () {
         setCharRep(other, Math.max(-100, cur - loss));
       }
     });
+    checkOfficialCoupleCollapse();
   }
 
   function getRelationshipStage(who) {
     const rep = getCharRep(who);
     const st = window.GameWorld.getRelationshipStage(rep);
-    // Etap 4 (Pełnia Uczuć VIP) wymaga oficjalnej akceptacji związku!
-    if (st.stage === 4 && !isVipUnlocked(who)) {
+    // Etap 4 (Pełnia Uczuć VIP) wymaga oficjalnej akceptacji związku i utrzymuje się aż do spadku poniżej 200 rep!
+    if (isVipUnlocked(who)) {
+      return window.GameWorld.RELATIONSHIP_STAGES[3];
+    }
+    if (st.stage === 4) {
       return window.GameWorld.RELATIONSHIP_STAGES[2];
     }
     return st;
@@ -681,7 +729,9 @@ window.GameEngine = (function () {
       state.priorityChar = 'mommy';
       if (state.favoriteAbandoned) state.favoriteAbandoned.mommy = false;
     }
-    resetDialogueBagFor(who);
+    if (state.pendingProposal) state.pendingProposal[who] = false;
+    if (state.relationshipMilestones) state.relationshipMilestones[who] = 1;
+    resetAllDialogueBags();
     const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
     pushNotification(
       `💔 Zakończyłaś oficjalny związek z ${nm}`,
@@ -766,8 +816,18 @@ window.GameEngine = (function () {
           'violet',
           { type: 'goto_tab', tab: 'violet', label: '🥊 Sprawdź Violet' }
         );
+      } else if (who === 'mommy' && isVioletUnlocked() && !isVipUnlocked('caitlyn')) {
+        resetDialogueBagFor('violet');
+        state.timers.nextVioletCaitlynSceneAt = now + 20 * 1000;
+        pushNotification(
+          '😌🥊 Violet odetchnęła z ulgą... i biegnie pocieszać Caitlyn!',
+          'Violet jest zachwycona Twoim oficjalnym związkiem z Mamusią! Ogłasza, że teraz ona zajmie się pocieszaniem Caitlyn i walką o jej serce...',
+          'violet',
+          { type: 'goto_tab', tab: 'violet', label: '🥊 Sprawdź Violet' }
+        );
       }
 
+      checkOfficialCoupleCollapse();
       notifyChange();
       return { ok: true, accepted: true };
     } else {
@@ -777,7 +837,7 @@ window.GameEngine = (function () {
       if (who === 'caitlyn') state.pendingCaitlynDate = null;
       if (who === 'leon') state.pendingLeonDate = null;
       if (state.activeVipQuest && state.activeVipQuest.who === who) state.activeVipQuest = null;
-      resetDialogueBagFor(who);
+      resetAllDialogueBags();
       pushNotification(
         `💔 Odrzuciłaś wyznanie (${who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia')})`,
         'Reputacja spadła do -100! Relacja stała się chłodna — dopóki nie wyjdziesz na 0, reputacja będzie rosła bardzo powoli. Zaczepiaj i przepraszaj, aby odbudować zaufanie.',
@@ -792,6 +852,7 @@ window.GameEngine = (function () {
     if (!state.relationshipMilestones) state.relationshipMilestones = { mommy: 1, caitlyn: 1, leon: 1 };
     if (!state.coupleStatus) state.coupleStatus = { mommy: 'none', caitlyn: 'none', leon: 'none' };
     if (!state.pendingProposal) state.pendingProposal = { mommy: false, caitlyn: false, leon: false };
+    checkOfficialCoupleCollapse();
     const now = getNow();
 
     const checkChar = (who, unlocked, label, icon) => {
@@ -869,6 +930,7 @@ window.GameEngine = (function () {
       }
       state.timers.nextVioletDuelAt = now + INTERVALS.VIOLET_DUEL;
       state.timers.nextVioletTaskAt = now + INTERVALS.VIOLET_TASK;
+      state.timers.nextVioletCaitlynSceneAt = now + 75 * 1000;
       pushPhoneMessage('pm17', true);
       pushGossipArticle('gs13', true);
       pushNotification(
@@ -886,11 +948,15 @@ window.GameEngine = (function () {
     }
     if (who === 'violet') {
       const allV = window.GameWorld.VIOLET_TAUNTS || [];
+      if (isVioletHappyAboutMommyCouple()) {
+        const happy = allV.filter(t => t.mommyCoupleHappy);
+        return happy.length ? happy : allV;
+      }
       if (isVioletFurious()) {
-        const agg = allV.filter(t => t.aggressive);
+        const agg = allV.filter(t => t.aggressive || t.rivalMode);
         return agg.length ? agg : allV;
       }
-      return allV.filter(t => !t.aggressive);
+      return allV.filter(t => !t.aggressive && !t.mommyCoupleHappy);
     }
     if ((who === 'mommy' || who === 'caitlyn' || who === 'leon') && isCharacterCold(who)) {
       const coldPool = (window.GameWorld.COLD_RECOVERY_DIALOGUES && window.GameWorld.COLD_RECOVERY_DIALOGUES[who]) || [];
@@ -919,8 +985,8 @@ window.GameEngine = (function () {
       const isFav = getPriorityChar() === who;
       const isAbandoned = Boolean(state.favoriteAbandoned && state.favoriteAbandoned[who]);
       const otherVip = hasOtherVipPartner(who);
-      const jealInfo = getJealousyLevelFor(who);
-      const showJealousPool = Boolean(otherVip || jealInfo.level >= 2);
+      // Zazdrość o oficjalny związek (otherCoupleJealous) pojawia się WYŁĄCZNIE, gdy istnieje aktywny oficjalny związek VIP!
+      const showJealousPool = Boolean(otherVip);
 
       // Jeśli postać została właśnie porzucona jako faworyt — natychmiast pokazuje rozczarowane/zazdrosne/smutne dialogi!
       if (isAbandoned) {
@@ -1850,6 +1916,7 @@ window.GameEngine = (function () {
       const repLoss = Math.round(15 * jeal.catchMult);
       state.mommyRep -= repLoss;
       pushNotification(`WPADKA! Mamusia dowiedziała się o ${rivalName}! 😱`, `Mamusia nakryła Cię po ${contextLabel}! Tracisz -${repLoss} reputacji u Mamusi${jeal.level >= 2 ? ` (zaostrzona kara: ${jeal.label})` : ''}.`, 'danger');
+      checkOfficialCoupleCollapse();
     } else {
       pushNotification('Sekret bezpieczny! 🤫', `Mamusia NIE dowiedziała się o Twoim spotkaniu (${contextLabel}).`, rivalName === 'Leona' ? 'info' : 'caitlyn');
     }
@@ -1885,6 +1952,7 @@ window.GameEngine = (function () {
           : `Caitlyn zobaczyła Cię przy ${contextLabel} i jej oczy pociemniały z zazdrości! Tracisz -${repLoss} reputacji z Caitlyn${jeal.level >= 2 ? ` (${jeal.label})` : ''}.`,
         'danger'
       );
+      checkOfficialCoupleCollapse();
       notifyChange();
     }
     return discovered;
@@ -1908,6 +1976,7 @@ window.GameEngine = (function () {
         `Leon przypadkiem zobaczył Cię przy ${contextLabel}. Spojrzał chłodno i odwrócił się bez słowa... Tracisz -${repLoss} reputacji u Leona${jeal.level >= 2 ? ` (${jeal.label})` : ''}.`,
         'danger'
       );
+      checkOfficialCoupleCollapse();
       notifyChange();
     }
     return discovered;
@@ -2265,10 +2334,18 @@ window.GameEngine = (function () {
     if (!state.timers.boutiqueCds || typeof state.timers.boutiqueCds !== 'object') {
       state.timers.boutiqueCds = {};
     }
-    const cdUntil = state.timers.boutiqueCds[item.id] || 0;
-    if (cdUntil > now) {
-      const left = Math.ceil((cdUntil - now) / 1000);
-      return { ok: false, msg: `Ta usługa będzie ponownie dostępna za ${formatTime(left)}.` };
+    if (item.group === 'gifts') {
+      const sharedGiftUntil = state.timers.boutiqueGiftCdUntil || 0;
+      if (sharedGiftUntil > now) {
+        const left = Math.ceil((sharedGiftUntil - now) / 1000);
+        return { ok: false, msg: `W Butiku Prezentów obowiązuje wspólny 5-minutowy limit! Kolejny prezent możesz kupić za ${formatTime(left)}.` };
+      }
+    } else {
+      const cdUntil = state.timers.boutiqueCds[item.id] || 0;
+      if (cdUntil > now) {
+        const left = Math.ceil((cdUntil - now) / 1000);
+        return { ok: false, msg: `Ta usługa będzie ponownie dostępna za ${formatTime(left)}.` };
+      }
     }
     if (state.coins < item.cost) {
       return { ok: false, msg: `Brakuje monet! Potrzebujesz ${item.cost} monet (masz ${state.coins}).` };
@@ -2282,7 +2359,10 @@ window.GameEngine = (function () {
     }
 
     state.coins -= item.cost;
-    if (item.cooldownSec > 0) {
+    if (item.group === 'gifts') {
+      // Wspólny 5-minutowy cooldown dla wszystkich trzech prezentów w Butiku!
+      state.timers.boutiqueGiftCdUntil = now + INTERVALS.BOUTIQUE_GIFT_CD;
+    } else if (item.cooldownSec > 0) {
       state.timers.boutiqueCds[item.id] = now + item.cooldownSec * 1000;
     }
 
@@ -2637,10 +2717,52 @@ window.GameEngine = (function () {
       const penalty = furious ? 35 : 25;
       const loss = Math.min(state.coins, penalty);
       state.coins = Math.max(0, state.coins - penalty);
-      pushNotification('Violet wygrała pojedynek! 🥊', furious ? `„To za Caitlyn, laleczko!” Wściekła Violet zabiera -${loss} monet!` : `„I tyle z pałacowej księżniczki!” Tracisz -${loss} monet.`, 'danger');
+      const lossBody = isVioletHappyAboutMommyCouple()
+        ? `„Ha! A teraz wracam pocieszać Caitlyn — baw się dobrze z Mamusią!” Tracisz -${loss} monet.`
+        : (furious
+          ? `„To za Caitlyn, laleczko! Jeszcze nie skończyłam walczyć o jej serce!” Wściekła Violet zabiera -${loss} monet!`
+          : `„I tyle z pałacowej księżniczki! Ciekawe, co powie Caitlyn, jak się o tym dowie!” Tracisz -${loss} monet.`);
+      pushNotification('Violet wygrała pojedynek! 🥊', lossBody, 'danger');
       notifyChange();
       return { outcome: 'loss', rewardText: `Przegrana! Tracisz -${loss} monet.` };
     }
+  }
+
+  // -------------------- INTERAKCJE VIOLET & CAITLYN (POWIADOMIENIA + PLOTKARA PAŁACOWA — v2.10.0!) --------------------
+  function triggerVioletCaitlynScene(forceMode = null) {
+    if (!isVioletUnlocked()) return null;
+    const allEvs = (window.GameWorld && window.GameWorld.VIOLET_CAITLYN_EVENTS) || [];
+    if (!allEvs.length) return null;
+    const mode = forceMode || ((isVioletHappyAboutMommyCouple() || isCharacterCold('caitlyn')) ? 'comfort' : 'rival');
+    const pool = allEvs.filter(e => e.mode === mode);
+    const src = pool.length ? pool : allEvs;
+    const recentIds = new Set((state.gossipArticles || []).slice(0, 6).map(x => x.id));
+    const fresh = src.filter(e => !recentIds.has(e.id));
+    const pick = (fresh.length ? fresh : src)[cryptoRandomInt(fresh.length ? fresh.length : src.length)];
+    if (!pick) return null;
+
+    if (!Array.isArray(state.gossipArticles)) state.gossipArticles = [];
+    state.gossipArticles.unshift({
+      entryId: 'gse_vc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      id: pick.id,
+      tag: pick.gossipTag,
+      headline: pick.gossipHeadline,
+      body: pick.gossipBody,
+      hot: pick.gossipHot,
+      time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+    });
+    if (state.gossipArticles.length > 24) state.gossipArticles.length = 24;
+    state.phoneUnread = (state.phoneUnread || 0) + 1;
+
+    pushNotification(
+      pick.notifTitle,
+      pick.notifBody,
+      'violet',
+      { type: 'open_phone', subtab: 'gossip', label: '📰 Czytaj w Plotkarze' }
+    );
+    state.timers.nextVioletCaitlynSceneAt = getNow() + INTERVALS.VIOLET_CAITLYN_SCENE;
+    notifyChange();
+    return pick;
   }
 
   // -------------------- TELEFON: WIADOMOŚCI (SMS) & PORTAL PLOTKARSKI --------------------
@@ -3158,6 +3280,7 @@ window.GameEngine = (function () {
       state.activeMommyTask = null;
       state.timers.nextMommyTaskAt = now + INTERVALS.MOMMY_TASK;
       pushNotification('Mamusia się na Ciebie zezłościła! 😡', 'Nie wykonałaś jej zadania w ciągu 10 minut! Tracisz -10 reputacji.', 'danger');
+      checkOfficialCoupleCollapse();
       changed = true;
     }
 
@@ -3210,6 +3333,7 @@ window.GameEngine = (function () {
       state.activeCaitlynTask = null;
       state.timers.nextCaitlynTaskAt = now + INTERVALS.CAITLYN_TASK;
       pushNotification('Caitlyn jest rozczarowana 💔', 'Nie zdążyłaś na spotkanie w ciągu 10 minut! Tracisz -8 reputacji z Caitlyn.', 'danger');
+      checkOfficialCoupleCollapse();
       changed = true;
     }
     if (state.level >= 3 && !state.activeCaitlynTask && now >= state.timers.nextCaitlynTaskAt) {
@@ -3247,6 +3371,7 @@ window.GameEngine = (function () {
         state.activeLeonTask = null;
         state.timers.nextLeonTaskAt = now + INTERVALS.LEON_TASK;
         pushNotification('Leon musiał wrócić do obowiązków 🕶️', 'Nie zdążyłaś na spotkanie z Leonem w 10 minut (-8 reputacji).', 'danger');
+        checkOfficialCoupleCollapse();
         changed = true;
       }
       if (!state.activeLeonTask && now >= (state.timers.nextLeonTaskAt || 0)) {
@@ -3386,6 +3511,10 @@ window.GameEngine = (function () {
         triggerVioletDuelNow();
         changed = true;
       }
+      if (now >= (state.timers.nextVioletCaitlynSceneAt || 0)) {
+        triggerVioletCaitlynScene();
+        changed = true;
+      }
     }
 
     // 7d. TELEFON: okresowe wiadomości od postaci & artykuły w Plotkarze Pałacowej!
@@ -3475,11 +3604,16 @@ window.GameEngine = (function () {
         return t;
       };
 
+      const impCouple = { ...def.coupleStatus, ...(incoming.coupleStatus || {}) };
+      if (impCouple.mommy === 'vip' && (incoming.mommyRep || 0) < 200) impCouple.mommy = 'none';
+      if (impCouple.caitlyn === 'vip' && (incoming.caitlynRep || 0) < 200) impCouple.caitlyn = 'none';
+      if (impCouple.leon === 'vip' && (incoming.leonRep || 0) < 200) impCouple.leon = 'none';
+
       state = {
         ...def,
         ...incoming,
         leonRep: typeof incoming.leonRep === 'number' ? incoming.leonRep : 0,
-        coupleStatus: { ...def.coupleStatus, ...(incoming.coupleStatus || {}) },
+        coupleStatus: impCouple,
         pendingProposal: { ...def.pendingProposal, ...(incoming.pendingProposal || {}) },
         priorityChar: (incoming.priorityChar === 'caitlyn' || incoming.priorityChar === 'leon') ? incoming.priorityChar : 'mommy',
         favoriteAbandoned: { ...def.favoriteAbandoned, ...(incoming.favoriteAbandoned || {}) },
@@ -3568,6 +3702,8 @@ window.GameEngine = (function () {
     getJealousyLevelFor,
     formatJoeJealousText,
     isVioletFurious,
+    isVioletHappyAboutMommyCouple,
+    triggerVioletCaitlynScene,
     getPriorityChar,
     canSetPriorityChar,
     setPriorityChar,

@@ -9,9 +9,20 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.9.0';
+  const GAME_VERSION = '2.10.0';
 
   const CHANGELOG = [
+    {
+      version: '2.10.0',
+      date: '2026-12-08, 12:25',
+      title: 'Nowe Zasady Związku VIP (< 200 Rep), Cooldown Prezentów & Rywalizacja o Serce Caitlyn',
+      changes: [
+        'Oficjalny związek (VIP) wygasa automatycznie, jeśli reputacja z partnerem spadnie poniżej 200 pkt — w odróżnieniu od ręcznego zerwania lub odmowy, reputacja NIE spada poniżej zera! Gdy znów osiągniesz 250 rep, postać ponownie zapyta Cię o zostanie parą.',
+        'Gdy nie jesteś już w oficjalnym związku, pozostałe postacie przestają okazywać zazdrość o oficjalny związek!',
+        'W Luksusowym Butiku Prezentów wprowadzono wspólny 5-minutowy cooldown na zakup prezentów — po kupieniu dowolnego prezentu trzeba odczekać 5 minut przed kolejnym.',
+        'Rozbudowano wątek rywalizacji o serce Caitlyn: dodano nowe kwestie radości, gdy jesteś w oficjalnym związku z Mamusią, dialogi o pocieszaniu Caitlyn oraz regularne interakcje między nimi ujawniane w powiadomieniach i Plotkarze Pałacowej!'
+      ]
+    },
     {
       version: '2.9.0',
       date: '2026-12-08, 12:00',
@@ -3741,6 +3752,234 @@ window.GameWorld = (function () {
         { text: 'Wiem, że cierpisz, ale wyładowywanie się na mnie nic nie zmieni.', exp: 8, coins: 12, reply: '„Nie udawaj psycholog z górnego miasta! Działasz mi na nerwy!”' },
         { text: 'Zejdź mi z drogi, nie mam czasu na Twoje napady złości.', exp: 6, coins: 10, reply: '„O nie, księżniczko — dopiero zaczynam Ci wchodzić w drogę!”' }
       ]
+    },
+    // --- NOWE KWESTIE VIOLET: SZCZĘŚLIWA Z NASZEGO OFICJALNEGO ZWIĄZKU Z MAMUSIĄ + POCIESZANIE CAITLYN (v2.10.0!) ---
+    {
+      id: 'vt_mom_vip_1',
+      mommyCoupleHappy: true,
+      line: 'Ha! Słyszałam, że wreszcie oficjalnie związałaś się z Mamusią! Najlepsza wiadomość tego miesiąca, księżniczko — przynajmniej w końcu zostawiłaś serce Caitlyn wolne dla kogoś, kto naprawdę na nią zasługuje!',
+      options: [
+        { text: 'Nie ciesz się zbyt wcześnie, Violet — Caitlyn wciąż o mnie pamięta 😉💙', exp: 9, coins: 15, reply: 'Violet szeroko się uśmiecha i poprawia kołnierz kurtki: „Pamięta? Spokojnie, już się postaram, żeby szybko zapomniała. Trzymaj się swojej Mamusi, mała!”' },
+        { text: 'Jestem szczęśliwa z Mamusią — a Ty wreszcie przestałaś warczeć 💋👑', exp: 10, coins: 16, reply: '„Ha! Bo pierwszy raz od dawna podjęłaś dobrą decyzję! Bądźcie sobie szczęśliwe, a ja idę dotrzymać towarzystwa Cait.”' },
+        { text: 'Bądź dla Caitlyn delikatna, dobrze? Ona naprawdę ma wrażliwe serce.', exp: 8, coins: 12, reply: 'Twarz Violet na chwilę łagodnieje: „Nie musisz mnie uczyć, jak dbać o Cupcake. Zrobię wszystko, żeby znów się uśmiechała.”' }
+      ]
+    },
+    {
+      id: 'vt_mom_vip_2',
+      mommyCoupleHappy: true,
+      line: 'Dzięki wielkie, księżniczko! Naprawdę! Od kiedy ogłosiłaś oficjalny związek z Mamusią, mogę wreszcie bez przeszkód pocieszać Caitlyn. Właśnie idę jej zaparzyć ulubioną herbatę z Piltover!',
+      options: [
+        { text: 'Oho, twardzielka z Zaun parzy herbatkę? To już naprawdę poważne 😏☕', exp: 10, coins: 16, reply: 'Violet lekko się rumieni, ale nie traci rezonu: „Dla Caitlyn nawet porcelanę ogarnę! A Ty wracaj do swojej Mamusi, bo tu już nie masz czego szukać!”' },
+        { text: 'Wiesz dobrze, że wykorzystujesz jej złamane serce, prawda? 🔥', exp: 9, coins: 14, reply: '„Nie wykorzystuję — po prostu jestem przy niej, kiedy Ty wybrałaś kogoś innego. Ktoś musi ją pocieszyć!”' },
+        { text: 'Cieszę się, że nie jest teraz sama.', exp: 7, coins: 11, reply: '„Nigdy nie będzie sama, dopóki tu jestem. Dzięki, że zwolniłaś miejsce, laleczko.”' }
+      ]
+    },
+    {
+      id: 'vt_mom_vip_3',
+      mommyCoupleHappy: true,
+      line: 'Muszę przyznać — Ty i Mamusia to idealna para! Dwie królowe luksusu w jedwabiach. A ja? Ja właśnie zabieram przybitą Caitlyn na wieczorny spacer po tarasach, żeby ją trochę pocieszyć i rozweselić.',
+      options: [
+        { text: 'Tylko uważaj, żeby podczas tego „pocieszania” nie wspomniała mojego imienia 💅', exp: 10, coins: 16, reply: 'Violet śmieje się pewnie: „Spokojnie, zadbam o to, żeby miała głowę zajętą wyłącznie mną!”' },
+        { text: 'Brzmisz podejrzanie radośnie, jak na naszą największą buntowniczkę ✨', exp: 9, coins: 14, reply: '„Bo wygrałam rundę bez zadawania jednego ciosu! Wybrałaś Mamusię — więc Caitlyn jest w moich rękach.”' },
+        { text: 'Mam nadzieję, że poprawisz jej humor, Violet.', exp: 8, coins: 12, reply: '„Zawsze umiałam ją rozśmieszyć. Możesz wracać do swoich balów z Mamusią!”' }
+      ]
+    },
+    {
+      id: 'vt_mom_vip_4',
+      mommyCoupleHappy: true,
+      line: 'Widziałam, jak Caitlyn siedziała sama na balkonie po tym, jak wybrałaś Mamusię... Nie martw się, księżniczko — otarłam jej łzy, oddałam swoją kurtkę i powiedziałam, że zasługuje na kogoś, kto nigdy jej nie zostawi.',
+      options: [
+        { text: 'Czyli zamieniłaś się w jej osobistego rycerza w skórzanej kurtce? 🥊💙', exp: 10, coins: 17, reply: '„Dokładnie tak! I w przeciwieństwie do Ciebie, nie biegam do każdego, kto pomacha mi szampanem!”' },
+        { text: 'W głębi duszy aż podskakujesz z radości, że związałam się z Mamusią, co? 😏', exp: 9, coins: 15, reply: '„Nie będę kłamać — to najlepszy prezent, jaki mogłaś mi sprawić! Trzymaj się Mamusi jak najdłużej!”' },
+        { text: 'Dziękuję, że się nią zaopiekowałaś.', exp: 7, coins: 11, reply: '„Zawsze się nią zaopiekuję. Od teraz to moje zadanie, nie Twoje.”' }
+      ]
+    },
+    {
+      id: 'vt_mom_vip_5',
+      mommyCoupleHappy: true,
+      line: 'Wiesz co? Pierwszy raz nie mam ochoty z Tobą walczyć! Twój oficjalny związek z Mamusią sprawił, że Caitlyn wreszcie przejrzała na oczy i przyszła porozmawiać ze mną. Dziś wieczorem pocieszam ją przy kominku!',
+      options: [
+        { text: 'To dlaczego wciąż rzucasz mi modowe wyzwania, skoro jesteś taka szczęśliwa? 💎😉', exp: 10, coins: 16, reply: '„Bo lubię patrzeć, jak się starasz — a przy okazji mogę się pochwalić, że Cait śmieje się dziś ze mną, a nie z Tobą!”' },
+        { text: 'Mamusia daje mi wszystko, czego chcę — powodzenia z Caitlyn 💋', exp: 9, coins: 15, reply: '„I świetnie! Zostańcie przy sobie na zawsze, a ja będę cierpliwie składać serce Caitlyn w jedną całość.”' },
+        { text: 'Nie spiesz się z triumfem — w pałacu uczucia potrafią się szybko zmienić.', exp: 8, coins: 13, reply: 'Violet mruży oczy z uśmiechem: „Nie tym razem, księżniczko. Teraz to ja mam przewagę!”' }
+      ]
+    },
+    {
+      id: 'vt_mom_vip_6',
+      mommyCoupleHappy: true,
+      line: 'Kupiłam dziś błękitne róże — tak, dobrze słyszysz, JA kupiłam kwiaty! Caitlyn była taka przygaszona przez Twój związek z Mamusią, że musiałam jej przypomnieć, kto jest jej wierny niezależnie od wszystkiego.',
+      options: [
+        { text: 'Violet z bukietem błękitnych róż?! Chyba zapiszę to w Plotkarze Pałacowej! 📸😂', exp: 11, coins: 18, reply: '„Spróbuj tylko, a pożałujesz! Ale przyznaj — dla uśmiechu Caitlyn warto było nawet wejść do kwiaciarni.”' },
+        { text: 'Wygląda na to, że naprawdę Ci na niej zależy...', exp: 9, coins: 14, reply: '„Oczywiście, że mi zależy! Dlatego tak się cieszę, że wybrałaś Mamusię i zeszłaś mi z drogi.”' },
+        { text: 'Przynajmniej nikt nie mówi, że nie walczysz fair o jej serce 💙', exp: 8, coins: 13, reply: '„W Zaun walczymy do końca. A dziś wieczorem idę ją pocieszyć — baw się dobrze z Mamusią!”' }
+      ]
+    },
+    // --- NOWE KWESTIE VIOLET: PRAWDZIWA RYWALKA O SERCE CAITLYN (v2.10.0!) ---
+    {
+      id: 'vt_rival_1',
+      rivalMode: true,
+      line: 'Zanim w ogóle otworzyłaś dziś swoją garderobę, już zdążyłam zanieść Caitlyn gorącą kawę na taras. Jeśli myślisz, że oddam Ci jej serce bez walki, to grubo się mylisz, księżniczko!',
+      options: [
+        { text: 'Jedna kawa nie pobije moich randek — Caitlyn i tak patrzy tylko na mnie! 💙👑', exp: 10, coins: 17, reply: 'Violet uśmiecha się drapieżnie: „Zobaczymy, kto będzie przy niej stać, kiedy zgasną światła balu!”' },
+        { text: 'Oho, oficjalnie ogłaszasz rywalizację o serce Caitlyn? Przyjmuję wyzwanie! 🔥', exp: 11, coins: 18, reply: '„Nareszcie! Uczciwa walka — tylko Ty, ja i to, dla kogo naprawdę zabije serce Cupcake!”' },
+        { text: 'Caitlyn to nie trofeum do wygrania, Violet.', exp: 8, coins: 12, reply: '„Wiem o tym lepiej niż Ty! Właśnie dlatego nie pozwolę, żebyś ją rozczarowała.”' }
+      ]
+    },
+    {
+      id: 'vt_rival_2',
+      rivalMode: true,
+      line: 'Wiesz, co powiedziała mi dziś Caitlyn podczas spaceru po ogrodach? Że przy mnie nie musi udawać idealnej damy. A przy Tobie? Ciągle tylko pozuje do zdjęć i liczy sukienki!',
+      options: [
+        { text: 'Przy mnie może być sobą — i jeszcze wygląda przy tym jak bogini ✨💙', exp: 10, coins: 16, reply: '„Taa, jasne! Zobaczymy, czy powtórzysz to, jak następnym razem to mnie wybierze na wieczorny spacer.”' },
+        { text: 'Próbujesz wzbudzić we mnie zazdrość, Violet? Słaba próba 😏', exp: 9, coins: 15, reply: '„Nie muszę nic wzbudzać — po prostu informuję rywalkę, że nie śpię!”' },
+        { text: 'Dobrze, że ma kogoś, z kim może pogadać... ale jej serce zdobędę ja.', exp: 9, coins: 14, reply: '„Ha! Lubię ten błysk w oku! Przekonamy się, która z nas wygra.”' }
+      ]
+    },
+    {
+      id: 'vt_rival_3',
+      rivalMode: true,
+      line: 'Uważaj na każdy krok, księżniczko. Jeśli tylko zranisz Caitlyn, albo jeśli znów będziesz flirtować na boku — będę pierwszą osobą, która ją pocieszy i pokaże, kto naprawdę jest jej wart!',
+      options: [
+        { text: 'Nie doczekasz się żadnego mojego błędu — Caitlyn jest ze mną bezpieczna! 🛡️💙', exp: 10, coins: 17, reply: '„Trzymam Cię za słowo. Bo jeśli się potkniesz, nie dostaniesz drugiej szansy.”' },
+        { text: 'Czyli czyhasz w cieniu jak prawdziwa rywalka? Przynajmniej jesteś szczera 🥊', exp: 9, coins: 15, reply: '„Zawsze gram w otwarte karty. Chcę jej serca tak samo mocno jak Ty — albo i bardziej!”' },
+        { text: 'Nie musisz mi grozić, Violet.', exp: 6, coins: 9, reply: '„To nie groźba, tylko obietnica.”' }
+      ]
+    },
+    {
+      id: 'vt_rival_4',
+      rivalMode: true,
+      line: 'Właśnie uczyłam Caitlyn paru chwytów bokserskich na dziedzińcu. Śmiała się tak głośno, że aż strażnicy się odwracali! Kiedy ostatnio sprawiłaś, żeby tak się rozluźniła, hę?',
+      options: [
+        { text: 'Wczoraj wieczorem, kiedy patrzyła na mnie przy świecach — chcesz szczegóły? 😉🔥', exp: 11, coins: 18, reply: 'Violet zaciska rękawice: „Oszczędź sobie, laleczko! Jeszcze nie wygrałaś tej wojny!”' },
+        { text: 'Brzmi uroczo — ale po treningu i tak biegnie prosto na spotkanie ze mną 👑', exp: 10, coins: 16, reply: '„Nie na długo, księżniczko! Każdego dnia odbieram Ci po kawałku przewagi!”' },
+        { text: 'Cieszę się, że ją rozśmieszyłaś — zdrowa rywalizacja mi nie straszna.', exp: 8, coins: 13, reply: '„Zdrowa albo ostra — byle na końcu Caitlyn wiedziała, kto naprawdę walczył o nią do końca.”' }
+      ]
+    },
+    {
+      id: 'vt_rival_5',
+      rivalMode: true,
+      line: 'Słyszałam plotki, że szykujesz dla Caitlyn kolejny drogi prezent z butiku. Myślisz, że kupisz jej uczucia złotymi monetami? Ja daję jej lojalność, której nie kupisz za żadne skarby!',
+      options: [
+        { text: 'Daję jej i serce, i najpiękniejsze gesty — Ty możesz tylko patrzeć i zazdrościć 💎💙', exp: 11, coins: 18, reply: '„Zobaczymy, co będzie dla niej ważniejsze, kiedy przyjdzie prawdziwa próba!”' },
+        { text: 'Jeśli jesteś taka pewna swojej lojalności, to dlaczego aż tak denerwujesz się na mój widok? 😏', exp: 10, coins: 16, reply: 'Violet prycha: „Bo nie znoszę, jak ktoś próbuje zająć moje miejsce obok niej!”' },
+        { text: 'Obie chcemy jej szczęścia, nawet jeśli walczymy o to samo serce.', exp: 8, coins: 12, reply: '„Hm. Może i tak... ale i tak zamierzam wygrać tę rywalizację.”' }
+      ]
+    },
+    {
+      id: 'vt_rival_6',
+      rivalMode: true,
+      line: 'Caitlyn zaprosiła mnie dziś na dachy Piltover, żeby popatrzeć na zachód słońca. Nie martw się — przekazałam jej pozdrowienia od „tej blondynki z garderoby”!',
+      options: [
+        { text: '„Tej blondynki”, o której Caitlyn nie potrafi przestać myśleć nawet przy Tobie! 🔥👑', exp: 11, coins: 19, reply: 'Violet śmieje się wściekle, ale z cieniem podziwu: „Ostry język! Teraz tym bardziej chcę Ci ją odbić!”' },
+        { text: 'Zobaczymy, kogo zaprosi na kolejny wieczór — zakład? 💙', exp: 10, coins: 16, reply: '„Zakład stoi, księżniczko! Szykuj się na porażkę!”' },
+        { text: 'Bardzo zabawne, Violet...', exp: 6, coins: 10, reply: '„Mnie bawiło świetnie!”' }
+      ]
+    }
+  ];
+
+  // -------------------- INTERAKCJE VIOLET & CAITLYN (POWIADOMIENIA + PLOTKARA PAŁACOWA — v2.10.0!) --------------------
+  const VIOLET_CAITLYN_EVENTS = [
+    // TRYB POCIESZANIA (gdy jesteśmy w oficjalnym związku z Mamusią lub Caitlyn jest zraniona!)
+    {
+      id: 'vce_comfort_1',
+      mode: 'comfort',
+      notifTitle: '🥊💙 Violet pociesza Caitlyn na tarasie!',
+      notifBody: 'Zauważono Violet, jak okrywa swoją skórzaną kurtką przygnębioną Caitlyn po wieściach o Twoim związku z Mamusią i szepcze jej, że zawsze przy niej będzie...',
+      gossipTag: '💔 POCIESZENIE W PILTOVER',
+      gossipHeadline: 'Violet pociesza złamane serce Caitlyn na pałacowym tarasie! Czy rodzi się nowy romans?',
+      gossipBody: 'Po oficjalnym ogłoszeniu związku księżniczki z Mamusią, komisarz Caitlyn była wyraźnie przygaszona. Na pomoc natychmiast ruszyła Violet z Zaun — świadkowie widzieli, jak przyniosła jej ciepłą herbatę, otarła łzę i nie odstępowała jej na krok aż do północy!',
+      gossipHot: '🔥 6.2 tys. komentarzy!'
+    },
+    {
+      id: 'vce_comfort_2',
+      mode: 'comfort',
+      notifTitle: '💐 Violet przyniosła Caitlyn błękitne róże!',
+      notifBody: 'Violet została przyłapana w pałacowych ogrodach z wielkim bukietem błękitnych róż dla Caitlyn — uśmiechała się szeroko, wyraźnie zachwycona, że wybrałaś Mamusię!',
+      gossipTag: '🌹 SZOK W OGRODACH',
+      gossipHeadline: 'Buntowniczka Violet widziana z bukietem błękitnych róż pod drzwiami Caitlyn!',
+      gossipBody: 'Nikt w całym pałacu nie spodziewał się takiego widoku! Twarda wojowniczka z Zaun osobiście wręczyła Caitlyn bukiet błękitnych róż, mówiąc ponoć: „Nie przejmuj się księżniczką i Mamusią — teraz ja pokażę Ci, na kogo naprawdę możesz liczyć”. Caitlyn po raz pierwszy od dni się uśmiechnęła!',
+      gossipHot: '💎 Sensacja tygodnia!'
+    },
+    {
+      id: 'vce_comfort_3',
+      mode: 'comfort',
+      notifTitle: '☕ Wieczorna herbata Violet i Caitlyn przy kominku',
+      notifBody: 'Gdy Ty świętowałaś z Mamusią, Violet zaprosiła Caitlyn do cichego salonu z kominkiem, żeby odwrócić jej myśli i dotrzymać jej towarzystwa do późna.',
+      gossipTag: '🕯️ BLISKI WIECZÓR',
+      gossipHeadline: 'Violet nie odstępuje Caitlyn na krok — długie rozmowy przy kominku aż do świtu!',
+      gossipBody: 'Podczas gdy pałac żyje oficjalnym związkiem naszej księżniczki z Mamusią, w zachodnim skrzydle Violet cierpliwie pociesza Caitlyn. Służba donosi o cichym śmiechu, dwóch kubkach gorącego kakao i bardzo czułych spojrzeniach między paniami.',
+      gossipHot: '💬 Pałac aż huczy!'
+    },
+    {
+      id: 'vce_comfort_4',
+      mode: 'comfort',
+      notifTitle: '🌃 Violet zabrała Caitlyn na nocny spacer po dachach',
+      notifBody: 'Violet porwała smutną Caitlyn na nocny spacer nad miastem, mówiąc głośno, że „górne miasto nie zasługiwało na jej łzy” — Caitlyn oparła głowę o jej ramię!',
+      gossipTag: '🌙 NOCNY SPACER',
+      gossipHeadline: 'Caitlyn wtulona w ramię Violet podczas spaceru po dachach Piltover!',
+      gossipBody: 'Paparazzi uchwycili niezwykle wzruszającą scenę: przybita Caitlyn i opiekuńcza Violet pod rozgwieżdżonym niebem. Wszystko wskazuje na to, że po wyborze Mamusi to właśnie Violet najmocniej wykorzystuje szansę na zdobycie serca komisarz!',
+      gossipHot: '📸 Hit Plotkary!'
+    },
+    {
+      id: 'vce_comfort_5',
+      mode: 'comfort',
+      notifTitle: '🥊 Violet rozśmiesza Caitlyn na dziedzińcu',
+      notifBody: 'Violet specjalnie urządziła pokaz bokserski na dziedzińcu, żeby wywołać uśmiech na twarzy Caitlyn — i patrząc na oklaski komisarz, w pełni jej się to udało!',
+      gossipTag: '💙 NOWY ROZDZIAŁ?',
+      gossipHeadline: 'Czy Violet wyleczy złamane serce Caitlyn? Komisarz znów się śmieje!',
+      gossipBody: 'Jeszcze wczoraj Caitlyn unikała wszystkich przyjęć po wieści o oficjalnym związku księżniczki z Mamusią. Dziś dzięki żartom i trosce Violet znów promienieje — a Violet wygląda na najszczęśliwszą osobę w całym pałacu!',
+      gossipHot: '🔥 Gorący temat!'
+    },
+    // TRYB AKTYWNEJ RYWALIZACJI O SERCE CAITLYN!
+    {
+      id: 'vce_rival_1',
+      mode: 'rival',
+      notifTitle: '🥊⚡ Rywalka w akcji! Violet porwała Caitlyn na kawę!',
+      notifBody: 'Zanim zdążyłaś zaprosić Caitlyn, Violet pojawiła się pod jej gabinetem z dwoma kubkami espresso i zabrała ją na prywatną rozmowę na balkonie!',
+      gossipTag: '🥊 WALKA O SERCE',
+      gossipHeadline: 'Trójkąt w Piltover! Violet próbuje odbić Caitlyn naszej księżniczce!',
+      gossipBody: 'Wojna o serce komisarz Caitlyn nabiera rumieńców! Dziś rano Violet uprzedziła księżniczkę i zaskoczyła Caitlyn świeżą kawą oraz pełnym uroku uśmiechem. Która z nich ostatecznie zdobędzie serce niebieskowłosej piękności?',
+      gossipHot: '🔥 Rywalizacja #1!'
+    },
+    {
+      id: 'vce_rival_2',
+      mode: 'rival',
+      notifTitle: '🥊 Sparing Violet i Caitlyn w pałacowym ogrodzie!',
+      notifBody: 'Violet uczyła Caitlyn nowych ciosów obronnych w ogrodzie — obie skończyły roześmiane, a Violet rzuciła w Twoją stronę zwycięskie spojrzenie!',
+      gossipTag: '⚡ ISKRY NA DZIEDZIŃCU',
+      gossipHeadline: 'Violet i Caitlyn przyłapane na wspólnym treningu — iskry aż latały w powietrzu!',
+      gossipBody: 'Kto potrzebuje balowych sukien, skoro można zaimponować siłą i charyzmą? Violet znów udowadnia, że jest najgroźniejszą rywalką księżniczki w walce o uwagę Caitlyn — a komisarz wyraźnie świetnie bawiła się w jej towarzystwie!',
+      gossipHot: '💥 4.9 tys. reakcji!'
+    },
+    {
+      id: 'vce_rival_3',
+      mode: 'rival',
+      notifTitle: '💙 Violet i Caitlyn spacerują ramię w ramię!',
+      notifBody: 'Strażnicy widzieli Violet i Caitlyn podczas długiego wieczornego spaceru nad rzeką. Violet nie odpuszcza — naprawdę walczy z Tobą o serce Caitlyn!',
+      gossipTag: '🌉 WIECZÓR NAD RZEKĄ',
+      gossipHeadline: 'Caitlyn w rozdarciu? Najpierw randki z księżniczką, a wieczorem spacer z Violet!',
+      gossipBody: 'Cały dwór zadaje sobie jedno pytanie: kogo wybierze komisarz Piltover? Kiedy księżniczka przymierza kolejne kreacje, Violet konsekwentnie spędza z Caitlyn każdą wolną chwilę i nie ukrywa swoich uczuć!',
+      gossipHot: '👀 Cały dwór patrzy!'
+    },
+    {
+      id: 'vce_rival_4',
+      mode: 'rival',
+      notifTitle: '🥊 Violet podrzuciła Caitlyn liścik pod drzwi!',
+      notifBody: 'Ktoś widział, jak Violet wsuwa pod drzwi Caitlyn karteczkę z napisem: „Gdy znudzą Ci się jedwabie i koronki, wiesz gdzie mnie znaleźć — Vi”.',
+      gossipTag: '💌 SEKRETNY LIŚCIK',
+      gossipHeadline: 'Zuchwały ruch Violet! Tajemniczy liścik w gabinecie komisarz Caitlyn!',
+      gossipBody: 'Rywalizacja o serce Caitlyn właśnie weszła na nowy poziom! Buntowniczka z Zaun bez ogródek rzuca wyzwanie naszej księżniczce, zostawiając komisarz pełne ognia zaproszenia na nocne eskapady.',
+      gossipHot: '🔥 Skandal dnia!'
+    },
+    {
+      id: 'vce_rival_5',
+      mode: 'rival',
+      notifTitle: '🥊 Violet pilnuje Caitlyn na pałacowym przyjęciu!',
+      notifBody: 'Na dzisiejszym bankiecie Violet nie odchodziła od Caitlyn na krok, szepcząc jej zabawne komentarze o gościach i rzucając Ci prowokujące uśmieszki.',
+      gossipTag: '🥂 POJEDYNEK SPOJRZEŃ',
+      gossipHeadline: 'Napięcie na balu! Księżniczka i Violet toczą cichą wojnę o każdy uśmiech Caitlyn!',
+      gossipBody: 'Goście mogli niemal wyczuć elektryczność w powietrzu! Violet nie zamierza oddać Caitlyn bez walki — przez cały wieczór starała się skupić na sobie uwagę komisarz i udowodnić, że nikt nie zna jej lepiej niż dziewczyna z Zaun.',
+      gossipHot: '👑 Wybuchowa drama!'
     }
   ];
 
@@ -4393,6 +4632,38 @@ window.GameWorld = (function () {
       headline: 'Kto naprawdę jest numerem jeden w sercu naszej księżniczki? Bukmacherzy przyjmują zakłady!',
       body: 'Mamusia, komisarz Caitlyn czy tajemniczy agent Leon? Nawet personel kuchenny ma własną tablicę z typami! Jedno jest pewne: każda zmiana faworyta wywołuje w pałacu trzęsienie ziemi.',
       hot: '4.5 tys. głosów!'
+    },
+    {
+      id: 'gs46',
+      requiresViolet: true,
+      tag: '🥊💙 RYWALIZACJA O SERCE',
+      headline: 'Violet oficjalnie rzuca rękawicę księżniczce! „Nie oddam Caitlyn bez walki!”',
+      body: 'Służba podsłuchała ognistą rozmowę na dziedzińcu: buntowniczka z Zaun nie kryje, że traktuje naszą księżniczkę jak swoją największą rywalkę o serce komisarz Caitlyn. Pałac szykuje się na emocjonujący pojedynek o uczucia!',
+      hot: '🔥 5.4 tys. komentarzy!'
+    },
+    {
+      id: 'gs47',
+      requiresViolet: true,
+      tag: '☕ SEKRETNE SPOTKANIE',
+      headline: 'Violet i Caitlyn przyłapane o świcie w małej kawiarni na skraju Piltover!',
+      body: 'Zanim jeszcze pałacowe dzwony wybiły ósmą, obie panie siedziały razem przy gorącej kawie i śmiały się jak za dawnych czasów. Czy Violet powoli odrabia straty w wyścigu o serce Caitlyn?',
+      hot: '👀 Gorąca plotka!'
+    },
+    {
+      id: 'gs48',
+      requiresViolet: true,
+      tag: '💙 RAMIĘ DO WYPŁAKANIA',
+      headline: 'Kiedy Caitlyn ma gorszy dzień, Violet pojawia się w ciągu pięciu minut!',
+      body: 'Dworskie kronikarki są zgodne: niezależnie od tego, jak bardzo księżniczka zawróciła w głowie komisarz Piltover, Violet zawsze czuwa tuż obok — gotowa pocieszyć Caitlyn przy pierwszym zawahaniu lub złamanym sercu.',
+      hot: '💬 Wielka debata!'
+    },
+    {
+      id: 'gs49',
+      requiresViolet: true,
+      tag: '🌹 BITWA NA GESTY',
+      headline: 'Księżniczka daje diamenty i bale, a Violet — skórzaną kurtkę i nocne spacery! Co woli Caitlyn?',
+      body: 'W pałacowej ankiecie głosy podzieliły się niemal po równo! Jedni kibicują królewskiemu blaskowi naszej księżniczki, inni twierdzą, że szczerość i ognisty charakter Violet mają w sercu Caitlyn specjalne miejsce.',
+      hot: '📊 Głosowanie trwa!'
     }
   ];
 
@@ -4443,7 +4714,7 @@ window.GameWorld = (function () {
       rewards: { exp: 250, allRep: 15, igPop: 25, diamonds: 8 },
       rewardLabel: '+250 EXP • +15 Rep u wszystkich • +25 Pop. IG • +8 💎'
     },
-    // 2. BUTIK LUKSUSOWYCH PREZENTÓW (DLA WYBRANEJ POSTACI: MAMUSIA / CAITLYN / LEON — ZBALANSOWANA REPUTACJA!)
+    // 2. BUTIK LUKSUSOWYCH PREZENTÓW (DLA WYBRANEJ POSTACI: MAMUSIA / CAITLYN / LEON — WSPÓLNY COOLDOWN 5 MIN!)
     {
       id: 'gift_100_roses',
       group: 'gifts',
@@ -4451,7 +4722,7 @@ window.GameWorld = (function () {
       name: 'Bukiet 100 Róż ze Złotą Wstążką',
       desc: 'Olśniewający, pachnący bukiet dostarczony prosto do rąk wybranej postaci.',
       cost: 150,
-      cooldownSec: 20,
+      cooldownSec: 300,
       rewards: { targetRep: 8, exp: 35 },
       rewardLabel: '+8 Reputacji u wybranej postaci • +35 EXP'
     },
@@ -4462,7 +4733,7 @@ window.GameWorld = (function () {
       name: 'Limitowane Perfumy Haute Couture',
       desc: 'Unikatowy kryształowy flakon stworzony specjalnie w paryskiej perfumerii.',
       cost: 280,
-      cooldownSec: 30,
+      cooldownSec: 300,
       rewards: { targetRep: 15, exp: 60 },
       rewardLabel: '+15 Reputacji u wybranej postaci • +60 EXP'
     },
@@ -4473,7 +4744,7 @@ window.GameWorld = (function () {
       name: 'Szwajcarski Zegarek / Diamentowa Broszka VIP',
       desc: 'Ekstrawagancki prezent z najwyższej półki, który robi piorunujące wrażenie!',
       cost: 450,
-      cooldownSec: 45,
+      cooldownSec: 300,
       rewards: { targetRep: 24, exp: 95, diamonds: 5 },
       rewardLabel: '+24 Reputacji u wybranej postaci • +95 EXP • +5 💎'
     },
@@ -5183,6 +5454,7 @@ window.GameWorld = (function () {
     JOE_SIGHTINGS,
     JOE_100_EVENT,
     VIOLET_TAUNTS,
+    VIOLET_CAITLYN_EVENTS,
     VIOLET_TASKS,
     GERTRUDA_TAUNTS,
     FAVORITE_EXCLUSIVE_QUESTS,
