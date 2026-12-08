@@ -9,9 +9,18 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.12.4';
+  const GAME_VERSION = '2.12.5';
 
   const CHANGELOG = [
+    {
+      version: '2.12.5',
+      date: '2026-12-08, 21:05',
+      title: 'Zbalansowana Zazdrość Rywali (10% Szans na Wykrycie Mniejszych Interakcji)',
+      changes: [
+        'Zmieniono mechanikę zazdrości rywali przy mniej ważnych flirciarskich interakcjach (wręczenie róży, flirciarska odpowiedź w dialogu, wyjście na randkę czy wyjście VIP): zamiast automatycznej utraty reputacji za każdym razem, zazdrosna postać ma teraz 10% szans, że w ogóle się o tym dowie — i dopiero wtedy tracisz reputację (z czytelnym powiadomieniem)!',
+        'Zaktualizowano opisy zazdrości na ekranach postaci, aby jasno informowały o 10% szansie na wykrycie.'
+      ]
+    },
     {
       version: '2.12.4',
       date: '2026-12-08, 20:48',

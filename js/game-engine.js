@@ -687,23 +687,41 @@ window.GameEngine = (function () {
     }
   }
 
-  // Eskalujący minus reputacji u innych postaci przy akcjach romantycznych z `who` (rośnie z każdym etapem związku!)
-  function applyRomanticRippleJealousy(who) {
+  // Zazdrość rywali o mniej ważne interakcje flirciarskie (róża, flirciarska odpowiedź w dialogu, randka, wyjście VIP):
+  // 10% szans na to, że zazdrosna postać się o tym dowie — DOPIERO WTEDY naliczany jest minus reputacji (-loss rep)!
+  function applyRomanticRippleJealousy(who, actionLabel = 'flirciarskiej interakcji', opts = {}) {
     const rank = getCharacterProgressRank(who);
-    if (rank <= 0) return;
+    if (rank <= 0) return [];
     const penalties = [0, 2, 4, 7, 10, 14];
     const loss = penalties[rank] || 0;
-    if (loss <= 0) return;
+    if (loss <= 0) return [];
+    const chance = typeof opts.chance === 'number' ? opts.chance : 0.10;
+    const whoInst = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
+    const noticed = [];
+
     ['mommy', 'caitlyn', 'leon'].forEach(other => {
       if (other === who) return;
       if (other === 'caitlyn' && state.level < 3) return;
       if (other === 'leon' && !isLeonUnlocked()) return;
       const cur = getCharRep(other);
-      if (cur > -100) {
+      if (cur <= -100) return;
+      if (Math.random() < chance) {
         setCharRep(other, Math.max(-100, cur - loss));
+        const oNm = other === 'caitlyn' ? 'Caitlyn' : (other === 'leon' ? 'Leon' : 'Mamusia');
+        noticed.push({ other, name: oNm, loss });
       }
     });
-    checkOfficialCoupleCollapse();
+
+    if (noticed.length) {
+      const summary = noticed.map(n => `${n.name} (-${n.loss} rep)`).join(', ');
+      pushNotification(
+        '🔥 Zazdrość w pałacu!',
+        `Wieść o ${actionLabel} z ${whoInst} dotarła do zazdrosnych uszu: ${summary}!`,
+        'danger'
+      );
+      checkOfficialCoupleCollapse();
+    }
+    return noticed;
   }
 
   function getRelationshipStage(who) {
@@ -2242,6 +2260,7 @@ window.GameEngine = (function () {
       if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
       pushNotification('Mamusia zachwycona! 💋', `+${gained} reputacji${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'mommy');
       if (stage.stage >= 2) {
+        applyRomanticRippleJealousy('mommy', 'flirciarskiej rozmowie');
         checkCaitlynDiscovery('czułej rozmowie z Mamusią', 'mommy');
         checkLeonDiscovery('czułej rozmowie z Mamusią');
       }
@@ -2287,6 +2306,7 @@ window.GameEngine = (function () {
         if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
         pushNotification('Caitlyn zauroczona! 💙', `+${gained} reputacji z Caitlyn${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'caitlyn');
       }
+      applyRomanticRippleJealousy('caitlyn', 'flirciarskiej rozmowie');
       checkMommyDiscovery('flircie z Caitlyn');
       checkLeonDiscovery('flircie z Caitlyn');
     }
@@ -2328,6 +2348,7 @@ window.GameEngine = (function () {
       if (coinsGain > 0) gifts.push(`+${coinsGain} monet`);
       pushNotification('Leon uśmiecha się z uznaniem 🕶️', `+${gained} reputacji u Leona${gifts.length ? ' oraz ' + gifts.join(' i ') : ''}!`, 'info');
       if (stage.stage >= 2) {
+        applyRomanticRippleJealousy('leon', 'flirciarskiej rozmowie');
         checkMommyDiscovery('czułej rozmowie z Leonem', null, 'Leona');
         checkCaitlynDiscovery('czułej rozmowie z Leonem', 'leon');
       }
@@ -2346,7 +2367,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('mommy', st.roseRep || 5);
       state.timers.roseCooldownUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Mamusi 🌹', `+${gained} reputacji! Kolejna róża za 5 minut.`, 'mommy');
-      applyRomanticRippleJealousy('mommy');
+      applyRomanticRippleJealousy('mommy', 'wręczeniu róży');
       checkCaitlynDiscovery('wręczeniu róży Mamusi', 'mommy');
       checkLeonDiscovery('wręczeniu róży Mamusi');
       notifyChange();
@@ -2358,7 +2379,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('caitlyn', st.roseRep || 5);
       state.timers.caitlynRoseCdUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś różę Caitlyn 💙🌹', `+${gained} reputacji z Caitlyn! Kolejna róża za 5 minut.`, 'caitlyn');
-      applyRomanticRippleJealousy('caitlyn');
+      applyRomanticRippleJealousy('caitlyn', 'wręczeniu róży');
       checkMommyDiscovery('wręczeniu róży Caitlyn');
       checkLeonDiscovery('wręczeniu róży Caitlyn');
       notifyChange();
@@ -2370,7 +2391,7 @@ window.GameEngine = (function () {
       const gained = addCharacterRep('leon', st.roseRep || 5);
       state.timers.leonRoseCdUntil = now + INTERVALS.ROSE_CD;
       pushNotification('Podarowałaś białą różę Leonowi 🤍🌹', `+${gained} reputacji u Leona! Kolejna róża za 5 minut.`, 'info');
-      applyRomanticRippleJealousy('leon');
+      applyRomanticRippleJealousy('leon', 'wręczeniu białej róży');
       checkMommyDiscovery('wręczeniu białej róży Leonowi', null, 'Leona');
       checkCaitlynDiscovery('wręczeniu białej róży Leonowi', 'leon');
       notifyChange();
@@ -2414,7 +2435,7 @@ window.GameEngine = (function () {
       state.timers.nextMommyDateAt = now + INTERVALS.MOMMY_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Randka z Mamusią: ${loc.name} 💕`, `Wspaniały wieczór! Zdobyto wyłącznie reputację: +${gained} pkt.`, 'mommy');
-      applyRomanticRippleJealousy('mommy');
+      applyRomanticRippleJealousy('mommy', `wyjściu na randkę (${loc.name})`);
       checkCaitlynDiscovery(`randce z Mamusią w miejscu: ${loc.name}`, 'mommy');
       checkLeonDiscovery(`randce z Mamusią w miejscu: ${loc.name}`);
     } else if (who === 'caitlyn') {
@@ -2423,7 +2444,7 @@ window.GameEngine = (function () {
       state.timers.nextCaitlynDateAt = now + INTERVALS.CAITLYN_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Tajna randka z Caitlyn: ${loc.name} 💙`, `Magiczna chwila! Reputacja z Caitlyn: +${gained} pkt.`, 'caitlyn');
-      applyRomanticRippleJealousy('caitlyn');
+      applyRomanticRippleJealousy('caitlyn', `wyjściu na randkę (${loc.name})`);
       checkMommyDiscovery(`randce z Caitlyn w miejscu: ${loc.name}`);
       checkLeonDiscovery(`randce z Caitlyn w miejscu: ${loc.name}`);
     } else if (who === 'leon') {
@@ -2432,7 +2453,7 @@ window.GameEngine = (function () {
       state.timers.nextLeonDateAt = now + INTERVALS.LEON_DATE;
       state.stats.datesHad += 1;
       pushNotification(`Randka z Leonem: ${loc.name} 🕶️`, `Niezwykle elegancki wieczór! Reputacja u Leona: +${gained} pkt.`, 'info');
-      applyRomanticRippleJealousy('leon');
+      applyRomanticRippleJealousy('leon', `wyjściu na randkę (${loc.name})`);
       checkMommyDiscovery(`randce z Leonem w miejscu: ${loc.name}`, null, 'Leona');
       checkCaitlynDiscovery(`randce z Leonem w miejscu: ${loc.name}`, 'leon');
     }
@@ -2931,7 +2952,7 @@ window.GameEngine = (function () {
     const repGained = addCharacterRep(who, ch.rep || 10);
     if (ch.diamonds) state.diamonds += ch.diamonds;
     if (ch.coins) state.coins += ch.coins;
-    applyRomanticRippleJealousy(who);
+    applyRomanticRippleJealousy(who, 'wspólnym wyjściu VIP');
     const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leon' : 'Mamusia');
     pushNotification(
       `💍 Wydarzenie VIP (${ev.tierLabel}) — ${nm}!`,

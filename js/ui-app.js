@@ -2429,13 +2429,13 @@
         jealousyHtml = `
           <div class="cold-banner" style="border-color:rgba(255,95,135,0.65);background:rgba(120,18,48,0.34);">
             🔥❄️ <strong>Mamusia jest głęboko zraniona i zazdrosna o Twój oficjalny związek z ${otherVipLabel}!</strong>
-            Bardzo jej się to nie spodobało — jej zazdrość eskaluje (<strong>${escapeHtml(jeal.label)}</strong>: -${jeal.repPenaltyPerAction} rep przy każdej romantycznej akcji z rywalem oraz x${jeal.catchMult.toFixed(2)} surowsze wpadki!).
+            Bardzo jej się to nie spodobało — jej zazdrość eskaluje (<strong>${escapeHtml(jeal.label)}</strong>: <strong>10% szans</strong>, że dowie się o mniej ważnych interakcjach z rywalem, takich jak róża, flirciarska odpowiedź w dialogu czy randka — dopiero wtedy tracisz <strong>-${jeal.repPenaltyPerAction} rep</strong>; wpadki bolą x${jeal.catchMult.toFixed(2)} bardziej!).
           </div>`;
       } else {
         const nm = who === 'caitlyn' ? 'Caitlyn' : 'Leon';
         jealousyHtml = `
           <div class="cold-banner" style="border-color:rgba(255,155,110,0.55);background:rgba(95,38,52,0.30);">
-            🔥💔 <strong>${nm}: ${escapeHtml(jeal.label)}!</strong> Widzi Twój oficjalny związek z ${otherVipLabel} — każda romantyczna akcja z rywalem zabiera tu <strong>-${jeal.repPenaltyPerAction} rep</strong>, a wpadki bolą <strong>x${jeal.catchMult.toFixed(2)}</strong> bardziej!
+            🔥💔 <strong>${nm}: ${escapeHtml(jeal.label)}!</strong> Widzi Twój oficjalny związek z ${otherVipLabel} — ma <strong>10% szans</strong>, że dowie się o mniej ważnych interakcjach z rywalem (róża, flirciarska odpowiedź, randka) i dopiero wtedy zabierze <strong>-${jeal.repPenaltyPerAction} rep</strong>, a wpadki bolą <strong>x${jeal.catchMult.toFixed(2)}</strong> bardziej!
           </div>`;
       }
     } else if (jeal.level >= 1 && jeal.rival) {
@@ -2443,7 +2443,7 @@
       jealousyHtml = `
         <div class="cold-banner" style="border-color:rgba(255,175,115,0.45);background:rgba(82,34,48,0.24);">
           🔥 <strong>${nm} — ${escapeHtml(jeal.label)}</strong> (z powodu Twojej bliskiej relacji z ${escapeHtml(jeal.rivalName)}):
-          każda randka lub róża dla rywala obniża tu reputację o <strong>-${jeal.repPenaltyPerAction} rep</strong>${jeal.level >= 2 ? ' i odblokowuje zazdrosne dialogi!' : '.'}
+          ma <strong>10% szans</strong>, że dowie się o mniej ważnych interakcjach z rywalem (róża, flirciarska odpowiedź w dialogu, randka) i dopiero wtedy stracisz tu <strong>-${jeal.repPenaltyPerAction} rep</strong>${jeal.level >= 2 ? ' (dodatkowo odblokowuje zazdrosne dialogi!)' : '.'}
         </div>`;
     }
 
