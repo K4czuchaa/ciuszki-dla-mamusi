@@ -9,9 +9,19 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.14.0';
+  const GAME_VERSION = '2.15.0';
 
   const CHANGELOG = [
+    {
+      version: '2.15.0',
+      date: '2026-12-11, 18:05',
+      title: 'Złe Zakończenia Wydarzenia Specjalnego Joe 100% Obsesji (Szklana Klatka!)',
+      changes: [
+        'Dodano możliwość trafienia na 💀 Złe Zakończenie we wszystkich 3 wariantach wydarzenia specjalnego Joe 100% Obsesji (Księgarnia, Opuszczona Oranżeria oraz Zatrzymana Winda)!',
+        'Zbyt lekkomyślne wybory — takie jak zbytnie zaufanie Joe i wejście na zaplecze, zbyt wczesne zdradzenie wezwania pomocy lub chciwość podczas ucieczki — mogą zakończyć się uwięzieniem w słynnej Szklanej Klatce!',
+        'Złe zakończenie ma realne konsekwencje: strata monet i biletu kasyna, spadek reputacji, utrzymanie wysokiej obsesji Joe (80%+), przerażający SMS oraz skandal w Plotkarze Pałacowej.'
+      ]
+    },
     {
       version: '2.14.0',
       date: '2026-12-11, 17:50',
@@ -3797,7 +3807,8 @@ window.GameWorld = (function () {
         options: [
           { text: '„Zmarzły mi dłonie, Joe... opowiedz mi, skąd wziąłeś tę wstążkę.” — zyskaj bezcenny czas! ⏳', next: 'step3_police', path: 'police' },
           { text: 'Wykorzystaj moment, gdy odwraca się po pudełko, i przesuń się ku zapleczu! 💨', next: 'step3_escape', path: 'escape' },
-          { text: '„Wyjmij telefon z głowy i pokaż mi lepiej, co masz w tej szkatułce — na moich warunkach.” 🖤', next: 'step3_queen', path: 'queen' }
+          { text: '„Wyjmij telefon z głowy i pokaż mi lepiej, co masz w tej szkatułce — na moich warunkach.” 🖤', next: 'step3_queen', path: 'queen' },
+          { text: 'Wyciągnij telefon i rzuć mu prosto w twarz: „Caitlyn już jedzie, koniec z Tobą!” ⚠️', ending: 'bad_exposed' }
         ]
       },
       step3_police: {
@@ -3844,7 +3855,8 @@ window.GameWorld = (function () {
         scene: 'Książki spadają z ogłuszającym łoskotem, zasypując przejście! Jesteś już na zapleczu — deszcz chłodzi Twoją twarz z uchylonego okna, a tuż obok leży skórzana sakiewka Joe z biletami i diamentami. Słyszysz, jak przedziera się przez stos tomów!',
         options: [
           { text: 'Złap sakiewkę w biegu, przeskocz parapet i zniknij w deszczowej alejce! 🗝️💨', ending: 'escape' },
-          { text: 'Zatrzaśnij za sobą drzwi zaplecza na zasuwkę i wyskocz prosto pod światła pałacowej bramy! 🌙', ending: 'escape' }
+          { text: 'Zatrzaśnij za sobą drzwi zaplecza na zasuwkę i wyskocz prosto pod światła pałacowej bramy! 🌙', ending: 'escape' },
+          { text: 'Zatrzymaj się na chwilę, żeby otworzyć także jego zamkniętą szklaną gablotę z diamentami! 💎⚠️', ending: 'bad_trap' }
         ]
       },
       // GAŁĄŹ 4: ŁAGODNE USPOKAJANIE (NOC W CIENIU ANTYKWARIATU)
@@ -3854,7 +3866,8 @@ window.GameWorld = (function () {
         options: [
           { text: 'Kiwaj głową spokojnie i obiecaj, że wrócisz tu jutro w dzień, jeśli pozwoli Ci odejść o świcie 🕯️', next: 'step3_cage', path: 'cage' },
           { text: 'Gdy nachyla się po zapałki, chwyć mosiężny klucz ze stolika i biegnij do drzwi! 🗝️', next: 'step3_escape', path: 'escape' },
-          { text: 'Zmuś go, by usiadł naprzeciwko, i przejmij inicjatywę twardym tonem: „Dość tego, Joe. Słuchaj mnie.” 🖤', next: 'step3_queen', path: 'queen' }
+          { text: 'Zmuś go, by usiadł naprzeciwko, i przejmij inicjatywę twardym tonem: „Dość tego, Joe. Słuchaj mnie.” 🖤', next: 'step3_queen', path: 'queen' },
+          { text: 'Wypij gorącą herbatę, którą dla Ciebie zaparzył, i zejdź z nim obejrzeć „sekretne zaplecze” 🕳️⚠️', ending: 'bad_cage' }
         ]
       },
       step3_cage: {
@@ -3862,7 +3875,8 @@ window.GameWorld = (function () {
         scene: 'Godziny wloką się w blasku dopalających się świec, gdy w końcu przez witrynę przebija się szary świt. Joe przeciera zmęczone oczy i powoli zbliża się do zamka, ściskając w dłoni diamentową broszkę: „Obiecałaś, że wrócisz, prawda?”',
         options: [
           { text: '„Oczywiście, Joe... tylko otwórz teraz drzwi.” — odbierz broszkę i wybiegnij na poranną ulicę! 🕯️', ending: 'cage' },
-          { text: 'Uśmiechnij się ostrożnie, przytaknij i wymknij się w chwili, gdy zamek ustępuje! 🌫️', ending: 'cage' }
+          { text: 'Uśmiechnij się ostrożnie, przytaknij i wymknij się w chwili, gdy zamek ustępuje! 🌫️', ending: 'cage' },
+          { text: '„Nigdy tu nie wrócę, jesteś szalony!” — wyrwij mu klucz prosto z ręki, zanim odsunie zasuwkę! ⚠️', ending: 'bad_cage' }
         ]
       },
       // GAŁĄŹ 5: ZŁOTY ALARM VIP DO MAMUSI!
@@ -4020,6 +4034,54 @@ window.GameWorld = (function () {
         tokens: 1,
         caitlynRep: 0,
         exp: 25
+      },
+      bad_cage: {
+        id: 'bad_cage',
+        isBadEnding: true,
+        title: '💀 Złe Zakończenie: Szklana Klatka w Piwnicy',
+        badge: '💀 Złe Zakończenie',
+        portrait: 'assets/char-joe.jpg',
+        epilogue: 'Zimne kliknięcie zamka za pancerną szybą zmroziło Ci krew w żyłach... Zbyt pochopny krok sprawił, że Joe zamknął Cię na całą noc w swojej słynnej Szklanej Klatce na zapleczu księgarni! Zabrał Twój telefon, wysłał chłodne wymówki w Twoim imieniu do pałacu i wypuścił Cię dopiero o zmierzchu następnego dnia — gdy straciłaś już pieniądze, bilet i zaufanie bliskich. „Widzisz, Ty? Teraz wiesz, że nigdy nie możesz mnie lekceważyć.”',
+        newObsession: 82,
+        diamonds: 0,
+        coins: -120,
+        tokens: -1,
+        mommyRep: -10,
+        caitlynRep: 0,
+        leonRep: 0,
+        exp: 10
+      },
+      bad_exposed: {
+        id: 'bad_exposed',
+        isBadEnding: true,
+        title: '🚨 Złe Zakończenie: Zdemaskowany Sygnał SOS',
+        badge: '💀 Złe Zakończenie',
+        portrait: 'assets/char-joe.jpg',
+        epilogue: 'Zdradziłaś swój plan o dwie minuty za wcześnie! W oczach Joe błysnęła lodowata panika — błyskawicznie wyrwał Ci telefon, wyłączył nadajnik i zamknął Cię w ukrytym przejściu za regałami, zanim ratunek w ogóle zdążył zapukać do drzwi! Kiedy w końcu wypuścił Cię o świcie w bocznej alejce, z Twojej torebki zniknęły monety i bilet, a w pałacu wybuchł skandal o Twoje tajemnicze zniknięcie.',
+        newObsession: 80,
+        diamonds: 0,
+        coins: -110,
+        tokens: -1,
+        mommyRep: -10,
+        caitlynRep: -6,
+        leonRep: 0,
+        exp: 10
+      },
+      bad_trap: {
+        id: 'bad_trap',
+        isBadEnding: true,
+        title: '🕳️ Złe Zakończenie: Pułapka na Zapleczu',
+        badge: '💀 Złe Zakończenie',
+        portrait: 'assets/char-joe.jpg',
+        epilogue: 'Chwila zwłoki kosztowała Cię wolność! Gdy sięgnęłaś po zamkniętą gablotę ze skarbami, Joe błyskawicznie odciął drogę do okna i zatrzasnął za Tobą ciężkie drzwi zaplecza. Spędziłaś koszmarną noc pod jego czujnym spojrzeniem, tracąc monety, bilet i cenną reputację w pałacu — a jego obsesja niemal nie opadła!',
+        newObsession: 80,
+        diamonds: 0,
+        coins: -125,
+        tokens: -1,
+        mommyRep: -10,
+        caitlynRep: 0,
+        leonRep: 0,
+        exp: 10
       }
     }
   };
@@ -4052,7 +4114,8 @@ window.GameWorld = (function () {
           options: [
             { text: '„Podziwiam błyskawice, Joe... opowiedz mi, co ukryłeś w tym kuferku.” — kup bezcenny czas! ⏳', next: 'step3_police', path: 'police' },
             { text: 'Kiedy stawia latarnię na kamiennym stole, rzuć się ku bocznym drzwiom szklarni! 💨', next: 'step3_escape', path: 'escape' },
-            { text: '„Połóż kuferek przede mną i słuchaj mnie uważnie, Joe.” 🖤', next: 'step3_queen', path: 'queen' }
+            { text: '„Połóż kuferek przede mną i słuchaj mnie uważnie, Joe.” 🖤', next: 'step3_queen', path: 'queen' },
+            { text: 'Krzyknij wściekle: „Straż Piltover już tu biegnie, zaraz Cię zamkną!” ⚠️', ending: 'bad_exposed' }
           ]
         },
         step3_police: {
@@ -4094,7 +4157,8 @@ window.GameWorld = (function () {
           scene: 'Oranżeria pogrąża się w mroku! Przeskakujesz nad mokrymi liśćmi, otwierasz zardzewiałą zasuwę i wypadasz w pachnący deszczem ogród różany, słysząc w oddali wściekłe nawoływanie Joe!',
           options: [
             { text: 'Pobiegnij prosto ku rozświetlonym tarasom pałacu z sakiewką w dłoni! 🗝️💨', ending: 'escape' },
-            { text: 'Zatrzaśnij furtkę od zewnątrz na klamkę i zniknij bezpiecznie w alejce! 🌙', ending: 'escape' }
+            { text: 'Zatrzaśnij furtkę od zewnątrz na klamkę i zniknij bezpiecznie w alejce! 🌙', ending: 'escape' },
+            { text: 'Wróć na moment po jego zamknięty aksamitny kuferek pod orchideami! 💎⚠️', ending: 'bad_trap' }
           ]
         },
         step2_cage: {
@@ -4103,14 +4167,16 @@ window.GameWorld = (function () {
           options: [
             { text: 'Rozmawiaj z nim łagodnie przy herbacie i przekonaj go, by otworzył bramę po burzy 🕯️', next: 'step3_cage', path: 'cage' },
             { text: 'Gdy nalewa herbatę, podkradnij klucz od kłódki z jego kieszeni i biegnij! 🗝️', next: 'step3_escape', path: 'escape' },
-            { text: 'Zmień ton na chłodny i stanowczy: „Koniec tej gry, Joe. Oddaj klucz teraz.” 🖤', next: 'step3_queen', path: 'queen' }
+            { text: 'Zmień ton na chłodny i stanowczy: „Koniec tej gry, Joe. Oddaj klucz teraz.” 🖤', next: 'step3_queen', path: 'queen' },
+            { text: 'Wypij jego dziwnie słodką herbatę jaśminową i usiądź w głębi zamkniętej szklarni 🕳️⚠️', ending: 'bad_cage' }
           ]
         },
         step3_cage: {
           stepNum: 3,
           scene: 'Nad ranem ulewa cichnie, a przez szklaną kopułę wpada chłodny błękitny świt. Joe w końcu otwiera łańcuch, wciskając Ci w dłoń kryształową spinkę z oranżerii: „Ta noc zostanie naszym sekretem, prawda?”',
           options: [
-            { text: 'Przytaknij ostrożnie, weź spinkę i natychmiast opuść oranżerię! 🕯️', ending: 'cage' }
+            { text: 'Przytaknij ostrożnie, weź spinkę i natychmiast opuść oranżerię! 🕯️', ending: 'cage' },
+            { text: 'Rzuć mu spinką w twarz: „Nigdy więcej się do mnie nie zbliżaj!” — zanim zdjął łańcuch! ⚠️', ending: 'bad_cage' }
           ]
         },
         step2_mommy: {
@@ -4158,6 +4224,11 @@ window.GameWorld = (function () {
           ...JOE_100_EVENT.endings.escape,
           title: '🌿 Sprytna Ucieczka przez Ogród Różany',
           epilogue: 'Zgaszenie latarni całkowicie zmyliło Joe! Zanim odnalazł drogę między mokrymi paprociami, już wybiegłaś przez ogród różany z jego sakiewką pełną diamentów i biletów!'
+        },
+        bad_cage: {
+          ...JOE_100_EVENT.endings.bad_cage,
+          title: '💀 Złe Zakończenie: Więzień Szklanej Oranżerii',
+          epilogue: 'Deszcz zagłuszył Twoje krzyki... Joe zamknął za Tobą kuty łańcuch i odciął Cię od pałacu aż do następnego wieczora! Zarekwirował telefon, w Twoim imieniu odwołał wszystkie spotkania i zostawił Cię z pustszą torebką oraz rysą na reputacji.'
         }
       }
     },
@@ -4185,7 +4256,8 @@ window.GameWorld = (function () {
           options: [
             { text: '„Widok jest oszałamiający, Joe... opowiedz mi o tym sejfie VIP.” — graj na czas! ⏳', next: 'step3_police', path: 'police' },
             { text: 'Gdy zerka przez szybę na miasto, sięgnij błyskawicznie po przycisk awaryjnego zjazdu! 💨', next: 'step3_escape', path: 'escape' },
-            { text: '„Bo zaraz pojedziemy tam, gdzie JA chcę. Oddaj klucz.” 🖤', next: 'step3_queen', path: 'queen' }
+            { text: '„Bo zaraz pojedziemy tam, gdzie JA chcę. Oddaj klucz.” 🖤', next: 'step3_queen', path: 'queen' },
+            { text: 'Pokaż mu ekran telefonu: „Caitlyn już przejęła windę, przegrałeś!” ⚠️', ending: 'bad_exposed' }
           ]
         },
         step3_police: {
@@ -4225,7 +4297,8 @@ window.GameWorld = (function () {
           stepNum: 3,
           scene: 'Dzwonek piętra rozbrzmiewa, drzwi otwierają się na 39. piętrze! Zanim zdezorientowany Joe zdąży przekręcić klucz ponownie, już mkniesz marmurowym korytarzem w stronę schodów VIP!',
           options: [
-            { text: 'Zbiegnij do holu z cenną sakiewką Joe i bezpiecznie wróć do pałacu! 🗝️💨', ending: 'escape' }
+            { text: 'Zbiegnij do holu z cenną sakiewką Joe i bezpiecznie wróć do pałacu! 🗝️💨', ending: 'escape' },
+            { text: 'Zostań na 39. piętrze, żeby wyłamać jego prywatny sejf VIP! 💎⚠️', ending: 'bad_trap' }
           ]
         },
         step2_cage: {
@@ -4234,14 +4307,16 @@ window.GameWorld = (function () {
           options: [
             { text: 'Spokojnie wysłuchaj jego opowieści i namów go, by wreszcie uruchomił windę 🕯️', next: 'step3_cage', path: 'cage' },
             { text: 'Kiedy odwraca wzrok ku szybie, chwyć klucz z panelu i zjedź na dół! 🗝️', next: 'step3_escape', path: 'escape' },
-            { text: 'Przejmij kontrolę stanowczym głosem: „Wystarczy tej dramaturgii, Joe. Włącz windę.” 🖤', next: 'step3_queen', path: 'queen' }
+            { text: 'Przejmij kontrolę stanowczym głosem: „Wystarczy tej dramaturgii, Joe. Włącz windę.” 🖤', next: 'step3_queen', path: 'queen' },
+            { text: 'Zaufaj mu i pozwól zawieźć się na jego prywatne, zamknięte piętro „tylko na rozmowę” 🕳️⚠️', ending: 'bad_cage' }
           ]
         },
         step3_cage: {
           stepNum: 3,
           scene: 'Po długiej, napiętej rozmowie nad śpiącym miastem Joe wreszcie przekręca mosiężny klucz. Gdy drzwi otwierają się na parterze, wsuwa Ci do dłoni błyszczący diamentowy brelok: „Dziękuję za tę noc, Ty.”',
           options: [
-            { text: 'Wyjdź szybko z windy i odetchnij świeżym powietrzem przed wejściem! 🕯️', ending: 'cage' }
+            { text: 'Wyjdź szybko z windy i odetchnij świeżym powietrzem przed wejściem! 🕯️', ending: 'cage' },
+            { text: 'Odrzuć jego brelok i zagroź mu strażą, zanim drzwi w pełni się otworzą! ⚠️', ending: 'bad_cage' }
           ]
         },
         step2_mommy: {
@@ -4289,6 +4364,11 @@ window.GameWorld = (function () {
           ...JOE_100_EVENT.endings.escape,
           title: '🎭 Błyskawiczna Ucieczka na 39. Piętrze',
           epilogue: 'Twój refleks przy panelu serwisowym całkowicie zaskoczył księgarza! Wyskoczyłaś na 39. piętrze z jego cennym etui zanim zdążył zareagować!'
+        },
+        bad_cage: {
+          ...JOE_100_EVENT.endings.bad_cage,
+          title: '💀 Złe Zakończenie: Zamknięty Apartament na 40. Piętrze',
+          epilogue: 'Winda ruszyła w górę zamiast w dół... Zanim zdążyłaś zareagować, Joe zablokował wyjście z prywatnego apartamentu bez zasięgu i zabrał Twój telefon aż do kolejnego wieczora! Gdy wreszcie wróciłaś do pałacu, brakowało Ci monet, biletu, a pałac huczał od plotek.'
         }
       }
     }

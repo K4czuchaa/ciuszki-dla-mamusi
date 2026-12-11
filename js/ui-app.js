@@ -857,27 +857,36 @@
         if (ending.leonRep) repChips.push(`<div class="stat-chip">🕶️ Leon: <strong style="color:${ending.leonRep < 0 ? '#ff8fa3' : 'inherit'};">${ending.leonRep > 0 ? '+' : ''}${ending.leonRep} rep</strong></div>`);
       }
 
+      const isBad = Boolean(ending.isBadEnding);
+      if (Sfx) { if (isBad) Sfx.playLose(); else Sfx.playWin(); }
+      const borderCol = isBad ? '#ff3b6b' : '#52c49a';
+      const badgeCol = isBad ? '#ff8fa3' : '#a6e3c8';
+      const bgGrad = isBad
+        ? 'linear-gradient(rgba(48,8,18,0.72),rgba(14,6,12,0.96))'
+        : 'linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94))';
+
       openModal(`
-        <div style="background:linear-gradient(rgba(12,24,22,0.55),rgba(10,14,18,0.94)),url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid #52c49a;margin-bottom:14px;">
+        <div style="background:${bgGrad},url('assets/bg-date.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid ${borderCol};margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-            <img src="${ending.portrait || 'assets/char-joe.jpg'}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #52c49a;" />
+            <img src="${ending.portrait || 'assets/char-joe.jpg'}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid ${borderCol};" />
             <div>
-              <div class="small-note" style="color:#a6e3c8;">${escapeHtml(ending.badge)}</div>
-              <h2 style="color:#fff;">${escapeHtml(ending.title)}</h2>
+              <div class="small-note" style="color:${badgeCol};font-weight:700;">${escapeHtml(ending.badge)}</div>
+              <h2 style="color:${isBad ? '#ffb3c4' : '#fff'};">${escapeHtml(ending.title)}</h2>
             </div>
           </div>
           <p class="dialogue-quote">${escapeHtml(ending.epilogue)}</p>
+          ${isBad ? `<div class="small-note" style="color:#ff9eb5;margin-top:8px;">⚠️ Złe zakończenie! Obsesja Joe pozostała niebezpiecznie wysoka (${ending.newObsession}%), a w Telefonie pojawiła się niepokojąca wiadomość i skandal w Plotkarze!</div>` : ''}
         </div>
         <div class="rep-box">
-          <div class="stat-chip">👁️ Obsesja Joe: <strong>${ending.newObsession}%</strong></div>
+          <div class="stat-chip">👁️ Obsesja Joe: <strong style="color:${isBad ? '#ff8fa3' : 'inherit'};">${ending.newObsession}%</strong></div>
           ${ending.diamonds ? `<div class="stat-chip">💎 Diamenty: <strong>+${ending.diamonds}</strong></div>` : ''}
-          ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong>${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
-          ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong>+${ending.tokens}</strong></div>` : ''}
+          ${ending.coins ? `<div class="stat-chip">${COIN_ICO} Monety: <strong style="color:${ending.coins < 0 ? '#ff8fa3' : 'inherit'};">${ending.coins > 0 ? '+' : ''}${ending.coins}</strong></div>` : ''}
+          ${ending.tokens ? `<div class="stat-chip">${TICKET_ICO} Bilety: <strong style="color:${ending.tokens < 0 ? '#ff8fa3' : 'inherit'};">${ending.tokens > 0 ? '+' : ''}${ending.tokens}</strong></div>` : ''}
           ${repChips.join('')}
           <div class="stat-chip">✨ <strong>+${ending.exp} EXP</strong></div>
         </div>
         <div style="text-align:right;margin-top:14px;">
-          <button class="btn btn-joe" id="joe-ev-done">Zamknij rozdział 🧢</button>
+          <button class="btn ${isBad ? 'btn-danger' : 'btn-joe'}" id="joe-ev-done">${isBad ? 'Wróć do pałacu ze strachem 💀' : 'Zamknij rozdział 🧢'}</button>
         </div>
       `);
       document.getElementById('joe-ev-done').onclick = () => { closeModal(); renderAll(); };
@@ -3891,6 +3900,7 @@
             <div class="rep-box">
               <div class="stat-chip">👁️ Obsesja Joe: <strong>${obs}%</strong></div>
               <div class="stat-chip">📌 Status: <strong>${obsLabel}</strong></div>
+              ${s.joe100BadEndings > 0 ? `<div class="stat-chip" style="border-color:rgba(255,59,107,0.55);color:#ff9eb5;">💀 Złe zakończenia: <strong>${s.joe100BadEndings}</strong></div>` : ''}
             </div>
             <div class="obs-bar" title="Poziom obsesji Joe">
               <div class="obs-fill" style="width:${obs}%;"></div>

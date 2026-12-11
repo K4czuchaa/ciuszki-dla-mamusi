@@ -114,6 +114,7 @@ window.GameEngine = (function () {
       joe100LastVariantId: null,
       joe100LastEnding: null,
       joe100Completed: 0,
+      joe100BadEndings: 0,
       vipTierQuestTriggered: {},
       pendingPopularityEvent: null,
       seenPopularityMilestones: [],
@@ -302,6 +303,7 @@ window.GameEngine = (function () {
         joe100LastVariantId: parsed.joe100LastVariantId || null,
         joe100LastEnding: parsed.joe100LastEnding || null,
         joe100Completed: parsed.joe100Completed || 0,
+        joe100BadEndings: parsed.joe100BadEndings || 0,
         vipTierQuestTriggered: (parsed.vipTierQuestTriggered && typeof parsed.vipTierQuestTriggered === 'object') ? { ...parsed.vipTierQuestTriggered } : {},
         pendingPopularityEvent: parsed.pendingPopularityEvent || null,
         seenPopularityMilestones: Array.isArray(parsed.seenPopularityMilestones) ? parsed.seenPopularityMilestones.slice() : [],
@@ -2730,6 +2732,9 @@ window.GameEngine = (function () {
     state.joe100LastEnding = ending.id;
     state.joe100LastEndingBadge = ending.badge;
     state.joe100Completed = (state.joe100Completed || 0) + 1;
+    if (ending.isBadEnding) {
+      state.joe100BadEndings = (state.joe100BadEndings || 0) + 1;
+    }
     state.joeObsession = ending.newObsession;
     if (ending.diamonds) state.diamonds = Math.max(0, state.diamonds + ending.diamonds);
     if (ending.coins) state.coins = Math.max(0, state.coins + ending.coins);
@@ -2806,11 +2811,36 @@ window.GameEngine = (function () {
       });
       if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
       state.phoneUnread = (state.phoneUnread || 0) + 1;
+    } else if (ending.isBadEnding) {
+      state.phoneMessages.unshift({
+        entryId: 'pm_joe_bad_' + Date.now(),
+        sender: 'joe',
+        name: 'Joe',
+        avatar: 'assets/char-joe.jpg',
+        text: 'Cześć, Ty... Szkoda, że musiałaś w końcu wrócić do pałacu. Ale po tej nocy oboje wiemy, że nigdy przede mną nie uciekniesz. — J.',
+        reaction: 'Zostaw mnie w spokoju, Joe! 😰',
+        time: nowTime,
+        replied: false
+      });
+      if (state.phoneMessages.length > 30) state.phoneMessages.length = 30;
+      if (Array.isArray(state.gossipArticles)) {
+        state.gossipArticles.unshift({
+          entryId: 'gse_joe_bad_' + Date.now(),
+          id: 'gs_joe_bad_' + Date.now(),
+          tag: '🚨 TAJEMNICZE ZNIKNIĘCIE',
+          headline: 'Szok w pałacu! Gdzie zniknęła nasza księżniczka przez całą noc?!',
+          body: 'Dwór huczy od niepokojących plotek — gwiazda pałacu zniknęła bez śladu na całą noc, a z jej telefonu przychodziły dziwnie chłodne i zdawkowe odpowiedzi. Czyżby ktoś więził ją w cieniu miasta?',
+          hot: '🔥 9.4 tys. komentarzy!',
+          time: nowTime
+        });
+        if (state.gossipArticles.length > 24) state.gossipArticles.length = 24;
+      }
+      state.phoneUnread = (state.phoneUnread || 0) + 1;
     }
 
     const notifKind = chosenRescuer
       ? (chosenRescuer.notifType || 'info')
-      : (ending.id === 'cage' ? 'danger' : ((ending.id === 'mommy_rescue' || ending.id === 'mommy_rescue_over_leon') ? 'mommy' : ((ending.id === 'leon_rescue' || ending.id === 'leon_rescue_over_mommy') ? 'info' : 'joe')));
+      : ((ending.isBadEnding || ending.id === 'cage') ? 'danger' : ((ending.id === 'mommy_rescue' || ending.id === 'mommy_rescue_over_leon') ? 'mommy' : ((ending.id === 'leon_rescue' || ending.id === 'leon_rescue_over_mommy') ? 'info' : 'joe')));
     pushNotification(
       `Wydarzenie Joe: ${ending.title}`,
       `${ending.badge} — Obsesja Joe ustawiona na ${ending.newObsession}%.`,
