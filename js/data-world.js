@@ -9,9 +9,17 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.13.0';
+  const GAME_VERSION = '2.13.1';
 
   const CHANGELOG = [
+    {
+      version: '2.13.1',
+      date: '2026-12-11, 17:42',
+      title: 'Naturalne, Wyraziste Odcienie Blondu (Bez Siwizny i Bez Jaskrawej Żółci)',
+      changes: [
+        'Skalibrowano paletę wszystkich fryzur blond oraz ich wariantów kolorystycznych (Szampański, Waniliowy, Miodowy, Karmelowy, Piaskowy i Truskawkowy Blond) dokładnie pod naturalny odcień włosów lalki — włosy są teraz wyraźnie i szlachetnie blond, bez białego/siwego odcienia i bez przesadnej żółci!'
+      ]
+    },
     {
       version: '2.13.0',
       date: '2026-12-11, 17:35',

@@ -240,25 +240,25 @@ window.GameWardrobe = (function () {
     { id: 'drs_midnight_star_gown', category: 'cale_sukienki', slot: 'fullDress', name: 'Granatowa Suknia Balowa Gwiazd Północy', price: 45, tags: ['ksiezniczka', 'niebieski', 'balowy', 'wieczorowy'], style: { type: 'princessGown', c1: '#3556b5', c2: '#0c1640', trim: '#ffe899', neckline: 'offShoulder', draped: true, sparkle: true } },
     { id: 'drs_coral_sunset_cocktail', category: 'cale_sukienki', slot: 'fullDress', name: 'Koralowa Sukienka Koktajlowa Riwiera', price: 37, tags: ['czerwony', 'romantyczny', 'seksowny', 'casual'], style: { type: 'cocktailMini', c1: '#ff8e75', c2: '#c23a28', trim: '#fff4d6', sparkle: true } },
 
-    // ======================== 8. FRYZURY (NATURALNIEJSZY, MNIEJ ŻÓŁTY BLOND + 5 NOWYCH FRYZUR!) ========================
-    { id: 'hair_hollywood_waves', category: 'fryzury', slot: 'hair', name: 'Platynowe Fale Hollywood', price: 18, tags: ['blond', 'elegancki', 'wieczorowy'], style: { type: 'waves', c1: '#f8f5ef', c2: '#d5cdc0', c3: '#9a8f80' } },
-    { id: 'hair_princess_curls', category: 'fryzury', slot: 'hair', name: 'Długie Szampańskie Loki Księżniczki', price: 22, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'longCurls', c1: '#f5efe4', c2: '#cebfa8', c3: '#94826a' } },
-    { id: 'hair_silky_straight', category: 'fryzury', slot: 'hair', name: 'Jedwabisty Długi Blond Prosty', price: 17, tags: ['blond', 'casual', 'seksowny'], style: { type: 'longStraight', c1: '#f7f3ea', c2: '#d2c6b3', c3: '#968773' } },
-    { id: 'hair_rapunzel_braid', category: 'fryzury', slot: 'hair', name: 'Królewski Warkocz z Kwiatami', price: 23, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'royalBraid', c1: '#f3ede0', c2: '#c9b99f', c3: '#8e7d65' } },
-    { id: 'hair_space_buns', category: 'fryzury', slot: 'hair', name: 'Podwójne Koczki Wróżki', price: 19, tags: ['blond', 'romantyczny', 'casual'], style: { type: 'spaceBuns', c1: '#f6f1e7', c2: '#d1c3ad', c3: '#958570' } },
-    { id: 'hair_royal_updo', category: 'fryzury', slot: 'hair', name: 'Królewski Kok Balowy', price: 22, tags: ['blond', 'ksiezniczka', 'balowy', 'formalny'], style: { type: 'royalUpdo', c1: '#f7f4ec', c2: '#d4c9b7', c3: '#998c78' } },
+    // ======================== 8. FRYZURY (NATURALNY, SZLACHETNY BLOND — BEZ ŻÓŁCI I BEZ SIWIZNY!) ========================
+    { id: 'hair_hollywood_waves', category: 'fryzury', slot: 'hair', name: 'Szampańskie Fale Hollywood', price: 18, tags: ['blond', 'elegancki', 'wieczorowy'], style: { type: 'waves', c1: '#f8e3c0', c2: '#e0bb8b', c3: '#b18454' } },
+    { id: 'hair_princess_curls', category: 'fryzury', slot: 'hair', name: 'Długie Szampańskie Loki Księżniczki', price: 22, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'longCurls', c1: '#f7ddb0', c2: '#dcb076', c3: '#a87842' } },
+    { id: 'hair_silky_straight', category: 'fryzury', slot: 'hair', name: 'Jedwabisty Długi Blond Prosty', price: 17, tags: ['blond', 'casual', 'seksowny'], style: { type: 'longStraight', c1: '#f8e2bd', c2: '#dfb887', c3: '#ae8050' } },
+    { id: 'hair_rapunzel_braid', category: 'fryzury', slot: 'hair', name: 'Królewski Warkocz z Kwiatami', price: 23, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'royalBraid', c1: '#f6ddb4', c2: '#dab27d', c3: '#a67947' } },
+    { id: 'hair_space_buns', category: 'fryzury', slot: 'hair', name: 'Podwójne Koczki Wróżki', price: 19, tags: ['blond', 'romantyczny', 'casual'], style: { type: 'spaceBuns', c1: '#f9e5c2', c2: '#e1bc8c', c3: '#b08454' } },
+    { id: 'hair_royal_updo', category: 'fryzury', slot: 'hair', name: 'Królewski Kok Balowy', price: 22, tags: ['blond', 'ksiezniczka', 'balowy', 'formalny'], style: { type: 'royalUpdo', c1: '#f8e4c1', c2: '#e0bc8d', c3: '#af8354' } },
     // +5 FRYZUR BLOND Z PRZEDZIAŁKIEM NA ŚRODKU
-    { id: 'hair_half_up_ribbon', category: 'fryzury', slot: 'hair', name: 'Półupięcie z Różową Wstążką', price: 20, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'halfUpRibbon', c1: '#f6f2ea', c2: '#d2c5b2', c3: '#968774', ribbon: '#ff96c0' } },
-    { id: 'hair_waterfall_waves', category: 'fryzury', slot: 'hair', name: 'Kaszmirowe Fale Kaskadowe', price: 22, tags: ['blond', 'elegancki', 'romantyczny'], style: { type: 'waterfallWaves', c1: '#f2eadc', c2: '#c6b499', c3: '#8a775e' } },
-    { id: 'hair_pearl_chignon', category: 'fryzury', slot: 'hair', name: 'Niski Kok Paryski z Perłami', price: 20, tags: ['blond', 'formalny', 'elegancki'], style: { type: 'lowChignon', c1: '#faf7f1', c2: '#dad1c2', c3: '#9e9381' } },
-    { id: 'hair_twin_braids', category: 'fryzury', slot: 'hair', name: 'Dwa Delikatne Warkoczyki Wróżki', price: 20, tags: ['blond', 'romantyczny', 'casual'], style: { type: 'twinBraids', c1: '#f4efe5', c2: '#ccbda7', c3: '#91806a' } },
-    { id: 'hair_platinum_layered', category: 'fryzury', slot: 'hair', name: 'Cieniowany Platynowy Blond do Ramion', price: 18, tags: ['blond', 'casual', 'seksowny'], style: { type: 'layeredLob', c1: '#faf9f7', c2: '#dad7d0', c3: '#9d9890' } },
-    // +5 NOWYCH CHŁODNYCH FRYZUR BLOND (v2.13.0)
-    { id: 'hair_nordic_ice_waves', category: 'fryzury', slot: 'hair', name: 'Nordyckie Fale Lodowej Platyny', price: 23, tags: ['blond', 'elegancki', 'wieczorowy', 'bialy'], style: { type: 'waves', c1: '#fcfcfd', c2: '#dbd9df', c3: '#9b98a3' } },
-    { id: 'hair_rose_pearl_curls', category: 'fryzury', slot: 'hair', name: 'Loki Perłowy Róż-Blond', price: 24, tags: ['blond', 'romantyczny', 'ksiezniczka'], style: { type: 'longCurls', c1: '#faf0ee', c2: '#d6bdb9', c3: '#9b7f7c' } },
-    { id: 'hair_ash_beige_waterfall', category: 'fryzury', slot: 'hair', name: 'Popielaty Beż Kaskadowe Fale', price: 23, tags: ['blond', 'elegancki', 'casual'], style: { type: 'waterfallWaves', c1: '#f2efe9', c2: '#c7c0b4', c3: '#8a8275' } },
-    { id: 'hair_silver_chignon', category: 'fryzury', slot: 'hair', name: 'Srebrzysty Kok Królowej Śniegu', price: 22, tags: ['blond', 'formalny', 'balowy'], style: { type: 'royalUpdo', c1: '#f7f8fa', c2: '#d1d5de', c3: '#8f94a1' } },
-    { id: 'hair_sand_silk_straight', category: 'fryzury', slot: 'hair', name: 'Piaskowy Jedwabny Blond Prosty', price: 21, tags: ['blond', 'casual', 'elegancki'], style: { type: 'longStraight', c1: '#f3ede3', c2: '#c9bcaa', c3: '#8c7e6c' } },
+    { id: 'hair_half_up_ribbon', category: 'fryzury', slot: 'hair', name: 'Półupięcie z Różową Wstążką', price: 20, tags: ['blond', 'ksiezniczka', 'romantyczny'], style: { type: 'halfUpRibbon', c1: '#f7e1bd', c2: '#deb888', c3: '#ac7f4f', ribbon: '#ff96c0' } },
+    { id: 'hair_waterfall_waves', category: 'fryzury', slot: 'hair', name: 'Miodowe Fale Kaskadowe', price: 22, tags: ['blond', 'elegancki', 'romantyczny'], style: { type: 'waterfallWaves', c1: '#f5d8a8', c2: '#d7a86b', c3: '#a2713b' } },
+    { id: 'hair_pearl_chignon', category: 'fryzury', slot: 'hair', name: 'Niski Kok Paryski z Perłami', price: 20, tags: ['blond', 'formalny', 'elegancki'], style: { type: 'lowChignon', c1: '#fae8c8', c2: '#e4c395', c3: '#b58c5b' } },
+    { id: 'hair_twin_braids', category: 'fryzury', slot: 'hair', name: 'Dwa Delikatne Warkoczyki Wróżki', price: 20, tags: ['blond', 'romantyczny', 'casual'], style: { type: 'twinBraids', c1: '#f7dfba', c2: '#dcb584', c3: '#aa7d4c' } },
+    { id: 'hair_platinum_layered', category: 'fryzury', slot: 'hair', name: 'Cieniowany Jasny Blond do Ramion', price: 18, tags: ['blond', 'casual', 'seksowny'], style: { type: 'layeredLob', c1: '#fbead0', c2: '#e6c89d', c3: '#b89162' } },
+    // +5 NOWYCH FRYZUR BLOND (v2.13.1 — ciepły, naturalny, wyrazisty blond!)
+    { id: 'hair_nordic_ice_waves', category: 'fryzury', slot: 'hair', name: 'Słoneczne Fale Miodowy Blond', price: 23, tags: ['blond', 'elegancki', 'wieczorowy'], style: { type: 'waves', c1: '#f7dcac', c2: '#dcaf70', c3: '#a7763d' } },
+    { id: 'hair_rose_pearl_curls', category: 'fryzury', slot: 'hair', name: 'Loki Truskawkowy Blond', price: 24, tags: ['blond', 'romantyczny', 'ksiezniczka'], style: { type: 'longCurls', c1: '#f9dcd0', c2: '#dda890', c3: '#aa725a' } },
+    { id: 'hair_ash_beige_waterfall', category: 'fryzury', slot: 'hair', name: 'Beżowy Blond Kaskadowe Fale', price: 23, tags: ['blond', 'elegancki', 'casual'], style: { type: 'waterfallWaves', c1: '#f2dcba', c2: '#d3af82', c3: '#9e774c' } },
+    { id: 'hair_silver_chignon', category: 'fryzury', slot: 'hair', name: 'Karmelowy Kok Księżniczki', price: 22, tags: ['blond', 'formalny', 'balowy'], style: { type: 'royalUpdo', c1: '#f0cfa0', c2: '#ce9c63', c3: '#966634' } },
+    { id: 'hair_sand_silk_straight', category: 'fryzury', slot: 'hair', name: 'Pszeniczny Jedwabny Blond Prosty', price: 21, tags: ['blond', 'casual', 'elegancki'], style: { type: 'longStraight', c1: '#f6e1bc', c2: '#dbb684', c3: '#a97e4c' } },
 
     // ======================== 9. OKULARY (+5 NOWYCH) ========================
     { id: 'gls_cateye_gold', category: 'okulary', slot: 'glasses', name: 'Kocie okulary w złotej oprawie', price: 12, tags: ['elegancki', 'zloty', 'casual'], style: { type: 'catEye', frame: '#e6b850', lens: 'rgba(35,18,40,0.62)' } },
@@ -631,13 +631,13 @@ window.GameWardrobe = (function () {
     { id: 'v_pearl', label: 'Perłowa Biel', swatch: '#f5f7fc', frame: '#fffaf5', lens: 'rgba(48,36,68,0.54)', tag: 'bialy' }
   ];
 
-  // Naturalne, chłodne i wyraźnie różne odcienie blondu (zero "bananowej żółci"!)
+  // Naturalne, wyraźnie blond (zero siwizny/bieli i zero jaskrawej żółci!)
   const HAIR_BLONDE_PALETTE = [
-    { id: 'v_ice_plat', label: 'Lodowa Platyna', swatch: '#f2f3f7', c1: '#fcfcfd', c2: '#d8d9e0', c3: '#9496a3' },
-    { id: 'v_ash_beige', label: 'Popielaty Beż', swatch: '#c9bfb2', c1: '#efeae2', c2: '#bfb5a6', c3: '#807668' },
-    { id: 'v_rose_pearl', label: 'Perłowy Róż-Blond', swatch: '#e6c2be', c1: '#faefed', c2: '#d4b5b0', c3: '#967672' },
-    { id: 'v_warm_sand', label: 'Piaskowy Kaszmir', swatch: '#d6bfa0', c1: '#f2e8d8', c2: '#c2ab8c', c3: '#856e52' },
-    { id: 'v_silver_mist', label: 'Srebrny Szron', swatch: '#cfd4de', c1: '#f5f7fa', c2: '#c4cad6', c3: '#818896' }
+    { id: 'v_vanilla_blond', label: 'Waniliowy Blond', swatch: '#efd5a8', c1: '#fae8c8', c2: '#e4c494', c3: '#b58d5a' },
+    { id: 'v_honey_blond', label: 'Miodowy Blond', swatch: '#dfb06e', c1: '#f7dba8', c2: '#daa864', c3: '#a37035' },
+    { id: 'v_caramel_blond', label: 'Karmelowy Blond', swatch: '#c78f56', c1: '#edd0a2', c2: '#c99359', c3: '#8f5d2f' },
+    { id: 'v_strawberry_blond', label: 'Truskawkowy Blond', swatch: '#e5b299', c1: '#f9ddd0', c2: '#dda890', c3: '#aa725a' },
+    { id: 'v_beige_blond', label: 'Piaskowy Blond', swatch: '#d4b386', c1: '#f2dcba', c2: '#d2af82', c3: '#9d774c' }
   ];
 
   function hashSeed(str) {

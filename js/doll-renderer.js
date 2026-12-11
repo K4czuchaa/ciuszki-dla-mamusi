@@ -425,15 +425,15 @@ window.DollRenderer = (function () {
       const c = hexToRgb(hex);
       return [c.r / 255, c.g / 255, c.b / 255];
     };
-    const base1 = c1 || '#f7f1e5';
-    const base2 = c2 || '#d6c6ac';
-    const base3 = c3 || '#a69378';
-    const s0 = mixHex(base3, '#524740', 0.56);
-    const s1 = mixHex(base3, '#524740', 0.24);
+    const base1 = c1 || '#f7e2c0';
+    const base2 = c2 || '#dfba8b';
+    const base3 = c3 || '#b08354';
+    const s0 = mixHex(base3, '#634427', 0.54);
+    const s1 = mixHex(base3, '#634427', 0.22);
     const s2 = base3;
     const s3 = base2;
-    const s4 = mixHex(base2, base1, 0.74);
-    const s5 = mixHex(base1, '#fffefb', 0.58);
+    const s4 = mixHex(base2, base1, 0.72);
+    const s5 = mixHex(base1, '#fff6e3', 0.45);
 
     const stops = [s0, s1, s2, s3, s4, s5].map(rgb);
     const tR = stops.map(x => x[0].toFixed(3)).join(' ');
