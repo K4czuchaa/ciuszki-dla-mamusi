@@ -233,6 +233,12 @@ window.GameEngine = (function () {
       }
       const eq = { ...(parsed.equipped || def.equipped) };
       if (eq.hair === 'hair_high_ponytail' || eq.hair === 'hair_honey_bob') eq.hair = 'hair_hollywood_waves';
+      const giftIdMap = {
+        hnd_gift_mommy_rosegold: 'hnd_gift_mommy_gold',
+        ear_gift_caitlyn_rosegold: 'ear_gift_caitlyn_gold',
+        nck_gift_leon_rosegold: 'nck_gift_leon_gold'
+      };
+      Object.keys(eq).forEach(k => { if (giftIdMap[eq[k]]) eq[k] = giftIdMap[eq[k]]; });
       // Migracja starszych zapisów: przenieś rękawiczki/torebki z handAcc do nowych osobnych slotów gloves/bag!
       if (eq.handAcc && window.GameWardrobe && window.GameWardrobe.ITEM_MAP[eq.handAcc]) {
         const realSlot = window.GameWardrobe.ITEM_MAP[eq.handAcc].slot;
@@ -300,7 +306,9 @@ window.GameEngine = (function () {
         pendingPopularityEvent: parsed.pendingPopularityEvent || null,
         seenPopularityMilestones: Array.isArray(parsed.seenPopularityMilestones) ? parsed.seenPopularityMilestones.slice() : [],
         lastPopularityEventId: parsed.lastPopularityEventId || null,
-        giftedCharacterItems: Array.isArray(parsed.giftedCharacterItems) ? parsed.giftedCharacterItems.slice() : [],
+        giftedCharacterItems: Array.isArray(parsed.giftedCharacterItems)
+          ? Array.from(new Set(parsed.giftedCharacterItems.map(id => giftIdMap[id] || id)))
+          : [],
         igProfile: { ...def.igProfile, ...(parsed.igProfile || {}) },
         violetUnlocked: Boolean(parsed.violetUnlocked || cRep >= 100),
         violetChallenge: parsed.violetChallenge || null,
@@ -1063,7 +1071,7 @@ window.GameEngine = (function () {
     checkChar('caitlyn', state.level >= 3, 'Caitlyn', '💙');
     checkChar('leon', isLeonUnlocked(), 'Leon', '🕶️');
     syncVipTierQuestLocks();
-    checkCharacterRoseGoldGifts();
+    checkCharacterGoldGifts();
 
     // TAJNA POSTAĆ: Violet pojawia się dopiero przy 100 reputacji z Caitlyn!
     if (!state.violetUnlocked && state.caitlynRep >= 100) {
@@ -1305,6 +1313,7 @@ window.GameEngine = (function () {
     if (joeObs !== 0) {
       state.joeObsession = Math.max(0, Math.min(100, (state.joeObsession || 0) + joeObs));
       checkJoe100Event();
+      checkCharacterGoldGifts();
     }
     if (coins !== 0) state.coins = Math.max(0, state.coins + coins);
     if (diamonds !== 0) state.diamonds = Math.max(0, state.diamonds + diamonds);
@@ -1447,13 +1456,28 @@ window.GameEngine = (function () {
     return Array.isArray(state.giftedCharacterItems) && state.giftedCharacterItems.includes(itemId);
   }
 
-  function checkCharacterRoseGoldGifts(silent = false) {
+  function getCharacterGiftInfo(who) {
+    const gifts = (window.GameWardrobe && window.GameWardrobe.CHARACTER_GIFT_ITEMS) || {};
+    const itemId = gifts[who];
+    const item = itemId && window.GameWardrobe.ITEM_MAP[itemId];
+    if (!item) return null;
+    const unlocked = isCharacterGiftUnlocked(item.id);
+    const charVisible = who === 'leon' ? isLeonUnlocked() : (who === 'violet' ? isVioletUnlocked() : true);
+    const hint = (charVisible && item.giftHintUnlocked) ? item.giftHintUnlocked : (item.giftHint || 'Specjalny złoty prezent od postaci');
+    return { who, item, unlocked, hint, category: item.category };
+  }
+
+  function checkCharacterGoldGifts(silent = false) {
     const gifts = (window.GameWardrobe && window.GameWardrobe.CHARACTER_GIFT_ITEMS) || {};
     if (!Array.isArray(state.giftedCharacterItems)) state.giftedCharacterItems = [];
+    const st = state.stats || {};
     const rules = [
-      { who: 'mommy', ok: (state.mommyRep || 0) >= 250 || isVipUnlocked('mommy'), title: '💍 Prezent od Mamusi: Różowe Złoto!', body: 'Mamusia wręczyła Ci ekskluzywne Sygnety i Bransoletę z Różowego Złota! Znajdziesz je w Garderobie (Dodatki na rękę).', notifType: 'mommy' },
-      { who: 'caitlyn', ok: state.level >= 3 && ((state.caitlynRep || 0) >= 250 || isVipUnlocked('caitlyn')), title: '🌹 Prezent od Caitlyn: Różowe Złoto!', body: 'Caitlyn podarowała Ci Żyrandole z Różowego Złota Piltover! Czekają w Garderobie (Kolczyki).', notifType: 'caitlyn' },
-      { who: 'leon', ok: isLeonUnlocked() && ((state.leonRep || 0) >= 250 || isVipUnlocked('leon')), title: '✨ Prezent od Leona: Różowe Złoto!', body: 'Leon podarował Ci ekskluzywną Kolię z Różowego Złota Ochrony! Znajdziesz ją w Garderobie (Naszyjniki).', notifType: 'info' }
+      { who: 'mommy', ok: (state.mommyRep || 0) >= 250 || isVipUnlocked('mommy'), title: '💍 Złoty Prezent od Mamusi!', body: 'Mamusia wręczyła Ci ekskluzywne Złote Sygnety i Bransoletę! Odblokowano w Garderobie (Dodatki na rękę).', notifType: 'mommy' },
+      { who: 'caitlyn', ok: state.level >= 3 && ((state.caitlynRep || 0) >= 250 || isVipUnlocked('caitlyn')), title: '💙 Złoty Prezent od Caitlyn!', body: 'Caitlyn podarowała Ci Złote Żyrandole Piltover! Czekają w Garderobie (Kolczyki).', notifType: 'caitlyn' },
+      { who: 'leon', ok: isLeonUnlocked() && ((state.leonRep || 0) >= 250 || isVipUnlocked('leon')), title: '🕶️ Złoty Prezent od Leona!', body: 'Leon podarował Ci ekskluzywną Złotą Kolię Ochrony! Znajdziesz ją w Garderobie (Naszyjniki).', notifType: 'info' },
+      { who: 'joe', ok: isJoeUnlocked() && ((state.joeObsession || 0) >= 75 || (state.joe100Completed || 0) >= 1), title: '📖 Złoty Prezent od Joe!', body: 'Joe podarował Ci Złotą Aureolę z Antykwariatu! Odblokowano w Garderobie (Dodatki do włosów).', notifType: 'joe' },
+      { who: 'violet', ok: isVioletUnlocked() && ((st.violetDuelsWon || 0) >= 1 || (st.violetTasksCompleted || 0) >= 1), title: '🥊 Złoty Prezent od Violet!', body: 'Violet z uznaniem wręczyła Ci Złote Kozaki Rywalki! Czekają w Garderobie (Buty).', notifType: 'violet' },
+      { who: 'gertruda', ok: (st.gertrudaDuelsWon || 0) >= 1 || (st.duelsWon || 0) >= 1, title: '⚔️ Złoty Prezent od Gertrudy!', body: 'Po przegranym pojedynku Gertruda oddała Ci swoje Złote Futerko Zwyciężczyni! Odblokowano w Garderobie (Kurtki).', notifType: 'success' }
     ];
     let grantedAny = false;
     rules.forEach(r => {
@@ -1564,7 +1588,10 @@ window.GameEngine = (function () {
     if (!item) return { ok: false, msg: 'Nieznany przedmiot.' };
     if (item.category === 'premium' && !state.premiumUnlocked) return { ok: false, msg: 'Najpierw odblokuj Garderobę Premium za 100 diamentów!' };
     if (item.grandPrize && !state.grandPrizeWon) return { ok: false, msg: 'Tę wyjątkową suknię można zdobyć tylko jako Grand Prize na Kole Fortuny!' };
-    if (item.characterGiftFrom && !isCharacterGiftUnlocked(item.id)) return { ok: false, msg: item.giftHint || 'Ten wyjątkowy klejnot z różowego złota otrzymasz w prezencie od postaci!' };
+    if (item.characterGiftFrom && !isCharacterGiftUnlocked(item.id)) {
+      const gInfo = getCharacterGiftInfo(item.characterGiftFrom);
+      return { ok: false, msg: (gInfo && gInfo.hint) || item.giftHint || 'Ten specjalny złoty prezent otrzymasz od postaci!' };
+    }
 
     if (state.equipped[item.slot] === itemId) {
       delete state.equipped[item.slot];
@@ -2137,6 +2164,8 @@ window.GameEngine = (function () {
       state.activeVioletTask = null;
       state.timers.nextVioletTaskAt = getNow() + INTERVALS.VIOLET_TASK;
       state.stats.tasksCompleted += 1;
+      state.stats.violetTasksCompleted = (state.stats.violetTasksCompleted || 0) + 1;
+      checkCharacterGoldGifts();
       pushNotification(
         'Zlecenie dla Violet wykonane! 🥊💎',
         `„${evalRes.def.title}” — otrzymujesz +${diamondsWon} diamentów${petBonusDiamonds > 0 ? ` (w tym +${petBonusDiamonds} od pupila)` : (petBonusDiamonds < 0 ? ` (${petBonusDiamonds} za zaniedbanego pupila!)` : '')} i +${bonusCoins} monet zysku!`,
@@ -2731,6 +2760,7 @@ window.GameEngine = (function () {
       }
     }
     if (repTouched) checkRelationshipMilestones();
+    checkCharacterGoldGifts();
 
     const nowTime = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
     if (chosenRescuer) {
@@ -3220,6 +3250,7 @@ window.GameEngine = (function () {
       pushNotification('⚠️ Obsesja Joe sięga zenitu!', 'Joe jest Tobą całkowicie opętany — uważaj, co wydarzy się przy 100%...', 'danger', { type: 'goto_tab', tab: 'joe', label: '🧢 Sprawdź Joe' });
     }
     checkJoe100Event();
+    checkCharacterGoldGifts();
     if (opt.exp > 0) addExp(opt.exp);
     notifyChange();
     return opt;
@@ -3294,6 +3325,8 @@ window.GameEngine = (function () {
     const furious = isVioletFurious();
     if (playerWon) {
       state.stats.duelsWon += 1;
+      state.stats.violetDuelsWon = (state.stats.violetDuelsWon || 0) + 1;
+      checkCharacterGoldGifts();
       const winDia = furious ? 15 : 12;
       const winCoins = furious ? 45 : 35;
       if (Math.random() < 0.6) {
@@ -3488,6 +3521,8 @@ window.GameEngine = (function () {
 
     if (playerWon) {
       state.stats.duelsWon += 1;
+      state.stats.gertrudaDuelsWon = (state.stats.gertrudaDuelsWon || 0) + 1;
+      checkCharacterGoldGifts();
       if (Math.random() < 0.5) {
         state.diamonds += 10;
         pushNotification('Pokonałaś Gertrudę! ⚔️💎', 'Nagroda: +10 diamentów oraz +25 EXP!', 'success');
@@ -4348,7 +4383,7 @@ window.GameEngine = (function () {
     tick();
   }, 1000);
 
-  checkCharacterRoseGoldGifts(true);
+  checkCharacterGoldGifts(true);
 
   return {
     INTERVALS,
@@ -4424,6 +4459,7 @@ window.GameEngine = (function () {
     getActiveJoe100Event,
     completeJoe100Event,
     isCharacterGiftUnlocked,
+    getCharacterGiftInfo,
     checkPopularityEvents,
     completePopularityEvent,
     dismissPopularityEvent,

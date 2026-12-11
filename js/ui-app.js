@@ -2190,7 +2190,7 @@
                 <div class="variant-active-name">${escapeHtml(activeVar ? activeVar.label : item.variants[0].label)}</div>` : ''}
               <div class="item-price">
                 ${item.characterGiftFrom
-                  ? (isGiftUnlocked ? '🎁 Prezent • Różowe Złoto' : `🔒 ${escapeHtml(item.giftHint || 'Prezent od postaci')}`)
+                  ? (isGiftUnlocked ? '🎁 Złoty Prezent' : `🔒 ${escapeHtml((E.getCharacterGiftInfo && E.getCharacterGiftInfo(item.characterGiftFrom) ? E.getCharacterGiftInfo(item.characterGiftFrom).hint : item.giftHint) || 'Specjalny złoty prezent')}`)
                   : (item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}${item.diamondPrice ? ` <span class="dia-price-tag">+ 💎 ${item.diamondPrice}</span>` : ''}`)}
               </div>
             </div>`;
@@ -2950,6 +2950,27 @@
   }
 
   // -------------------- TAB 4: SUGAR MOMMY (ETAPY ZWIĄZKU 100/150/250 + PROPOZYCJA PARY + CHŁÓD + PAID GATE!) --------------------
+  function renderCharacterGiftBanner(who) {
+    if (!E.getCharacterGiftInfo) return '';
+    const info = E.getCharacterGiftInfo(who);
+    if (!info || !info.item) return '';
+    const catObj = W.CATEGORIES.find(c => c.id === info.category);
+    const catName = catObj ? catObj.name : 'Garderoba';
+    return `
+      <div class="task-card" style="margin:10px 0;padding:10px 13px;border-color:${info.unlocked ? 'rgba(245,204,104,0.75)' : 'rgba(230,184,92,0.35)'};background:${info.unlocked ? 'linear-gradient(135deg,rgba(230,184,92,0.18),rgba(255,224,130,0.08))' : 'rgba(255,255,255,0.03)'};display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="min-width:0;flex:1;">
+          <div class="small-note" style="color:${info.unlocked ? 'var(--gold-light)' : 'var(--text-muted)'};">
+            ${info.unlocked ? '✅ Odblokowano Specjalny Złoty Prezent w Garderobie!' : '🎁 Specjalny Złoty Prezent do odblokowania w Garderobie'}
+          </div>
+          <strong style="font-size:0.92rem;color:#fff;display:block;margin-top:2px;">${escapeHtml(info.item.name)}</strong>
+          <div class="small-note" style="margin-top:2px;">${info.unlocked ? `Kategoria: ${escapeHtml(catName)} • Darmowy prezent za 0 monet` : `🔒 ${escapeHtml(info.hint)}`}</div>
+        </div>
+        ${info.unlocked
+          ? `<button class="btn btn-gold btn-sm btn-goto-char-gift" data-cat="${escapeHtml(info.category)}">👗 Zobacz w Garderobie</button>`
+          : `<span class="stat-chip" style="opacity:0.85;">🔒 Zablokowany</span>`}
+      </div>`;
+  }
+
   function renderMommyTab(animate = false) {
     const s = E.getState();
     const now = E.getNow();
@@ -3012,6 +3033,7 @@
           </div>
         </div>
 
+        ${renderCharacterGiftBanner('mommy')}
         ${renderPriorityBanner('mommy', s.mommyRep)}
         ${renderProposalBanner('mommy')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Mamusia zachowuje chłodny dystans (${s.mommyRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wrócisz do <strong>0 reputacji</strong>, każda pozytywna akcja przynosi bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej i okazuj skruchę, aby roztopić lód!</div>` : ''}
@@ -3254,6 +3276,7 @@
           </div>
         </div>
 
+        ${renderCharacterGiftBanner('caitlyn')}
         ${renderPriorityBanner('caitlyn', s.caitlynRep)}
         ${renderProposalBanner('caitlyn')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Caitlyn trzyma służbowy dystans (${s.caitlynRep} rep).</strong> Odrzuciłaś jej wyznanie — dopóki nie wyjdziesz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj ją w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
@@ -3436,6 +3459,7 @@
           </div>
         </div>
 
+        ${renderCharacterGiftBanner('leon')}
         ${renderPriorityBanner('leon', rep)}
         ${renderProposalBanner('leon')}
         ${isCold ? `<div class="cold-banner">❄️ <strong>Leon zachowuje chłodny, uprzejmy dystans (${rep} rep).</strong> Odrzuciłaś jego wyznanie — dopóki nie wrócisz na <strong>0 reputacji</strong>, wszystkie akcje dają tylko bardzo małe przyrosty. Zaczepiaj go w rozmowie poniżej, aby odbudować zaufanie!</div>` : ''}
@@ -3625,6 +3649,7 @@
             </div>
           </div>
         </div>
+        ${renderCharacterGiftBanner('gertruda')}
         <!-- KĄŚLIWY DIALOG Z GERTRUDĄ -->
         <div class="dialogue-box" style="margin-top:12px;border-color:rgba(255,107,138,0.35);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
@@ -3877,6 +3902,7 @@
           </div>
         </div>
 
+        ${renderCharacterGiftBanner('joe')}
         ${(() => {
           const vp = E.getAnyVipPartner ? E.getAnyVipPartner() : null;
           if (!vp) return '';
@@ -4044,6 +4070,7 @@
           </div>
         </div>
 
+        ${renderCharacterGiftBanner('violet')}
         ${violetHappy ? `
           <div class="cold-banner" style="border-color:rgba(110,235,175,0.58);background:rgba(22,74,58,0.36);">
             😌🥊 <strong>VIOLET ŚWIĘTUJE TWÓJ OFICJALNY ZWIĄZEK Z MAMUSIĄ!</strong> Ponieważ związałaś się z Mamusią, a nie z Caitlyn — Violet jest w doskonałym humorze i z radością pociesza Caitlyn na każdym kroku. Śledź ich wspólne chwile w powiadomieniach i Plotkarze Pałacowej!
@@ -5176,6 +5203,15 @@
     });
 
     document.querySelectorAll('.nav-tab').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+    const contentPanelEl = document.getElementById('content-panel');
+    if (contentPanelEl) {
+      contentPanelEl.addEventListener('click', (e) => {
+        const gBtn = e.target.closest('.btn-goto-char-gift');
+        if (!gBtn) return;
+        if (gBtn.dataset.cat) activeCategory = gBtn.dataset.cat;
+        switchTab('wardrobe');
+      });
+    }
     const musicBtn = document.getElementById('btn-music');
     if (musicBtn && Sfx) {
       Sfx.setListener(updateMusicHud);
