@@ -179,7 +179,7 @@ window.GameEngine = (function () {
         nextMommyTaskAt: now + 60 * 1000,   // Żadne zadanie nie startuje od razu przy starcie gry!
         nextMommyStoryAt: now + 90 * 1000,
         nextMommyDateAt: now + 60 * 1000,
-        nextPopularityEventAt: now + 8 * 60 * 1000,
+        nextPopularityEventAt: 0,
         roseCooldownUntil: 0,
         caitlynRoseCdUntil: 0,
         leonRoseCdUntil: 0,
@@ -1509,19 +1509,25 @@ window.GameEngine = (function () {
     });
   }
 
+  function randomPopularityEventDelayMs() {
+    // Losowy cooldown 10–15 minut (600–900 sekund) między eventami popularności na Instagramie!
+    return (10 * 60 + cryptoRandomInt(5 * 60 + 1)) * 1000;
+  }
+
   function checkPopularityEvents() {
     const evs = (window.GameWorld && window.GameWorld.POPULARITY_EVENTS) || [];
     if (!evs.length || state.pendingPopularityEvent) return false;
     if (!Array.isArray(state.seenPopularityMilestones)) state.seenPopularityMilestones = [];
     const pop = state.igPopularity || 0;
     const now = getNow();
+    if (now < (state.timers.nextPopularityEventAt || 0)) return false;
 
     const milestoneEv = evs.find(e => pop >= e.milestone && !state.seenPopularityMilestones.includes(e.id));
     if (milestoneEv) {
       state.seenPopularityMilestones.push(milestoneEv.id);
       state.pendingPopularityEvent = { id: milestoneEv.id, appearedAt: now };
       state.lastPopularityEventId = milestoneEv.id;
-      state.timers.nextPopularityEventAt = now + 8 * 60 * 1000;
+      state.timers.nextPopularityEventAt = now + randomPopularityEventDelayMs();
       pushNotification(
         `🌟 Event Popularności: ${milestoneEv.title}`,
         `Twoja popularność (${pop} pkt) przyciągnęła uwagę mediów! Otwórz wydarzenie i wybierz swoją reakcję.`,
@@ -1531,7 +1537,7 @@ window.GameEngine = (function () {
       return true;
     }
 
-    if (pop >= 40 && now >= (state.timers.nextPopularityEventAt || 0)) {
+    if (pop >= 40) {
       const eligible = evs.filter(e => pop >= e.milestone);
       const fresh = eligible.filter(e => e.id !== state.lastPopularityEventId);
       const pool = fresh.length ? fresh : eligible;
@@ -1539,7 +1545,7 @@ window.GameEngine = (function () {
         const pick = pool[cryptoRandomInt(pool.length)];
         state.pendingPopularityEvent = { id: pick.id, appearedAt: now };
         state.lastPopularityEventId = pick.id;
-        state.timers.nextPopularityEventAt = now + 9 * 60 * 1000;
+        state.timers.nextPopularityEventAt = now + randomPopularityEventDelayMs();
         pushNotification(
           `🌟 Nowa Propozycja Gwiazdy: ${pick.title}`,
           'Twoja sława na Instagramie otwiera kolejne drzwi VIP! Kliknij, aby zdecydować.',
@@ -1559,7 +1565,7 @@ window.GameEngine = (function () {
     if (!ev || !ev.choices || !ev.choices[choiceIdx]) return null;
     const ch = ev.choices[choiceIdx];
     state.pendingPopularityEvent = null;
-    state.timers.nextPopularityEventAt = getNow() + 9 * 60 * 1000;
+    state.timers.nextPopularityEventAt = getNow() + randomPopularityEventDelayMs();
 
     if (ch.coins) state.coins += ch.coins;
     if (ch.diamonds) state.diamonds += ch.diamonds;
@@ -1581,7 +1587,7 @@ window.GameEngine = (function () {
   function dismissPopularityEvent() {
     if (!state.pendingPopularityEvent) return;
     state.pendingPopularityEvent = null;
-    state.timers.nextPopularityEventAt = getNow() + 9 * 60 * 1000;
+    state.timers.nextPopularityEventAt = getNow() + randomPopularityEventDelayMs();
     notifyChange();
   }
 

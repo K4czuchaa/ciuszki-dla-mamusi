@@ -9,9 +9,17 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.15.0';
+  const GAME_VERSION = '2.15.1';
 
   const CHANGELOG = [
+    {
+      version: '2.15.1',
+      date: '2026-12-11, 18:05',
+      title: 'Cooldown 10–15 Minut dla Eventów Popularności na Instagramie',
+      changes: [
+        'Eventy Popularności na Instagramie nie pojawiają się już jeden bezpośrednio po drugim — po każdym zakończonym evencie (również przy przekroczeniu kilku progów naraz) obowiązuje losowy cooldown 10–15 minut!'
+      ]
+    },
     {
       version: '2.15.0',
       date: '2026-12-11, 18:05',
