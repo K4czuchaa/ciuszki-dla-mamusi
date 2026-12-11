@@ -9,9 +9,19 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.15.1';
+  const GAME_VERSION = '2.16.0';
 
   const CHANGELOG = [
+    {
+      version: '2.16.0',
+      date: '2026-12-11, 18:15',
+      title: 'Creepy Komentarze na Instagramie, Niepokojące SMS-y & Adekwatne Odpowiedzi',
+      changes: [
+        'Dodano 12 mrocznych, niepokojących komentarzy od anonimowych podejrzanych kont na Instagramie oraz 10 nowych, przyprawiających o ciarki komentarzy od Joe — każdy z kilkoma adekwatnymi opcjami odpowiedzi (wezwanie ochrony, blokada, twarda granica lub ostrożna reakcja)!',
+        'Dodano 14 nowych, przerażających wiadomości SMS w Królewskim Telefonie (zarówno z numerów zastrzeżonych / nieznanych, jak i od Joe) wraz z wieloma dopasowanymi przyciskami odpowiedzi zamiast jednego standardowego tekstu!',
+        'Ulepszono także zabezpieczenie zapisanych i importowanych wiadomości SMS, aby nigdy nie wyświetlał się błąd „Odpowiedz: undefined”.'
+      ]
+    },
     {
       version: '2.15.1',
       date: '2026-12-11, 18:05',
@@ -5800,10 +5810,188 @@ window.GameWorld = (function () {
     { id: 'pm11', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Podobno przesiadujesz w kasynie przy Kole Fortuny. Zaoszczędź sobie trudu — i tak zabiorę Ci te monety! 😏', reaction: 'Najpierw musiałabyś mnie pokonać! 👑' },
     { id: 'pm12', sender: 'gertruda', name: 'Gertruda ⚔️', avatar: 'assets/char-gertruda.jpg', text: 'Kto w ogóle nosi tyle brokatu przed południem? Cały pałac musi zakładać okulary przeciwsłoneczne! 🙄', reaction: 'Po prostu nie potrafisz znieść mojego blasku! ✨' },
     // Nadawca: Joe (odblokowany przy 30 popularności na IG LUB poziomie 4!)
-    { id: 'pm13', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Cześć, Ty... Zostawiłaś dziś zapalone światło w garderobie przez dwanaście minut dłużej niż zwykle. Nowa sukienka? 📖', reaction: 'Skąd masz mój numer, Joe?! 👀' },
-    { id: 'pm14', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Widziałem, jak uśmiechałaś się do telefonu w kawiarni. Mam nadzieję, że ten uśmiech był przynajmniej trochę dla mnie. ☕', reaction: 'Przestań mnie obserwować... 🧢' },
-    { id: 'pm15', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Odłożyłem na górnej półce księgarni tomik poezji, który pachnie dokładnie jak ten deszczowy wieczór. Drzwi są otwarte. 🕯️', reaction: 'Może kiedyś zajrzę po książkę...' },
-    { id: 'pm16', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, text: 'Ktoś dziś krzywo na Ciebie spojrzał na deptaku. Nie przejmuj się — już więcej nie pojawi się w Twojej dzielnicy. 🖤', reaction: 'Joe, nie rób nic szalonego!' },
+    {
+      id: 'pm13', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Cześć, Ty... Zostawiłaś dziś zapalone światło w garderobie przez dwanaście minut dłużej niż zwykle. Nowa sukienka? 📖',
+      reaction: 'Skąd masz mój numer, Joe?! 👀',
+      replies: [
+        { text: 'Skąd masz mój numer i czemu patrzysz w moje okna?! 🚨', obs: -6, exp: 6, toast: 'Zasłoniłaś rolety — na ulicy zniknęła ciemna sylwetka... Obsesja -6.' },
+        { text: 'Przestań mnie obserwować, Joe. Blokuję ten numer! 🚫', obs: -5, exp: 5, toast: 'Postawiłaś twardą granicę, ale serce wciąż bije szybciej... Obsesja -5.' },
+        { text: 'Masz dziwne poczucie humoru, Joe... 👀', obs: 4, exp: 5, toast: 'Joe uznał, że ta gra Ci się podoba... Obsesja +4.' }
+      ]
+    },
+    {
+      id: 'pm14', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Widziałem, jak uśmiechałaś się do telefonu w kawiarni. Mam nadzieję, że ten uśmiech był przynajmniej trochę dla mnie. ☕',
+      reaction: 'Przestań mnie obserwować... 🧢',
+      replies: [
+        { text: 'Śledziłeś mnie w kawiarni?! Natychmiast przestań! 😠', obs: -6, exp: 6, toast: 'Wyraźnie dałaś mu do zrozumienia, żeby się nie zbliżał. Obsesja -6.' },
+        { text: 'Ten uśmiech na pewno nie był dla Ciebie. Zostaw mnie! 🚫', obs: -5, exp: 5, toast: 'Cisza na ekranie, ale czujesz niepokój... Obsesja -5.' },
+        { text: 'A skąd wiesz, do kogo się uśmiechałam...? ☕', obs: 5, exp: 5, toast: 'Joe zapamiętał każde słowo tej odpowiedzi... Obsesja +5.' }
+      ]
+    },
+    {
+      id: 'pm15', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Odłożyłem na górnej półce księgarni tomik poezji, który pachnie dokładnie jak ten deszczowy wieczór. Drzwi są otwarte. 🕯️',
+      reaction: 'Nie przyjdę do Twojej księgarni po zmroku! 🚫',
+      replies: [
+        { text: 'Nie przyjdę do Twojej księgarni — przestań wysyłać zaproszenia! 🚫', obs: -6, exp: 6, toast: 'Odmówiłaś stanowczo i zabezpieczyłaś drzwi. Obsesja -6.' },
+        { text: 'To brzmi jak pułapka, Joe. Trzymaj się z daleka! 🚨', obs: -5, exp: 6, toast: 'Twój instynkt samozachowawczy nie zawodzi! Obsesja -5.' },
+        { text: 'Może kiedyś zajrzę po książkę... ale w biały dzień. 🕯️', obs: 5, exp: 5, toast: 'Joe już odlicza godziny do Twojej wizyty... Obsesja +5.' }
+      ]
+    },
+    {
+      id: 'pm16', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Ktoś dziś krzywo na Ciebie spojrzał na deptaku. Nie przejmuj się — już więcej nie pojawi się w Twojej dzielnicy. 🖤',
+      reaction: 'Joe, co Ty mu zrobiłeś?! Wzywam straż! 😱',
+      replies: [
+        { text: 'CO MU ZROBIŁEŚ?! Natychmiast zgłaszam tę wiadomość straży! 🚨', obs: -7, exp: 7, toast: 'Ochrona otrzymała zrzut ekranu wiadomości! Obsesja -7.' },
+        { text: 'Przerażasz mnie, Joe! Nie potrzebuję takiego „obrońcy”! 😰', obs: -6, exp: 6, toast: 'Ciarki przeszły Ci po plecach — trzymasz dystans! Obsesja -6.' },
+        { text: 'Joe, nie rób nic szalonego — proszę, uspokój się! 🖤', obs: 3, exp: 5, toast: 'Joe odebrał Twoją prośbę jako troskę o niego... Obsesja +3.' }
+      ]
+    },
+    // NOWE CREEPY WIADOMOŚCI JOE (v2.16.0!)
+    {
+      id: 'pm_jcr01', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Cześć, Ty... Zostawiłem malutką karteczkę w Twoim lewym bucie w przedpokoju. Napisz, jak ją znajdziesz — poczekam pod latarnią. 🕯️',
+      reaction: 'BYŁEŚ W MOIM PRZEDPOKOJU?! Wzywam ochronę! 🚨',
+      replies: [
+        { text: 'BYŁEŚ W MOIM PRZEDPOKOJU?! Wzywam ochronę, Joe! 🚨😱', obs: -7, exp: 7, toast: 'Sprawdziłaś buty — w środku leżała zasuszona róża... Ochrona wezwana! Obsesja -7.' },
+        { text: 'Przestań się włamywać do mojego życia, psychopato! 🚫', obs: -6, exp: 6, toast: 'Postawiłaś twardą granicę, ale serce wciąż wali jak młot. Obsesja -6.' },
+        { text: 'Joe... jak w ogóle dostałeś się do środka?! 😰', obs: 4, exp: 5, toast: 'Joe uśmiechnął się w ciemności, widząc Twoją odpowiedź... Obsesja +4.' }
+      ]
+    },
+    {
+      id: 'pm_jcr02', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Właśnie policzyłem, ile razy dziś poprawiłaś włosy przed lustrem. Dwanaście. Przy siódmym uśmiechnęłaś się dokładnie tak, jak lubię. 👁️',
+      reaction: 'Jesteś obłąkany! Zasłaniam okna i wzywam straż! 🚨',
+      replies: [
+        { text: 'Jesteś obłąkany! Zasłaniam okna i zgłaszam Cię straży! 🚨', obs: -7, exp: 7, toast: 'Zasłoniłaś wszystkie okna — cień z naprzeciwka zniknął. Obsesja -7.' },
+        { text: 'To jest absolutnie chore, Joe. Odczep się ode mnie! 😠', obs: -6, exp: 6, toast: 'Zablokowałaś wątek z lodowatym spokojem. Obsesja -6.' },
+        { text: 'Przerażasz mnie... proszę, po prostu odejdź. 😰', obs: -3, exp: 5, toast: 'Przez chwilę nic nie pisał, aż wysłał samo „Dobranoc, Ty.” Obsesja -3.' }
+      ]
+    },
+    {
+      id: 'pm_jcr03', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Twoja filiżanka w kawiarni wciąż była ciepła, kiedy usiadłem na Twoim miejscu. Kelner nawet nie zauważył, że ją zabrałem na pamiątkę. ☕🖤',
+      reaction: 'Zabrałeś moją filiżankę?! To jest obrzydliwe! 🤢',
+      replies: [
+        { text: 'Zabrałeś moją filiżankę?! To jest obrzydliwe i chore! 🤢', obs: -7, exp: 6, toast: 'Zmieniasz kawiarnię od jutra! Obsesja -7.' },
+        { text: 'Jeśli jeszcze raz podejdziesz tak blisko, pożałujesz! 🛡️', obs: -6, exp: 6, toast: 'Stanowcza reakcja ostudziła jego zapał... na razie. Obsesja -6.' },
+        { text: 'Joe, potrzebujesz pomocy — nie rób mi takich rzeczy! 😰', obs: -4, exp: 5, toast: 'Joe nie uważa, że zrobił cokolwiek złego... Obsesja -4.' }
+      ]
+    },
+    {
+      id: 'pm_jcr04', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Widzę, że znowu pisałaś z kimś z pałacu. Nie martw się — już sprawdziłem jego plan dnia. Niedługo nikt nie będzie nam przeszkadzał. 🧢',
+      reaction: 'Nawet nie waż się nikogo tknąć! Ostrzegam ochronę! 🚨',
+      replies: [
+        { text: 'Nawet nie waż się nikogo tknąć! Ostrzegam ochronę! 🚨😠', obs: -8, exp: 7, toast: 'Natychmiast ostrzegłaś pałacową straż o groźbach Joe! Obsesja -8.' },
+        { text: 'Nie ma żadnego „nas”, Joe! Zostaw moich bliskich w spokoju! 🚫', obs: -6, exp: 6, toast: 'Zimna, jednoznaczna odmowa! Obsesja -6.' },
+        { text: 'Co Ty wyprawiasz?! Przestań szpiegować ludzi wokół mnie! 😱', obs: -5, exp: 6, toast: 'Zacisnęłaś dłonie na telefonie — ten człowiek jest niebezpieczny! Obsesja -5.' }
+      ]
+    },
+    {
+      id: 'pm_jcr05', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'Nie śpisz jeszcze? Słyszałem, jak otwierałaś drzwi na taras. Z tego dachu naprzeciwko doskonale widać blask Twojej sukienki. 🌙👁️',
+      reaction: 'STAWIAM OCHRONĘ NA NOGI! ZŁAŹ Z TEGO DACHU! 🚨',
+      replies: [
+        { text: 'STAWIAM OCHRONĘ NA NOGI! ZŁAŹ Z TEGO DACHU! 🚨😱', obs: -8, exp: 7, toast: 'Reflektory ochrony omiotły dach naprzeciwko — nikogo już nie było! Obsesja -8.' },
+        { text: 'Wracam do środka i zamykam wszystko na klucz. Koniec tego! 🔒', obs: -6, exp: 6, toast: 'Bezpiecznie za grubymi drzwiami — ale sen nie przyjdzie łatwo... Obsesja -6.' },
+        { text: 'Ile czasu tam siedzisz, Joe?! To jest szaleństwo! 😰', obs: 3, exp: 5, toast: 'Joe uznał, że się o niego troszczysz... Obsesja +3.' }
+      ]
+    },
+    {
+      id: 'pm_jcr06', sender: 'joe', name: 'Nieznany Numer 🧢', avatar: 'assets/char-joe.jpg', requiresJoe: true, creepy: true,
+      text: 'W mojej piwnicy wszystko jest już posprzątane i ciche. Brakuje tam tylko jednej rzeczy, ale bądź spokojna — cierpliwość to moja najmocniejsza strona. 🗝️',
+      reaction: 'NIGDY nie zbliżę się do Twojej księgarni! Wzywam straż! 🚨',
+      replies: [
+        { text: 'NIGDY nie zbliżę się do Twojej księgarni! Wzywam straż! 🚨', obs: -8, exp: 7, toast: 'Przekazałaś treść wiadomości straży — księgarnia jest pod obserwacją! Obsesja -8.' },
+        { text: 'Brzmisz jak maniak! Blokuję Cię wszędzie! 🚫😱', obs: -6, exp: 6, toast: 'Zablokowałaś numer, czując lodowaty dreszcz na karku. Obsesja -6.' },
+        { text: 'O jakiej piwnicy mówisz?! To brzmi przerażająco... 😰', obs: 5, exp: 5, toast: 'Joe odpisał tylko jedno słowo: „Zobaczysz.” Obsesja +5.' }
+      ]
+    },
+    // ANONIMOWE CREEPY WIADOMOŚCI Z NUMERÓW ZASTRZEŻONYCH (v2.16.0 — dostępne od poziomu 1!)
+    {
+      id: 'pm_cr01', sender: 'unknown', name: 'Numer Zastrzeżony 👁️', avatar: null, icon: '👁️', creepy: true,
+      text: 'Zostawiłaś dziś uchylone okno na balkonie... Wiatr poruszał Twoją jedwabną zasłoną przez pół godziny. Piękny widok z ulicy.',
+      reaction: 'Kim jesteś?! Natychmiast zamykam okno i wzywam ochronę! 🚨',
+      replies: [
+        { text: 'Kim jesteś?! Natychmiast zamykam okno i wzywam ochronę! 🚨', exp: 6, toast: 'Ochrona sprawdziła balkon — z ulicy zniknął ciemny cień... 🛡️' },
+        { text: 'To wcale nie jest zabawne. Blokuję ten numer! 🚫', exp: 5, toast: 'Numer został zablokowany, ale dreszcz na plecach pozostał... 👁️' },
+        { text: 'Lepiej dla Ciebie, żebym Cię tam nie zobaczyła. 😠', exp: 5, toast: 'Brak odpowiedzi — tylko status „Przeczytano” sekundę później... 🕯️' }
+      ]
+    },
+    {
+      id: 'pm_cr02', sender: 'unknown', name: 'Brak ID 🕯️', avatar: null, icon: '🕯️', creepy: true,
+      text: 'Właśnie zgasiłaś światło w garderobie. A mimo to wciąż widzę zimną poświatę ekranu na Twojej twarzy...',
+      reaction: 'Zasłaniam wszystkie rolety! Kto mi wysyła te chore wiadomości?! 😰',
+      replies: [
+        { text: 'Zasłaniam wszystkie rolety! Kto wysyła mi te chore wiadomości?! 😰', exp: 6, toast: 'Zasłoniłaś okna i przekręciłaś klucz w zamku dwa razy... 🔒' },
+        { text: 'Zgłaszam ten numer straży pałacowej — namierzą Cię! 🛡️', exp: 6, toast: 'Wiadomość zniknęła z podglądu, jakby ktoś szybko rozłączył numer... 👁️' },
+        { text: 'Przestań mnie straszyć, chory psychopato! 🚫', exp: 5, toast: 'Cisza na linii. Ale na korytarzu skrzypnęła podłoga... 🕯️' }
+      ]
+    },
+    {
+      id: 'pm_cr03', sender: 'unknown', name: 'Nieznany Numer 🗝️', avatar: null, icon: '🗝️', creepy: true,
+      text: 'Znalazłem na schodach złotą spinkę z Twoich włosów. Pachnie dokładnie Twoimi perfumami. Nie oddam jej.',
+      reaction: 'Oddaj ją natychmiast albo zawołam ochronę! 😠',
+      replies: [
+        { text: 'Oddaj ją natychmiast albo zawołam ochronę! 😠', exp: 6, toast: 'Nikt nie odpisał — pod drzwiami znalazłaś tylko pustą kopertę... ✉️' },
+        { text: 'Obrzydliwe... Jesteś chory, nie pisz do mnie więcej! 🤢', exp: 5, toast: 'Zablokowałaś nadawcę i sprawdziłaś, czy zamek dobrze trzyma. 🔒' },
+        { text: 'Skąd wszedłeś na moje piętro?! Wzywam straż! 🚨', exp: 6, toast: 'Strażnicy sprawdzili klatkę schodową — nikogo już nie było... 🛡️' }
+      ]
+    },
+    {
+      id: 'pm_cr04', sender: 'unknown', name: 'Ukryty Nadawca 🪞', avatar: null, icon: '🪞', creepy: true,
+      text: 'Nie odwracaj się, kiedy będziesz dziś mijać lustro w korytarzu. Czasem odbicie uśmiecha się sekundę później niż Ty.',
+      reaction: 'Co za chory żart... Blokuję i usuwam! 🚫',
+      replies: [
+        { text: 'Co za chory żart... Blokuję i usuwam! 🚫', exp: 5, toast: 'Ominęłaś lustro szerokim łukiem i zamknęłaś drzwi... 🪞' },
+        { text: 'Przestań do mnie pisać, mam dość tych gierek! 😠', exp: 5, toast: 'Na ekranie mignęło „pisze...”, a potem zapadła martwa cisza. 👁️' },
+        { text: 'Przekazuję ten numer ochronie pałacu. Koniec zabawy! 🚨', exp: 6, toast: 'Zgłoszenie przyjęte — korytarz ma od dziś dodatkowy patrol! 🛡️' }
+      ]
+    },
+    {
+      id: 'pm_cr05', sender: 'unknown', name: 'Numer Zastrzeżony 👁️', avatar: null, icon: '👁️', creepy: true,
+      text: 'Przymierzałaś dziś kreacje przed lustrem przez dwadzieścia minut. Najbardziej podobała mi się ta ostatnia — idealnie leży w tym świetle.',
+      reaction: 'Skąd to wiesz?! Czy ktoś podgląda mój apartament?! 😱',
+      replies: [
+        { text: 'Skąd to wiesz?! Czy ktoś podgląda mój apartament?! 😱', exp: 6, toast: 'Sprawdziłaś wszystkie kąty pokoju — ciarki nie odpuszczają... 👁️' },
+        { text: 'Dość tego stalkingu! Wzywam straż i zmieniam zamki! 🚨', exp: 6, toast: 'Ochrona przeszukała korytarz i wymieniła kody dostępu! 🔒' },
+        { text: 'Nie rozmawiam ze stalkerami. Blokada! 🚫', exp: 5, toast: 'Zablokowałaś zastrzeżony numer bez wdawania się w dyskusję. 🛡️' }
+      ]
+    },
+    {
+      id: 'pm_cr06', sender: 'unknown', name: 'Brak ID 🖤', avatar: null, icon: '🖤', creepy: true,
+      text: 'Stał ktoś pod Twoimi drzwiami o 2:14 w nocy. Słuchał, czy już śpisz. Spokojnie — tej nocy tylko słuchał.',
+      reaction: 'To jest przerażające! Natychmiast dzwonię po ochronę! 🚨',
+      replies: [
+        { text: 'To jest przerażające! Natychmiast dzwonię po ochronę! 🚨😰', exp: 6, toast: 'Ochrona stanęła pod Twoimi drzwiami na resztę nocy! 🛡️' },
+        { text: 'Jeśli jeszcze raz podejdziesz pod moje drzwi, pożałujesz! 😠', exp: 6, toast: 'Na korytarzu pusto, ale serce wciąż bije jak szalone... 🖤' },
+        { text: 'Zostaw mnie w spokoju, potworze! Blokuję ten numer! 🚫', exp: 5, toast: 'Zablokowano numer — sprawdzasz jeszcze raz zasuwkę w drzwiach. 🔒' }
+      ]
+    },
+    {
+      id: 'pm_cr07', sender: 'unknown', name: 'Nieznany Numer 📸', avatar: null, icon: '📸', creepy: true,
+      text: 'Zrobiłem Ci dziś siedem zdjęć w kawiarni. Na szóstym spojrzałaś prosto w mój obiektyw i nawet o tym nie wiedziałaś...',
+      reaction: 'Natychmiast usuń te zdjęcia! To jest karalne! 😠',
+      replies: [
+        { text: 'Natychmiast usuń te zdjęcia! To jest karalne! 😠🚨', exp: 6, toast: 'Zgłosiłaś stalking — ochrona monitoruje teraz Twoją kawiarnię! 🛡️' },
+        { text: 'Robi mi się niedobrze... Przestań za mną chodzić! 😰', exp: 5, toast: 'Odłożyłaś telefon z drżącymi dłońmi i zasunęłaś zasłony... 👁️' },
+        { text: 'Kimkolwiek jesteś — nie boję się Ciebie, ale blokuję ten numer! 🚫', exp: 5, toast: 'Zablokowano nadawcę. Od dziś rozglądasz się uważniej na mieście. 🔒' }
+      ]
+    },
+    {
+      id: 'pm_cr08', sender: 'unknown', name: 'Numer Zastrzeżony 🗝️', avatar: null, icon: '🗝️', creepy: true,
+      text: 'Nie musisz sprawdzać, czy drzwi są zamknięte na klucz. Sprawdziłem za Ciebie pięć minut temu. Były otwarte.',
+      reaction: 'CO?! BIEGNĘ ZAMKNĄĆ DRZWI I WZYWAM OCHRONĘ! 😱🚨',
+      replies: [
+        { text: 'CO?! BIEGNĘ ZAMKNĄĆ DRZWI I WZYWAM OCHRONĘ! 😱🚨', exp: 7, toast: 'Zamek przekręcony na dwa spusty! Ochrona już patroluje piętro! 🛡️' },
+        { text: 'Kłamiesz, żeby mnie nastraszyć! Zgłaszam ten numer! 😠', exp: 6, toast: 'Drzwi były zamknięte, ale klamka wciąż była lekko chłodna... 🗝️' },
+        { text: 'Nigdy więcej nie zbliżaj się do mojego pokoju! 🚫', exp: 5, toast: 'Zablokowano numer — od dziś zawsze sprawdzasz zamek podwójnie. 🔒' }
+      ]
+    },
     // Wiadomości Violet — trafiają na telefon TYLKO po odblokowaniu Violet (100 rep u Caitlyn)!
     { id: 'pm17', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Hej, księżniczko. Słyszałam, że kręcisz się coraz bliżej Caitlyn. Lepiej pilnuj tej swojej korony, bo zaraz sprawdzę, ile jesteś warta.', reaction: 'Nie boję się Ciebie, Violet! 🥊' },
     { id: 'pm18', sender: 'violet', name: 'Violet 🥊', avatar: 'assets/char-violet.jpg', requiresViolet: true, text: 'Nie pisz do mnie jak do przyjaciółki. Jeśli chcesz zarobić diamenty i monety, zrób moje zlecenie — i trzymaj dystans od Cait.', reaction: 'Diamenty chętnie zgarnę, a reszta to moja sprawa! 💎' },
@@ -6641,6 +6829,97 @@ window.GameWorld = (function () {
     { id: 'ig62', author: 'joe', text: 'Ktoś w komentarzach znów próbuje się do Ciebie zbliżyć... ale spokojnie, mam oko na wszystko. 🧢🖤', replies: [{ text: 'Mój tajemniczy obrońca... intrygujące 🤫', obs: 7, exp: 5 }, { text: 'Nie potrzebuję ochrony w komentarzach!', obs: -7, exp: 6 }] },
     { id: 'ig63', author: 'joe', text: 'Te kolory do Twoich blond włosów... zapiera dech. Wiedziałem, że dziś wybierzesz właśnie ten odcień. ✨', replies: [{ text: 'Czytasz mi w myślach, Joe? 😏', obs: 6, exp: 5 }, { text: 'Skąd mogłeś wiedzieć, co wybiorę?!', obs: -6, exp: 6 }] },
     { id: 'ig64', author: 'joe', text: 'Cześć, Ty. Zostawię tu tylko skromny ślad — resztę powiem Ci, gdy znów spotkamy się „przypadkiem”. 🧢', replies: [{ text: 'W takim razie do kolejnego „przypadku” 😉', obs: 7, exp: 5 }, { text: 'Mam nadzieję, że nie będzie żadnych przypadków!', obs: -7, exp: 6 }] },
+    // 10 NOWYCH MROCZNYCH / CREEPY KOMENTARZY JOE (v2.16.0!)
+    {
+      id: 'ig_jcr1', author: 'joe', creepy: true,
+      text: 'Cześć, Ty... W lustrze za Twoimi plecami widać otwarty notes na biurku. Nie martw się — przeczytałem go już wczoraj, kiedy wyszłaś po kawę. 📖👁️',
+      replies: [
+        { text: 'BYŁEŚ W MOIM POKOJU?! Natychmiast wzywam ochronę! 🚨😱', obs: -8, exp: 7 },
+        { text: 'Przestań kłamać i znikaj z mojego profilu, psychopato! 🚫', obs: -6, exp: 6 },
+        { text: 'Joe... to jest naprawdę przerażające, przestań... 😰', obs: 4, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr2', author: 'joe', creepy: true,
+      text: 'Twoje włosy pachniały dziś jaśminem, kiedy mijałem Cię w alejce. Stałem za Tobą tak blisko, że czułem ciepło Twojego płaszcza... i nawet się nie obejrzałaś. 🕯️',
+      replies: [
+        { text: 'Chodziłeś za mną krok w krok?! Obrzydliwe! Zgłaszam Cię! 🚨', obs: -8, exp: 7 },
+        { text: 'Jeśli jeszcze raz podejdziesz tak blisko, zawołam straż! 😠', obs: -6, exp: 6 },
+        { text: 'Dlaczego nie powiedziałeś ani słowa, tylko się skradałeś?! 😰', obs: 4, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr3', author: 'joe', creepy: true,
+      text: 'Znalazłem urwany guzik z Twojej starej sukienki przed wejściem. Trzymam go w małym pudełeczku razem z Twoim biletem z kina. 🖤',
+      replies: [
+        { text: 'Zbierasz moje rzeczy jak maniak?! Wyrzuć to natychmiast! 🤢', obs: -7, exp: 7 },
+        { text: 'To nie jest urocze, Joe — to jest chore! Blokuję Cię! 🚫', obs: -6, exp: 6 },
+        { text: 'Skąd masz w ogóle mój bilet z kina?! 😱', obs: 4, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr4', author: 'joe', creepy: true,
+      text: 'Uśmiechasz się na tym zdjęciu do kogoś z pałacu... Szkoda, że nie wiesz, jak bardzo Cię ograniczają. Ja bym Cię przed nimi wszystkimi uchronił. Na zawsze. 🗝️',
+      replies: [
+        { text: 'Zostaw moich bliskich w spokoju! Ostrzegam ochronę! 🚨😠', obs: -8, exp: 7 },
+        { text: 'Nie potrzebuję Twojej „ochrony”, Joe! Odejdź ode mnie! 🚫', obs: -6, exp: 6 },
+        { text: 'Brzmisz tak, jakbyś chciał mnie gdzieś zamknąć... 😰', obs: 5, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr5', author: 'joe', creepy: true,
+      text: 'Zrobiłaś to zdjęcie o 21:43. Wiem, bo dokładnie o 21:42 zgasła lampa w sąsiednim skrzydle i zobaczyłem błysk Twojego flesza zza drzew. 📸👁️',
+      replies: [
+        { text: 'PODGLĄDASZ MOJE OKNA ZZA DRZEW?! Wzywam straż! 🚨😱', obs: -8, exp: 7 },
+        { text: 'Od dziś zasłaniam wszystkie okna. Jesteś chory! 😠', obs: -6, exp: 6 },
+        { text: 'Ile godzin tam stałeś w ciemności, Joe?! 😰', obs: 4, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr6', author: 'joe', creepy: true,
+      text: 'Kupiłem tę samą herbatę, którą pijesz wieczorami. Zostawiłaś puste opakowanie przy stoliku... Dobrze wiedzieć, że w tym samym momencie czujemy ten sam smak. 🍵🖤',
+      replies: [
+        { text: 'Grzebiesz w moich rzeczach po kawiarniach?! Fuj!! 🤢🚫', obs: -7, exp: 6 },
+        { text: 'Przestań za mną chodzić, to już przekracza wszelkie granice! 😠', obs: -6, exp: 6 },
+        { text: 'To jest naprawdę niepokojące, Joe... proszę, przestań. 😰', obs: -3, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr7', author: 'joe', creepy: true,
+      text: 'Kiedy patrzę na to zdjęcie, mam wrażenie, że nikt na tym portalu nie zasługuje, żeby Cię oglądać. Gdybym mógł, zasłoniłbym im wszystkim oczy... 🧢🕯️',
+      replies: [
+        { text: 'To brzmi jak groźba! Zgłaszam ten komentarz straży! 🚨', obs: -8, exp: 7 },
+        { text: 'Nie masz prawa decydować, kto na mnie patrzy! 😠🚫', obs: -6, exp: 6 },
+        { text: 'Joe, uspokój się — przerażasz mnie takimi słowami! 😰', obs: 3, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr8', author: 'joe', creepy: true,
+      text: 'Nie musisz zakładać żadnych zamków w drzwiach, Ty. Prawdziwe przeznaczenie zawsze znajdzie zapasowy klucz. Piękna sukienka na dziś. 🗝️✨',
+      replies: [
+        { text: 'Natychmiast wymieniam zamki i stawiam ochronę pod drzwiami! 🚨🔒', obs: -8, exp: 7 },
+        { text: 'Zapasowy klucz?! Jeśli przekroczysz próg, pożałujesz! 😠', obs: -6, exp: 6 },
+        { text: 'Nie mów tak... teraz będę się bała zasnąć! 😱', obs: 5, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr9', author: 'joe', creepy: true,
+      text: 'Śledzę ten profil sekundę po sekundzie. Zauważyłem, że zawsze lekko przekrzywiasz głowę, kiedy jesteś zmęczona... Powinnaś już iść spać. Będę czuwał pod oknem. 🌙',
+      replies: [
+        { text: 'NIE CZUWAJ POD MOIM OKNEM! Zaraz wyjdzie do Ciebie straż! 🚨', obs: -8, exp: 7 },
+        { text: 'Wynoś się spod pałacu, wariacie! 🚫😠', obs: -6, exp: 6 },
+        { text: 'Proszę, idź po prostu do domu, Joe... 😰', obs: -3, exp: 5 }
+      ]
+    },
+    {
+      id: 'ig_jcr10', author: 'joe', creepy: true,
+      text: 'W mojej piwnicy na półce stoi już książka, którą dla Ciebie wybrałem. Wyobrażam sobie, jak czytasz ją w ciszy — tylko Ty, ja i żadnego hałasu świata. 📖🔒',
+      replies: [
+        { text: 'NIGDY nie zejdę do żadnej piwnicy! Zgłaszam Cię na policję! 🚨😱', obs: -8, exp: 7 },
+        { text: 'To brzmi jak porwanie! Zostaw mnie raz na zawsze! 🚫', obs: -7, exp: 6 },
+        { text: 'Dlaczego książka stoi w piwnicy, Joe...? Ciarki mnie przeszły... 😰', obs: 5, exp: 5 }
+      ]
+    },
 
     // 10 UNIKALNYCH ZAZDROSNYCH KOMENTARZY VIOLET (POJAWIAJĄ SIĘ TYLKO PO ODBLOKOWANIU VIOLET PRZY 100 REP U CAITLYN!)
     { id: 'ig65', author: 'violet', text: 'Serio? I to niby ma robić wrażenie na Caitlyn? Zwykła pałacowa lalka z górnego miasta 🥊🙄', replies: [{ text: 'Caitlyn jakoś nie narzeka, Violet 😘💙', exp: 6 }, { text: 'Zazdrość aż bije z ekranu 💅', exp: 6 }] },
@@ -6679,6 +6958,118 @@ window.GameWorld = (function () {
     { handle: '@velvet_couture_club', icon: '🎀', text: 'Każde kolejne zdjęcie przebija poprzednie! Zostawiam follow! 💕' },
     { handle: '@palace_fashion_watch', icon: '👑', text: 'Cała stolica mówi dziś o tym zdjęciu — klasa sama w sobie! 🥂' },
     { handle: '@glamour_sparkle_99', icon: '💎', text: 'Wyglądasz jak z bajki, absolutny sztos!! ✨😍' }
+  ];
+
+  // CREEPY / NIEPOKOJĄCE KOMENTARZE ANONIMOWYCH KONT NA INSTAGRAMIE (v2.16.0 — z adekwatnymi odpowiedziami!)
+  const IG_CREEPY_NPC_COMMENTS = [
+    {
+      id: 'ig_cnpc_01', handle: '@okno_naprzeciwko', icon: '👁️',
+      text: 'Na żywo wyglądasz jeszcze lepiej niż na tym zdjęciu. Tylko zgaś lampkę na stoliku, bo odbija się w szybie...',
+      replies: [
+        { text: 'CO?! Zgłaszam to konto i zasłaniam wszystkie okna! 🚨', exp: 7, toast: 'Konto zostało zgłoszone i zablokowane! 👁️🛡️' },
+        { text: 'Kim Ty w ogóle jesteś?! To jest obrzydliwy stalking! 😠', exp: 6, toast: 'Komentarz usunięty, konto zablokowane! 🚫' },
+        { text: 'Ochrona pałacu właśnie dostała Twój nick. Koniec żartów! 🛡️', exp: 7, toast: 'Strażnicy sprawdzili okna naprzeciwko — na razie czysto! 🔒' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_02', handle: '@cien_z_korytarza', icon: '🕯️',
+      text: 'Przybliż lewy górny róg zdjęcia... Na pewno byłaś sama w tym pokoju, kiedy robiłaś to ujęcie? 🪞',
+      replies: [
+        { text: 'Przestań straszyć ludzi w komentarzach, wariacie! 🚫', exp: 6, toast: 'Zablokowano podejrzane konto, ale i tak obejrzałaś się za siebie... 🪞' },
+        { text: 'Sprawdziłam pokój — nikogo tu nie ma. Blokuję Cię! 😠', exp: 6, toast: 'Konto @cien_z_korytarza zostało zablokowane! 🛡️' },
+        { text: 'Ciarki mnie przeszły... Zgłaszam ten profil administracji! 😰', exp: 6, toast: 'Zgłoszono konto za nękanie — zniknęło po minucie! 🚨' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_03', handle: '@klucz_pod_wycieraczka', icon: '🗝️',
+      text: 'Ładna sukienka. Zamek w Twoich drzwiach skrzypi dokładnie tak samo, jak w zeszły wtorek w nocy...',
+      replies: [
+        { text: 'NATYCHMIAST zmieniam zamki i wzywam straż pałacową! 🚨😱', exp: 7, toast: 'Ślusarz i straż już wezwani! Konto zablokowane! 🔒' },
+        { text: 'Skąd wiesz, jak brzmi mój zamek?! Jesteś chory! 😠', exp: 6, toast: 'Konto zniknęło z sieci sekundę po Twojej odpowiedzi... 👁️' },
+        { text: 'Zgłoszone jako groźba! Nie podchodź pod mój apartament! 🛡️', exp: 7, toast: 'Ochrona zwiększyła patrole na Twoim piętrze! 🛡️' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_04', handle: '@zawsze_trzy_kroki_za', icon: '👣',
+      text: 'Świetny styl! Dzisiaj w parku szłaś wyjątkowo szybko — ledwo nadążałem między drzewami 🌲👁️',
+      replies: [
+        { text: 'CHODZIŁEŚ ZA MNĄ W PARKU?! Wzywam ochronę! 🚨', exp: 7, toast: 'Zgłoszono stalkera — od dziś nie chodzisz sama po zmroku! 🛡️' },
+        { text: 'Obrzydliwy psychopata! Blokuję i zgłaszam straży! 🚫', exp: 6, toast: 'Profil zgłoszony i zablokowany na stałe! 🔒' },
+        { text: 'Jeśli jeszcze raz zobaczę Cię za sobą, pożałujesz! 😠', exp: 6, toast: 'Twoja stanowcza riposta — fani w komentarzach stanęli po Twojej stronie! 💪' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_05', handle: '@kolekcjoner_lalek_00', icon: '🪆',
+      text: 'Wydrukowałem już 47 Twoich zdjęć. To powieszę na samym środku ściany — dokładnie naprzeciwko mojego łóżka.',
+      replies: [
+        { text: 'TO JEST OBŁĄKANE! Blokuję i zgłaszam na policję! 😱🚫', exp: 7, toast: 'Zablokowano profil @kolekcjoner_lalek_00! Ciarki nie mijają... 👁️' },
+        { text: 'Usuń natychmiast moje zdjęcia, chory człowieku! 😠', exp: 6, toast: 'Konto zostało zbanowane, ale niesmak pozostał... 🛡️' },
+        { text: 'Ochrona już sprawdza to konto. Trzymaj się z daleka! 🚨', exp: 7, toast: 'Wsparcie ochrony uspokoiło sytuację! 🔒' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_06', handle: '@oddech_na_szybie', icon: '🌫️',
+      text: 'Wczoraj o północy pisałaś na telefonie przy oknie. Twój ekran świecił na niebiesko. Nie martw się — pilnowałem Cię do rana.',
+      replies: [
+        { text: 'Nikt Cię o to nie prosił! Zostaw mnie w spokoju! 😰🚫', exp: 6, toast: 'Zablokowano konto i zasłonięto wszystkie okna! 🔒' },
+        { text: 'To jest czysty horror... Zgłaszam ten profil straży! 🚨', exp: 7, toast: 'Straż pałacowa przejęła sprawę! 🛡️' },
+        { text: 'Jesteś żałosnym stalkerem — znikaj z mojego profilu! 😠', exp: 6, toast: 'Konto usunięte z listy obserwujących! 🚫' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_07', handle: '@twoje_perfumy_w_windzie', icon: '🥀',
+      text: 'Jechałem tą samą windą dwie minuty po Tobie. W powietrzu wciąż unosił się Twój zapach... Stałem tam pięć pięter tylko dla niego.',
+      replies: [
+        { text: 'FUJ! Przestań za mną chodzić, obrzydliwcu! 🤢🚫', exp: 6, toast: 'Zablokowałaś profil z niesmakiem! 🛡️' },
+        { text: 'Od dziś jeżdżę tylko z ochroną! Zgłaszam Cię! 🚨', exp: 7, toast: 'Monitoring windy został zabezpieczony przez ochronę! 🎥' },
+        { text: 'To nie jest romantyczne, to jest przerażające! 😰', exp: 6, toast: 'Konto zablokowane — teraz zawsze sprawdzasz windę przed wejściem... 👁️' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_08', handle: '@nie_patrz_pod_lozko', icon: '🖤',
+      text: 'Piękna kreacja na dzisiaj. Ciekawe, czy jutro też zaśniesz z uchylonymi drzwiami do garderoby... 👁️',
+      replies: [
+        { text: 'Sprawdzam CAŁĄ garderobę i wołam ochronę! 😱🚨', exp: 7, toast: 'Garderoba pusta, zamek zamknięty, konto zablokowane! 🔒' },
+        { text: 'Chore groźby! Zgłaszam to konto natychmiast! 😠', exp: 6, toast: 'Profil zbanowany w ciągu kilku sekund! 🛡️' },
+        { text: 'Nie dasz rady mnie zastraszyć, anonimowy tchórzu! 🚫', exp: 6, toast: 'Zablokowano konto — Twoja odwaga zrobiła wrażenie! 💪' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_09', handle: '@bez_imienia_999', icon: '📵',
+      text: 'Znam kod do głównej bramy i wiem, o której wychodzisz na poranną kawę. Do zobaczenia jutro o 9:15. ☕👁️',
+      replies: [
+        { text: 'Zmieniamy wszystkie kody bramy! Wzywam straż! 🚨🛡️', exp: 7, toast: 'Ochrona natychmiast zmieniła kody dostępu w pałacu! 🔒' },
+        { text: 'Nigdzie nie wyjdę sama — jesteś zgłoszony na policję! 😠', exp: 6, toast: 'Konto zostało zablokowane i przekazane straży! 🚨' },
+        { text: 'Przerażasz mnie... zostaw mnie w spokoju! 😰', exp: 6, toast: 'Zablokowałaś nadawcę i poprosiłaś o eskortę na jutro. 🛡️' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_10', handle: '@szept_z_balkonu', icon: '🌙',
+      text: 'Kiedy dziś śmiałaś się przez telefon, słychać było aż pod żywopłotem. Masz taki delikatny głos w nocy...',
+      replies: [
+        { text: 'KTO SIEDZIAŁ POD ŻYWOPŁOTEM?! Alarmuję ochronę! 🚨', exp: 7, toast: 'Ochrona przeszukała ogród — znaleziono tylko ślady butów w ziemi... 👣' },
+        { text: 'Obrzydliwy podglądacz! Znikaj z mojego profilu! 🚫', exp: 6, toast: 'Konto zablokowane na dobre! 🛡️' },
+        { text: 'To już przesada — zgłaszam nękanie! 😠', exp: 6, toast: 'Zgłoszenie przyjęte, komentarz usunięty! 🔒' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_11', handle: '@archiwum_ciebie', icon: '📁',
+      text: 'Zapisuję każdy Twój post od pierwszego dnia — nawet te, które myślałaś, że usunęłaś. Nic przede mną nie zniknie.',
+      replies: [
+        { text: 'To jest obsesyjne i chore! Zgłaszam Cię administracji! 🚫', exp: 6, toast: 'Konto @archiwum_ciebie zostało zablokowane! 🛡️' },
+        { text: 'Zostaw mnie w spokoju, psychopato! 😠', exp: 6, toast: 'Wyczyściłaś listę podejrzanych obserwujących! 🔒' },
+        { text: 'Przekazuję Twój profil straży — szybko Cię namierzą! 🚨', exp: 7, toast: 'Konto momentalnie zniknęło z sieci! 🛡️' }
+      ]
+    },
+    {
+      id: 'ig_cnpc_12', handle: '@lalka_w_szkle', icon: '🪞',
+      text: 'Taka idealna... szkoda, żeby ktokolwiek inny mógł na Ciebie patrzeć. Najbezpieczniej byłoby zamknąć Cię w cichym miejscu tylko dla siebie.',
+      replies: [
+        { text: 'CO ZA CHORY TEKST?! Natychmiast zgłaszam na policję! 😱🚨', exp: 7, toast: 'Profil zgłoszony i zablokowany! Ochrona postawiona w stan gotowości! 🛡️' },
+        { text: 'Nigdy nie będę niczyją własnością! Blokuję Cię! 😠🚫', exp: 6, toast: 'Mocna odpowiedź — konto zablokowane na zawsze! 💪' },
+        { text: 'Czy to kolejne fałszywe konto Joe?! Zostaw mnie! 😰', exp: 7, obs: -4, toast: 'Jeśli to był Joe, wyraźnie dałaś mu do zrozumienia, że się nie dasz! 🛡️' }
+      ]
+    }
   ];
 
   // -------------------- INTELIGENTNE ODPOWIEDZI POSTACI NA OPIS POSTA NA INSTAGRAMIE! --------------------
@@ -7074,6 +7465,7 @@ window.GameWorld = (function () {
     IG_RANDOM_CAPTIONS,
     IG_COMMENTS,
     IG_NPC_COMMENTS,
+    IG_CREEPY_NPC_COMMENTS,
     buildCaptionAwareComment,
     WHEEL_SLICES,
     HORSES

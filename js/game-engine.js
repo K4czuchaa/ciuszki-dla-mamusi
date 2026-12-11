@@ -57,6 +57,40 @@ window.GameEngine = (function () {
     return INTERVALS.BLIND_DATE_MIN + Math.floor(Math.random() * span);
   }
 
+  function sanitizePhoneReaction(val, fallback = 'Dziękuję za wiadomość! 💖') {
+    if (typeof val !== 'string') return fallback;
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === 'undefined' || trimmed === 'null') return fallback;
+    return trimmed;
+  }
+
+  function normalizePhoneMsgs(arr) {
+    if (!Array.isArray(arr)) return [];
+    const W = window.GameWorld;
+    const catalog = (W && Array.isArray(W.PHONE_MESSAGES)) ? W.PHONE_MESSAGES : [];
+    return arr.slice(0, 30).map((m, idx) => {
+      if (!m || typeof m !== 'object') return null;
+      const tpl = m.id ? catalog.find(x => x.id === m.id) : null;
+      const replies = Array.isArray(m.replies) && m.replies.length
+        ? m.replies.map(r => ({ ...r }))
+        : (!m.replied && !m.reacted && tpl && Array.isArray(tpl.replies) ? tpl.replies.map(r => ({ ...r })) : null);
+      const fallbackReact = (tpl && tpl.reaction)
+        || (replies && replies[0] && replies[0].text)
+        || 'Dziękuję za wiadomość! 💖';
+      return {
+        ...m,
+        entryId: m.entryId || m.id || ('pm_fix_' + idx),
+        name: typeof m.name === 'string' ? m.name.replace(' (Joe)', '') : (m.name || 'Wiadomość'),
+        avatar: m.avatar === 'assets/char-violet.svg' ? 'assets/char-violet.jpg' : (m.avatar !== undefined ? m.avatar : (tpl ? tpl.avatar : null)),
+        icon: m.icon || (tpl ? tpl.icon : null) || null,
+        creepy: Boolean(m.creepy || m.sender === 'unknown' || (tpl && tpl.creepy)),
+        replies,
+        reaction: sanitizePhoneReaction(m.reaction, fallbackReact),
+        replied: Boolean(m.replied || m.reacted)
+      };
+    }).filter(Boolean);
+  }
+
   function buildStarterPhoneMessages() {
     const W = window.GameWorld;
     if (!W || !Array.isArray(W.PHONE_MESSAGES)) return [];
@@ -70,8 +104,11 @@ window.GameEngine = (function () {
         sender: m.sender,
         name: m.name,
         avatar: m.avatar,
+        icon: m.icon || null,
+        creepy: Boolean(m.creepy),
         text: m.text,
-        reaction: m.reaction,
+        reaction: sanitizePhoneReaction(m.reaction),
+        replies: Array.isArray(m.replies) ? m.replies.map(r => ({ ...r })) : null,
         replied: false,
         time: t
       };
@@ -257,14 +294,6 @@ window.GameEngine = (function () {
       const cRep = typeof parsed.caitlynRep === 'number' ? parsed.caitlynRep : def.caitlynRep;
       const lRep = typeof parsed.leonRep === 'number' ? parsed.leonRep : def.leonRep;
       const loadedStory = normTask(parsed.activeMommyStory);
-      const normalizePhoneMsgs = (arr) => arr.slice(0, 30).map((m, idx) => ({
-        ...m,
-        entryId: m.entryId || m.id || ('pm_fix_' + idx),
-        name: typeof m.name === 'string' ? m.name.replace(' (Joe)', '') : m.name,
-        avatar: m.avatar === 'assets/char-violet.svg' ? 'assets/char-violet.jpg' : m.avatar,
-        reaction: m.reaction || 'Dziękuję za wiadomość! 💖',
-        replied: Boolean(m.replied || m.reacted)
-      }));
       const mStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(mRep).stage : 1;
       const cStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(cRep).stage : 1;
       const lStage = window.GameWorld && window.GameWorld.getRelationshipStage ? window.GameWorld.getRelationshipStage(lRep).stage : 1;
@@ -1866,6 +1895,7 @@ window.GameEngine = (function () {
         author: authorKey,
         name: meta.name,
         avatar: meta.avatar,
+        isCreepy: Boolean(picked.creepy),
         text: picked.text,
         replies: reps,
         likedByPlayer: false,
@@ -1921,6 +1951,35 @@ window.GameEngine = (function () {
       });
     });
 
+    // Creepy komentarz od podejrzanego anonimowego konta (v2.16.0 — z adekwatnymi odpowiedziami!)
+    const creepyNpcPool = Array.isArray(W.IG_CREEPY_NPC_COMMENTS) ? W.IG_CREEPY_NPC_COMMENTS : [];
+    const shouldSpawnCreepyComment = creepyNpcPool.length > 0 && (
+      (state.stats.igPosts || 0) === 0 || (state.joeObsession || 0) >= 40 || cryptoRandomInt(100) < 68
+    );
+    if (shouldSpawnCreepyComment) {
+      let unusedCreepy = creepyNpcPool.filter(c => !state.usedIgCommentIds.includes(c.id));
+      if (unusedCreepy.length === 0) {
+        const cIds = new Set(creepyNpcPool.map(c => c.id));
+        state.usedIgCommentIds = state.usedIgCommentIds.filter(id => !cIds.has(id));
+        unusedCreepy = creepyNpcPool;
+      }
+      const pickedCreepy = unusedCreepy[cryptoRandomInt(unusedCreepy.length)] || creepyNpcPool[0];
+      state.usedIgCommentIds.push(pickedCreepy.id);
+      comments.push({
+        id: 'cm_cnpc_' + Date.now() + '_' + pickedCreepy.id,
+        author: 'creepy_npc',
+        isNpc: true,
+        isCreepy: true,
+        name: pickedCreepy.handle,
+        icon: pickedCreepy.icon || '👁️',
+        avatar: null,
+        text: pickedCreepy.text,
+        replies: Array.isArray(pickedCreepy.replies) ? pickedCreepy.replies.map(r => ({ ...r })) : [],
+        likedByPlayer: false,
+        repliedText: null
+      });
+    }
+
     const fanLikes = Math.round((42 + state.level * 18 + Math.floor((state.igFollowers || 0) * 0.08) + cryptoRandomInt(85)) * igMult);
     const likedByChars = ['Mamusia'];
     if (state.level >= 3) likedByChars.push('Caitlyn');
@@ -1962,6 +2021,22 @@ window.GameEngine = (function () {
       );
     }
     checkPopularityEvents();
+    // Po publikacji na Instagramie może przyjść także niepokojący SMS od stalkera obserwującego Twój profil!
+    const creepySmsChance = state.stats.igPosts === 1 ? 100 : 38;
+    if (cryptoRandomInt(100) < creepySmsChance) {
+      const creepyPool = (W.PHONE_MESSAGES || []).filter(m => {
+        if (!m.creepy) return false;
+        if (m.requiresJoe && !isJoeUnlocked()) return false;
+        return true;
+      });
+      if (creepyPool.length) {
+        const recentIds = new Set((state.phoneMessages || []).slice(0, 5).map(x => x.id));
+        const freshCreepy = creepyPool.filter(m => !recentIds.has(m.id));
+        const src = freshCreepy.length ? freshCreepy : creepyPool;
+        const chosenSms = src[cryptoRandomInt(src.length)];
+        if (chosenSms) pushPhoneMessage(chosenSms.id, false);
+      }
+    }
     notifyChange();
     return { ok: true, post, popGain, followersGain };
   }
@@ -1986,6 +2061,13 @@ window.GameEngine = (function () {
       state.igPopularity = (state.igPopularity || 0) + 1;
       state.igFollowers = (state.igFollowers || 120) + 4;
       pushNotification('Instagram ✨ Fani', `Polubiłaś komentarz ${cm.name}! +1 popularności i +4 obserwujących.`, 'info');
+    } else if (cm.author === 'creepy_npc') {
+      addExp(2);
+      if (isJoeUnlocked()) {
+        state.joeObsession = Math.min(100, (state.joeObsession || 0) + 2);
+        checkJoe100Event();
+      }
+      pushNotification('Instagram 👁️ Podejrzane konto', `Polubiłaś niepokojący komentarz ${cm.name}... Czy na pewno warto zachęcać nieznajomego? +2 EXP.`, 'danger');
     } else if (cm.author === 'gertruda') {
       addExp(2);
       pushNotification('Instagram 💅', 'Zareagowałaś z dystansem na komentarz Gertrudy! +2 EXP.', 'info');
@@ -2050,6 +2132,17 @@ window.GameEngine = (function () {
     } else if (cm.author === 'violet') {
       addExp(opt.exp || 6);
       pushNotification('Riposta dla Violet! 🥊', `Nie dałaś się sprowokować zazdrosnej Violet! +${opt.exp || 6} EXP.`, 'violet');
+    } else if (cm.author === 'creepy_npc') {
+      addExp(opt.exp || 6);
+      if (typeof opt.obs === 'number' && isJoeUnlocked()) {
+        state.joeObsession = Math.max(0, Math.min(100, (state.joeObsession || 0) + opt.obs));
+        checkJoe100Event();
+      }
+      pushNotification(
+        '👁️ Reakcja na podejrzany komentarz',
+        `${opt.toast || 'Postawiłaś twardą granicę podejrzanemu obserwatorowi! 🛡️'} (+${opt.exp || 6} EXP)`,
+        'danger'
+      );
     }
     notifyChange();
   }
@@ -2823,8 +2916,14 @@ window.GameEngine = (function () {
         sender: 'joe',
         name: 'Joe',
         avatar: 'assets/char-joe.jpg',
+        creepy: true,
         text: 'Cześć, Ty... Szkoda, że musiałaś w końcu wrócić do pałacu. Ale po tej nocy oboje wiemy, że nigdy przede mną nie uciekniesz. — J.',
         reaction: 'Zostaw mnie w spokoju, Joe! 😰',
+        replies: [
+          { text: 'Zostaw mnie w spokoju, potworze! Ochrona już Cię szuka! 🚨', obs: -5, exp: 7, toast: 'Przekazałaś SMS straży — Twój apartament jest teraz strzeżony! 🛡️' },
+          { text: 'Nigdy więcej do mnie nie pisz, Joe! Blokuję ten numer! 🚫', obs: -4, exp: 6, toast: 'Zablokowałaś numer drżącymi dłońmi... 🔒' },
+          { text: 'Ta noc była koszmarem... proszę, zniknij z mojego życia! 😰', obs: -2, exp: 5, toast: 'Cisza na ekranie, ale dreszcz wciąż nie mija... 🕯️' }
+        ],
         time: nowTime,
         replied: false
       });
@@ -3460,9 +3559,12 @@ window.GameEngine = (function () {
       id: picked.id,
       sender: picked.sender,
       name: picked.name,
-      avatar: picked.avatar,
+      avatar: picked.avatar !== undefined ? picked.avatar : null,
+      icon: picked.icon || null,
+      creepy: Boolean(picked.creepy || picked.sender === 'unknown'),
       text: picked.text,
-      reaction: picked.reaction,
+      reaction: sanitizePhoneReaction(picked.reaction, (picked.replies && picked.replies[0] && picked.replies[0].text) || 'Dziękuję za wiadomość! 💖'),
+      replies: Array.isArray(picked.replies) ? picked.replies.map(r => ({ ...r })) : null,
       replied: false,
       time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
     };
@@ -3472,10 +3574,13 @@ window.GameEngine = (function () {
     state.phoneUnread = (state.phoneUnread || 0) + 1;
 
     if (!silent) {
+      const notifType = entry.sender === 'unknown'
+        ? 'danger'
+        : (picked.sender === 'violet' ? 'violet' : (picked.sender === 'joe' ? 'joe' : (picked.sender === 'caitlyn' ? 'caitlyn' : (picked.sender === 'mommy' ? 'mommy' : 'info'))));
       pushNotification(
-        `📱 Nowa wiadomość: ${picked.name}`,
+        entry.creepy ? `👁️ Niepokojąca wiadomość: ${picked.name}` : `📱 Nowa wiadomość: ${picked.name}`,
         picked.text.length > 78 ? picked.text.slice(0, 75) + '...' : picked.text,
-        picked.sender === 'violet' ? 'violet' : (picked.sender === 'joe' ? 'joe' : (picked.sender === 'caitlyn' ? 'caitlyn' : (picked.sender === 'mommy' ? 'mommy' : 'info'))),
+        notifType,
         { type: 'open_phone', subtab: 'messages', label: '📱 Otwórz Telefon' }
       );
     }
@@ -3536,17 +3641,35 @@ window.GameEngine = (function () {
     }
   }
 
-  function reactPhoneMessage(entryId) {
+  function reactPhoneMessage(entryId, replyIdx = 0) {
     const msg = (state.phoneMessages || []).find(m => (m.entryId || m.id) === entryId);
     if (!msg || msg.replied) return { ok: false };
     msg.replied = true;
-    const replyText = msg.reaction || 'Dziękuję za wiadomość! 💖';
+    const hasChoices = Array.isArray(msg.replies) && msg.replies.length > 0;
+    const chosen = hasChoices ? (msg.replies[replyIdx] || msg.replies[0]) : null;
+    const replyText = chosen
+      ? sanitizePhoneReaction(chosen.text)
+      : sanitizePhoneReaction(msg.reaction);
     msg.reaction = replyText;
-    // Cichy bonus +3 EXP bez wyświetlania liczby EXP na przycisku i w komunikacie
-    addExp(3);
-    pushNotification('📱 Odpowiedziano na wiadomość', `Wysłano: „${replyText}”`, 'info');
+
+    if (chosen && typeof chosen.obs === 'number' && isJoeUnlocked()) {
+      state.joeObsession = Math.max(0, Math.min(100, (state.joeObsession || 0) + chosen.obs));
+      checkJoe100Event();
+    }
+    const expGain = (chosen && typeof chosen.exp === 'number') ? chosen.exp : 3;
+    addExp(expGain);
+
+    if (chosen && chosen.toast) {
+      pushNotification(
+        msg.creepy ? '👁️ Odpowiedziano na podejrzany SMS' : '📱 Odpowiedziano na wiadomość',
+        chosen.toast,
+        msg.creepy ? (chosen.obs > 0 ? 'joe' : 'danger') : 'info'
+      );
+    } else {
+      pushNotification('📱 Odpowiedziano na wiadomość', `Wysłano: „${replyText}”`, msg.creepy ? 'danger' : 'info');
+    }
     notifyChange();
-    return { ok: true };
+    return { ok: true, replyText };
   }
 
   // -------------------- GERTRUDA --------------------
@@ -4381,7 +4504,7 @@ window.GameEngine = (function () {
         violetChallenge: incoming.violetChallenge || null,
         violetTauntIdx: typeof incoming.violetTauntIdx === 'number' ? incoming.violetTauntIdx : 0,
         relationshipMilestones: incoming.relationshipMilestones || def.relationshipMilestones,
-        phoneMessages: Array.isArray(incoming.phoneMessages) && incoming.phoneMessages.length ? incoming.phoneMessages.slice(0, 30) : def.phoneMessages,
+        phoneMessages: Array.isArray(incoming.phoneMessages) && incoming.phoneMessages.length ? normalizePhoneMsgs(incoming.phoneMessages) : def.phoneMessages,
         gossipArticles: Array.isArray(incoming.gossipArticles) && incoming.gossipArticles.length ? incoming.gossipArticles.slice(0, 24) : def.gossipArticles,
         phoneUnread: typeof incoming.phoneUnread === 'number' ? incoming.phoneUnread : 0,
         petInventory: inv,

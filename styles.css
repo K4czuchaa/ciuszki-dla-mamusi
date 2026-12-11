@@ -1253,6 +1253,24 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   border-radius: 12px;
   padding: 10px 12px;
 }
+.ig-comment.creepy {
+  background: rgba(120, 18, 42, 0.22);
+  border-color: rgba(255, 82, 118, 0.38);
+  border-left: 3px solid #ff4d6d;
+}
+.creepy-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 77, 109, 0.22);
+  border: 1px solid rgba(255, 107, 139, 0.45);
+  color: #ffb3c1;
+  vertical-align: middle;
+}
 .ig-comment-top { display: flex; gap: 10px; align-items: flex-start; }
 .ig-avatar {
   width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
@@ -1949,6 +1967,33 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
 .sms-card.sender-gertruda { border-left-color: var(--crimson); }
 .sms-card.sender-joe { border-left-color: #52c49a; }
 .sms-card.sender-violet { border-left-color: #ff4fa6; background: rgba(255, 79, 166, 0.10); }
+.sms-card.sender-unknown,
+.sms-card.creepy {
+  border-left-color: #ff4d6d;
+  border-color: rgba(255, 82, 118, 0.34);
+  background: rgba(110, 14, 38, 0.28);
+}
+.sms-unknown-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  background: linear-gradient(135deg, rgba(160, 20, 52, 0.55), rgba(28, 12, 34, 0.92));
+  border-color: rgba(255, 107, 139, 0.65);
+}
+.sms-replies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.creepy-reply-btn {
+  border-color: rgba(255, 107, 139, 0.32) !important;
+  background: rgba(255, 77, 109, 0.08) !important;
+}
+.creepy-reply-btn:hover {
+  border-color: rgba(255, 107, 139, 0.62) !important;
+  background: rgba(255, 77, 109, 0.18) !important;
+}
 .sms-top {
   display: flex;
   gap: 9px;
@@ -2358,6 +2403,10 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   place-items: center;
   font-size: 1.05rem;
   flex-shrink: 0;
+}
+.ig-npc-avatar.creepy {
+  background: linear-gradient(135deg, rgba(165, 20, 55, 0.58), rgba(26, 10, 32, 0.92));
+  border-color: rgba(255, 92, 128, 0.72);
 }
 
 /* Wheel of Fortune 10x Spin */

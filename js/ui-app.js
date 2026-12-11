@@ -1920,29 +1920,46 @@
       }
       body.innerHTML = `
         <div class="phone-feed">
-          ${msgs.map(m => `
-            <div class="sms-card sender-${m.sender}">
+          ${msgs.map(m => {
+            const isCreepy = Boolean(m.creepy || m.sender === 'unknown');
+            const safeReact = (typeof m.reaction === 'string' && m.reaction.trim() && m.reaction.trim() !== 'undefined' && m.reaction.trim() !== 'null')
+              ? m.reaction.trim()
+              : 'Dziękuję za wiadomość! 💖';
+            const entryKey = escapeHtml(m.entryId || m.id || '');
+            const hasMultiReplies = Array.isArray(m.replies) && m.replies.length > 0;
+            return `
+            <div class="sms-card sender-${escapeHtml(m.sender || 'unknown')}${isCreepy ? ' creepy' : ''}">
               <div class="sms-top">
-                <img src="${m.avatar}" alt="${escapeHtml(m.name)}" class="sms-avatar" loading="lazy" decoding="async" />
+                ${m.avatar
+                  ? `<img src="${m.avatar}" alt="${escapeHtml(m.name)}" class="sms-avatar" loading="lazy" decoding="async" />`
+                  : `<div class="sms-avatar sms-unknown-avatar">${escapeHtml(m.icon || '👁️')}</div>`}
                 <div style="flex:1;min-width:0;">
                   <div class="sms-head">
-                    <strong>${escapeHtml(m.name)}</strong>
-                    <span class="small-note">${m.time}</span>
+                    <strong>${escapeHtml(m.name)}${isCreepy ? ' <span class="creepy-tag">👁️ Niepokojące</span>' : ''}</strong>
+                    <span class="small-note">${escapeHtml(m.time || '')}</span>
                   </div>
                   <p class="sms-text">${escapeHtml(m.text)}</p>
                 </div>
               </div>
               ${m.replied ? `
-                <div class="sms-replied">✓ Ty: ${escapeHtml(m.reaction || 'Dziękuję za wiadomość! 💖')}</div>
+                <div class="sms-replied">✓ Ty: ${escapeHtml(safeReact)}</div>
+              ` : (hasMultiReplies ? `
+                <div class="sms-replies-list">
+                  ${m.replies.map((rp, rIdx) => `
+                    <button class="btn btn-ghost btn-sm sms-reply-btn${isCreepy ? ' creepy-reply-btn' : ''}" data-entry="${entryKey}" data-ridx="${rIdx}">💬 ${escapeHtml(rp.text)}</button>
+                  `).join('')}
+                </div>
               ` : `
                 <!-- Cichy bonus +3 EXP za odpowiedź bez wyświetlania liczby EXP -->
-                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${escapeHtml(m.entryId || m.id || '')}">💬 Odpowiedz: ${escapeHtml(m.reaction || 'Dziękuję za wiadomość! 💖')}</button>
-              `}
-            </div>`).join('')}
+                <button class="btn btn-ghost btn-sm sms-reply-btn" data-entry="${entryKey}" data-ridx="0">💬 Odpowiedz: ${escapeHtml(safeReact)}</button>
+              `)}
+            </div>`;
+          }).join('')}
         </div>`;
       body.querySelectorAll('.sms-reply-btn').forEach(btn => {
         btn.onclick = () => {
-          E.reactPhoneMessage(btn.dataset.entry);
+          const rIdx = Number(btn.dataset.ridx || 0);
+          E.reactPhoneMessage(btn.dataset.entry, Number.isFinite(rIdx) ? rIdx : 0);
           if (Sfx) Sfx.playEquip();
           renderPhoneDrawer();
         };
@@ -2437,15 +2454,24 @@
                     <p style="font-size:0.88rem;line-height:1.4;"><strong>@${escapeHtml(uname)}</strong> ${escapeHtml(post.caption)}</p>
 
                     <div class="ig-comments">
-                      ${post.comments.map(cm => `
-                        <div class="ig-comment">
+                      ${post.comments.map(cm => {
+                        const isCreepyCm = Boolean(cm.isCreepy || cm.author === 'creepy_npc');
+                        const authorColor = cm.author === 'caitlyn' ? '#99ccff'
+                          : (cm.author === 'leon' ? '#b8dafc'
+                          : (cm.author === 'npc' ? '#ffd98a'
+                          : (cm.author === 'creepy_npc' ? '#ff6b8b'
+                          : (cm.author === 'gertruda' ? '#ff8fa3'
+                          : (cm.author === 'joe' ? '#a6e3c8'
+                          : (cm.author === 'violet' ? '#ff70c8' : 'var(--rose)'))))));
+                        return `
+                        <div class="ig-comment${isCreepyCm ? ' creepy' : ''}">
                           <div class="ig-comment-top">
                             ${cm.isNpc
-                              ? `<div class="ig-npc-avatar">${escapeHtml(cm.icon || '✨')}</div>`
+                              ? `<div class="ig-npc-avatar${isCreepyCm ? ' creepy' : ''}">${escapeHtml(cm.icon || '✨')}</div>`
                               : `<img src="${cm.avatar}" alt="${escapeHtml(cm.name)}" class="ig-avatar" loading="lazy" decoding="async" />`}
                             <div style="flex:1;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                                <strong style="font-size:0.84rem;color:${cm.author === 'caitlyn' ? '#99ccff' : (cm.author === 'leon' ? '#b8dafc' : (cm.author === 'npc' ? '#ffd98a' : (cm.author === 'gertruda' ? '#ff8fa3' : (cm.author === 'joe' ? '#a6e3c8' : (cm.author === 'violet' ? '#ff70c8' : 'var(--rose)')))))};">${escapeHtml(cm.name)}</strong>
+                                <strong style="font-size:0.84rem;color:${authorColor};">${escapeHtml(cm.name)}${isCreepyCm ? ' <span class="creepy-tag">👁️ Niepokojące</span>' : ''}</strong>
                                 <button class="btn btn-sm ${cm.likedByPlayer ? 'btn-rose' : 'btn-ghost'} ig-like-cm" data-post="${post.id}" data-cm="${cm.id}" ${cm.likedByPlayer ? 'disabled' : ''}>
                                   ${cm.likedByPlayer ? '❤️ Polubiono' : '🤍 Polub'}
                                 </button>
@@ -2456,7 +2482,7 @@
                                 <div class="ig-player-reply"><strong>Twoja odpowiedź:</strong> ${escapeHtml(cm.repliedText)}</div>
                               ` : (cm.replies && cm.replies.length > 0 ? `
                                 <div class="ig-reply-box">
-                                  <span class="small-note">Odpowiedz na komentarz:</span>
+                                  <span class="small-note">${isCreepyCm ? 'Jak reagujesz na ten niepokojący komentarz?' : 'Odpowiedz na komentarz:'}</span>
                                   ${cm.replies.map((rp, rIdx) => `
                                     <button class="dialogue-opt ig-reply-btn" data-post="${post.id}" data-cm="${cm.id}" data-ridx="${rIdx}" style="padding:7px 10px;font-size:0.8rem;">
                                       💬 ${escapeHtml(rp.text)}
@@ -2465,7 +2491,8 @@
                               ` : '')}
                             </div>
                           </div>
-                        </div>`).join('')}
+                        </div>`;
+                      }).join('')}
                     </div>
                   </div>
                 </article>`;
