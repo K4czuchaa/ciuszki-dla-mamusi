@@ -270,6 +270,12 @@
           <button class="btn btn-gold btn-sm toast-vip-ev-btn">${escapeHtml(entry.action.label || '💍 Wydarzenie VIP')}</button>
           <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
         </div>`;
+    } else if (entry.action && entry.action.type === 'open_popularity_event') {
+      actionHtml = `
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button class="btn btn-rose btn-sm toast-pop-ev-btn">${escapeHtml(entry.action.label || '🌟 Event Popularności')}</button>
+          <button class="btn btn-ghost btn-sm toast-dismiss-btn">Później</button>
+        </div>`;
     }
     el.innerHTML = `<div class="toast-title">${escapeHtml(entry.title)}</div><div class="toast-body">${escapeHtml(entry.body)}</div>${actionHtml}`;
     container.prepend(el);
@@ -334,6 +340,11 @@
       const ve = el.querySelector('.toast-vip-ev-btn');
       const dis = el.querySelector('.toast-dismiss-btn');
       if (ve) ve.onclick = () => { el.remove(); openVipEventModal(); };
+      if (dis) dis.onclick = () => el.remove();
+    } else if (entry.action && entry.action.type === 'open_popularity_event') {
+      const pe = el.querySelector('.toast-pop-ev-btn');
+      const dis = el.querySelector('.toast-dismiss-btn');
+      if (pe) pe.onclick = () => { el.remove(); openPopularityEventModal(); };
       if (dis) dis.onclick = () => el.remove();
     }
 
@@ -729,9 +740,102 @@
     document.getElementById('ep-ok').onclick = closeModal;
   }
 
-  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (UNIWERSALNA PODWÓJNA ODSIECZ DLA WSZYSTKICH POSTACI — v2.12.0!) --------------------
+  // -------------------- EVENT POPULARNOŚCI INSTAGRAMOWEJ (v2.13.0!) --------------------
+  function openPopularityEventModal() {
+    const s = E.getState();
+    if (!s.pendingPopularityEvent) return;
+    const ev = (World.POPULARITY_EVENTS || []).find(e => e.id === s.pendingPopularityEvent.id);
+    if (!ev) return;
+
+    openModal(`
+      <div style="background:linear-gradient(rgba(36,12,48,0.58),rgba(14,8,24,0.95)),url('assets/bg-ballroom.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid var(--rose);margin-bottom:14px;">
+        <div class="small-note" style="color:var(--gold-light);margin-bottom:4px;">${escapeHtml(ev.badge)} • Popularność: ${s.igPopularity || 0} pkt</div>
+        <h2 style="color:#fff;margin-bottom:8px;">🌟 ${escapeHtml(ev.title)}</h2>
+        <p class="dialogue-quote">${escapeHtml(ev.desc)}</p>
+      </div>
+      <div class="dialogue-options">
+        ${ev.choices.map((ch, idx) => `<button class="dialogue-opt pop-ev-opt" data-idx="${idx}">${escapeHtml(ch.text)}</button>`).join('')}
+      </div>
+      <div style="text-align:right;margin-top:12px;">
+        <button class="btn btn-ghost btn-sm" id="pop-ev-later">Zdecyduję później</button>
+      </div>
+    `);
+
+    document.getElementById('pop-ev-later').onclick = () => closeModal();
+    document.querySelectorAll('.pop-ev-opt').forEach(btn => {
+      btn.onclick = () => {
+        const res = E.completePopularityEvent(Number(btn.dataset.idx));
+        if (!res) { closeModal(); return; }
+        if (Sfx) Sfx.playWin();
+        const ch = res.choice;
+        openModal(`
+          <div style="background:linear-gradient(rgba(36,12,48,0.58),rgba(14,8,24,0.95)),url('assets/bg-ballroom.jpg?v=2.12.1') center/cover;border-radius:14px;padding:18px;border:1px solid var(--gold);margin-bottom:14px;">
+            <div class="small-note" style="color:var(--gold-light);margin-bottom:4px;">${escapeHtml(res.ev.badge)} — Triumf Gwiazdy!</div>
+            <h2 style="color:#fff;margin-bottom:8px;">✨ ${escapeHtml(res.ev.title)}</h2>
+            <p class="dialogue-quote">${escapeHtml(ch.reply)}</p>
+          </div>
+          <div class="rep-box">
+            ${ch.coins ? `<div class="stat-chip">${COIN_ICO} <strong>+${ch.coins}</strong></div>` : ''}
+            ${ch.diamonds ? `<div class="stat-chip">💎 <strong>+${ch.diamonds}</strong></div>` : ''}
+            ${ch.tokens ? `<div class="stat-chip">${TICKET_ICO} <strong>+${ch.tokens}</strong></div>` : ''}
+            ${ch.popularity ? `<div class="stat-chip">🌟 Popularność: <strong>+${ch.popularity}</strong></div>` : ''}
+            ${ch.followers ? `<div class="stat-chip">👥 Obserwujący: <strong>+${ch.followers.toLocaleString('pl-PL')}</strong></div>` : ''}
+            ${ch.exp ? `<div class="stat-chip">✨ <strong>+${ch.exp} EXP</strong></div>` : ''}
+          </div>
+          <div style="text-align:right;margin-top:14px;">
+            <button class="btn btn-gold" id="pop-ev-done">Wspaniale! 🌟</button>
+          </div>
+        `);
+        document.getElementById('pop-ev-done').onclick = () => { closeModal(); renderAll(); };
+      };
+    });
+  }
+
+  // -------------------- ZMIANA IMIENIA ZWIERZAKA (v2.13.0!) --------------------
+  function openRenamePetModal(petId) {
+    const s = E.getState();
+    const petDef = World.PETS.find(p => p.id === petId);
+    const owned = s.ownedPets && s.ownedPets[petId];
+    if (!petDef || !owned) return;
+    const curName = E.getPetDisplayName ? E.getPetDisplayName(petId) : petDef.name;
+    openModal(`
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div class="pet-portrait-frame sm" style="background:${petDef.portraitBg};">
+          <img src="${petDef.img}" alt="${escapeHtml(curName)}" />
+        </div>
+        <div>
+          <h2 style="color:var(--gold-light);margin-bottom:2px;">✏️ Nazwij swojego pupila</h2>
+          <div class="small-note">Gatunek: ${escapeHtml(petDef.name)}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <label class="small-note" for="rename-pet-input">Nowe imię (maks. 22 znaki — zostaw puste, aby przywrócić domyślną nazwę):</label>
+        <input id="rename-pet-input" type="text" maxlength="22" value="${escapeHtml(owned.customName || '')}" placeholder="np. Księżniczka, Puszek, Luna..." style="padding:10px 12px;border-radius:10px;border:1px solid var(--border-gold);background:rgba(255,255,255,0.08);color:#fff;font-size:0.95rem;font-family:inherit;" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-ghost btn-sm" id="rename-pet-cancel">Anuluj</button>
+        <button class="btn btn-gold btn-sm" id="rename-pet-save">💾 Zapisz imię</button>
+      </div>
+    `);
+    const inp = document.getElementById('rename-pet-input');
+    if (inp) { inp.focus(); inp.select(); }
+    document.getElementById('rename-pet-cancel').onclick = () => closeModal();
+    const doSave = () => {
+      const r = E.renamePet(petId, inp ? inp.value : '');
+      closeModal();
+      if (r && r.ok) {
+        E.pushNotification('Imię pupila zapisane! 🐾', r.reset ? `Przywrócono domyślne imię: ${r.name}.` : `Twój pupil ma teraz na imię „${r.name}”!`, 'success');
+        if (Sfx) Sfx.playEquip();
+      }
+      renderAll();
+    };
+    document.getElementById('rename-pet-save').onclick = doSave;
+    if (inp) inp.onkeydown = (e) => { if (e.key === 'Enter') doSave(); };
+  }
+
+  // -------------------- WYDARZENIE SPECJALNE JOE 100% OBSESJI (3 SCENARIUSZE + UNIWERSALNA PODWÓJNA ODSIECZ — v2.13.0!) --------------------
   function openJoe100EventModal() {
-    const ev = World.JOE_100_EVENT;
+    const ev = (E.getActiveJoe100Event && E.getActiveJoe100Event()) || World.JOE_100_EVENT;
     if (!ev || !ev.nodes) return;
     const allRescuers = Array.isArray(World.JOE_100_RESCUERS) ? World.JOE_100_RESCUERS : [];
     const unlockedRescuers = E.getUnlockedJoeRescuers ? E.getUnlockedJoeRescuers() : allRescuers;
@@ -797,7 +901,7 @@
             </div>
             <div>
               <div class="small-note" style="color:var(--gold-light);">⚡ PODWÓJNA ODSIECZ: ${escapeHtml(rA.name.toUpperCase())} &amp; ${escapeHtml(rB.name.toUpperCase())} NA MIEJSCU! • Krok 3 / 3</div>
-              <h2 style="color:#fff;">${rA.icon} ${escapeHtml(rA.name)} i ${rB.icon} ${escapeHtml(rB.name)} w drzwiach księgarni!</h2>
+              <h2 style="color:#fff;">${rA.icon} ${escapeHtml(rA.name)} i ${rB.icon} ${escapeHtml(rB.name)} na miejscu!</h2>
             </div>
           </div>
           <p class="dialogue-quote">${escapeHtml(sceneText)}</p>
@@ -1389,6 +1493,10 @@
       setHtmlIfChanged(joeTab, 'nav-joe', (jOpen ? '🧢 Joe' : '🔒 Joe') + ` <span class="tab-dot ${jOpen && Boolean(s.pendingJoeSighting || s.joe100EventPending) ? 'show' : ''}" id="dot-joe"></span>`);
     }
 
+    // INSTAGRAM — kropka powiadomienia, gdy czeka Event Popularności!
+    const dotIg = document.getElementById('dot-instagram');
+    if (dotIg) dotIg.classList.toggle('show', Boolean(s.pendingPopularityEvent));
+
     // TAJNA POSTAĆ VIOLET — zakładka całkowicie ukryta aż do 100 reputacji z Caitlyn!
     const violetTab = document.getElementById('nav-violet');
     if (violetTab) {
@@ -1434,15 +1542,16 @@
       const petEff = E.getActivePetEffect();
       const isBadPet = Boolean(pState.isSick || (petEff && (petEff.isNeglected || petEff.value < 0)));
       const badgeText = petEff ? petEff.short : (pState.isSick ? '🤒 Chory' : '✨');
-      const petKey = `${s.activePetId}|${isBadPet}|${badgeText}|${petEff ? petEff.desc : ''}`;
+      const pName = E.getPetDisplayName ? E.getPetDisplayName(s.activePetId) : pDef.name;
+      const petKey = `${s.activePetId}|${pName}|${isBadPet}|${badgeText}|${petEff ? petEff.desc : ''}`;
       if (lastPetMountKey !== petKey) {
         lastPetMountKey = petKey;
         petMount.innerHTML = `
           <div class="stage-pet-figure ${pDef.stagePos.anim}" id="stage-pet-click"
                style="right:${pDef.stagePos.right};bottom:${pDef.stagePos.bottom};width:${pDef.stagePos.size};"
-               title="${escapeHtml(pDef.name)} — ${escapeHtml(petEff ? petEff.desc : '')}">
+               title="${escapeHtml(pName)} — ${escapeHtml(petEff ? petEff.desc : '')}">
             <div class="stage-pet-badge ${isBadPet ? 'sick' : ''}">${escapeHtml(badgeText)}</div>
-            <img src="${pDef.img}" alt="${escapeHtml(pDef.name)}" />
+            <img src="${pDef.img}" alt="${escapeHtml(pName)}" />
           </div>`;
         const spc = document.getElementById('stage-pet-click');
         if (spc) spc.onclick = () => switchTab('pets');
@@ -1630,7 +1739,7 @@
     const dList = document.getElementById('notif-drawer-list');
     if (!drawer || !dList || drawer.classList.contains('hidden')) return;
     const s = E.getState();
-    const nKey = `${s.notifications.length}|${s.notifications[0] ? s.notifications[0].id : ''}|${Boolean(s.pendingMommyDate)}|${Boolean(s.pendingCaitlynDate)}|${Boolean(s.pendingLeonDate)}|${Boolean(s.pendingBlindDate)}|${Boolean(s.pendingVipEvent)}|${JSON.stringify(s.pendingProposal || {})}|${Boolean(s.joe100EventPending)}`;
+    const nKey = `${s.notifications.length}|${s.notifications[0] ? s.notifications[0].id : ''}|${Boolean(s.pendingMommyDate)}|${Boolean(s.pendingCaitlynDate)}|${Boolean(s.pendingLeonDate)}|${Boolean(s.pendingBlindDate)}|${Boolean(s.pendingVipEvent)}|${Boolean(s.pendingPopularityEvent)}|${JSON.stringify(s.pendingProposal || {})}|${Boolean(s.joe100EventPending)}`;
     if (!force && lastNotifDrawerKey === nKey) return;
     lastNotifDrawerKey = nKey;
     dList.innerHTML = s.notifications.length === 0
@@ -1647,6 +1756,8 @@
           btnHtml = `<button class="btn btn-rose btn-sm drawer-accept-blind" style="margin-top:8px;">${escapeHtml(n.action.label || '🎭 Idź na spotkanie')}</button>`;
         } else if (n.action && n.action.type === 'open_vip_event' && s.pendingVipEvent) {
           btnHtml = `<button class="btn btn-gold btn-sm drawer-open-vip-ev" style="margin-top:8px;">${escapeHtml(n.action.label || '💍 Wydarzenie VIP')}</button>`;
+        } else if (n.action && n.action.type === 'open_popularity_event' && s.pendingPopularityEvent) {
+          btnHtml = `<button class="btn btn-rose btn-sm drawer-open-pop-ev" style="margin-top:8px;">${escapeHtml(n.action.label || '🌟 Event Popularności')}</button>`;
         } else if (n.action && n.action.type === 'open_joe_event' && (s.joe100EventPending || (s.joeObsession || 0) >= 100)) {
           btnHtml = `<button class="btn btn-danger btn-sm drawer-joe-100" style="margin-top:8px;">${escapeHtml(n.action.label || '📖 Wejdź do Księgarni')}</button>`;
         } else if (n.action && n.action.type === 'accept_task') {
@@ -1693,6 +1804,12 @@
       b.onclick = () => {
         document.getElementById('notif-drawer').classList.add('hidden');
         openVipEventModal();
+      };
+    });
+    dList.querySelectorAll('.drawer-open-pop-ev').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('notif-drawer').classList.add('hidden');
+        openPopularityEventModal();
       };
     });
     dList.querySelectorAll('.drawer-joe-100').forEach(b => {
@@ -1949,7 +2066,7 @@
     );
 
     const panel = document.getElementById('content-panel');
-    const wKey = `${activeCategory}|${s.premiumUnlocked ? 1 : 0}|${s.grandPrizeWon ? 1 : 0}|${s.diamonds >= 100 ? 1 : 0}`;
+    const wKey = `${activeCategory}|${s.premiumUnlocked ? 1 : 0}|${s.grandPrizeWon ? 1 : 0}|${s.diamonds >= 100 ? 1 : 0}|${(s.giftedCharacterItems || []).join(',')}`;
 
     // FAST-PATH 1: ta sama kategoria -> ZERO przebudowy DOM, tylko aktualizacja klas w miejscu!
     if (!animate && lastWardrobeKey === wKey && panel.querySelector('.wardrobe-layout')) {
@@ -2050,7 +2167,8 @@
       <div class="items-grid" id="wardrobe-items-grid">
         ${items.map((item, idx) => {
           const isEq = s.equipped[item.slot] === item.id;
-          const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon);
+          const isGiftUnlocked = !item.characterGiftFrom || (E.isCharacterGiftUnlocked && E.isCharacterGiftUnlocked(item.id));
+          const isLocked = (item.category === 'premium' && !s.premiumUnlocked) || (item.grandPrize && !s.grandPrizeWon) || !isGiftUnlocked;
           const hasVars = item.variants && item.variants.length > 1;
           const activeVarId = (s.itemVariants && s.itemVariants[item.id]) || 'default';
           const activeVar = hasVars ? item.variants.find(v => v.id === activeVarId) : null;
@@ -2071,7 +2189,9 @@
                 </div>
                 <div class="variant-active-name">${escapeHtml(activeVar ? activeVar.label : item.variants[0].label)}</div>` : ''}
               <div class="item-price">
-                ${item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}${item.diamondPrice ? ` <span class="dia-price-tag">+ 💎 ${item.diamondPrice}</span>` : ''}`}
+                ${item.characterGiftFrom
+                  ? (isGiftUnlocked ? '🎁 Prezent • Różowe Złoto' : `🔒 ${escapeHtml(item.giftHint || 'Prezent od postaci')}`)
+                  : (item.grandPrize ? (s.grandPrizeWon ? '🏆 Wygrana' : '🎡 Tylko Koło Fortuny') : `${COIN_ICO} ${item.price}${item.diamondPrice ? ` <span class="dia-price-tag">+ 💎 ${item.diamondPrice}</span>` : ''}`)}
               </div>
             </div>`;
         }).join('')}
@@ -2219,7 +2339,8 @@
   function renderInstagramTab(animate = false) {
     const s = E.getState();
     const uname = (s.igProfile && s.igProfile.username) || 'blond_ksiezniczka';
-    const igKey = `${uname}|${s.igProfile && s.igProfile.avatarType}|${s.igProfile && s.igProfile.avatarPreset}|${s.igFollowers}|${s.igPopularity}|${igReactToCaption}|${igVisibleLimit}|${s.instagramPosts.map(p => `${p.id}:${p.comments.map(c => (c.likedByPlayer ? 1 : 0) + (c.repliedText ? 2 : 0)).join('')}`).join(',')}`;
+    const popEvDef = s.pendingPopularityEvent ? (World.POPULARITY_EVENTS || []).find(e => e.id === s.pendingPopularityEvent.id) : null;
+    const igKey = `${uname}|${s.igProfile && s.igProfile.avatarType}|${s.igProfile && s.igProfile.avatarPreset}|${s.igFollowers}|${s.igPopularity}|${popEvDef ? popEvDef.id : ''}|${igReactToCaption}|${igVisibleLimit}|${s.instagramPosts.map(p => `${p.id}:${p.comments.map(c => (c.likedByPlayer ? 1 : 0) + (c.repliedText ? 2 : 0)).join('')}`).join(',')}`;
     if (!animate && lastInstagramKey === igKey) return;
     lastInstagramKey = igKey;
     const panel = document.getElementById('content-panel');
@@ -2245,6 +2366,17 @@
           </div>
           <button class="btn btn-gold btn-sm" id="btn-edit-ig-profile">✏️ Edytuj profil</button>
         </div>
+
+        ${popEvDef ? `
+          <div class="task-card" style="border-color:var(--rose);background:linear-gradient(135deg,rgba(255,112,184,0.16),rgba(230,184,92,0.12));margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div class="small-note" style="color:var(--gold-light);">${escapeHtml(popEvDef.badge)} • Event Popularności!</div>
+              <strong style="font-size:0.96rem;color:#fff;">🌟 ${escapeHtml(popEvDef.title)}</strong>
+              <div class="small-note" style="margin-top:2px;">Twoja popularność przyciągnęła wyjątkową propozycję medialną!</div>
+            </div>
+            <button class="btn btn-rose btn-sm" id="btn-open-pop-event">🌟 Otwórz Event</button>
+          </div>
+        ` : ''}
 
         <!-- COMPOSER -->
         <div class="ig-composer" style="flex-direction:column;gap:8px;">
@@ -2341,6 +2473,8 @@
     const loadMoreBtn = document.getElementById('btn-ig-load-more');
     if (loadMoreBtn) loadMoreBtn.onclick = () => { igVisibleLimit += 6; renderInstagramTab(false); };
 
+    const openPopBtn = document.getElementById('btn-open-pop-event');
+    if (openPopBtn) openPopBtn.onclick = openPopularityEventModal;
     const editProfBtn = document.getElementById('btn-edit-ig-profile');
     if (editProfBtn) editProfBtn.onclick = openIgProfileModal;
     const reactCb = document.getElementById('ig-react-caption');
@@ -2730,9 +2864,8 @@
               <button class="btn btn-gold btn-sm" id="btn-submit-vip-quest" ${ev.ready && !needsBuy ? '' : 'disabled'}>${ev.ready && needsBuy ? '🔒 Kup strój, aby oddać' : '💍 Oddaj zadanie specjalne'}</button>
             </div>`;
         })() : `
-          <div class="small-note" style="margin-top:8px;">💍 Kolejne Zadanie Specjalne Pełni Uczuć pojawi się za: <strong data-live-timer="vip_next_quest">${E.formatTime(nextVipQLeft)}</strong></div>
+          <div class="small-note" style="margin-top:8px;">💍 ${(E.getActiveVipTier ? E.getActiveVipTier(who) : 1) < 3 ? 'Kolejne unikalne Zadanie Specjalne Pełni Uczuć odblokuje się przy wejściu na wyższy próg relacji VIP.' : 'Ukończyłaś już unikalne Zadanie Specjalne dla obecnego progu relacji VIP!'}</div>
         `}
-        <div class="small-note" style="margin-top:6px;opacity:0.85;">🎭 Anonimowe Tajne Spotkania w Ciemno (odblokowywane od 10. poziomu ogólnego!) pływają w prawym dolnym rogu ekranu i czekają na Twoją decyzję!</div>
       </div>`;
   }
 
@@ -3755,15 +3888,17 @@
             </div>`;
         })()}
 
-        ${(s.joe100EventPending || obs >= 100) ? `
+        ${(s.joe100EventPending || obs >= 100) ? (() => {
+          const jEv = (E.getActiveJoe100Event && E.getActiveJoe100Event()) || World.JOE_100_EVENT;
+          return `
           <div class="joe-100-banner">
             <div>
-              <strong style="color:#ff9bb0;font-size:0.98rem;">🚨 OBSESJA 100% — WYDARZENIE SPECJALNE: „Noc w Księgarni Mooney’s”</strong>
-              <div class="small-note" style="color:#ffe4ea;margin-top:3px;">Obsesja Joe sięgnęła zenitu! Twoje odpowiedzi w 3 scenach zdecydują o jednym z 4 zupełnie różnych zakończeń.</div>
+              <strong style="color:#ff9bb0;font-size:0.98rem;">🚨 ${escapeHtml(jEv.title || 'OBSESJA 100% — WYDARZENIE SPECJALNE')}</strong>
+              <div class="small-note" style="color:#ffe4ea;margin-top:3px;">${escapeHtml(jEv.subtitle || 'Obsesja Joe sięgnęła zenitu! Twoje odpowiedzi w 3 scenach zdecydują o zakończeniu.')}</div>
             </div>
-            <button class="btn btn-danger" id="btn-start-joe-100">📖 Wejdź do Księgarni</button>
-          </div>
-        ` : ''}
+            <button class="btn btn-danger" id="btn-start-joe-100">📖 Rozpocznij Wydarzenie</button>
+          </div>`;
+        })() : ''}
 
         <!-- TAJEMNICZY PODARUNEK / OBSERWACJA -->
         <h3 style="color:#a6e3c8;margin:14px 0 8px;">👁️ Ślady Obserwacji</h3>
@@ -4670,7 +4805,7 @@
                 </strong>
                 <div class="pet-effect-popover">
                   ${activeEff ? `
-                    <strong style="color:var(--gold-light);display:block;margin-bottom:4px;">🐾 ${escapeHtml(activeEff.pet.name)}</strong>
+                    <strong style="color:var(--gold-light);display:block;margin-bottom:4px;">🐾 ${escapeHtml(E.getPetDisplayName ? E.getPetDisplayName(activeEff.pet.id) : activeEff.pet.name)}</strong>
                     <div>${escapeHtml(activeEff.desc)}</div>
                     <div class="small-note" style="margin-top:6px;color:${(activeEff.isSick || activeEff.isNeglected) ? '#ff9eb5' : '#b7ffda'};">${(activeEff.isSick || activeEff.isNeglected) ? '⚠️ Uwaga: niezadbany lub chory pupil nakłada ujemną karę! Nakarm go, pobaw się z nim lub podaj lekarstwo.' : 'Aktywny bonus rośnie wraz z najedzeniem i zadowoleniem pupila (najwyższy przy ≥ 85%, a poniżej 35% staje się ujemny!).'}</div>
                   ` : `
@@ -4692,20 +4827,28 @@
                 ${ownedList.map(pet => {
                   const owned = s.ownedPets[pet.id];
                   const isActive = s.activePetId === pet.id;
+                  const displayName = E.getPetDisplayName ? E.getPetDisplayName(pet.id) : pet.name;
+                  const isFull = owned.hunger >= 96;
                   return `
                     <div class="pet-card ${isActive ? 'active-pet' : ''} ${owned.isSick ? 'sick-pet' : ''}">
-                      <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <strong>${escapeHtml(pet.name)}</strong>
-                        <span class="small-note" style="color:${owned.isSick ? '#ff8fa3' : '#9effcc'};">${owned.isSick ? '🤒 Chory' : '✨ Zdrowy'}</span>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <div style="min-width:0;">
+                          <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(displayName)}</strong>
+                          ${owned.customName ? `<span class="small-note" style="font-size:0.7rem;opacity:0.75;">${escapeHtml(pet.name)}</span>` : ''}
+                        </div>
+                        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                          <button class="btn btn-ghost btn-sm rename-pet-btn" data-pet="${pet.id}" title="Zmień imię pupila" style="padding:3px 7px;font-size:0.74rem;">✏️ Imię</button>
+                          <span class="small-note" style="color:${owned.isSick ? '#ff8fa3' : '#9effcc'};">${owned.isSick ? '🤒 Chory' : '✨ Zdrowy'}</span>
+                        </div>
                       </div>
                       <div class="pet-portrait-frame" style="background:${pet.portraitBg};">
-                        <img src="${pet.img}" alt="${escapeHtml(pet.name)}" />
+                        <img src="${pet.img}" alt="${escapeHtml(displayName)}" />
                       </div>
                       <div class="pet-effect-pill" title="${escapeHtml(pet.effectDesc)}">
                         <strong>✨ Efekt:</strong> ${escapeHtml(pet.effectShort)}
                       </div>
                       <div class="meter-row">
-                        Najedzenie: <strong>${owned.hunger}%</strong>
+                        Najedzenie: <strong>${owned.hunger}%</strong> ${isFull ? `<span class="small-note" style="color:${owned.overfeedWarned ? '#ffb36b' : '#b7ffda'};">(${owned.overfeedWarned ? '⚠️ Pełny!' : 'Pełny brzuszek'})</span>` : ''}
                         <div class="meter-track"><div class="meter-fill hunger" style="width:${owned.hunger}%"></div></div>
                       </div>
                       <div class="meter-row">
@@ -4714,9 +4857,9 @@
                       </div>
 
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
-                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_crumbs" ${owned.hunger >= 100 || (inv.crumbs || 0) <= 0 ? 'disabled' : ''}>🍪 Przysmak • ${inv.crumbs || 0}</button>
-                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_berries" ${owned.hunger >= 100 || (inv.berries || 0) <= 0 ? 'disabled' : ''}>🍓 Owoce • ${inv.berries || 0}</button>
-                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_gourmet" ${owned.hunger >= 100 || (inv.gourmet || 0) <= 0 ? 'disabled' : ''}>🥩 Gourmet • ${inv.gourmet || 0}</button>
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_crumbs" ${(inv.crumbs || 0) <= 0 ? 'disabled' : ''}>🍪 Przysmak • ${inv.crumbs || 0}</button>
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_berries" ${(inv.berries || 0) <= 0 ? 'disabled' : ''}>🍓 Owoce • ${inv.berries || 0}</button>
+                        <button class="btn btn-gold btn-sm pet-act" data-pet="${pet.id}" data-act="feed_gourmet" ${(inv.gourmet || 0) <= 0 ? 'disabled' : ''}>🥩 Gourmet • ${inv.gourmet || 0}</button>
                         <button class="btn btn-rose btn-sm pet-act" data-pet="${pet.id}" data-act="play">🎾 Zabawa</button>
                         <button class="btn btn-ghost btn-sm pet-act" data-pet="${pet.id}" data-act="pet" style="grid-column:1/-1;">💖 Pogłaszcz</button>
                       </div>
@@ -4799,10 +4942,11 @@
       b.onclick = () => { const r = E.buyPet(b.dataset.pet); if (!r.ok) E.pushNotification('Sklep ze Zwierzakami', r.msg, 'danger'); renderAll(); };
     });
     panel.querySelectorAll('.set-active-pet').forEach(b => { b.onclick = () => { E.setActivePet(b.dataset.pet); renderAll(); }; });
+    panel.querySelectorAll('.rename-pet-btn').forEach(b => { b.onclick = () => openRenamePetModal(b.dataset.pet); });
     panel.querySelectorAll('.pet-act').forEach(b => {
       b.onclick = () => {
         const r = E.careForPet(b.dataset.pet, b.dataset.act);
-        if (r && r.msg) E.pushNotification(r.ok ? 'Opieka nad pupilem 🐾' : 'Uwaga 🐾', r.msg, r.sick ? 'danger' : (r.ok ? 'info' : 'danger'));
+        if (r && r.msg) E.pushNotification(r.ok ? 'Opieka nad pupilem 🐾' : (r.warned ? 'Pełny brzuszek 🐾' : 'Uwaga 🐾'), r.msg, r.sick ? 'danger' : (r.warned ? 'info' : (r.ok ? 'info' : 'danger')));
         renderAll();
       };
     });

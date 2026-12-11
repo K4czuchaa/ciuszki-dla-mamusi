@@ -9,9 +9,24 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.12.5';
+  const GAME_VERSION = '2.13.0';
 
   const CHANGELOG = [
+    {
+      version: '2.13.0',
+      date: '2026-12-11, 17:35',
+      title: 'Kozaki, Welony, Biżuteria z Różowego Złota, +90 Nowych Kreacji, Eventy Popularności, Nowe Scenariusze Joe & Ulepszone Zwierzaki',
+      changes: [
+        'Ogromna rozbudowa Garderoby: dodano po 5 zupełnie nowych przedmiotów do KAŻDEJ z 18 kategorii (łącznie +90 nowych kreacji!) oraz rozbudowano warianty kolorystyczne tak, aby żaden kolor ani odcień się na sobie nie pokrywał!',
+        'Nowe kategorie graficzne Haute Couture: dodano dopasowane kozaki za kolano i sznurowane botki na szpilce w Butach, a także katedralne koronkowe welony w Dodatkach do włosów!',
+        'Biżuteria w kolorze Różowego Złota: dodano nowe ozdoby z różowego złota w Garderobie oraz 3 ekskluzywne klejnoty z różowego złota otrzymywane w prezencie od postaci po osiągnięciu wysokiej relacji lub Oficjalnego Związku!',
+        'Poprawiono grafikę sukien balowych i spódnic midi (usunięto wcięcia po dłoniach po bokach materiału — teraz suknie mają idealnie ciągłe fałdy!) oraz ochłodzono odcienie blond włosów, aby wyglądały znacznie naturalniej i mniej żółto.',
+        'Rozbudowano wątek Joe: dodano 10 nowych, bardziej zachęcających i intrygujących dialogów z atrakcyjnymi nagrodami (monety, bilety i diamenty) oraz 2 zupełnie nowe, w pełni rozgałęzione warianty wydarzenia specjalnego 100% Obsesji (Nocna Burza w Opuszczonej Oranżerii oraz Zatrzymana Winda na 40. Piętrze)!',
+        'Dodano interaktywne Eventy Popularności związane z rozwojem Instagrama (sesje okładkowe, Paryski Tydzień Mody, kontrakty ambasadorskie, czerwony dywan, paparazzi i ekskluzywne afterparty).',
+        'Zadania specjalne Pełnia Uczuć (VIP) pojawiają się teraz tylko JEDEN raz przy wejściu na dany próg relacji (i mogą wrócić jedynie po ponownym wejściu na ten próg). Usunięto też wszystkie podpowiedzi ujawniające, kiedy pojawiają się Tajne Spotkania w Ciemno.',
+        'Ulepszono mechanikę zwierzaków: nakarmienie do pełna (100%) nigdy nie wywołuje już choroby — przekarmienie ostrzega najpierw przy próbie karmienia zupełnie najedzonego pupila! Dodano również możliwość nadawania zwierzakom własnych imion.'
+      ]
+    },
     {
       version: '2.12.5',
       date: '2026-12-08, 21:05',
@@ -117,7 +132,7 @@ window.GameWorld = (function () {
         'Dodano zupełnie nową grę w Kasynie: 🎯 Królewska Ruletka z animowanym europejskim kołem i wirującą kulką! Wejście kosztuje 1 bilet kasyna, a wygrane i przegrane są identyczne jak w Wyścigach Konnych (+30 / -30 monet z bonusem pupila)!',
         'Dodano mechanikę nakrywania nas na flircie przez Caitlyn! Gdy Caitlyn nakryje Cię na czułościach z kimś innym, tracisz reputację — jeśli jednak przyłapie Cię na flircie z Mamusią, kara reputacji jest wyraźnie łagodniejsza!',
         'Rozbudowano Tajne Spotkania w Ciemno o 5 zupełnie nowych luksusowych lokalizacji (łącznie 8 miejsc: Prywatny Jacht, Biblioteka z Kominkiem, Złota Karuzela, Galeria przy Świecach, Królewska Winnica i więcej), bogatsze dialogi dla każdej postaci oraz po 4 wybory na każde spotkanie!',
-        'Zmieniono odblokowanie Tajnych Spotkań w Ciemno — od teraz odblokowują się na 10. poziomie ogólnym (niezależnie od reputacji) i pojawiają się niespodziewanie co 15–20 minut (bez żadnego licznika odliczania)!',
+        'Odświeżono zasady Tajnych Spotkań w Ciemno — teraz pojawiają się niespodziewanie i całkowicie z zaskoczenia!',
         'Lekko zmniejszono przyrost reputacji z prezentów kupowanych w Luksusowym Butiku Prezentów (+8 / +15 / +24 rep) dla jeszcze lepszego balansu rozgrywki.'
       ]
     },
@@ -3295,6 +3310,107 @@ window.GameWorld = (function () {
         { text: 'Oddaj mi to i trzymaj się z daleka od moich rzeczy!', obsession: -13, coins: 0, tickets: 0, exp: 10, reply: 'Joe chowa książkę za plecami: „Nie oddam czegoś, co sama upuściłaś dla mnie.”' }
       ]
     },
+    // +10 NOWYCH, BARDZIEJ ZACHĘCAJĄCYCH I INTRYGUJĄCYCH DIALOGÓW JOE (v2.13.0!)
+    {
+      id: 'jd23',
+      line: 'Znalazłem na nocnej aukcji antykwarycznej zakazane francuskie wydanie poezji miłosnej z 1889 roku — dokładnie w odcieniu Twojej ulubionej sukni. W środku ukryłem mały diamentowy klucz do mojego prywatnego sejfu...',
+      options: [
+        { text: 'Pokaż mi tę książkę i klucz... lubię, kiedy potrafisz mnie zaskoczyć, Joe ✨💎', obsession: 15, coins: 40, diamonds: 4, tokens: 1, exp: 10, reply: 'Oczy Joe rozbłyskają triumfem: „Wiedziałem, że tylko Ty zrozumiesz wartość prawdziwych skarbów. Bierz wszystko — to dopiero początek.”' },
+        { text: 'Obejrzę samo wydanie, ale bez żadnych sekretnych kluczy 📖', obsession: 7, coins: 22, diamonds: 1, tokens: 0, exp: 8, reply: '„Dobrze, powoli... lubię, kiedy sama wyznaczasz tempo naszej historii.”' },
+        { text: 'Brzmi kusząco, ale znam cenę Twoich „prezentów”.', obsession: -4, coins: 10, tokens: 0, exp: 9, reply: '„Jedyną ceną jest chwila Twojej uwagi — a mimo to wszyscy boją się ją zapłacić.”' },
+        { text: 'Zatrzymaj swój sejf i nie kupuj mi już niczego!', obsession: -12, coins: 0, tokens: 0, exp: 10, reply: '„Szkoda... myślałem, że naprawdę kochasz rzadkie rzeczy.”' }
+      ]
+    },
+    {
+      id: 'jd24',
+      line: 'Mam dziś wieczorem prywatny dostęp na dach starego teatru — widać stamtąd cały rozświetlony pałac, a nikt z paparazzi nie ma tam wstępu. Szampan, deszcz i całkowita cisza ponad miastem. Kuszące, prawda?',
+      options: [
+        { text: 'Brzmi jak scena z filmu... Piętnaście minut na dachu nikomu nie zaszkodzi 🥂🌃', obsession: 16, coins: 45, diamonds: 3, tokens: 1, exp: 11, reply: 'Joe uśmiecha się niemal czule: „Piętnaście minut, które zapamiętasz na zawsze. Przyniosłem też coś na rozgrzewkę dla Twojej garderoby.”' },
+        { text: 'Tylko jeśli zostawimy otwarte drzwi wyjściowe i porozmawiamy o książkach 🌙', obsession: 8, coins: 24, tokens: 1, exp: 8, reply: '„Obiecuję być dżentelmenem. Nawet nie dotknę klamki.”' },
+        { text: 'Nie chodzę z Tobą po ciemnych dachach, Joe.', obsession: -6, coins: 8, tokens: 0, exp: 9, reply: '„Rozumiem ostrożność. Ale widok byłby wart tego ryzyka.”' },
+        { text: 'Zapomnij — nie zostanę z Tobą sama na żadnym dachu!', obsession: -13, coins: 0, tokens: 0, exp: 11, reply: '„Zawsze wybierasz tłumy, w których nikt Cię naprawdę nie słucha...”' }
+      ]
+    },
+    {
+      id: 'jd25',
+      line: 'Wiesz, że w kasynie pałacowym znam każdy stolik i każdy ukryty wzór? Mogę Ci zdradzić sekretny system i podarować dwa złote bilety VIP — pod warunkiem, że po wygranej wypijesz ze mną jedną czarną kawę.',
+      options: [
+        { text: 'Umowa stoi! Dwa bilety VIP i kawa o północy — intrygujący układ 🎰☕', obsession: 15, coins: 35, diamonds: 2, tokens: 2, exp: 10, reply: '„Uwielbiam Twoją odwagę, Ty. Łap bilety — będę czekał przy oknie w rogu.”' },
+        { text: 'Zdradź mi system, a kawę przemyślę po wygranej 😏', obsession: 9, coins: 25, tokens: 1, exp: 8, reply: '„Sprytna jak zawsze. Niech będzie — i tak wiem, że przyjdziesz.”' },
+        { text: 'Nie potrzebuję Twoich układów, sama świetnie gram.', obsession: -5, coins: 10, tokens: 0, exp: 8, reply: '„Wiem, że jesteś błyskotliwa — ale razem moglibyśmy ograć całe miasto.”' },
+        { text: 'Nie chcę Twoich biletów ani Twojej kawy!', obsession: -12, coins: 0, tokens: 0, exp: 10, reply: '„Trudno. Zostawię je na ladzie, gdybyś zmieniła zdanie.”' }
+      ]
+    },
+    {
+      id: 'jd26',
+      line: 'Podsłuchałem przypadkiem, jak jedna z zazdrosnych bywalczyń planowała skandal przeciwko Tobie w Plotkarze Pałacowej. Jednym telefonem uciszyłem sprawę... Nie zapytasz nawet, co za to chcę?',
+      options: [
+        { text: 'Jesteś niebezpiecznie skuteczny, Joe... Powiedz, jaka jest Twoja cena? 🖤✨', obsession: 16, coins: 50, diamonds: 4, tokens: 1, exp: 11, reply: '„Tylko to, żebyś nie odwracała wzroku, gdy się mijamy. I weź te monety — skandal i tak opłacił się Twojej sławie.”' },
+        { text: 'Dziękuję za ostrzeżenie — ale następnym razem załatwię to sama.', obsession: 6, coins: 22, diamonds: 1, tokens: 0, exp: 9, reply: '„Podoba mi się ten ogień. Ale pamiętaj, że w cieniu zawsze masz sojusznika.”' },
+        { text: 'Nie prosiłam Cię o wtrącanie się w moje sprawy.', obsession: -6, coins: 5, tokens: 0, exp: 9, reply: '„Chronię to, co cenne. Nawet kiedy tego nie chcesz.”' },
+        { text: 'Przestań szpiegować ludzi wokół mnie!', obsession: -14, coins: 0, tokens: 0, exp: 11, reply: '„Gdybym nie słuchał, jutro całe miasto śmiałoby się z Ciebie. Podziękujesz mi kiedyś.”' }
+      ]
+    },
+    {
+      id: 'jd27',
+      line: 'Otworzyłem właśnie sekretne piętro antykwariatu pełne luster, starych sukni z paryskich domów mody i biżuterii z minionej epoki. Mogłabyś tam zrobić najbardziej tajemniczą sesję zdjęciową na całego Instagrama...',
+      options: [
+        { text: 'Prywatna sesja wśród antyków i luster? Prowadź — to będzie hit! 📸🖤', obsession: 15, coins: 42, diamonds: 3, tokens: 1, exp: 10, reply: '„Wiedziałem, że Twoja artystyczna dusza nie oprze się temu klimatowi! Przygotowałem idealne światło.”' },
+        { text: 'Brzmi niesamowicie, ale przyjdę tam w biały dzień z aparatem 📷', obsession: 8, coins: 26, diamonds: 1, tokens: 0, exp: 8, reply: '„W biały dzień też wyglądasz jak zjawisko. Zarezerwuję całe piętro tylko dla Ciebie.”' },
+        { text: 'Mam już wystarczająco dużo teł w pałacu.', obsession: -4, coins: 8, tokens: 0, exp: 8, reply: '„Pałac jest piękny, ale przewidywalny. Tutaj byłabyś jedyna w swoim rodzaju.”' },
+        { text: 'Nie wejdę na żadne Twoje „sekretne piętro”!', obsession: -13, coins: 0, tokens: 0, exp: 10, reply: '„Szkoda... te lustra czekały tylko na Twoje odbicie.”' }
+      ]
+    },
+    {
+      id: 'jd28',
+      line: 'Kupiłem dwa bilety na zamknięty nocny koncert smyczkowy przy świecach w starej operze. Bez nazwisk na liście, bez fotoreporterów — tylko muzyka, aksamitne loże i szampan z 1998 roku.',
+      options: [
+        { text: 'Zamknięty koncert przy świecach i anonimowa loża? Trudno odmówić... 🎻🕯️', obsession: 16, coins: 48, diamonds: 4, tokens: 1, exp: 11, reply: 'Joe pochyla głowę z uśmiechem dżentelmena: „Założysz swoją najbardziej olśniewającą suknię — a ja sprawię, że tej nocy nic Ci nie zabraknie.”' },
+        { text: 'Kocham muzykę smyczkową — ale po koncercie wracam od razu limuzyną 🎶', obsession: 8, coins: 24, diamonds: 2, tokens: 0, exp: 9, reply: '„Zgoda. Sama godzina obok Ciebie w ciemnej loży wystarczy mi na tydzień.”' },
+        { text: 'Kusiciel z Ciebie, Joe, ale nie ufam Twoim zaproszeniom.', obsession: -5, coins: 8, tokens: 0, exp: 9, reply: '„Zaufanie buduje się krok po kroku... szkoda, że nie chcesz zrobić pierwszego.”' },
+        { text: 'Nie idę z Tobą na żaden nocny koncert!', obsession: -12, coins: 0, tokens: 0, exp: 10, reply: '„Zatem posłucham Vivaldiego sam, myśląc o tym, jak pięknie wyglądałabyś obok.”' }
+      ]
+    },
+    {
+      id: 'jd29',
+      line: 'Zaprojektowałem dla Ciebie małą zagadkę literacką — trzy wskazówki ukryte między starymi tomami. Jeśli odgadniesz hasło, otworzysz szkatułkę z diamentami i rzadkim biletem VIP. Zagrasz ze mną, Ty?',
+      options: [
+        { text: 'Uwielbiam zagadki i nagrody! Dawaj pierwszą wskazówkę, Joe 🔍💎', obsession: 14, coins: 38, diamonds: 5, tokens: 1, exp: 11, reply: '„Błyskotliwa jak zawsze! Rozwiązałaś ją w pół minuty — szkatułka jest cała Twoja!”' },
+        { text: 'Spróbuję dla samej zabawy intelektualnej 📖✨', obsession: 7, coins: 24, diamonds: 2, tokens: 0, exp: 9, reply: '„Uwielbiam patrzeć, jak pracuje Twój umysł. Zasłużyłaś na nagrodę.”' },
+        { text: 'Twoje zagadki zawsze mają drugie dno...', obsession: -4, coins: 8, tokens: 0, exp: 8, reply: '„Oczywiście — na tym właśnie polega cały urok tajemnicy.”' },
+        { text: 'Nie mam czasu na Twoje mroczne gierki.', obsession: -11, coins: 0, tokens: 0, exp: 9, reply: '„A jednak wciąż tu stoisz i słuchasz, Ty...”' }
+      ]
+    },
+    {
+      id: 'jd30',
+      line: 'W nocy padał deszcz, więc zamówiłem z Paryża jedwabną parasolkę i ręcznie malowaną apaszkę, żebyś nigdy nie zmokła wychodząc z balu. Wiem, że masz wszystko — ale nikt nie dba o detale tak jak ja.',
+      options: [
+        { text: 'Nikt jeszcze nie pamiętał o tak czułych detalach... Dziękuję, Joe ☂️🖤', obsession: 15, coins: 40, diamonds: 3, tokens: 1, exp: 10, reply: '„Widzisz? Prawdziwa troska kryje się w drobiazgach, których inni nawet nie zauważają.”' },
+        { text: 'To bardzo elegancki gest — przyjmę parasolkę, dziękuję.', obsession: 7, coins: 22, diamonds: 1, tokens: 0, exp: 8, reply: '„Niech chroni Cię przed każdą burzą.”' },
+        { text: 'Skąd w ogóle wiedziałeś, o której wychodzę z balu?', obsession: -7, coins: 5, tokens: 0, exp: 9, reply: '„To miasto jest małe... a Ty zawsze przyciągasz spojrzenia.”' },
+        { text: 'Nie chcę Twoich prezentów, oddaj je komuś innemu!', obsession: -13, coins: 0, tokens: 0, exp: 10, reply: '„Nie ma nikogo innego. Jest tylko Ty.”' }
+      ]
+    },
+    {
+      id: 'jd31',
+      line: 'Czasem mam wrażenie, że tylko przy mnie możesz na chwilę zdjąć koronę i przestać udawać idealną ikonę dla całego dworu. Powiedz szczerze — nie tęsknisz czasem za kimś, przy kim możesz być po prostu prawdziwa?',
+      options: [
+        { text: 'Czasem tak... przy Tobie nie muszę grać żadnej roli, Joe 🕯️✨', obsession: 16, coins: 46, diamonds: 3, tokens: 1, exp: 11, reply: 'Joe milknie na chwilę, naprawdę poruszony: „To najpiękniejsze zdanie, jakie od Ciebie usłyszałem. Zawsze tu dla Ciebie będę.”' },
+        { text: 'Lubię swoją koronę, ale doceniam spokojną rozmowę bez fleszy.', obsession: 8, coins: 25, diamonds: 1, tokens: 0, exp: 9, reply: '„I właśnie dlatego nasze ciche spotkania są bezcenne.”' },
+        { text: 'W pałacu jestem sobą — nie musisz mnie przed nikim ratować.', obsession: -5, coins: 8, tokens: 0, exp: 8, reply: '„Chciałbym w to wierzyć, Ty. Naprawdę bym chciał.”' },
+        { text: 'Nie manipuluj mną tymi wielkimi słowami!', obsession: -13, coins: 0, tokens: 0, exp: 10, reply: '„Nazywasz szczerość manipulacją... bo boisz się, jak bardzo mam rację.”' }
+      ]
+    },
+    {
+      id: 'jd32',
+      line: 'Znalazłem w starym kufrze antykwariusza zagubioną kolekcję złotych monet i kryształowych kolczyków z dawnej galerii. Oddam Ci całą połowę skarbu — wystarczy, że wyszepczesz moje imię bez żadnego strachu.',
+      options: [
+        { text: '„Joe...” — nie boję się Ciebie, księgarzu. Pokaż mi ten skarb 💎🖤', obsession: 17, coins: 55, diamonds: 5, tokens: 1, exp: 12, reply: 'Dreszcz przechodzi po plecach Joe: „Powiedziałaś to idealnie... Bierz wszystko — dla Ciebie wywróciłbym całe miasto do góry nogami.”' },
+        { text: '„Joe” — niech będzie, ale nie dorabiaj do tego wielkiej filozofii 😉', obsession: 9, coins: 30, diamonds: 2, tokens: 0, exp: 9, reply: '„Wystarczy mi sam dźwięk Twojego głosu. Proszę, Twoja część skarbu.”' },
+        { text: 'Nie będziesz kupował mojego głosu za stare monety.', obsession: -6, coins: 8, tokens: 0, exp: 9, reply: '„Nie kupuję — ofiarowuję. To zupełnie co innego.”' },
+        { text: 'Zatrzymaj swój kufer, niczego Ci nie wyszepczę!', obsession: -14, coins: 0, tokens: 0, exp: 11, reply: '„Kiedyś sama go wypowiesz... w środku nocy.”' }
+      ]
+    },
     {
       id: 'jd_jeal_1',
       coupleJealous: true,
@@ -3655,6 +3771,376 @@ window.GameWorld = (function () {
       }
     }
   };
+
+  // ==================== 2 NOWE WARIANTY WYDARZENIA SPECJALNEGO 100% OBSESJI JOE (v2.13.0!) ====================
+  // Wszystkie 3 scenariusze w pełni wspierają uniwersalny rejestr ratowników (JOE_100_RESCUERS) oraz podwójne finały!
+  const JOE_100_EVENTS = [
+    { id: 'bookshop', ...JOE_100_EVENT },
+    {
+      id: 'conservatory',
+      title: '🌧️ Nocna Burza w Opuszczonej Oranżerii — Obsesja 100%',
+      subtitle: 'Wariant Specjalny II • Szklany ogród pod burzowym niebem — każda Twoja decyzja zmienia finał!',
+      startNode: 'step1',
+      nodes: {
+        step1: {
+          stepNum: 1,
+          scene: 'Gwałtowna ulewa zmusza Cię do schronienia w starej szklanej oranżerii na skraju królewskiego parku. Kiedy błyskawica rozświetla wilgotne paprocie, ciężka kuta brama za Tobą zatrzaskuje się na łańcuch. Z cienia orchidei wychodzi Joe z latarenką i aksamitnym kuferkiem: „Cześć, Ty... Cały pałac myśli, że wróciłaś do komnat. A tutaj — pod deszczem i szkłem — nareszcie mam Cię tylko dla siebie.”',
+          options: [
+            { text: 'Schowaj dłoń w fałdach sukni i wyślij cichy sygnał GPS do Caitlyn 📱💙', next: 'step2_police', path: 'police' },
+            { text: 'Aktywuj kryształowy nadajnik VIP od Mamusi — jej ochrona przeczesuje ogród! 💋', next: 'step2_mommy', path: 'mommy_rescue' },
+            { text: 'Wyślij krótki zaszyfrowany impuls ratunkowy do Leona — zawsze zna ścieżki w parku! 🕶️', next: 'step2_leon', path: 'leon_rescue' },
+            { text: 'Podejdź prosto w blask latarenki z lodowatym uśmiechem: „Świetna sceneria, Joe. Ale to ja rozdaję tu karty.” 🖤', next: 'step2_queen', path: 'queen' },
+            { text: 'Zauważ stare boczne drzwi do szklarni różanej i odwróć uwagę Joe pytaniem o egzotyczną orchideę 🌿🗝️', next: 'step2_escape', path: 'escape' },
+            { text: 'Mów do niego spokojnie, łagodząc napięcie, dopóki burza nie ucichnie 🕯️', next: 'step2_cage', path: 'cage' }
+          ]
+        },
+        step2_police: {
+          stepNum: 2,
+          scene: 'Sygnał przeszedł! Na ekranie mignęło krótkie „C: Namierzyłam oranżerię, 2 minuty!” Joe podnosi latarenkę bliżej Twojej twarzy, mrużąc oczy: „Dlaczego tak uważnie patrzysz na bramę, Ty? Przecież nikt nie usłyszy Cię w taką burzę...”',
+          options: [
+            { text: '„Podziwiam błyskawice, Joe... opowiedz mi, co ukryłeś w tym kuferku.” — kup bezcenny czas! ⏳', next: 'step3_police', path: 'police' },
+            { text: 'Kiedy stawia latarnię na kamiennym stole, rzuć się ku bocznym drzwiom szklarni! 💨', next: 'step3_escape', path: 'escape' },
+            { text: '„Połóż kuferek przede mną i słuchaj mnie uważnie, Joe.” 🖤', next: 'step3_queen', path: 'queen' }
+          ]
+        },
+        step3_police: {
+          stepNum: 3,
+          scene: 'Przez mokre szyby oranżerii przebijają się nagle jasne reflektory radiowozów i głos Caitlyn przez megafon: „STRAŻ PILTOVER! OTWORZYĆ BRAMĘ ORANŻERII!” Łańcuch brzęczy, a Joe odruchowo chwyta swój kuferek!',
+          options: [
+            { text: 'Podbiegnij do kutej bramy, krzyknij do Caitlyn i wskaż strażnikom ukryte przejście! 🚓', ending: 'police' },
+            { text: 'Strąć marmurową donicę na ścieżkę Joe, zatrzymaj go i zgarnij kuferek dla siebie! 💎', ending: 'police' }
+          ]
+        },
+        step2_queen: {
+          stepNum: 2,
+          scene: 'Błyskawica rozświetla Twoje pewne spojrzenie. Joe zamiera zafascynowany, jakby w jednej sekundzie stał się Twoim poddanym: „Jesteś niesamowita... W burzy wyglądasz jak królowa ciemności. Czego żądasz?”',
+          options: [
+            { text: '„Otwórz łańcuch, wręcz mi cały aksamitny kuferek i zniknij, zanim policzę do trzech.” 👑', next: 'step3_queen', path: 'queen' },
+            { text: '„Postaw latarnię i cofnij się — sama zadecyduję, kto po mnie przyjedzie.” 📱', next: 'step3_police', path: 'police' }
+          ]
+        },
+        step3_queen: {
+          stepNum: 3,
+          scene: 'Joe posłusznie zdejmuje kłódkę z bramy i kładzie przed Tobą otwarty kuferek pełen diamentów, złotych monet i biletów VIP. Patrzy z niemym uwielbieniem: „Wszystko należy do Ciebie, moja królowo.”',
+          options: [
+            { text: 'Zabierz skarb i wyjdź w deszcz z podniesioną głową: „Pamiętaj, kto tu rządzi, Joe.” 🖤👑', ending: 'queen' },
+            { text: 'Uśmiechnij się tajemniczo: „Dobra robota, księgarzu — jeszcze się zobaczymy.” ✨', ending: 'queen' }
+          ]
+        },
+        step2_escape: {
+          stepNum: 2,
+          scene: 'Joe uśmiecha się dumny ze swojej wiedzy botanicznej i odwraca ku rzadkiej czarnej orchidei za szklanym przepierzeniem! Boczna furtka do ogrodu różanego jest zaledwie pięć kroków od Ciebie, a na kamiennym stoliku leży jego sakiewka z biletami!',
+          options: [
+            { text: 'Zgaś gwałtownie latarnię, chwyć sakiewkę i rzuć się ku furtce w ulewę! 💨🌿', next: 'step3_escape', path: 'escape' },
+            { text: 'Zamiast uciekać w ciemność, wyślij szybko lokalizację Caitlyn! 💙', next: 'step3_police', path: 'police' },
+            { text: 'Wciśnij ukryty alarm VIP do Mamusi! 💋', next: 'step3_mommy', path: 'mommy_rescue' },
+            { text: 'Daj znak światłem telefonu przez szybę — widzisz sylwetkę Leona między drzewami! 🕶️', next: 'step3_leon', path: 'leon_rescue' }
+          ]
+        },
+        step3_escape: {
+          stepNum: 3,
+          scene: 'Oranżeria pogrąża się w mroku! Przeskakujesz nad mokrymi liśćmi, otwierasz zardzewiałą zasuwę i wypadasz w pachnący deszczem ogród różany, słysząc w oddali wściekłe nawoływanie Joe!',
+          options: [
+            { text: 'Pobiegnij prosto ku rozświetlonym tarasom pałacu z sakiewką w dłoni! 🗝️💨', ending: 'escape' },
+            { text: 'Zatrzaśnij furtkę od zewnątrz na klamkę i zniknij bezpiecznie w alejce! 🌙', ending: 'escape' }
+          ]
+        },
+        step2_cage: {
+          stepNum: 2,
+          scene: 'Twój spokojny ton sprawia, że Joe opuszcza ramiona i stawia na ławce termos z gorącą herbatą jaśminową: „Wiedziałem, że tylko Ty potrafisz docenić ciszę podczas burzy... Poczekamy razem, aż deszcz ustanie.”',
+          options: [
+            { text: 'Rozmawiaj z nim łagodnie przy herbacie i przekonaj go, by otworzył bramę po burzy 🕯️', next: 'step3_cage', path: 'cage' },
+            { text: 'Gdy nalewa herbatę, podkradnij klucz od kłódki z jego kieszeni i biegnij! 🗝️', next: 'step3_escape', path: 'escape' },
+            { text: 'Zmień ton na chłodny i stanowczy: „Koniec tej gry, Joe. Oddaj klucz teraz.” 🖤', next: 'step3_queen', path: 'queen' }
+          ]
+        },
+        step3_cage: {
+          stepNum: 3,
+          scene: 'Nad ranem ulewa cichnie, a przez szklaną kopułę wpada chłodny błękitny świt. Joe w końcu otwiera łańcuch, wciskając Ci w dłoń kryształową spinkę z oranżerii: „Ta noc zostanie naszym sekretem, prawda?”',
+          options: [
+            { text: 'Przytaknij ostrożnie, weź spinkę i natychmiast opuść oranżerię! 🕯️', ending: 'cage' }
+          ]
+        },
+        step2_mommy: {
+          stepNum: 2,
+          scene: 'Nadajnik VIP mignął różanym światłem — na zegarku pojawia się wiadomość: „M: Ochrona już otwiera południową bramę parku. Trzymaj go na dystans, skarbie!” Joe zauważa błysk i podchodzi bliżej: „Znowu wzywasz Mamusię? Ona nie widzi Cię tak jak ja!”',
+          options: [
+            { text: '„To tylko odbicie błyskawicy, Joe... pokaż mi tę czarną orchideę.” — graj na czas! 💋⏳', next: 'step3_mommy', path: 'mommy_rescue' },
+            { text: '„Zaraz usłyszysz jej szpilki na żwirze, księgarzu.” — cofnij się spokojnie pod bramę! 👑', next: 'step3_mommy', path: 'mommy_rescue' }
+          ]
+        },
+        step3_mommy: {
+          stepNum: 3,
+          scene: 'Ochroniarze Mamusi przecinają łańcuch jednym ruchem, a przez wrota oranżerii wchodzi Mamusia pod czarnym jedwabnym parasolem z gniewnym błyskiem w oczach: „Ani kroku bliżej do mojego skarbu, albo jutro nie będziesz miał nawet półki z książkami!”',
+          options: [
+            { text: 'Podbiegnij prosto pod parasol Mamusi i przytul się do niej! 💋✨', ending: 'mommy_rescue' },
+            { text: 'Zgarnij ze stolika aksamitny kuferek Joe i wróć z Mamusią do pałacu! 💎👑', ending: 'mommy_rescue' }
+          ]
+        },
+        step2_leon: {
+          stepNum: 2,
+          scene: 'Krótka wibracja w dłoni: „L: Jestem przy szklarni. Odsuń się od łańcucha za 30 sekund.” Joe rozgląda się niespokojnie po mokrych szybach: „Coś jest nie tak... Czemu nagle przestałaś się bać?”',
+          options: [
+            { text: '„Bo wiem, kto zawsze przychodzi, kiedy robi się niebezpiecznie.” — odciągnij go w głąb szklarni! 🕶️', next: 'step3_leon', path: 'leon_rescue' },
+            { text: 'Zajmij go rozmową o starym parku, odliczając sekundy do wejścia Leona! ⏳', next: 'step3_leon', path: 'leon_rescue' }
+          ]
+        },
+        step3_leon: {
+          stepNum: 3,
+          scene: 'Boczne szklane drzwi otwierają się bezszelestnie! Leon wpada do środka z taktyczną latarką, oślepiając Joe i błyskawicznie odcinając mu drogę: „Spacery po nocy się skończyły, kolego. Wszystko dobrze, księżniczko?”',
+          options: [
+            { text: 'Chwyć dłoń Leona i schowaj się za jego bezpiecznym ramieniem! 🕶️💙', ending: 'leon_rescue' },
+            { text: 'Zabierz kuferek Joe ze stolika i wyjdźcie razem w deszcz pod kurtką Leona! 💎🌧️', ending: 'leon_rescue' }
+          ]
+        },
+        step3_both_mommy_leon: JOE_100_EVENT.nodes.step3_both_mommy_leon
+      },
+      endings: {
+        ...JOE_100_EVENT.endings,
+        queen: {
+          ...JOE_100_EVENT.endings.queen,
+          title: '🖤 Królowa Szklanej Oranżerii',
+          epilogue: 'W blasku burzy przejęłaś absolutną kontrolę! Oczarowany Twoją siłą Joe bez słowa zdjął łańcuch i oddał cały aksamitny kuferek pełen diamentów, monet i biletów VIP. Wracasz do pałacu jak prawdziwa władczyni nocy!'
+        },
+        escape: {
+          ...JOE_100_EVENT.endings.escape,
+          title: '🌿 Sprytna Ucieczka przez Ogród Różany',
+          epilogue: 'Zgaszenie latarni całkowicie zmyliło Joe! Zanim odnalazł drogę między mokrymi paprociami, już wybiegłaś przez ogród różany z jego sakiewką pełną diamentów i biletów!'
+        }
+      }
+    },
+    {
+      id: 'elevator',
+      title: '🎭 Zatrzymana Winda na 40. Piętrze — Obsesja 100%',
+      subtitle: 'Wariant Specjalny III • Prywatna przeszklona winda nad światłami miasta — decydujesz w 3 krokach!',
+      startNode: 'step1',
+      nodes: {
+        step1: {
+          stepNum: 1,
+          scene: 'Wsiadasz wieczorem do prywatnej przeszklonej windy prowadzącej na taras penthouse’u. W ostatniej sekundzie między zamykające się drzwi wsuwa się Joe w eleganckim czarnym płaszczu i przekręca mosiężny klucz awaryjnego postoju! Winda zatrzymuje się na 40. piętrze nad rozświetlonym miastem. Joe uśmiecha się cicho: „Cześć, Ty... Czterdzieści pięter nad ziemią nikt nam nie przerwie. Mam w kieszeni klucz do sejfu VIP — i całe życie, żeby Cię wysłuchać.”',
+          options: [
+            { text: 'Uruchom dyskretnie aplikację alarmową Straży Piltover — Caitlyn ma dostęp do wieżowca! 📱💙', next: 'step2_police', path: 'police' },
+            { text: 'Wciśnij ukryty alarm VIP dla Mamusi — cały ten budynek należy do niej! 💋', next: 'step2_mommy', path: 'mommy_rescue' },
+            { text: 'Wyślij zaszyfrowany sygnał SOS do Leona — zna szyby serwisowe każdego piętra! 🕶️', next: 'step2_leon', path: 'leon_rescue' },
+            { text: 'Oprzyj się nonszalancko o aksamitną poręcz: „Zatrzymałeś windę dla mnie? W takim razie klęknij i oddaj mi ten klucz, Joe.” 🖤', next: 'step2_queen', path: 'queen' },
+            { text: 'Spójrz na panel serwisowy obok lustra i odwróć uwagę Joe widokiem panoramy miasta! 🗝️', next: 'step2_escape', path: 'escape' },
+            { text: 'Zachowaj maksymalny spokój i zacznij łagodną rozmowę, żeby sam zjechał z powrotem na parter 🕯️', next: 'step2_cage', path: 'cage' }
+          ]
+        },
+        step2_police: {
+          stepNum: 2,
+          scene: 'Telefon cicho drgnął — Caitlyn przejęła właśnie sterowanie windą z centrum ochrony na parterze! Joe poprawia kołnierz płaszcza i podchodzi o krok bliżej: „Zawsze chciałem zobaczyć to miasto z Tobą z góry... Czemu patrzysz na wyświetlacz pięter?”',
+          options: [
+            { text: '„Widok jest oszałamiający, Joe... opowiedz mi o tym sejfie VIP.” — graj na czas! ⏳', next: 'step3_police', path: 'police' },
+            { text: 'Gdy zerka przez szybę na miasto, sięgnij błyskawicznie po przycisk awaryjnego zjazdu! 💨', next: 'step3_escape', path: 'escape' },
+            { text: '„Bo zaraz pojedziemy tam, gdzie JA chcę. Oddaj klucz.” 🖤', next: 'step3_queen', path: 'queen' }
+          ]
+        },
+        step3_police: {
+          stepNum: 3,
+          scene: 'Winda nagle rusza gładko w dół pod zdalną kontrolą Caitlyn! Drzwi otwierają się w marmurowym lobby wprost na czekający oddział Straży Piltover z Caitlyn na czele: „Koniec prywatnej przejażdżki, Goldberg!”',
+          options: [
+            { text: 'Wyjdź pewnie do Caitlyn, gdy strażnicy blokują Joe drogę ucieczki! 🚓', ending: 'police' },
+            { text: 'Zabierz w locie upuszczoną przez Joe sakiewkę z diamentami i przywitaj Caitlyn! 💎', ending: 'police' }
+          ]
+        },
+        step2_queen: {
+          stepNum: 2,
+          scene: 'Joe wpatruje się w Ciebie jak zaczarowany. Powoli wyjmuje z kieszeni mosiężny klucz awaryjny oraz aksamitne etui z biżuterią VIP: „Dla takiej królowej... mogę zjechać na każde piętro, jakie wskażesz.”',
+          options: [
+            { text: '„W takim razie jedziemy na samą górę — a zawartość etui należy od teraz do mnie.” 👑🖤', next: 'step3_queen', path: 'queen' },
+            { text: '„Oddaj klucz i zjeżdżamy do lobby — gdzie czeka już ktoś ważniejszy.” 📱', next: 'step3_police', path: 'police' }
+          ]
+        },
+        step3_queen: {
+          stepNum: 3,
+          scene: 'Winda sunie gładko na prywatny taras. Joe otwiera przed Tobą drzwi jak osobisty lokaj, kładąc na tacy diamenty, monety i złote bilety kasyna!',
+          options: [
+            { text: 'Odbierz wszystkie skarby z uśmiechem triumfu: „Znikaj mi z oczu, Joe. Do następnego razu.” 🖤👑', ending: 'queen' }
+          ]
+        },
+        step2_escape: {
+          stepNum: 2,
+          scene: 'Gdy Joe wskazuje ręką rozświetloną dzielnicę pałacową za szklaną ścianą, zauważasz pod panelem ukryty przycisk resetu awaryjnego — wystarczy jedno kliknięcie, by winda zjechała na 39. piętro serwisowe!',
+          options: [
+            { text: 'Naciśnij błyskawicznie reset, wyskocz na 39. piętrze i zgarnij jego etui z poręczy! 💨🗝️', next: 'step3_escape', path: 'escape' },
+            { text: 'Użyj interkomu alarmowego, aby natychmiast połączyć się z Caitlyn! 💙', next: 'step3_police', path: 'police' },
+            { text: 'Aktywuj prywatny kod VIP Mamusi na panelu windy! 💋', next: 'step3_mommy', path: 'mommy_rescue' },
+            { text: 'Spójrz w górę na klapę serwisową — słyszysz znajome kroki Leona nad kabiną! 🕶️', next: 'step3_leon', path: 'leon_rescue' }
+          ]
+        },
+        step3_escape: {
+          stepNum: 3,
+          scene: 'Dzwonek piętra rozbrzmiewa, drzwi otwierają się na 39. piętrze! Zanim zdezorientowany Joe zdąży przekręcić klucz ponownie, już mkniesz marmurowym korytarzem w stronę schodów VIP!',
+          options: [
+            { text: 'Zbiegnij do holu z cenną sakiewką Joe i bezpiecznie wróć do pałacu! 🗝️💨', ending: 'escape' }
+          ]
+        },
+        step2_cage: {
+          stepNum: 2,
+          scene: 'Twoje opanowanie wycisza jego nerwowe gesty. Joe opiera się o lustrzaną ścianę i patrzy w światła miasta: „Wiesz, że moglibyśmy tu zostać choćby do rana? Tylko my i cisza...”',
+          options: [
+            { text: 'Spokojnie wysłuchaj jego opowieści i namów go, by wreszcie uruchomił windę 🕯️', next: 'step3_cage', path: 'cage' },
+            { text: 'Kiedy odwraca wzrok ku szybie, chwyć klucz z panelu i zjedź na dół! 🗝️', next: 'step3_escape', path: 'escape' },
+            { text: 'Przejmij kontrolę stanowczym głosem: „Wystarczy tej dramaturgii, Joe. Włącz windę.” 🖤', next: 'step3_queen', path: 'queen' }
+          ]
+        },
+        step3_cage: {
+          stepNum: 3,
+          scene: 'Po długiej, napiętej rozmowie nad śpiącym miastem Joe wreszcie przekręca mosiężny klucz. Gdy drzwi otwierają się na parterze, wsuwa Ci do dłoni błyszczący diamentowy brelok: „Dziękuję za tę noc, Ty.”',
+          options: [
+            { text: 'Wyjdź szybko z windy i odetchnij świeżym powietrzem przed wejściem! 🕯️', ending: 'cage' }
+          ]
+        },
+        step2_mommy: {
+          stepNum: 2,
+          scene: 'Panel windy mignął nagle złotym herbem Mamusi — z głośnika interkomu rozlega się jej chłodny, bezlitosny głos: „Przełączam sterowanie na mój prywatny apartament. Masz trzydzieści sekund, żeby odsunąć się od mojej dziewczyny.” Joe blednie!',
+          options: [
+            { text: 'Uśmiechnij się triumfalnie: „Słyszałeś Mamusię, Joe — lepiej cofnij się pod ścianę.” 💋👑', next: 'step3_mommy', path: 'mommy_rescue' },
+            { text: 'Zabierz ze stolika jego aksamitne etui, podczas gdy winda pędzi w górę do Mamusi! 💎', next: 'step3_mommy', path: 'mommy_rescue' }
+          ]
+        },
+        step3_mommy: {
+          stepNum: 3,
+          scene: 'Drzwi otwierają się wprost na prywatny złoty taras penthouse’u! Dwóch ochroniarzy Mamusi błyskawicznie blokuje Joe w kabinie, a Mamusia wyciąga do Ciebie dłoń z kieliszkiem szampana: „Chodź tu, kochanie — już po wszystkim.”',
+          options: [
+            { text: 'Wejdź prosto w ciepłe ramiona Mamusi! 💋✨', ending: 'mommy_rescue' },
+            { text: 'Rzuć Joe ostatnie lodowate spojrzenie i zamknij za nim złote drzwi windy! 👑💋', ending: 'mommy_rescue' }
+          ]
+        },
+        step2_leon: {
+          stepNum: 2,
+          scene: 'Nad sufitem kabiny słychać ciche, precyzyjne kliknięcie klapy serwisowej! Na ekranie telefonu pojawia się wiadomość od Leona: „L: Jestem nad Wami. Krok w lewo na mój znak.”',
+          options: [
+            { text: 'Przesuń się płynnie w lewo pod poręcz, udając że poprawiasz suknię! 🕶️⏳', next: 'step3_leon', path: 'leon_rescue' },
+            { text: 'Zagadaj Joe, patrząc prosto w jego oczy, żeby nie spojrzał w górę! 🎭', next: 'step3_leon', path: 'leon_rescue' }
+          ]
+        },
+        step3_leon: {
+          stepNum: 3,
+          scene: 'Klapa otwiera się błyskawicznie — Leon zeskakuje zwinnie wprost między Ciebie a Joe, wyrywając mu klucz awaryjny jednym ruchem! „Zła winda, zła dziewczyna, kolego. Jedziemy na dół.”',
+          options: [
+            { text: 'Uśmiechnij się z ulgą do Leona: „Jak zwykle wejście godne filmu akcji!” 🕶️💙', ending: 'leon_rescue' },
+            { text: 'Zgarnij aksamitne etui Joe z podłogi, gdy Leon uruchamia zjazd na parter! 💎🕶️', ending: 'leon_rescue' }
+          ]
+        },
+        step3_both_mommy_leon: JOE_100_EVENT.nodes.step3_both_mommy_leon
+      },
+      endings: {
+        ...JOE_100_EVENT.endings,
+        queen: {
+          ...JOE_100_EVENT.endings.queen,
+          title: '🖤 Królowa Czterdziestego Piętra',
+          epilogue: 'Nawet w zatrzymanej windzie nad miastem to Ty zachowałaś pełną władzę! Zafascynowany Joe oddał klucz i całe etui ze skarbami, otwierając przed Tobą drzwi prosto na oświetlony penthouse.'
+        },
+        escape: {
+          ...JOE_100_EVENT.endings.escape,
+          title: '🎭 Błyskawiczna Ucieczka na 39. Piętrze',
+          epilogue: 'Twój refleks przy panelu serwisowym całkowicie zaskoczył księgarza! Wyskoczyłaś na 39. piętrze z jego cennym etui zanim zdążył zareagować!'
+        }
+      }
+    }
+  ];
+
+  // ==================== EVENTY POPULARNOŚCI INSTAGRAMOWEJ (v2.13.0!) ====================
+  const POPULARITY_EVENTS = [
+    {
+      id: 'pop_vogue_cover',
+      milestone: 20,
+      badge: '📸 Okładka Magazynu',
+      title: 'Zaproszenie na Okładkę „Królewskiego Vogue’a”!',
+      desc: 'Twoje ostatnie stylizacje na Instagramie podbiły sieć! Redaktor naczelna luksusowego magazynu mody zaprasza Cię na ekspresową sesję okładkową do pałacowego atelier. Jaką koncepcję wybierasz?',
+      choices: [
+        { text: '👑 Królewski przepych w blasku diamentów i złota (+90 monet, +6 💎, +12 popularności)', coins: 90, diamonds: 6, popularity: 12, followers: 850, exp: 22, reply: 'Okładka wyprzedała się w dwie godziny! Cały pałac rozmawia o Twoim królewskim blasku.' },
+        { text: '🌹 Zmysłowy paryski minimalizm i różowe złoto (+65 monet, +9 💎, +10 popularności)', coins: 65, diamonds: 9, popularity: 10, followers: 720, exp: 22, reply: 'Krytycy mody okrzyknęli sesję nowym standardem elegancji, a sponsor dorzucił premię w diamentach!' },
+        { text: '✨ Spontaniczny backstage na żywo z obserwatorami (+50 monet, +4 💎, +16 popularności)', coins: 50, diamonds: 4, popularity: 16, followers: 1400, exp: 24, reply: 'Transmisja zza kulis pobiła rekord wyświetleń — Twoje konto zalała fala nowych fanów!' }
+      ]
+    },
+    {
+      id: 'pop_paris_runway',
+      milestone: 45,
+      badge: '✨ Tydzień Mody',
+      title: 'Pierwszy Rząd na Paryskim Tygodniu Mody!',
+      desc: 'Dzięki rosnącej popularności otrzymałaś imienne zaproszenie VIP do pierwszego rzędu na pokazie Haute Couture! Organizatorzy pytają, czy chcesz też wyjść w finale na wybieg jako gwiazda wieczoru.',
+      choices: [
+        { text: '💃 Wyjdź na finałowy wybieg w blasku fleszy! (+120 monet, +8 💎, +18 popularności)', coins: 120, diamonds: 8, popularity: 18, followers: 1850, exp: 28, reply: 'Owacje na stojąco! Twoje przejście po wybiegu trafiło na główne strony wszystkich portali modowych.' },
+        { text: '🥂 Zostań w pierwszym rzędzie i rozmawiaj z projektantami (+150 monet, +5 💎, +12 popularności)', coins: 150, diamonds: 5, popularity: 12, followers: 1100, exp: 25, reply: 'Nawiązałaś bezcenne kontakty w świecie mody i podpisałaś lukratywne zlecenie!' },
+        { text: '🎁 Podziel się ekskluzywnym vlogiem z pokazu z fanami (+80 monet, +10 💎, +15 popularności)', coins: 80, diamonds: 10, popularity: 15, followers: 1600, exp: 26, reply: 'Twoja relacja stała się viralem, a marka biżuteryjna nagrodziła Cię szkatułką diamentów!' }
+      ]
+    },
+    {
+      id: 'pop_rosegold_ambassador',
+      milestone: 80,
+      badge: '💍 Kontrakt VIP',
+      title: 'Ambasadorka Kolekcji Różowego Złota!',
+      desc: 'Prestiżowy dom jubilerski zachwycił się Twoim profilem i proponuje Ci zostanie twarzą nowej linii biżuterii z różowego złota. Jaką kampanię zrealizujesz?',
+      choices: [
+        { text: '💎 Ekskluzywna kampania billboardowa w całym mieście (+140 monet, +12 💎, +16 popularności)', coins: 140, diamonds: 12, popularity: 16, followers: 2100, exp: 30, reply: 'Twoje portrety w różowym złocie zawisły nad największymi bulwarami — jesteś prawdziwą ikoną!' },
+        { text: '🎰 Połącz premierę z wieczorem VIP w kasynie (+100 monet, +6 💎, +3 bilety, +14 popularności)', coins: 100, diamonds: 6, tokens: 3, popularity: 14, followers: 1500, exp: 28, reply: 'Wieczór premierowy okazał się sukcesem sezonu, a kasyno dorzuciło Ci złote bilety VIP!' },
+        { text: '🎀 Zorganizuj konkurs stylizacyjny dla swoich obserwatorów (+90 monet, +8 💎, +22 popularności)', coins: 90, diamonds: 8, popularity: 22, followers: 2600, exp: 32, reply: 'Tysiące fanów odtworzyło Twój look — Twoja popularność poszybowała w kosmos!' }
+      ]
+    },
+    {
+      id: 'pop_live_interview',
+      milestone: 125,
+      badge: '🎙️ Wywiad Na Żywo',
+      title: 'Gorące Pytania w Telewizji Pałacowej!',
+      desc: 'Prowadząca najpopularniejszego programu rozrywkowego zaprosiła Cię na wywiad na żywo. W połowie programu niespodziewanie pyta o Twoje sekrety miłosne w pałacu!',
+      choices: [
+        { text: '😏 Rzuć tajemniczy, flirciarski uśmiech: „Królowa nie zdradza wszystkich kart!” (+110 monet, +9 💎, +20 popularności)', coins: 110, diamonds: 9, popularity: 20, followers: 2400, exp: 30, reply: 'Cały internet oszalał od domysłów! Klip z Twoją odpowiedzią zebrał milion wyświetleń w godzinę.' },
+        { text: '👑 Skieruj rozmowę z klasą na swoją karierę i styl (+160 monet, +7 💎, +14 popularności)', coins: 160, diamonds: 7, popularity: 14, followers: 1650, exp: 28, reply: 'Twoja klasa i opanowanie zachwyciły sponsorów, którzy od razu zaproponowali premię!' },
+        { text: '🐾 Wspomnij z uśmiechem o swoich ukochanych pupilach (+95 monet, +11 💎, +17 popularności)', coins: 95, diamonds: 11, popularity: 17, followers: 2050, exp: 29, reply: 'Widzowie rozpłynęli się z zachwytu, a fani zasypali Twój profil serduszkami!' }
+      ]
+    },
+    {
+      id: 'pop_gala_redcarpet',
+      milestone: 180,
+      badge: '🌟 Czerwony Dywan',
+      title: 'Nominacja do Nagrody „Ikona Stylu Roku”!',
+      desc: 'Czerwony dywan, setki aparatów i złota statuetka w zasięgu ręki! Kiedy wywołują Twoje imię na scenę, jak przyjmujesz owacje?',
+      choices: [
+        { text: '🏆 Wygłoś poruszającą przemowę i pozuj ze statuetką (+180 monet, +12 💎, +22 popularności)', coins: 180, diamonds: 12, popularity: 22, followers: 3200, exp: 36, reply: 'Złota statuetka jest Twoja! Prasa nazywa Cię niekwestionowaną królową pałacowego stylu.' },
+        { text: '🥂 Zaproś całą salę na szampański toast VIP (+130 monet, +14 💎, +2 bilety, +18 popularności)', coins: 130, diamonds: 14, tokens: 2, popularity: 18, followers: 2600, exp: 34, reply: 'To było najgłośniejsze przyjęcie roku — wszyscy chcą teraz być w Twoim kręgu!' },
+        { text: '📸 Zrób legendarne grupowe selfie prosto ze sceny (+120 monet, +9 💎, +26 popularności)', coins: 120, diamonds: 9, popularity: 26, followers: 3800, exp: 36, reply: 'To zdjęcie pobiło rekord polubień na całym Instagramie!' }
+      ]
+    },
+    {
+      id: 'pop_paparazzi_scoop',
+      milestone: 245,
+      badge: '🕶️ Paparazzi',
+      title: 'Niespodziewany Atak Paparazzi przed Butikiem!',
+      desc: 'Gdy wychodzisz z ekskluzywnego butiku z torbami pełnymi zakupów, otacza Cię tłum fotoreporterów! Masz pięć sekund, żeby przekuć zamieszanie w swój triumf.',
+      choices: [
+        { text: '😎 Zatrzymaj się na moment i rzuć ikoniczną pozę modelki (+150 monet, +10 💎, +24 popularności)', coins: 150, diamonds: 10, popularity: 24, followers: 3500, exp: 34, reply: 'Zdjęcia z ulicy wyglądają jak gotowa kampania z Mediolanu! Marki już dzwonią z ofertami.' },
+        { text: '💎 Rozdaj fanom autografy i uśmiechnij się do kamer (+115 monet, +14 💎, +20 popularności)', coins: 115, diamonds: 14, popularity: 20, followers: 3100, exp: 34, reply: 'Media wychwalają Twoją klasę i życzliwość — fani są w siódmym niebie!' },
+        { text: '🚗 Wsiądź tajemniczo do czarnej limuzyny z ciemnymi okularami (+190 monet, +8 💎, +16 popularności)', coins: 190, diamonds: 8, popularity: 16, followers: 2400, exp: 32, reply: 'Tajemnicza aura gwiazdy Hollywood zadziałała bezbłędnie!' }
+      ]
+    },
+    {
+      id: 'pop_perfume_line',
+      milestone: 320,
+      badge: '🌸 Własna Marka',
+      title: 'Premiera Twoich Perfum „Złota Aura”!',
+      desc: 'Twoja sława osiągnęła światowy poziom — paryski dom perfumeryjny wypuszcza flakon sygnowany Twoim imieniem! Jaką wersję wypuszczasz w pierwszej limitowanej serii?',
+      choices: [
+        { text: '🌹 Różane Złoto & Biała Róża — limitowana edycja kryształowa (+220 monet, +15 💎, +24 popularności)', coins: 220, diamonds: 15, popularity: 24, followers: 4200, exp: 40, reply: 'Pierwsze 10 tysięcy flakonów zniknęło w kwadrans! Twój zapach pachnie dziś w całym pałacu.' },
+        { text: '🌙 Nocny Jaśmin & Wanilia — zmysłowa edycja wieczorowa (+175 monet, +18 💎, +20 popularności)', coins: 175, diamonds: 18, popularity: 20, followers: 3600, exp: 38, reply: 'Luksusowe perfumerie zamówiły natychmiastową dostawę i wypłaciły ogromną premię w diamentach!' },
+        { text: '✨ Rozdaj 500 próbek na żywo swoim najwierniejszym fanom (+140 monet, +12 💎, +30 popularności)', coins: 140, diamonds: 12, popularity: 30, followers: 5200, exp: 42, reply: 'Internet oszalał na punkcie „Złotej Aury” — jesteś na absolutnym szczycie trendów!' }
+      ]
+    },
+    {
+      id: 'pop_yacht_afterparty',
+      milestone: 410,
+      badge: '🥂 Elita Top 1%',
+      title: 'Sekretne Afterparty Top 1% na Prywatnym Jachcie!',
+      desc: 'Tylko absolutna elita gwiazd dostaje zaproszenie na nocny rejs pod gwiazdami! Wybierz, jak podbijesz tę legendarną noc.',
+      choices: [
+        { text: '👑 Zostań honorową gospodynią pokładu VIP (+260 monet, +18 💎, +3 bilety, +26 popularności)', coins: 260, diamonds: 18, tokens: 3, popularity: 26, followers: 5500, exp: 45, reply: 'Cały pokład wznosił toasty na Twoją cześć — jesteś niekwestionowaną cesarzową stylu i sławy!' },
+        { text: '💎 Zrób nocną sesję pod rozgwieżdżonym niebem (+190 monet, +22 💎, +24 popularności)', coins: 190, diamonds: 22, popularity: 24, followers: 4800, exp: 42, reply: 'Magiczne kadry na tle fal stały się Twoim najbardziej kultowym postem w historii!' },
+        { text: '🎶 Rozkręć parkiet aż do złotego świtu (+210 monet, +14 💎, +2 bilety, +30 popularności)', coins: 210, diamonds: 14, tokens: 2, popularity: 30, followers: 6000, exp: 45, reply: 'O tej nocy będą krążyć legendy jeszcze przez wiele sezonów!' }
+      ]
+    }
+  ];
 
   // -------------------- UNIWERSALNY REJESTR RATOWNIKÓW W EVENCIE JOE 100% (v2.12.0!) --------------------
   // Dodanie tutaj nowej postaci w przyszłości automatycznie włączy ją do podwójnych finałów ratunkowych (-5 rep dla niewybranej osoby)!
@@ -6137,7 +6623,9 @@ window.GameWorld = (function () {
     JOE_DIALOGUES,
     JOE_SIGHTINGS,
     JOE_100_EVENT,
+    JOE_100_EVENTS,
     JOE_100_RESCUERS,
+    POPULARITY_EVENTS,
     VIOLET_TAUNTS,
     VIOLET_CAITLYN_EVENTS,
     VIOLET_TASKS,

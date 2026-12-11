@@ -425,15 +425,15 @@ window.DollRenderer = (function () {
       const c = hexToRgb(hex);
       return [c.r / 255, c.g / 255, c.b / 255];
     };
-    const base1 = c1 || '#fff5cf';
-    const base2 = c2 || '#e6c373';
-    const base3 = c3 || '#b88d3d';
-    const s0 = mixHex(base3, '#4f2f12', 0.62);
-    const s1 = mixHex(base3, '#4f2f12', 0.28);
+    const base1 = c1 || '#f7f1e5';
+    const base2 = c2 || '#d6c6ac';
+    const base3 = c3 || '#a69378';
+    const s0 = mixHex(base3, '#524740', 0.56);
+    const s1 = mixHex(base3, '#524740', 0.24);
     const s2 = base3;
     const s3 = base2;
-    const s4 = mixHex(base2, base1, 0.72);
-    const s5 = mixHex(base1, '#fffef6', 0.55);
+    const s4 = mixHex(base2, base1, 0.74);
+    const s5 = mixHex(base1, '#fffefb', 0.58);
 
     const stops = [s0, s1, s2, s3, s4, s5].map(rgb);
     const tR = stops.map(x => x[0].toFixed(3)).join(' ');
@@ -668,6 +668,10 @@ window.DollRenderer = (function () {
     if (jktIt && jktIt.style.type === 'royalCape') {
       svg += renderRoyalCapeBack(jktIt.style);
     }
+    const hAccIt = resolveItem(equipped.hairAcc, itemVariants);
+    if (hAccIt && hAccIt.style.type === 'veil') {
+      svg += renderHairAccBack(hAccIt.style);
+    }
     // Halter top silk tie ribbons cascading behind the nape of the neck!
     const topIt = resolveItem(equipped.top, itemVariants);
     if (topIt && topIt.style.type === 'halter') {
@@ -739,6 +743,40 @@ window.DollRenderer = (function () {
     const h = s.imperial ? 266 : 246;
     const x = (400 - w) / 2;
     const y = s.imperial ? 78 : 88;
+    if (s.tintedWing && s.c1 && s.c2) {
+      const rgb = (hex) => { const c = hexToRgb(hex); return [c.r / 255, c.g / 255, c.b / 255]; };
+      const c1Rgb = hexToRgb(s.c1);
+      const isNoir = (0.299 * c1Rgb.r + 0.587 * c1Rgb.g + 0.114 * c1Rgb.b) / 255 < 0.28;
+      const stops = [
+        darken(s.c2, isNoir ? 0.68 : 0.48),
+        darken(s.c2, 0.24),
+        s.c2,
+        mixHex(s.c2, s.c1, 0.56),
+        isNoir ? lighten(s.c1, 0.16) : s.c1,
+        isNoir ? lighten(s.c1, 0.42) : lighten(s.c1, 0.46)
+      ].map(rgb);
+      const tR = stops.map(v => v[0].toFixed(3)).join(' ');
+      const tG = stops.map(v => v[1].toFixed(3)).join(' ');
+      const tB = stops.map(v => v[2].toFixed(3)).join(' ');
+      if (activeOpCollector) {
+        activeOpCollector.push({
+          kind: 'tinted',
+          imgPath: img,
+          stops,
+          tintKey: `w|${img}|${tR}|${tG}|${tB}`,
+          opacity: 0.96,
+          rect: { x, y, w, h },
+          sparkles: null
+        });
+        return '';
+      }
+      const fBounds = 'x="0%" y="0%" width="100%" height="100%"';
+      const fBody = `<feComponentTransfer in="SourceGraphic"><feFuncR type="table" tableValues="${tR}"/><feFuncG type="table" tableValues="${tG}"/><feFuncB type="table" tableValues="${tB}"/></feComponentTransfer>`;
+      const sharedId = registerSharedFilter(`w|${tR}|${tG}|${tB}`, fBounds, fBody);
+      if (sharedId) {
+        return `<g opacity="0.96"><image href="${img}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" filter="url(#${sharedId})"/></g>`;
+      }
+    }
     if (activeOpCollector) {
       activeOpCollector.push({ kind: 'raw', imgPath: img, x, y, w, h, opacity: 0.96 });
       return '';
@@ -914,7 +952,7 @@ window.DollRenderer = (function () {
     if (s.type === 'pencil') {
       return renderAiGarmentOverlay('assets/ai-skirt-pencil.png?v=2.1.0', s.c1, s.c2);
     }
-    return renderAiGarmentOverlay('assets/ai-skirt-midi.png?v=2.1.0', s.c1, s.c2, {
+    return renderAiGarmentOverlay('assets/ai-skirt-midi.png?v=2.13.0', s.c1, s.c2, {
       sparkleCoords: { stars: [[154, 386, 3.0], [248, 396, 3.0]], dots: [[200, 344, 1.2]] }
     });
   }
@@ -927,7 +965,7 @@ window.DollRenderer = (function () {
           dots: [[166, 398, 1.4], [236, 412, 1.4], [182, 488, 1.3], [220, 502, 1.3]]
         }
       : { stars: [[164, 410, 3.2], [238, 424, 3.2]], dots: [[200, 486, 1.2]] };
-    return renderAiGarmentOverlay('assets/ai-dress-bottom.png?v=2.0.0', s.c1, s.c2, { sparkleCoords: sparkles });
+    return renderAiGarmentOverlay('assets/ai-dress-bottom.png?v=2.13.0', s.c1, s.c2, { sparkleCoords: sparkles });
   }
 
   function renderFullDress(s) {
@@ -961,7 +999,7 @@ window.DollRenderer = (function () {
       }
       const gHalo = uid('gph');
       const halo = activeOpCollector ? '' : `<defs><radialGradient id="${gHalo}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff3b8" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff99dc" stop-opacity="0"/></radialGradient></defs><ellipse cx="200" cy="400" rx="158" ry="190" fill="url(#${gHalo})"/>`;
-      return halo + renderAiGarmentOverlay('assets/ai-ballgown.png?v=2.0.0', s.c1, s.c2, {
+      return halo + renderAiGarmentOverlay('assets/ai-ballgown.png?v=2.13.0', s.c1, s.c2, {
         sparkleCoords: {
           stars: [[138, 362, 6.0], [262, 382, 6.0], [200, 452, 6.8], [116, 522, 4.4], [284, 524, 4.4]],
           dots: [[170, 314, 1.7], [230, 326, 1.7], [156, 442, 1.6], [244, 456, 1.6], [200, 530, 1.7]]
@@ -1020,7 +1058,7 @@ window.DollRenderer = (function () {
       const collar = activeOpCollector ? '' : `<g>
         <path d="M174,142 Q156,122 179,119 L193,145 M226,142 Q244,122 221,119 L207,145" fill="#fffdf8" stroke="#c9b4a0" stroke-width="1.35"/>
       </g>`;
-      const skirtAi = renderAiGarmentOverlay('assets/ai-dress-bottom.png?v=2.1.0', lighten(s.c2, 0.14), darken(s.c2, 0.20), {
+      const skirtAi = renderAiGarmentOverlay('assets/ai-dress-bottom.png?v=2.13.0', lighten(s.c2, 0.14), darken(s.c2, 0.20), {
         sparkleCoords: { stars: [[154, 392, 3.8], [248, 412, 3.8]], dots: [[200, 488, 1.3]] }
       });
       const bodiceAi = renderAiGarmentOverlay('assets/ai-top-puff.png?v=2.1.0', lighten(s.c1, 0.24), s.c1);
@@ -1064,7 +1102,7 @@ window.DollRenderer = (function () {
       stars: [[146, 342, 4.2], [254, 358, 4.2], [200, 448, 3.8], [122, 514, 3.4], [278, 518, 3.4]],
       dots: [[166, 398, 1.4], [236, 412, 1.4], [182, 488, 1.3], [220, 502, 1.3]]
     } : null;
-    return halo + renderAiGarmentOverlay('assets/ai-ballgown.png?v=2.0.0', s.c1, s.c2, { sparkleCoords: sp });
+    return halo + renderAiGarmentOverlay('assets/ai-ballgown.png?v=2.13.0', s.c1, s.c2, { sparkleCoords: sp });
   }
 
   // -------------------- AI HAUTE COUTURE JACKETS, BOLEROS, FUR COATS & ROYAL CAPES --------------------
@@ -1174,6 +1212,34 @@ window.DollRenderer = (function () {
     const spCoords = s.sparkle
       ? { stars: [[184.2, 569.5, 3.0], [215.8, 569.5, 3.0]], dots: [[179, 576, 0.9], [221, 576, 0.9]] }
       : null;
+
+    if (s.type === 'tallBoots') {
+      const bootSp = s.sparkle
+        ? { stars: [[179.5, 378, 3.0], [220.5, 378, 3.0], [184.2, 541, 2.6], [215.8, 541, 2.6]], dots: [] }
+        : null;
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-shoes-heels-sole.png?v=2.7.0', '#9e1b38', '#2a0a14', { shadow: false })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-boots-tall-body.png?v=2.13.0', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-boots-tall-trim.png?v=2.13.0', trimCol, darken(trimCol, 0.30), {
+          shadow: false,
+          sparkleCoords: bootSp
+        })}
+      </g>`;
+    }
+
+    if (s.type === 'ankleBoots') {
+      const bootSp = s.sparkle
+        ? { stars: [[180.5, 485, 2.8], [219.5, 485, 2.8], [184.2, 540, 2.4], [215.8, 540, 2.4]], dots: [] }
+        : null;
+      return `<g>
+        ${renderAiGarmentOverlay('assets/ai-shoes-heels-sole.png?v=2.7.0', '#9e1b38', '#2a0a14', { shadow: false })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-boots-ankle-body.png?v=2.13.0', s.c1, s.c2 || darken(s.c1, 0.28), { shadow: true })}
+        ${renderAiGarmentOverlay('assets/ai-shoes-boots-ankle-trim.png?v=2.13.0', trimCol, darken(trimCol, 0.30), {
+          shadow: false,
+          sparkleCoords: bootSp
+        })}
+      </g>`;
+    }
 
     if (s.type === 'strappy') {
       return `<g>
@@ -1324,7 +1390,28 @@ window.DollRenderer = (function () {
     </g>`;
   }
 
+  function renderHairAccBack(s) {
+    if (s.type === 'veil') {
+      const sp = s.sparkle
+        ? { stars: [[154, 240, 3.0], [246, 240, 3.0], [140, 345, 2.8], [260, 345, 2.8], [200, 392, 3.2]], dots: [[172, 178, 1.1], [228, 178, 1.1]] }
+        : null;
+      return renderAiGarmentOverlay('assets/ai-hairacc-veil-back.png?v=2.13.0', s.c1, s.c2 || darken(s.c1, 0.24), {
+        shadow: false,
+        sparkleCoords: sp
+      });
+    }
+    return '';
+  }
+
   function renderHairAcc(s) {
+    if (s.type === 'veil') {
+      const combC1 = s.trim || s.c1 || '#fffdf8';
+      const combC2 = s.trim ? darken(s.trim, 0.22) : (s.c2 || darken(combC1, 0.22));
+      return renderAiGarmentOverlay('assets/ai-hairacc-veil-front.png?v=2.13.0', combC1, combC2, {
+        shadow: true,
+        sparkleCoords: { stars: [[200, 35.5, 3.0], [190, 41.2, 2.0], [210, 41.2, 2.0]], dots: [] }
+      });
+    }
     if (s.type === 'pearlHeadband') {
       const pearlC1 = s.trim || '#fffaf5';
       return `<g>
@@ -1407,6 +1494,15 @@ window.DollRenderer = (function () {
     wings: [10, 68, 380, 272]
   };
 
+  function getThumbViewBox(item) {
+    if (item && item.style) {
+      if (item.slot === 'shoes' && item.style.type === 'tallBoots') return [134, 366, 132, 224];
+      if (item.slot === 'shoes' && item.style.type === 'ankleBoots') return [148, 464, 104, 126];
+      if (item.slot === 'hairAcc' && item.style.type === 'veil') return [92, 26, 216, 396];
+    }
+    return THUMB_VIEW_BOXES[item.slot] || [0, 0, 400, 600];
+  }
+
   function collectOpsForEquipped(equipped, itemVariants, includeBase) {
     const ops = [];
     const prev = activeOpCollector;
@@ -1442,8 +1538,12 @@ window.DollRenderer = (function () {
       } else if (op.kind === 'tinted') {
         const entry = getOrTintCanvas(op.imgPath, op.stops, op.tintKey);
         if (entry && entry.cv) {
-          if (op.opacity < 1) { ctx.save(); ctx.globalAlpha = op.opacity; ctx.drawImage(entry.cv, entry.sx, entry.sy, entry.sw, entry.sh); ctx.restore(); }
-          else ctx.drawImage(entry.cv, entry.sx, entry.sy, entry.sw, entry.sh);
+          const rx = op.rect ? op.rect.x : entry.sx;
+          const ry = op.rect ? op.rect.y : entry.sy;
+          const rw = op.rect ? op.rect.w : entry.sw;
+          const rh = op.rect ? op.rect.h : entry.sh;
+          if (op.opacity < 1) { ctx.save(); ctx.globalAlpha = op.opacity; ctx.drawImage(entry.cv, rx, ry, rw, rh); ctx.restore(); }
+          else ctx.drawImage(entry.cv, rx, ry, rw, rh);
         }
         if (op.sparkles) drawCanvasSparkles(ctx, op.sparkles);
       } else if (op.kind === 'custom' && op.fn) {
@@ -1543,7 +1643,11 @@ window.DollRenderer = (function () {
           octx.translate(ox, oy);
           octx.scale(scale, scale);
           if (op.opacity < 1) octx.globalAlpha = op.opacity;
-          octx.drawImage(stageHit.cv, stageHit.sx, stageHit.sy, stageHit.sw, stageHit.sh);
+          const rx = op.rect ? op.rect.x : stageHit.sx;
+          const ry = op.rect ? op.rect.y : stageHit.sy;
+          const rw = op.rect ? op.rect.w : stageHit.sw;
+          const rh = op.rect ? op.rect.h : stageHit.sh;
+          octx.drawImage(stageHit.cv, rx, ry, rw, rh);
           octx.restore();
         } else {
           const img = rawImgReady.get(op.imgPath);
@@ -1554,7 +1658,8 @@ window.DollRenderer = (function () {
             thumbScratchCtx.imageSmoothingQuality = 'high';
             thumbScratchCtx.translate(ox, oy);
             thumbScratchCtx.scale(scale, scale);
-            thumbScratchCtx.drawImage(img, 0, 0, 400, 600);
+            if (op.rect) thumbScratchCtx.drawImage(img, op.rect.x, op.rect.y, op.rect.w, op.rect.h);
+            else thumbScratchCtx.drawImage(img, 0, 0, 400, 600);
             thumbScratchCtx.restore();
             const imgData = thumbScratchCtx.getImageData(0, 0, cw, ch);
             const d = imgData.data;
@@ -1613,7 +1718,7 @@ window.DollRenderer = (function () {
     const eq = {};
     eq[item.slot] = item.id;
     const ops = collectOpsForEquipped(eq, itemVariants, false);
-    const vb = THUMB_VIEW_BOXES[item.slot] || [0, 0, 400, 600];
+    const vb = getThumbViewBox(item);
     const [vx, vy, vw, vh] = vb;
     const scale = Math.min(cw / vw, ch / vh);
     const ox = (cw - vw * scale) * 0.5 - vx * scale;
@@ -1689,7 +1794,7 @@ window.DollRenderer = (function () {
     const cached = thumbCache.get(cacheKey);
     if (cached) return cached;
 
-    const vbArr = THUMB_VIEW_BOXES[item.slot] || [0, 0, 400, 600];
+    const vbArr = getThumbViewBox(item);
     const vb = vbArr.join(' ');
     const eq = {};
     eq[item.slot] = item.id;

@@ -110,8 +110,15 @@ window.GameEngine = (function () {
       leonRep: 0,
       joeObsession: 15,
       joe100EventPending: false,
+      joe100VariantId: null,
+      joe100LastVariantId: null,
       joe100LastEnding: null,
       joe100Completed: 0,
+      vipTierQuestTriggered: {},
+      pendingPopularityEvent: null,
+      seenPopularityMilestones: [],
+      lastPopularityEventId: null,
+      giftedCharacterItems: [],
       violetUnlocked: false,
       violetTauntIdx: 0,
       relationshipMilestones: { mommy: 1, caitlyn: 1, leon: 1 },
@@ -171,6 +178,7 @@ window.GameEngine = (function () {
         nextMommyTaskAt: now + 60 * 1000,   // Żadne zadanie nie startuje od razu przy starcie gry!
         nextMommyStoryAt: now + 90 * 1000,
         nextMommyDateAt: now + 60 * 1000,
+        nextPopularityEventAt: now + 8 * 60 * 1000,
         roseCooldownUntil: 0,
         caitlynRoseCdUntil: 0,
         leonRoseCdUntil: 0,
@@ -284,8 +292,15 @@ window.GameEngine = (function () {
         pendingBlindDate: loadedLevel >= 10 ? (parsed.pendingBlindDate || null) : null,
         pendingVipEvent: (parsed.pendingVipEvent && loadedCouple[parsed.pendingVipEvent.who] === 'vip') ? parsed.pendingVipEvent : null,
         joe100EventPending: Boolean(parsed.joe100EventPending || (parsed.joeObsession || 0) >= 100),
+        joe100VariantId: parsed.joe100VariantId || null,
+        joe100LastVariantId: parsed.joe100LastVariantId || null,
         joe100LastEnding: parsed.joe100LastEnding || null,
         joe100Completed: parsed.joe100Completed || 0,
+        vipTierQuestTriggered: (parsed.vipTierQuestTriggered && typeof parsed.vipTierQuestTriggered === 'object') ? { ...parsed.vipTierQuestTriggered } : {},
+        pendingPopularityEvent: parsed.pendingPopularityEvent || null,
+        seenPopularityMilestones: Array.isArray(parsed.seenPopularityMilestones) ? parsed.seenPopularityMilestones.slice() : [],
+        lastPopularityEventId: parsed.lastPopularityEventId || null,
+        giftedCharacterItems: Array.isArray(parsed.giftedCharacterItems) ? parsed.giftedCharacterItems.slice() : [],
         igProfile: { ...def.igProfile, ...(parsed.igProfile || {}) },
         violetUnlocked: Boolean(parsed.violetUnlocked || cRep >= 100),
         violetChallenge: parsed.violetChallenge || null,
@@ -520,6 +535,11 @@ window.GameEngine = (function () {
         if (state.pendingVipEvent && state.pendingVipEvent.who === who) state.pendingVipEvent = null;
         if (state.relationshipMilestones) {
           state.relationshipMilestones[who] = curRep >= 150 ? 3 : (curRep >= 100 ? 2 : 1);
+        }
+        if (state.vipTierQuestTriggered) {
+          delete state.vipTierQuestTriggered[who + '_1'];
+          delete state.vipTierQuestTriggered[who + '_2'];
+          delete state.vipTierQuestTriggered[who + '_3'];
         }
         collapsedAny = true;
         if (!opts.silent) {
@@ -785,6 +805,7 @@ window.GameEngine = (function () {
     }
     if (state.pendingProposal) state.pendingProposal[who] = false;
     if (state.relationshipMilestones) state.relationshipMilestones[who] = 1;
+    syncVipTierQuestLocks();
     resetAllDialogueBags();
     const nm = who === 'caitlyn' ? 'Caitlyn' : (who === 'leon' ? 'Leonem' : 'Mamusią');
     pushNotification(
@@ -1041,6 +1062,8 @@ window.GameEngine = (function () {
     checkChar('mommy', true, 'Mamusia', '💋');
     checkChar('caitlyn', state.level >= 3, 'Caitlyn', '💙');
     checkChar('leon', isLeonUnlocked(), 'Leon', '🕶️');
+    syncVipTierQuestLocks();
+    checkCharacterRoseGoldGifts();
 
     // TAJNA POSTAĆ: Violet pojawia się dopiero przy 100 reputacji z Caitlyn!
     if (!state.violetUnlocked && state.caitlynRep >= 100) {
@@ -1263,6 +1286,7 @@ window.GameEngine = (function () {
     if (igPop !== 0) {
       state.igPopularity = Math.max(0, (state.igPopularity || 0) + igPop);
       state.igFollowers = Math.max(0, (state.igFollowers || 0) + igPop * 8);
+      checkPopularityEvents();
     }
     if (!wasJoeOpen && isJoeUnlocked()) {
       state.timers.nextJoeSightingAt = now + 45 * 1000;
@@ -1419,11 +1443,128 @@ window.GameEngine = (function () {
     return total;
   }
 
+  function isCharacterGiftUnlocked(itemId) {
+    return Array.isArray(state.giftedCharacterItems) && state.giftedCharacterItems.includes(itemId);
+  }
+
+  function checkCharacterRoseGoldGifts(silent = false) {
+    const gifts = (window.GameWardrobe && window.GameWardrobe.CHARACTER_GIFT_ITEMS) || {};
+    if (!Array.isArray(state.giftedCharacterItems)) state.giftedCharacterItems = [];
+    const rules = [
+      { who: 'mommy', ok: (state.mommyRep || 0) >= 250 || isVipUnlocked('mommy'), title: '💍 Prezent od Mamusi: Różowe Złoto!', body: 'Mamusia wręczyła Ci ekskluzywne Sygnety i Bransoletę z Różowego Złota! Znajdziesz je w Garderobie (Dodatki na rękę).', notifType: 'mommy' },
+      { who: 'caitlyn', ok: state.level >= 3 && ((state.caitlynRep || 0) >= 250 || isVipUnlocked('caitlyn')), title: '🌹 Prezent od Caitlyn: Różowe Złoto!', body: 'Caitlyn podarowała Ci Żyrandole z Różowego Złota Piltover! Czekają w Garderobie (Kolczyki).', notifType: 'caitlyn' },
+      { who: 'leon', ok: isLeonUnlocked() && ((state.leonRep || 0) >= 250 || isVipUnlocked('leon')), title: '✨ Prezent od Leona: Różowe Złoto!', body: 'Leon podarował Ci ekskluzywną Kolię z Różowego Złota Ochrony! Znajdziesz ją w Garderobie (Naszyjniki).', notifType: 'info' }
+    ];
+    let grantedAny = false;
+    rules.forEach(r => {
+      const itemId = gifts[r.who];
+      if (!itemId || !r.ok) return;
+      if (state.giftedCharacterItems.includes(itemId)) return;
+      state.giftedCharacterItems.push(itemId);
+      grantedAny = true;
+      if (!silent) {
+        pushNotification(r.title, r.body, r.notifType, { type: 'goto_tab', tab: 'wardrobe', label: '👗 Zobacz w Garderobie' });
+      }
+    });
+    return grantedAny;
+  }
+
+  function syncVipTierQuestLocks() {
+    if (!state.vipTierQuestTriggered || typeof state.vipTierQuestTriggered !== 'object') {
+      state.vipTierQuestTriggered = {};
+    }
+    ['mommy', 'caitlyn', 'leon'].forEach(who => {
+      const curTier = getActiveVipTier(who);
+      [1, 2, 3].forEach(t => {
+        if (t > curTier && state.vipTierQuestTriggered[who + '_' + t]) {
+          delete state.vipTierQuestTriggered[who + '_' + t];
+        }
+      });
+    });
+  }
+
+  function checkPopularityEvents() {
+    const evs = (window.GameWorld && window.GameWorld.POPULARITY_EVENTS) || [];
+    if (!evs.length || state.pendingPopularityEvent) return false;
+    if (!Array.isArray(state.seenPopularityMilestones)) state.seenPopularityMilestones = [];
+    const pop = state.igPopularity || 0;
+    const now = getNow();
+
+    const milestoneEv = evs.find(e => pop >= e.milestone && !state.seenPopularityMilestones.includes(e.id));
+    if (milestoneEv) {
+      state.seenPopularityMilestones.push(milestoneEv.id);
+      state.pendingPopularityEvent = { id: milestoneEv.id, appearedAt: now };
+      state.lastPopularityEventId = milestoneEv.id;
+      state.timers.nextPopularityEventAt = now + 8 * 60 * 1000;
+      pushNotification(
+        `🌟 Event Popularności: ${milestoneEv.title}`,
+        `Twoja popularność (${pop} pkt) przyciągnęła uwagę mediów! Otwórz wydarzenie i wybierz swoją reakcję.`,
+        'mommy',
+        { type: 'open_popularity_event', label: '🌟 Otwórz Event' }
+      );
+      return true;
+    }
+
+    if (pop >= 40 && now >= (state.timers.nextPopularityEventAt || 0)) {
+      const eligible = evs.filter(e => pop >= e.milestone);
+      const fresh = eligible.filter(e => e.id !== state.lastPopularityEventId);
+      const pool = fresh.length ? fresh : eligible;
+      if (pool.length) {
+        const pick = pool[cryptoRandomInt(pool.length)];
+        state.pendingPopularityEvent = { id: pick.id, appearedAt: now };
+        state.lastPopularityEventId = pick.id;
+        state.timers.nextPopularityEventAt = now + 9 * 60 * 1000;
+        pushNotification(
+          `🌟 Nowa Propozycja Gwiazdy: ${pick.title}`,
+          'Twoja sława na Instagramie otwiera kolejne drzwi VIP! Kliknij, aby zdecydować.',
+          'mommy',
+          { type: 'open_popularity_event', label: '🌟 Otwórz Event' }
+        );
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function completePopularityEvent(choiceIdx) {
+    if (!state.pendingPopularityEvent) return null;
+    const evs = (window.GameWorld && window.GameWorld.POPULARITY_EVENTS) || [];
+    const ev = evs.find(e => e.id === state.pendingPopularityEvent.id);
+    if (!ev || !ev.choices || !ev.choices[choiceIdx]) return null;
+    const ch = ev.choices[choiceIdx];
+    state.pendingPopularityEvent = null;
+    state.timers.nextPopularityEventAt = getNow() + 9 * 60 * 1000;
+
+    if (ch.coins) state.coins += ch.coins;
+    if (ch.diamonds) state.diamonds += ch.diamonds;
+    if (ch.tokens) state.tokens += ch.tokens;
+    if (ch.popularity) state.igPopularity = (state.igPopularity || 0) + ch.popularity;
+    if (ch.followers) state.igFollowers = (state.igFollowers || 120) + ch.followers;
+
+    const parts = [];
+    if (ch.coins) parts.push(`+${ch.coins} monet`);
+    if (ch.diamonds) parts.push(`+${ch.diamonds} 💎`);
+    if (ch.tokens) parts.push(`+${ch.tokens} biletów`);
+    if (ch.popularity) parts.push(`+${ch.popularity} popularności`);
+    pushNotification(`🌟 ${ev.badge}: Sukces!`, `${ch.reply} (${parts.join(', ')})`, 'success');
+    if (ch.exp) addExp(ch.exp);
+    notifyChange();
+    return { ev, choice: ch };
+  }
+
+  function dismissPopularityEvent() {
+    if (!state.pendingPopularityEvent) return;
+    state.pendingPopularityEvent = null;
+    state.timers.nextPopularityEventAt = getNow() + 9 * 60 * 1000;
+    notifyChange();
+  }
+
   function equipItem(itemId) {
     const item = window.GameWardrobe.ITEM_MAP[itemId];
     if (!item) return { ok: false, msg: 'Nieznany przedmiot.' };
     if (item.category === 'premium' && !state.premiumUnlocked) return { ok: false, msg: 'Najpierw odblokuj Garderobę Premium za 100 diamentów!' };
     if (item.grandPrize && !state.grandPrizeWon) return { ok: false, msg: 'Tę wyjątkową suknię można zdobyć tylko jako Grand Prize na Kole Fortuny!' };
+    if (item.characterGiftFrom && !isCharacterGiftUnlocked(item.id)) return { ok: false, msg: item.giftHint || 'Ten wyjątkowy klejnot z różowego złota otrzymasz w prezencie od postaci!' };
 
     if (state.equipped[item.slot] === itemId) {
       delete state.equipped[item.slot];
@@ -1453,6 +1594,7 @@ window.GameEngine = (function () {
     const item = window.GameWardrobe.ITEM_MAP[itemId];
     if (!item || !item.variants || !item.variants.length) return { ok: false, msg: 'Ten element nie ma dodatkowych wariantów.' };
     if (item.category === 'premium' && !state.premiumUnlocked) return { ok: false, msg: 'Najpierw odblokuj Garderobę Premium za 100 diamentów!' };
+    if (item.characterGiftFrom && !isCharacterGiftUnlocked(item.id)) return { ok: false, msg: item.giftHint || 'Ten wyjątkowy klejnot otrzymasz w prezencie od postaci!' };
     if (!item.variants.some(v => v.id === variantId)) return { ok: false, msg: 'Nieznany wariant.' };
     if (!state.itemVariants) state.itemVariants = {};
     if (variantId === 'default') delete state.itemVariants[itemId];
@@ -1784,6 +1926,7 @@ window.GameEngine = (function () {
         { type: 'goto_tab', tab: 'joe', label: '🧢 Sprawdź Joe' }
       );
     }
+    checkPopularityEvents();
     notifyChange();
     return { ok: true, post, popGain, followersGain };
   }
@@ -2462,12 +2605,32 @@ window.GameEngine = (function () {
   }
 
   // -------------------- STALKER JOE (DIALOGI, PODARUNKI & WYDARZENIE SPECJALNE 100% OBSESJI!) --------------------
+  function getActiveJoe100Event() {
+    const W = window.GameWorld;
+    const list = (W && Array.isArray(W.JOE_100_EVENTS) && W.JOE_100_EVENTS.length)
+      ? W.JOE_100_EVENTS
+      : [W.JOE_100_EVENT];
+    if (state.joe100VariantId) {
+      const found = list.find(e => e.id === state.joe100VariantId);
+      if (found) return found;
+    }
+    return list[0];
+  }
+
   function checkJoe100Event() {
     if ((state.joeObsession || 0) >= 100 && !state.joe100EventPending) {
+      const W = window.GameWorld;
+      const list = (W && Array.isArray(W.JOE_100_EVENTS) && W.JOE_100_EVENTS.length)
+        ? W.JOE_100_EVENTS
+        : [W.JOE_100_EVENT];
+      const fresh = list.filter(e => e.id !== state.joe100LastVariantId);
+      const pool = fresh.length ? fresh : list;
+      const picked = pool[cryptoRandomInt(pool.length)] || list[0];
+      state.joe100VariantId = picked.id || 'bookshop';
       state.joe100EventPending = true;
       pushNotification(
-        '🚨 WYDARZENIE SPECJALNE: Obsesja Joe osiągnęła 100%!',
-        'Joe zamknął drzwi swojej księgarni od środka... Twoje odpowiedzi zdecydują, jak zakończy się ta noc!',
+        `🚨 WYDARZENIE SPECJALNE: ${picked.title || 'Obsesja Joe 100%!'}`,
+        'Obsesja Joe osiągnęła 100%! Twoje decyzje w 3 krokach zadecydują, jak zakończy się ta noc!',
         'danger',
         { type: 'open_joe_event', label: '📖 Rozpocznij Wydarzenie' }
       );
@@ -2495,7 +2658,7 @@ window.GameEngine = (function () {
 
   function completeJoe100Event(endingKey, dualChoice = null) {
     const W = window.GameWorld;
-    const ev = W.JOE_100_EVENT;
+    const ev = getActiveJoe100Event() || W.JOE_100_EVENT;
     const rescuers = Array.isArray(W.JOE_100_RESCUERS) ? W.JOE_100_RESCUERS : [];
     let ending = null;
     let chosenRescuer = null;
@@ -2533,6 +2696,8 @@ window.GameEngine = (function () {
     if (!ending) return null;
 
     state.joe100EventPending = false;
+    state.joe100LastVariantId = (ev && ev.id) || state.joe100VariantId || 'bookshop';
+    state.joe100VariantId = null;
     state.joe100LastEnding = ending.id;
     state.joe100LastEndingBadge = ending.badge;
     state.joe100Completed = (state.joe100Completed || 0) + 1;
@@ -3032,14 +3197,17 @@ window.GameEngine = (function () {
     const opt = vp ? { ...optRaw, text: formatJoeJealousText(optRaw.text, vp), reply: formatJoeJealousText(optRaw.reply, vp) } : optRaw;
     const prevObs = state.joeObsession || 0;
     state.joeObsession = Math.max(0, Math.min(100, prevObs + (opt.obsession || 0)));
+    const tokGain = (opt.tokens || 0) + (opt.tickets || 0);
     if (opt.coins > 0) state.coins += opt.coins;
-    if (opt.tokens > 0) state.tokens += opt.tokens;
+    if (opt.diamonds > 0) state.diamonds += opt.diamonds;
+    if (tokGain > 0) state.tokens += tokGain;
     state.timers.joeDialogueCdUntil = getNow() + 45 * 1000;
     state.dialogueBags.currentJoeId = drawDialogueId('joe');
 
     const rewardParts = [];
     if (opt.coins > 0) rewardParts.push(`+${opt.coins} monet`);
-    if (opt.tokens > 0) rewardParts.push(`+${opt.tokens} bilet`);
+    if (opt.diamonds > 0) rewardParts.push(`+${opt.diamonds} 💎`);
+    if (tokGain > 0) rewardParts.push(`+${tokGain} ${tokGain === 1 ? 'bilet' : 'bilety'}`);
     if (opt.exp > 0) rewardParts.push(`+${opt.exp} EXP`);
     const obsText = opt.obsession > 0 ? `Obsesja Joe +${opt.obsession}` : (opt.obsession < 0 ? `Obsesja Joe ${opt.obsession}` : 'Dystans zachowany');
 
@@ -3408,81 +3576,119 @@ window.GameEngine = (function () {
     return { ok: true };
   }
 
+  function getPetDisplayName(petId) {
+    const petDef = window.GameWorld.PETS.find(p => p.id === petId);
+    const pState = state.ownedPets && state.ownedPets[petId];
+    if (pState && pState.customName && pState.customName.trim()) {
+      return pState.customName.trim();
+    }
+    return petDef ? petDef.name : 'Pupil';
+  }
+
+  function renamePet(petId, newName) {
+    const pState = state.ownedPets && state.ownedPets[petId];
+    const petDef = window.GameWorld.PETS.find(p => p.id === petId);
+    if (!pState || !petDef) return { ok: false, msg: 'Nie posiadasz tego zwierzaka.' };
+    const cleaned = String(newName || '').replace(/[\r\n\t<>]/g, '').trim().slice(0, 22);
+    if (!cleaned) {
+      delete pState.customName;
+      notifyChange();
+      return { ok: true, name: petDef.name, reset: true };
+    }
+    pState.customName = cleaned;
+    notifyChange();
+    return { ok: true, name: cleaned };
+  }
+
   function careForPet(petId, action) {
     const pState = state.ownedPets[petId];
     const petDef = window.GameWorld.PETS.find(p => p.id === petId);
     if (!pState || !petDef) return { ok: false, msg: 'Nie masz tego pupila.' };
+    const petName = getPetDisplayName(petId);
 
     if (action === 'feed_crumbs' || action === 'feed_berries' || action === 'feed_gourmet') {
       const foodId = action === 'feed_crumbs' ? 'crumbs' : (action === 'feed_berries' ? 'berries' : 'gourmet');
       const foodDef = window.GameWorld.PET_FOODS.find(f => f.id === foodId);
-      if (pState.hunger >= 100) {
-        return { ok: false, msg: `${petDef.name} jest już najedzony w 100%! Pobaw się z nim lub pogłaszcz, aby podbić zadowolenie.` };
-      }
       if ((state.petInventory[foodId] || 0) <= 0) {
         return { ok: false, msg: `Brak „${foodDef.name}” w ekwipunku! Kup jedzenie w Sklepie z Jedzeniem po prawej.` };
       }
+      if (pState.hunger >= 96) {
+        if (!pState.overfeedWarned) {
+          pState.overfeedWarned = true;
+          notifyChange();
+          return { ok: false, warned: true, msg: `${petName} ma już pełny brzuszek (${Math.round(pState.hunger)}%)! 🐾 Dalsze dokarmianie na siłę może mu zaszkodzić — lepiej pogłaszcz go lub pobaw się z nim.` };
+        }
+        state.petInventory[foodId] -= 1;
+        pState.hunger = 100;
+        pState.overfeedWarned = false;
+        pState.isSick = true;
+        pState.happiness = Math.max(15, pState.happiness - 12);
+        pushNotification(`${petName} przejadł się! 🤒`, `Nakarmiłaś ${petName} mimo pełnego brzuszka — kup lekarstwo u weterynarza, aby szybko wyzdrowiał.`, 'danger');
+        notifyChange();
+        return { ok: true, sick: true, msg: `Przekarmiłaś ${petName} mimo ostrzeżenia! Podaj mu lekarstwo od weterynarza.` };
+      }
       state.petInventory[foodId] -= 1;
-      const willOverfeed = pState.hunger + foodDef.hunger > 100;
       pState.hunger = Math.min(100, pState.hunger + foodDef.hunger);
       pState.happiness = Math.min(100, pState.happiness + foodDef.happiness);
+      pState.overfeedWarned = false;
       addExp(2);
-      if (willOverfeed && Math.random() < 0.55) {
-        pState.isSick = true;
-        pState.happiness = Math.max(10, pState.happiness - 25);
-        pushNotification(`${petDef.name} przekarmiony i chory! 🤒`, 'Kup lekarstwo u weterynarza i podaj mu je jak najszybciej.', 'danger');
-        notifyChange();
-        return { ok: true, sick: true, msg: `Przekarmiłaś pupila i rozchorował się! Podaj mu lekarstwo od weterynarza.` };
-      }
       notifyChange();
-      return { ok: true, msg: `Nakarmiono ${petDef.name} (${foodDef.name})! +2 EXP` };
+      return { ok: true, msg: `Nakarmiono ${petName} (${foodDef.name})! +2 EXP` };
     }
 
     if (action === 'treat') {
       if ((state.petInventory.snacks || 0) <= 0) {
         return { ok: false, msg: 'Brak przekąsek w ekwipunku! Kup je w Gabinecie Weterynarza.' };
       }
-      state.petInventory.snacks -= 1;
-      if (pState.hunger >= 85) {
-        pState.hunger = 100;
-        if (Math.random() < 0.70) {
-          pState.isSick = true;
-          pState.happiness = Math.max(10, pState.happiness - 25);
-          addExp(2);
-          pushNotification(`${petDef.name} rozchorował się z przejedzenia! 🤒`, 'Przekąska na pełny brzuszek zaszkodziła pupilowi! Odwiedź weterynarza.', 'danger');
+      if (pState.hunger >= 96) {
+        if (!pState.overfeedWarned) {
+          pState.overfeedWarned = true;
           notifyChange();
-          return { ok: true, sick: true, msg: `Przekarmienie! ${petDef.name} rozchorował się. Podaj mu lekarstwo!` };
+          return { ok: false, warned: true, msg: `${petName} jest zupełnie najedzony (${Math.round(pState.hunger)}%)! 🐾 Jeśli dasz mu teraz przekąskę na siłę, rozboli go brzuszek.` };
         }
-      } else {
-        pState.hunger = Math.min(100, pState.hunger + 12);
+        state.petInventory.snacks -= 1;
+        pState.hunger = 100;
+        pState.overfeedWarned = false;
+        pState.isSick = true;
+        pState.happiness = Math.max(15, pState.happiness - 12);
+        addExp(2);
+        pushNotification(`${petName} rozchorował się z przejedzenia! 🤒`, `Przekąska na pełny brzuszek zaszkodziła ${petName}! Podaj lekarstwo od weterynarza.`, 'danger');
+        notifyChange();
+        return { ok: true, sick: true, msg: `Przekarmienie! ${petName} rozchorował się. Podaj mu lekarstwo!` };
       }
+      state.petInventory.snacks -= 1;
+      pState.hunger = Math.min(100, pState.hunger + 10);
       pState.happiness = Math.min(100, pState.happiness + 16);
+      pState.overfeedWarned = false;
       addExp(2);
       notifyChange();
-      return { ok: true, msg: `${petDef.name} zajada się przekąską! +2 EXP` };
+      return { ok: true, msg: `${petName} zajada się przekąską! +2 EXP` };
     }
 
     if (action === 'pet') {
       pState.happiness = Math.min(100, pState.happiness + 12);
+      pState.overfeedWarned = false;
       addExp(2); notifyChange();
-      return { ok: true, msg: `Pogłaskałaś ${petDef.name}! +2 EXP` };
+      return { ok: true, msg: `Pogłaskałaś ${petName}! +2 EXP` };
     }
     if (action === 'play') {
       pState.happiness = Math.min(100, pState.happiness + 18);
       pState.hunger = Math.max(0, pState.hunger - 6);
+      pState.overfeedWarned = false;
       addExp(2); notifyChange();
-      return { ok: true, msg: `Wspaniała zabawa z ${petDef.name}! +2 EXP` };
+      return { ok: true, msg: `Wspaniała zabawa z ${petName}! +2 EXP` };
     }
     if (action === 'heal') {
-      if (!pState.isSick) return { ok: false, msg: 'Twój pupil jest całkowicie zdrowy!' };
+      if (!pState.isSick) return { ok: false, msg: `${petName} jest całkowicie zdrowy!` };
       if ((state.petInventory.medicine || 0) <= 0) return { ok: false, msg: 'Brak lekarstwa w ekwipunku! Kup je u weterynarza.' };
       state.petInventory.medicine -= 1;
       pState.isSick = false;
+      pState.overfeedWarned = false;
       pState.happiness = Math.min(100, pState.happiness + 20);
       addExp(2);
-      pushNotification(`${petDef.name} wyzdrowiał! 💊✨`, 'Lekarstwo zadziałało! Twój pupil znów promienieje zdrowiem.', 'success');
+      pushNotification(`${petName} wyzdrowiał! 💊✨`, 'Lekarstwo zadziałało! Twój pupil znów promienieje zdrowiem.', 'success');
       notifyChange();
-      return { ok: true, msg: `Wyleczono ${petDef.name}! +2 EXP` };
+      return { ok: true, msg: `Wyleczono ${petName}! +2 EXP` };
     }
     return { ok: false };
   }
@@ -3853,29 +4059,40 @@ window.GameEngine = (function () {
       }
     }
 
-    // ZADANIE SPECJALNE PEŁNI UCZUĆ (tylko dla oficjalnej pary VIP — GATED WEDŁUG ODBLOKOWANEGO STOPNIA!)
+    // ZADANIE SPECJALNE PEŁNI UCZUĆ (v2.13.0: pojawia się TYLKO JEDEN RAZ na wejście na dany próg VIP!)
+    syncVipTierQuestLocks();
     const vipPartners = [];
     if (isVipUnlocked('mommy')) vipPartners.push('mommy');
     if (state.level >= 3 && isVipUnlocked('caitlyn')) vipPartners.push('caitlyn');
     if (isLeonUnlocked() && isVipUnlocked('leon')) vipPartners.push('leon');
     const hasVipPartner = vipPartners.length > 0;
-    if (hasVipPartner && !state.activeVipQuest && now >= (state.timers.nextVipQuestAt || 0)) {
-      const who = vipPartners[cryptoRandomInt(vipPartners.length)] || 'mommy';
-      const maxTier = getActiveVipTier(who);
-      const vqsAll = (window.GameWorld.VIP_SPECIAL_QUESTS || []).filter(q => (q.minVipTier || 1) <= maxTier);
-      const topTierQs = vqsAll.filter(q => (q.minVipTier || 1) === maxTier);
-      const vqs = (topTierQs.length && Math.random() < 0.65) ? topTierQs : vqsAll;
-      if (vqs.length) {
-        const pick = vqs[cryptoRandomInt(vqs.length)];
-        state.activeVipQuest = { kind: 'vip_special', id: pick.id, who, appearedAt: now, accepted: false };
-        pushNotification(
-          `💍 Zadanie Specjalne (${pick.tierLabel || 'VIP'})!`,
-          `„${pick.title}” — czeka na Twoją akceptację! Nagroda: diamenty, monety i bilety.`,
-          who === 'leon' ? 'info' : who,
-          { type: 'accept_task', kind: 'vip_special', label: '✅ Akceptuj zadanie' }
-        );
-        changed = true;
+    if (hasVipPartner && !state.activeVipQuest) {
+      const eligibleTierEntry = vipPartners.find(who => {
+        const tier = getActiveVipTier(who);
+        return tier >= 1 && !state.vipTierQuestTriggered[who + '_' + tier];
+      });
+      if (eligibleTierEntry) {
+        const who = eligibleTierEntry;
+        const curTier = getActiveVipTier(who);
+        const exactTierQs = (window.GameWorld.VIP_SPECIAL_QUESTS || []).filter(q => (q.minVipTier || 1) === curTier);
+        const fallbackQs = (window.GameWorld.VIP_SPECIAL_QUESTS || []).filter(q => (q.minVipTier || 1) <= curTier);
+        const vqs = exactTierQs.length ? exactTierQs : fallbackQs;
+        if (vqs.length) {
+          const pick = vqs[cryptoRandomInt(vqs.length)];
+          state.vipTierQuestTriggered[who + '_' + curTier] = true;
+          state.activeVipQuest = { kind: 'vip_special', id: pick.id, who, tier: curTier, appearedAt: now, accepted: false };
+          pushNotification(
+            `💍 Zadanie Specjalne (${pick.tierLabel || 'VIP'})!`,
+            `„${pick.title}” — unikalne zadanie za wejście na ten próg relacji! Nagroda: diamenty, monety i bilety.`,
+            who === 'leon' ? 'info' : who,
+            { type: 'accept_task', kind: 'vip_special', label: '✅ Akceptuj zadanie' }
+          );
+          changed = true;
+        }
       }
+    }
+    if (checkPopularityEvents()) {
+      changed = true;
     }
     // CYKLICZNE WYDARZENIA STOPNI VIP (ODBLOKOWYWANE WYŁĄCZNIE DLA AKTUALNEGO STOPNIA VIP!)
     if (hasVipPartner && !state.pendingVipEvent && now >= (state.timers.nextVipEventAt || 0)) {
@@ -4131,6 +4348,8 @@ window.GameEngine = (function () {
     tick();
   }, 1000);
 
+  checkCharacterRoseGoldGifts(true);
+
   return {
     INTERVALS,
     getState: () => state,
@@ -4202,7 +4421,14 @@ window.GameEngine = (function () {
     answerJoeDialogue,
     resolveJoeSighting,
     getUnlockedJoeRescuers,
+    getActiveJoe100Event,
     completeJoe100Event,
+    isCharacterGiftUnlocked,
+    checkPopularityEvents,
+    completePopularityEvent,
+    dismissPopularityEvent,
+    getPetDisplayName,
+    renamePet,
     buyBoutiqueActivity,
     doColdReachout,
     completeBlindDate,
