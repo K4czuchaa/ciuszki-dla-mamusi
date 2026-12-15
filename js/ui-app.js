@@ -708,7 +708,7 @@
       <div id="fb-conn-banner" class="feedback-banner ${activeEndpoint ? 'ok' : 'warn'}">
         ${!activeEndpoint ? `
           <strong>⚙️ Kanał Discord nie jest jeszcze podpięty</strong>
-          <span>Wklej poniżej adres swojego bezpiecznego proxy (Cloudflare Worker), albo wyślij mi ten adres na czacie, a wpiszę go na stałe dla wszystkich graczy! Do tego czasu możesz też skopiować treść jednym kliknięciem.</span>
+          <span>Wklej poniżej adres swojego bezpiecznego proxy (Google Apps Script <code>.../exec</code> lub Cloudflare Worker), albo wyślij mi ten adres na czacie, a wpiszę go na stałe dla wszystkich graczy! Do tego czasu możesz też skopiować treść jednym kliknięciem.</span>
         ` : `
           <strong>✅ Połączono z bezpiecznym kanałem Discord</strong>
           <span>Twoja propozycja zostanie automatycznie wysłana po kliknięciu „Wyślij na Discorda”.</span>
@@ -755,11 +755,11 @@
 
       ${!isHardcodedEndpoint ? `
         <details class="feedback-setup-details"${!activeEndpoint ? ' open' : ''}>
-          <summary>🔧 Konfiguracja proxy Discorda (Cloudflare Worker / Netlify)</summary>
+          <summary>🔧 Konfiguracja proxy Discorda (Google Apps Script / Cloudflare)</summary>
           <div class="feedback-setup-body">
-            <p class="small-note">Wklej tutaj adres swojego proxy (np. <code>https://ciuszki-pomysly.twoje-konto.workers.dev</code>). <strong>Nigdy</strong> nie wklejaj surowego linku Discord Webhook do publicznego kodu — trzymaj go wyłącznie jako sekret <code>DISCORD_WEBHOOK_URL</code> w Cloudflare Worker.</p>
+            <p class="small-note">Wklej tutaj adres swojego proxy (np. Google Apps Script <code>https://script.google.com/macros/s/.../exec</code>). <strong>Nigdy</strong> nie wklejaj surowego linku Discord Webhook do publicznego kodu — trzymaj go wyłącznie w swoim prywatnym skrypcie Google!</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <input type="url" id="fb-endpoint-input" class="feedback-input" style="flex:1;min-width:210px;" placeholder="https://twoj-worker.workers.dev" value="${escapeHtml(activeEndpoint)}" />
+              <input type="url" id="fb-endpoint-input" class="feedback-input" style="flex:1;min-width:210px;" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(activeEndpoint)}" />
               <button type="button" class="btn btn-emerald btn-sm" id="fb-save-endpoint">💾 Zapisz adres</button>
             </div>
             <div id="fb-endpoint-status" class="small-note" style="margin-top:6px;"></div>
@@ -825,7 +825,7 @@
       connBanner.className = 'feedback-banner ' + (connected ? 'ok' : 'warn');
       connBanner.innerHTML = connected
         ? `<strong>✅ Połączono z bezpiecznym kanałem Discord</strong><span>Twoja propozycja zostanie automatycznie wysłana po kliknięciu „Wyślij na Discorda”.</span>`
-        : `<strong>⚙️ Kanał Discord nie jest jeszcze podpięty</strong><span>Wklej poniżej adres swojego bezpiecznego proxy (Cloudflare Worker), albo wyślij mi ten adres na czacie, a wpiszę go na stałe dla wszystkich graczy! Do tego czasu możesz też skopiować treść jednym kliknięciem.</span>`;
+        : `<strong>⚙️ Kanał Discord nie jest jeszcze podpięty</strong><span>Wklej poniżej adres swojego bezpiecznego proxy (Google Apps Script <code>.../exec</code> lub Cloudflare Worker), albo wyślij mi ten adres na czacie, a wpiszę go na stałe dla wszystkich graczy! Do tego czasu możesz też skopiować treść jednym kliknięciem.</span>`;
     };
     if (epSaveBtn && epInput) {
       epSaveBtn.onclick = () => {
@@ -837,11 +837,11 @@
           return;
         }
         if (!/^https:\/\/[^\s]+/i.test(val) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(val)) {
-          if (epStatus) { epStatus.style.color = '#ff8fa3'; epStatus.textContent = 'Podaj poprawny adres HTTPS (np. https://twoj-worker.workers.dev).'; }
+          if (epStatus) { epStatus.style.color = '#ff8fa3'; epStatus.textContent = 'Podaj poprawny adres HTTPS (np. https://script.google.com/macros/s/.../exec).'; }
           return;
         }
         if (/discord\.com\/api\/webhooks/i.test(val)) {
-          if (epStatus) { epStatus.style.color = '#ff8fa3'; epStatus.textContent = 'Uwaga: wklej tutaj adres Cloudflare Workera, a link Discord Webhook wpisz jako sekret DISCORD_WEBHOOK_URL w panelu Cloudflare!'; }
+          if (epStatus) { epStatus.style.color = '#ff8fa3'; epStatus.textContent = 'Uwaga: wklej tutaj adres Google Apps Script (.../exec), a link Discord Webhook wklej wewnątrz swojego prywatnego skryptu Google!'; }
           return;
         }
         try { localStorage.setItem(FEEDBACK_ENDPOINT_KEY, val); } catch (_) {}
@@ -923,9 +923,12 @@
         setFbStatus('Łączenie z serwerem Discord...', 'info');
 
         try {
+          // Google Apps Script nie obsługuje preflight OPTIONS dla application/json — używamy prostego żądania text/plain!
+          const isGoogleScript = /script\.google\.com\/macros\//i.test(endpoint);
           const resp = await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            redirect: 'follow',
+            headers: { 'Content-Type': isGoogleScript ? 'text/plain;charset=utf-8' : 'application/json' },
             body: JSON.stringify(payload)
           });
           let data = null;

@@ -9,9 +9,17 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.17.0';
+  const GAME_VERSION = '2.17.1';
 
   const CHANGELOG = [
+    {
+      version: '2.17.1',
+      date: '2026-12-16, 00:30',
+      title: 'Obsługa Google Apps Script dla Formularza „💡 Pomysły”',
+      changes: [
+        'Formularz „💡 Pomysły” obsługuje teraz bezproblemowo darmowe proxy Google Apps Script (https://script.google.com/macros/s/.../exec) bez błędów CORS — wystarczy zwykłe konto Google, bez Cloudflare i bez podawania karty!'
+      ]
+    },
     {
       version: '2.17.0',
       date: '2026-12-15, 23:40',
@@ -7430,8 +7438,8 @@ window.GameWorld = (function () {
 
   // -------------------- KONFIGURACJA FORMULARZA PROPOZYCJI (DISCORD PROXY) --------------------
   const FEEDBACK_CONFIG = {
-    // Publiczny adres proxy (Cloudflare Worker / Netlify Function) przekazującego zgłoszenia na Discorda.
-    // Sam Discord Webhook URL przechowuj WYŁĄCZNIE jako sekret po stronie proxy (DISCORD_WEBHOOK_URL)!
+    // Publiczny adres proxy (Google Apps Script /exec, Cloudflare Worker lub Netlify) przekazującego zgłoszenia na Discorda.
+    // Sam Discord Webhook URL przechowuj WYŁĄCZNIE po stronie prywatnego proxy (nigdy w publicznym repozytorium)!
     endpoint: '',
     cooldownSec: 30,
     maxLength: 1200,
