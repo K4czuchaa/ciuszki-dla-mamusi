@@ -9,9 +9,18 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.16.0';
+  const GAME_VERSION = '2.17.0';
 
   const CHANGELOG = [
+    {
+      version: '2.17.0',
+      date: '2026-12-15, 23:40',
+      title: 'Formularz „💡 Pomysły” — Wysyłanie Propozycji i Zgłoszeń na Discorda',
+      changes: [
+        'Dodano przycisk „💡 Pomysły” na górnym pasku HUD oraz w menu „⚙️ Ustawienia” — możesz teraz bezpośrednio z gry zgłaszać pomysły na nowe ubrania, funkcje, dialogi, zmiany balansu lub błędy!',
+        'Formularz obsługuje wybór kategorii, opcjonalny podpis, automatyczne dołączanie wersji gry i typu urządzenia, historię wysłanych propozycji, limit anty-spamowy oraz bezpieczną wysyłkę przez proxy (Cloudflare Worker) prosto na kanał Discorda.'
+      ]
+    },
     {
       version: '2.16.0',
       date: '2026-12-11, 18:15',
@@ -7419,9 +7428,26 @@ window.GameWorld = (function () {
     });
   }
 
+  // -------------------- KONFIGURACJA FORMULARZA PROPOZYCJI (DISCORD PROXY) --------------------
+  const FEEDBACK_CONFIG = {
+    // Publiczny adres proxy (Cloudflare Worker / Netlify Function) przekazującego zgłoszenia na Discorda.
+    // Sam Discord Webhook URL przechowuj WYŁĄCZNIE jako sekret po stronie proxy (DISCORD_WEBHOOK_URL)!
+    endpoint: '',
+    cooldownSec: 30,
+    maxLength: 1200,
+    categories: [
+      { id: 'idea', icon: '✨', label: 'Nowy pomysł / funkcja' },
+      { id: 'wardrobe', icon: '👗', label: 'Nowe ubranie / fryzura / dodatek' },
+      { id: 'story', icon: '💬', label: 'Dialogi / fabuła / eventy' },
+      { id: 'change', icon: '🔧', label: 'Zmiana / poprawka balansu' },
+      { id: 'bug', icon: '🐛', label: 'Błąd do naprawienia' }
+    ]
+  };
+
   return {
     GAME_VERSION,
     CHANGELOG,
+    FEEDBACK_CONFIG,
     BACKDROPS,
     RELATIONSHIP_STAGES,
     VIP_RELATIONSHIP_TIERS,

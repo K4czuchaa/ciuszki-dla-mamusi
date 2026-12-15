@@ -205,6 +205,15 @@ h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; }
   gap: 5px;
 }
 .icon-btn:hover { background: rgba(230, 184, 92, 0.18); border-color: var(--gold); transform: translateY(-1px); }
+.ideas-btn {
+  background: rgba(230, 184, 92, 0.14);
+  border-color: rgba(230, 184, 92, 0.45);
+  color: #ffe8a3;
+}
+.ideas-btn:hover {
+  background: rgba(230, 184, 92, 0.28);
+  border-color: var(--gold);
+}
 .notif-count {
   background: var(--rose-deep);
   color: #fff;
@@ -3068,6 +3077,162 @@ button:active:not(:disabled),
     width: auto;
     max-width: none;
   }
+}
+
+/* ==================== FORMULARZ „💡 POMYSŁY” (DISCORD PROXY) ==================== */
+.feedback-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.feedback-banner.warn {
+  background: rgba(230, 184, 92, 0.12);
+  border-color: rgba(230, 184, 92, 0.42);
+  color: #ffe8b5;
+}
+.feedback-banner.ok {
+  background: rgba(68, 207, 139, 0.12);
+  border-color: rgba(68, 207, 139, 0.42);
+  color: #c8ffe4;
+}
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.feedback-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.feedback-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+.feedback-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.feedback-cat-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, transform 0.15s;
+}
+.feedback-cat-btn:hover {
+  border-color: rgba(230, 184, 92, 0.55);
+  background: rgba(230, 184, 92, 0.12);
+}
+.feedback-cat-btn.active {
+  background: linear-gradient(135deg, rgba(230, 184, 92, 0.30), rgba(224, 90, 152, 0.28));
+  border-color: var(--gold);
+  color: #fff6da;
+  font-weight: 600;
+}
+.feedback-input,
+.feedback-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 184, 92, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.feedback-input:focus,
+.feedback-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.09);
+}
+.feedback-textarea {
+  resize: vertical;
+  min-height: 104px;
+}
+.feedback-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1.35;
+}
+.feedback-check input {
+  margin-top: 2px;
+  accent-color: var(--gold);
+}
+.feedback-status {
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  line-height: 1.38;
+}
+.feedback-status.info { color: var(--gold-light); }
+.feedback-status.ok { color: #9effcc; }
+.feedback-status.err { color: #ff8fa3; }
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.feedback-setup-details {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(230, 184, 92, 0.35);
+}
+.feedback-setup-details summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+.feedback-setup-body {
+  margin-top: 8px;
+}
+.feedback-setup-body code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.76rem;
+}
+.feedback-history {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.feedback-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.feedback-history-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.78rem;
 }
 
 

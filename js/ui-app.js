@@ -509,6 +509,14 @@
 
       <div class="settings-row">
         <div>
+          <strong>💡 Pomysły i propozycje zmian</strong>
+          <div class="small-note">Wyślij pomysł na nowe ubranie, funkcję, dialog albo zgłoś błąd prosto na kanał Discorda.</div>
+        </div>
+        <button class="btn btn-gold btn-sm" id="btn-settings-feedback">💡 Otwórz formularz</button>
+      </div>
+
+      <div class="settings-row">
+        <div>
           <strong>↺ Reset zapisu gry</strong>
           <div class="small-note">Przywraca cały postęp do stanu początkowego.</div>
         </div>
@@ -517,6 +525,8 @@
     `);
 
     document.getElementById('set-close').onclick = closeModal;
+    const btnSetFeedback = document.getElementById('btn-settings-feedback');
+    if (btnSetFeedback) btnSetFeedback.onclick = openFeedbackModal;
     const togAudio = document.getElementById('btn-toggle-audio');
     if (togAudio && Sfx) togAudio.onclick = () => { Sfx.toggleMute(); updateMusicHud(); openSettingsModal(); };
     const volSlider = document.getElementById('set-audio-vol');
@@ -623,6 +633,327 @@
         renderAll();
       };
     });
+  }
+
+  // -------------------- FORMULARZ „💡 POMYSŁY” (WYSYŁANIE PROPOZYCJI NA DISCORDA PRZEZ PROXY) --------------------
+  const FEEDBACK_ENDPOINT_KEY = 'cdm_feedback_endpoint_v1';
+  const FEEDBACK_LAST_SENT_KEY = 'cdm_feedback_last_sent_v1';
+  const FEEDBACK_HISTORY_KEY = 'cdm_feedback_history_v1';
+
+  function getFeedbackEndpoint() {
+    const cfgEndpoint = (World.FEEDBACK_CONFIG && typeof World.FEEDBACK_CONFIG.endpoint === 'string')
+      ? World.FEEDBACK_CONFIG.endpoint.trim()
+      : '';
+    if (cfgEndpoint) return cfgEndpoint;
+    try {
+      const localEp = localStorage.getItem(FEEDBACK_ENDPOINT_KEY);
+      if (localEp && /^https?:\/\//i.test(localEp.trim())) return localEp.trim();
+    } catch (_) {}
+    return '';
+  }
+
+  function loadFeedbackHistory() {
+    try {
+      const raw = localStorage.getItem(FEEDBACK_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 6) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveFeedbackHistoryEntry(entry) {
+    try {
+      const list = loadFeedbackHistory();
+      list.unshift(entry);
+      localStorage.setItem(FEEDBACK_HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
+    } catch (_) {}
+  }
+
+  function detectDeviceLabel() {
+    const w = window.innerWidth || 0;
+    const touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    if (w <= 560) return `Telefon (${w}×${window.innerHeight})`;
+    if (w <= 1024 && touch) return `Tablet (${w}×${window.innerHeight})`;
+    return `Komputer (${w}×${window.innerHeight})`;
+  }
+
+  function openFeedbackModal() {
+    const cfg = World.FEEDBACK_CONFIG || {};
+    const cats = Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : [
+      { id: 'idea', icon: '✨', label: 'Nowy pomysł / funkcja' },
+      { id: 'wardrobe', icon: '👗', label: 'Nowe ubranie / dodatek' },
+      { id: 'story', icon: '💬', label: 'Dialogi / fabuła' },
+      { id: 'change', icon: '🔧', label: 'Zmiana / balans' },
+      { id: 'bug', icon: '🐛', label: 'Błąd do naprawienia' }
+    ];
+    const maxLen = cfg.maxLength || 1200;
+    const cooldownSec = cfg.cooldownSec || 30;
+    const s = E.getState();
+    const defaultNick = (s.igProfile && s.igProfile.username) ? '@' + s.igProfile.username : '';
+    const activeEndpoint = getFeedbackEndpoint();
+    const isHardcodedEndpoint = Boolean(cfg.endpoint && cfg.endpoint.trim());
+    const history = loadFeedbackHistory();
+    let selectedCatId = cats[0].id;
+
+    openModal(`
+      <div class="modal-header">
+        <div>
+          <h3 class="serif-title">💡 Pomysły i Propozycje</h3>
+          <div class="small-note">Napisz, co chcesz dodać, zmienić lub poprawić w grze — wiadomość trafi prosto na kanał Discorda!</div>
+        </div>
+        <button class="close-btn" id="fb-close">✕</button>
+      </div>
+
+      <div id="fb-conn-banner" class="feedback-banner ${activeEndpoint ? 'ok' : 'warn'}">
+        ${!activeEndpoint ? `
+          <strong>⚙️ Kanał Discord nie jest jeszcze podpięty</strong>
+          <span>Wklej poniżej adres swojego bezpiecznego proxy (Cloudflare Worker), albo wyślij mi ten adres na czacie, a wpiszę go na stałe dla wszystkich graczy! Do tego czasu możesz też skopiować treść jednym kliknięciem.</span>
+        ` : `
+          <strong>✅ Połączono z bezpiecznym kanałem Discord</strong>
+          <span>Twoja propozycja zostanie automatycznie wysłana po kliknięciu „Wyślij na Discorda”.</span>
+        `}
+      </div>
+
+      <div class="feedback-form">
+        <div class="feedback-field">
+          <label class="feedback-label">1. Wybierz kategorię:</label>
+          <div class="feedback-cats" id="fb-cats">
+            ${cats.map((c, idx) => `
+              <button type="button" class="feedback-cat-btn${idx === 0 ? ' active' : ''}" data-cat="${escapeHtml(c.id)}">
+                <span>${escapeHtml(c.icon)}</span> ${escapeHtml(c.label)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="feedback-field">
+          <label class="feedback-label" for="fb-author">2. Twój podpis / nick (opcjonalnie):</label>
+          <input type="text" id="fb-author" class="feedback-input" maxlength="48" placeholder="np. Księżniczka lub zostaw puste" value="${escapeHtml(defaultNick)}" />
+        </div>
+
+        <div class="feedback-field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <label class="feedback-label" for="fb-message">3. Twoja propozycja / opis zmiany:</label>
+            <span class="small-note" id="fb-char-count">0 / ${maxLen}</span>
+          </div>
+          <textarea id="fb-message" class="feedback-textarea" rows="5" maxlength="${maxLen}" placeholder="Np. Dodaj długą aksamitną suknię balową w kolorze butelkowej zieleni, nowy event w kasynie albo zmień..."></textarea>
+        </div>
+
+        <label class="feedback-check">
+          <input type="checkbox" id="fb-include-meta" checked />
+          <span>Dołącz dane techniczne (wersja <strong>v${escapeHtml(World.GAME_VERSION)}</strong>, poziom ${s.level}, ${escapeHtml(detectDeviceLabel())}) — ułatwia poprawki</span>
+        </label>
+
+        <div id="fb-status" class="feedback-status" role="status" aria-live="polite"></div>
+
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-gold" id="fb-send-btn">🚀 Wyślij na Discorda</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="fb-copy-btn" title="Skopiuj gotową propozycję do schowka">📋 Kopiuj treść</button>
+        </div>
+      </div>
+
+      ${!isHardcodedEndpoint ? `
+        <details class="feedback-setup-details"${!activeEndpoint ? ' open' : ''}>
+          <summary>🔧 Konfiguracja proxy Discorda (Cloudflare Worker / Netlify)</summary>
+          <div class="feedback-setup-body">
+            <p class="small-note">Wklej tutaj adres swojego proxy (np. <code>https://ciuszki-pomysly.twoje-konto.workers.dev</code>). <strong>Nigdy</strong> nie wklejaj surowego linku Discord Webhook do publicznego kodu — trzymaj go wyłącznie jako sekret <code>DISCORD_WEBHOOK_URL</code> w Cloudflare Worker.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <input type="url" id="fb-endpoint-input" class="feedback-input" style="flex:1;min-width:210px;" placeholder="https://twoj-worker.workers.dev" value="${escapeHtml(activeEndpoint)}" />
+              <button type="button" class="btn btn-emerald btn-sm" id="fb-save-endpoint">💾 Zapisz adres</button>
+            </div>
+            <div id="fb-endpoint-status" class="small-note" style="margin-top:6px;"></div>
+          </div>
+        </details>
+      ` : ''}
+
+      ${history.length ? `
+        <div class="feedback-history">
+          <div class="feedback-label">📬 Ostatnio wysłane z tej przeglądarki:</div>
+          <div class="feedback-history-list">
+            ${history.map(h => `
+              <div class="feedback-history-item">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <strong>${escapeHtml(h.catLabel)}</strong>
+                  <span class="small-note">${escapeHtml(h.time)}</span>
+                </div>
+                <div class="small-note" style="color:var(--text-main);margin-top:3px;">${escapeHtml(h.preview)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `);
+
+    const closeBtn = document.getElementById('fb-close');
+    if (closeBtn) closeBtn.onclick = closeModal;
+
+    const msgEl = document.getElementById('fb-message');
+    const authorEl = document.getElementById('fb-author');
+    const metaEl = document.getElementById('fb-include-meta');
+    const countEl = document.getElementById('fb-char-count');
+    const statusEl = document.getElementById('fb-status');
+    const sendBtn = document.getElementById('fb-send-btn');
+    const copyBtn = document.getElementById('fb-copy-btn');
+
+    const setFbStatus = (text, kind = 'info') => {
+      if (!statusEl) return;
+      statusEl.className = 'feedback-status ' + kind;
+      statusEl.textContent = text;
+    };
+
+    document.querySelectorAll('#fb-cats .feedback-cat-btn').forEach(btn => {
+      btn.onclick = () => {
+        selectedCatId = btn.dataset.cat;
+        document.querySelectorAll('#fb-cats .feedback-cat-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (Sfx && Sfx.playCard) Sfx.playCard();
+      };
+    });
+
+    if (msgEl && countEl) {
+      msgEl.oninput = () => {
+        countEl.textContent = `${msgEl.value.length} / ${maxLen}`;
+      };
+    }
+
+    const epSaveBtn = document.getElementById('fb-save-endpoint');
+    const epInput = document.getElementById('fb-endpoint-input');
+    const epStatus = document.getElementById('fb-endpoint-status');
+    const connBanner = document.getElementById('fb-conn-banner');
+    const refreshConnBanner = (connected) => {
+      if (!connBanner) return;
+      connBanner.className = 'feedback-banner ' + (connected ? 'ok' : 'warn');
+      connBanner.innerHTML = connected
+        ? `<strong>✅ Połączono z bezpiecznym kanałem Discord</strong><span>Twoja propozycja zostanie automatycznie wysłana po kliknięciu „Wyślij na Discorda”.</span>`
+        : `<strong>⚙️ Kanał Discord nie jest jeszcze podpięty</strong><span>Wklej poniżej adres swojego bezpiecznego proxy (Cloudflare Worker), albo wyślij mi ten adres na czacie, a wpiszę go na stałe dla wszystkich graczy! Do tego czasu możesz też skopiować treść jednym kliknięciem.</span>`;
+    };
+    if (epSaveBtn && epInput) {
+      epSaveBtn.onclick = () => {
+        const val = epInput.value.trim();
+        if (!val) {
+          try { localStorage.removeItem(FEEDBACK_ENDPOINT_KEY); } catch (_) {}
+          refreshConnBanner(false);
+          if (epStatus) { epStatus.style.color = '#ffd98a'; epStatus.textContent = 'Wyczyszczono lokalny adres proxy.'; }
+          return;
+        }
+        if (!/^https:\/\/[^\s]+/i.test(val) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(val)) {
+          if (epStatus) { epStatus.style.color = '#ff8fa3'; epStatus.textContent = 'Podaj poprawny adres HTTPS (np. https://twoj-worker.workers.dev).'; }
+          return;
+        }
+        if (/discord\.com\/api\/webhooks/i.test(val)) {
+          if (epStatus) { epStatus.style.color = '#ff8fa3'; epStatus.textContent = 'Uwaga: wklej tutaj adres Cloudflare Workera, a link Discord Webhook wpisz jako sekret DISCORD_WEBHOOK_URL w panelu Cloudflare!'; }
+          return;
+        }
+        try { localStorage.setItem(FEEDBACK_ENDPOINT_KEY, val); } catch (_) {}
+        refreshConnBanner(true);
+        if (epStatus) { epStatus.style.color = '#9effcc'; epStatus.textContent = '✅ Zapisano adres proxy — możesz od razu wysłać propozycję!'; }
+        if (Sfx && Sfx.playEquip) Sfx.playEquip();
+      };
+    }
+
+    const buildPayload = () => {
+      const cat = cats.find(c => c.id === selectedCatId) || cats[0];
+      const text = (msgEl ? msgEl.value : '').trim();
+      const author = (authorEl ? authorEl.value : '').trim() || 'Anonimowy gracz';
+      const includeMeta = Boolean(metaEl && metaEl.checked);
+      return {
+        category: cat.id,
+        categoryLabel: `${cat.icon} ${cat.label}`,
+        author: author.slice(0, 48),
+        message: text.slice(0, maxLen),
+        version: includeMeta ? ('v' + World.GAME_VERSION) : null,
+        level: includeMeta ? s.level : null,
+        device: includeMeta ? detectDeviceLabel() : null
+      };
+    };
+
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        const payload = buildPayload();
+        if (payload.message.length < 3) {
+          setFbStatus('Wpisz najpierw przynajmniej kilka słów swojej propozycji.', 'err');
+          return;
+        }
+        const formatted = `[${payload.categoryLabel}] (${payload.author})\n${payload.message}` +
+          (payload.version ? `\n---\nWersja: ${payload.version} | Poziom: ${payload.level} | ${payload.device}` : '');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(formatted);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = formatted;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          setFbStatus('Skopiowano treść propozycji do schowka! 📋', 'ok');
+          if (Sfx) Sfx.playEquip();
+        } catch (_) {
+          setFbStatus('Nie udało się automatycznie skopiować — zaznacz tekst ręcznie.', 'err');
+        }
+      };
+    }
+
+    if (sendBtn) {
+      sendBtn.onclick = async () => {
+        const payload = buildPayload();
+        if (payload.message.length < 3) {
+          setFbStatus('Wpisz najpierw propozycję (minimum 3 znaki).', 'err');
+          if (msgEl) msgEl.focus();
+          return;
+        }
+        const endpoint = getFeedbackEndpoint();
+        if (!endpoint) {
+          setFbStatus('Najpierw wpisz adres proxy (Cloudflare Worker) poniżej albo użyj „📋 Kopiuj treść”.', 'err');
+          return;
+        }
+        try {
+          const lastSent = Number(localStorage.getItem(FEEDBACK_LAST_SENT_KEY) || 0);
+          const leftSec = Math.ceil((lastSent + cooldownSec * 1000 - Date.now()) / 1000);
+          if (leftSec > 0) {
+            setFbStatus(`Poczekaj jeszcze ${leftSec} s przed wysłaniem kolejnej propozycji (ochrona przed spamem).`, 'err');
+            return;
+          }
+        } catch (_) {}
+
+        sendBtn.disabled = true;
+        const origLabel = sendBtn.textContent;
+        sendBtn.textContent = '⏳ Wysyłanie na Discorda...';
+        setFbStatus('Łączenie z serwerem Discord...', 'info');
+
+        try {
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          let data = null;
+          try { data = await resp.json(); } catch (_) {}
+          if (!resp.ok || (data && data.ok === false)) {
+            throw new Error((data && data.error) || `Błąd serwera (${resp.status})`);
+          }
+          try { localStorage.setItem(FEEDBACK_LAST_SENT_KEY, String(Date.now())); } catch (_) {}
+          saveFeedbackHistoryEntry({
+            catLabel: payload.categoryLabel,
+            preview: payload.message.length > 90 ? payload.message.slice(0, 87) + '...' : payload.message,
+            time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+          });
+          E.pushNotification('💡 Wysłano propozycję!', 'Twoja wiadomość dotarła na kanał Discorda — dziękujemy! 💖', 'success');
+          if (Sfx) Sfx.playEquip();
+          openFeedbackModal();
+          const freshStatus = document.getElementById('fb-status');
+          if (freshStatus) {
+            freshStatus.className = 'feedback-status ok';
+            freshStatus.textContent = '✅ Wysłano prosto na kanał Discorda! Dziękujemy za Twój pomysł! 💖';
+          }
+        } catch (err) {
+          setFbStatus(`Nie udało się wysłać: ${err && err.message ? err.message : 'sprawdź połączenie lub adres proxy'}. Możesz kliknąć „📋 Kopiuj treść”, żeby nic nie stracić.`, 'err');
+          sendBtn.disabled = false;
+          sendBtn.textContent = origLabel;
+        }
+      };
+    }
   }
 
   function openDateModal(who, locId) {
@@ -5296,6 +5627,8 @@
 
     document.getElementById('btn-changelog').onclick = openChangelogModal;
     document.getElementById('btn-settings').onclick = openSettingsModal;
+    const ideasBtn = document.getElementById('btn-ideas');
+    if (ideasBtn) ideasBtn.onclick = openFeedbackModal;
     const pauseBtn = document.getElementById('btn-pause');
     if (pauseBtn) pauseBtn.onclick = () => { E.togglePause(); renderAll(); };
     const resumeBannerBtn = document.getElementById('btn-resume-banner');
