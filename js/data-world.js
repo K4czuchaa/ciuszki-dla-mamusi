@@ -9,9 +9,17 @@
 // Leon: Leon S. Kennedy z Resident Evil Requiem — odblokowywany przy 5 poziomie ogólnym (ukryty opis w kodzie)
 
 window.GameWorld = (function () {
-  const GAME_VERSION = '2.17.1';
+  const GAME_VERSION = '2.17.2';
 
   const CHANGELOG = [
+    {
+      version: '2.17.2',
+      date: '2026-12-16, 12:12',
+      title: 'Aktywacja Kanału Discord w Formularzu „💡 Pomysły”',
+      changes: [
+        'Formularz „💡 Pomysły” jest teraz na stałe połączony z bezpiecznym kanałem Discorda — każda wysłana propozycja zmiany, nowego ubrania, dialogu lub zgłoszenie błędu trafia od razu na Discorda bez żadnej dodatkowej konfiguracji!'
+      ]
+    },
     {
       version: '2.17.1',
       date: '2026-12-16, 00:30',
@@ -7440,7 +7448,7 @@ window.GameWorld = (function () {
   const FEEDBACK_CONFIG = {
     // Publiczny adres proxy (Google Apps Script /exec, Cloudflare Worker lub Netlify) przekazującego zgłoszenia na Discorda.
     // Sam Discord Webhook URL przechowuj WYŁĄCZNIE po stronie prywatnego proxy (nigdy w publicznym repozytorium)!
-    endpoint: '',
+    endpoint: 'https://script.google.com/macros/s/AKfycbwy_S7W2R4bAHW8v06FEh6X32FUQcmboXRT4myt4bm7CHEUZB9XgVY-hwj9LdYE0f8kSw/exec',
     cooldownSec: 30,
     maxLength: 1200,
     categories: [
